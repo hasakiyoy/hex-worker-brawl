@@ -1,0 +1,2431 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>海克斯打工人大乱斗 · 组队对战</title>
+<script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  :root {
+    --bg: #090d16;
+    --panel: #131b2b;
+    --panel-2: #1a2438;
+    --border: rgba(255, 255, 255, 0.13);
+    --text: #f0f6fc;
+    --muted: #8b949e;
+    --accent: #f0883e;
+    --blue: #58a6ff;
+    --green: #3fb950;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --gold: #f2cc60;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  body {
+    background: radial-gradient(circle at 50% 15%, #18243e 0%, var(--bg) 78%);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 11px 18px; background: rgba(9, 13, 22, 0.9);
+    border-bottom: 1px solid var(--border); backdrop-filter: blur(8px);
+  }
+  .brand { font-weight: 900; font-size: 16px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+  .brand span {
+    background: linear-gradient(90deg, #58a6ff, #bc8cff, #f2cc60);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .conn-badge {
+    font-size: 12px; padding: 5px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.07); border: 1px solid var(--border);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .status-dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 14px; }
+  .hidden { display: none !important; }
+
+  /* Lobby Panel */
+  .lobby-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 22px; padding: 24px 22px; width: 100%; max-width: 580px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+  }
+  .lobby-card h1 { font-size: 23px; font-weight: 900; margin-bottom: 6px; text-align: center; }
+  .lobby-card p.desc { color: var(--muted); font-size: 13px; text-align: center; margin-bottom: 16px; line-height: 1.5; }
+
+  .nick-row {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+    background: rgba(11,15,23,0.7); padding: 8px 12px; border-radius: 12px; border: 1px solid var(--border);
+  }
+  .nick-row label { font-size: 12px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+  .nick-input {
+    flex: 1; background: transparent; border: none; color: #fff; font-size: 14px; font-weight: 700;
+    outline: none; user-select: text;
+  }
+
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .tab-btn {
+    padding: 10px 6px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--muted); font-weight: 700; font-size: 13px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .tab-btn.active { border-color: var(--blue); color: #fff; background: rgba(88,166,255,0.16); }
+
+  .room-box {
+    background: rgba(11, 15, 23, 0.78); border: 1px solid var(--border);
+    border-radius: 16px; padding: 18px 16px; text-align: center;
+  }
+  .room-code-display {
+    font-size: 36px; font-weight: 900; letter-spacing: 10px; padding-left: 10px;
+    color: var(--gold); background: #080b11; border: 1.5px dashed rgba(242,204,96,0.45);
+    border-radius: 14px; padding-top: 10px; padding-bottom: 10px; margin: 10px 0 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .room-input {
+    width: 100%; font-size: 30px; font-weight: 900; letter-spacing: 10px;
+    text-align: center; padding: 11px; border-radius: 14px;
+    background: #080b11; border: 2px solid var(--border); color: #fff;
+    margin: 10px 0 12px; outline: none; user-select: text;
+  }
+  .room-input:focus { border-color: var(--blue); }
+
+  .roster-box {
+    margin-top: 12px; text-align: left; background: #080b11;
+    border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px;
+  }
+  .roster-title { font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 7px; display: flex; justify-content: space-between; }
+  .roster-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .player-chip {
+    font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+    background: rgba(88,166,255,0.16); border: 1px solid rgba(88,166,255,0.35); color: #fff;
+  }
+  .player-chip.spec {
+    background: rgba(188,140,255,0.16); border-color: rgba(188,140,255,0.4); color: #e2c5ff;
+  }
+
+  .bot-count-row { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .count-btn {
+    flex: 1; min-width: 72px; padding: 8px 4px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--panel-2); color: var(--muted); font-weight: 700; font-size: 12px; cursor: pointer;
+  }
+  .count-btn.selected { border-color: var(--accent); color: #fff; background: rgba(240,136,62,0.18); }
+
+  .btn-row { display: flex; gap: 8px; margin-top: 10px; }
+  .btn {
+    flex: 1; padding: 10px 12px; border: none; border-radius: 11px;
+    font-size: 13px; font-weight: 800; cursor: pointer; transition: transform 0.12s, filter 0.12s;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: linear-gradient(135deg, #f0883e, #da3633); color: #fff; }
+  .btn-blue { background: #1f6feb; color: #fff; }
+  .btn-purple { background: linear-gradient(135deg, #8957e5, #6e40c9); color: #fff; }
+  .btn-green { background: linear-gradient(135deg, #2ea043, #238636); color: #fff; }
+  .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+
+  /* Public Chat Box (Shared in Lobby & Arena) */
+  .chat-card {
+    background: #0a0e17; border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 12px; display: flex; flex-direction: column; text-align: left;
+  }
+  .chat-header {
+    font-size: 11px; font-weight: 800; color: var(--blue); margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .chat-messages {
+    height: 110px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px;
+    font-size: 12px; padding-right: 4px; margin-bottom: 8px;
+  }
+  .chat-msg { line-height: 1.4; word-break: break-word; color: #e6edf3; }
+  .chat-msg .sender { font-weight: 800; color: var(--gold); margin-right: 5px; }
+  .chat-msg .sender.spec-tag { color: var(--purple); }
+  .chat-msg.sys { color: var(--muted); font-style: italic; font-size: 11px; }
+  .quick-emotes { display: flex; gap: 5px; margin-bottom: 7px; flex-wrap: wrap; }
+  .emote-btn {
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: #c9d1d9;
+    border-radius: 999px; padding: 2px 8px; font-size: 11px; cursor: pointer;
+  }
+  .emote-btn:hover { border-color: var(--blue); color: #fff; }
+  .chat-input-row { display: flex; gap: 6px; }
+  .chat-input {
+    flex: 1; background: #131b2b; border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 10px; color: #fff; font-size: 12px; outline: none; user-select: text;
+  }
+  .chat-input:focus { border-color: var(--blue); }
+  .chat-send-btn {
+    padding: 7px 14px; border-radius: 8px; border: none; background: #1f6feb;
+    color: #fff; font-size: 12px; font-weight: 800; cursor: pointer;
+  }
+
+  /* Arena Layout */
+  .arena {
+    width: 100%; max-width: 1180px; display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .opponents-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 8px;
+  }
+  .opp-seat {
+    background: var(--panel); border: 2px solid var(--border);
+    border-radius: 13px; padding: 9px 10px;
+    cursor: pointer; transition: all 0.15s; position: relative;
+  }
+  .opp-seat:hover:not(.dead) { border-color: rgba(255,255,255,0.4); }
+  .opp-seat.targeted {
+    border-color: var(--red);
+    box-shadow: 0 0 18px rgba(248, 81, 73, 0.35);
+    background: linear-gradient(180deg, rgba(248,81,73,0.12), var(--panel));
+  }
+  .opp-seat.active-turn {
+    border-color: var(--gold);
+    box-shadow: 0 0 16px rgba(242, 204, 96, 0.25);
+  }
+  .opp-seat.dead { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.8); }
+  .seat-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; gap: 4px; }
+  .seat-name { font-weight: 800; font-size: 12.5px; display: flex; align-items: center; gap: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .target-tag {
+    font-size: 10px; font-weight: 900; padding: 2px 5px; border-radius: 5px;
+    background: var(--red); color: #fff; flex-shrink: 0;
+  }
+  .turn-tag {
+    font-size: 10px; font-weight: 900; padding: 2px 5px; border-radius: 5px;
+    background: var(--gold); color: #000; flex-shrink: 0;
+  }
+  .seat-stats { display: flex; gap: 5px; font-size: 11.5px; font-weight: 800; flex-wrap: wrap; }
+  .mini-pill { padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,0.06); }
+  .status-strip { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .debuff-badge {
+    font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
+    background: rgba(248, 81, 73, 0.2); border: 1px solid rgba(248, 81, 73, 0.45);
+    color: #ffa198;
+  }
+  .buff-badge {
+    font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
+    background: rgba(63, 185, 80, 0.2); border: 1px solid rgba(63, 185, 80, 0.45);
+    color: #7ee787;
+  }
+  .augments-strip { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+  .aug-badge {
+    font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+    background: rgba(188, 140, 255, 0.16); border: 1px solid rgba(188, 140, 255, 0.35);
+    color: #e2c5ff; cursor: help;
+  }
+
+  /* Center Table: Stage + Battle Log + Public Chat */
+  .table-center {
+    background: rgba(19, 27, 43, 0.72); border: 1px solid var(--border);
+    border-radius: 16px; padding: 12px;
+    display: grid; grid-template-columns: 1.05fr 1fr 1fr; gap: 10px;
+  }
+  @media (max-width: 920px) {
+    .table-center { grid-template-columns: 1fr; }
+  }
+  .play-stage {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 1px dashed rgba(255,255,255,0.14); border-radius: 12px; padding: 10px;
+    min-height: 185px;
+  }
+  .turn-banner {
+    font-size: 12.5px; font-weight: 800; padding: 5px 12px; border-radius: 999px;
+    margin-bottom: 8px; background: rgba(240,136,62,0.2); color: var(--accent); text-align: center;
+  }
+  .turn-banner.enemy { background: rgba(139,148,158,0.16); color: var(--muted); }
+  .turn-banner.spec { background: rgba(188,140,255,0.2); color: #e2c5ff; }
+  .last-played-wrap { display: flex; gap: 12px; align-items: center; justify-content: center; }
+
+  .log-box {
+    background: #090d14; border: 1px solid var(--border); border-radius: 12px;
+    padding: 9px 11px; display: flex; flex-direction: column; height: 215px;
+  }
+  .log-title { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+  #battleLog { flex: 1; overflow-y: auto; font-size: 11.5px; display: flex; flex-direction: column; gap: 4px; color: #c9d1d9; }
+  .log-entry { padding-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,0.05); line-height: 1.38; }
+
+  /* Spectator Hand Inspector */
+  .spec-bar {
+    background: linear-gradient(90deg, rgba(137,87,229,0.18), rgba(19,27,43,0.9));
+    border: 1px solid rgba(188, 140, 255, 0.4);
+    border-radius: 16px; padding: 12px 16px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .spec-header {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+
+  /* Self Bar */
+  .player-bar {
+    background: var(--panel); border: 2px solid var(--border);
+    border-radius: 16px; padding: 10px 16px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .player-bar.active-turn {
+    border-color: var(--accent); box-shadow: 0 0 20px rgba(240, 136, 62, 0.25);
+  }
+  .p-info { display: flex; align-items: center; gap: 11px; }
+  .avatar {
+    width: 40px; height: 40px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900;
+  }
+  .p-stats { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .stat-pill {
+    padding: 6px 11px; border-radius: 10px; font-size: 13px; font-weight: 800;
+    background: rgba(255,255,255,0.06); display: flex; align-items: center; gap: 5px;
+  }
+  .hp-pill { color: var(--green); border: 1px solid rgba(63,185,80,0.3); }
+  .shield-pill { color: var(--blue); border: 1px solid rgba(88,166,255,0.3); }
+  .mana-pill { color: var(--purple); border: 1px solid rgba(188,140,255,0.3); }
+
+  .hand-area { display: flex; flex-direction: column; gap: 8px; }
+  .hand-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .cards-row {
+    display: flex; gap: 9px; justify-content: center; flex-wrap: wrap; min-height: 194px;
+  }
+  .card-item {
+    width: 146px; height: 194px; border-radius: 14px;
+    background: linear-gradient(165deg, #1e293b 0%, #0f172a 100%);
+    border: 2px solid rgba(255,255,255,0.18);
+    padding: 9px; display: flex; flex-direction: column; justify-content: space-between;
+    cursor: pointer; transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+    position: relative;
+  }
+  .card-item.upgraded {
+    background: linear-gradient(165deg, #2d2214 0%, #15121e 100%);
+    border-color: var(--gold);
+    box-shadow: 0 0 14px rgba(242, 204, 96, 0.25);
+  }
+  .card-item.chaotic { border-color: rgba(188, 140, 255, 0.55); }
+  .card-item:hover:not(.disabled) {
+    transform: translateY(-10px) scale(1.03);
+    border-color: var(--accent);
+    box-shadow: 0 12px 28px rgba(240, 136, 62, 0.35);
+  }
+  .card-item.disabled { opacity: 0.45; cursor: not-allowed; }
+  .card-item.mini { width: 132px; height: 170px; cursor: default; transform: none !important; }
+  .card-top { display: flex; justify-content: space-between; align-items: center; }
+  .cost-orb {
+    width: 23px; height: 23px; border-radius: 50%; background: var(--purple);
+    color: #0b0f17; font-weight: 900; font-size: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-tag { font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: rgba(255,255,255,0.1); }
+  .card-tag.aoe { background: rgba(248, 81, 73, 0.25); color: #ff7b72; }
+  .card-tag.trick { background: rgba(188, 140, 255, 0.25); color: #e2c5ff; }
+  .card-tag.ctrl { background: rgba(242, 204, 96, 0.22); color: #f2cc60; }
+  .card-art { font-size: 30px; text-align: center; margin: 2px 0; }
+  .card-name { font-size: 12.5px; font-weight: 800; text-align: center; }
+  .card-name.gold-txt { color: var(--gold); }
+  .card-desc { font-size: 10.5px; color: #cbd5e1; text-align: center; line-height: 1.3; }
+
+  /* Card Codex Modal */
+  .codex-modal {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 22px; padding: 22px; max-width: 940px; width: 100%;
+    max-height: 88vh; display: flex; flex-direction: column;
+  }
+  .codex-filters { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .filter-pill {
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+  }
+  .filter-pill.active { border-color: var(--blue); color: #fff; background: rgba(88,166,255,0.18); }
+  .codex-grid {
+    overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+    gap: 10px; padding: 8px 4px; margin-top: 10px;
+  }
+
+  /* Hextech Augment Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(6, 9, 15, 0.88); backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center; z-index: 40; padding: 18px;
+  }
+  .hex-modal {
+    background: var(--panel); border: 1px solid rgba(188, 140, 255, 0.35);
+    border-radius: 22px; padding: 22px; max-width: 720px; width: 100%;
+    text-align: center; box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+  }
+  .hex-title {
+    font-size: 21px; font-weight: 900; margin-bottom: 4px;
+    background: linear-gradient(90deg, #58a6ff, #bc8cff, #f2cc60);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hex-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; }
+  .hex-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 680px) {
+    .hex-grid { grid-template-columns: 1fr; }
+  }
+  .hex-card {
+    background: linear-gradient(180deg, #1b2538 0%, #101622 100%);
+    border: 2px solid rgba(255,255,255,0.16); border-radius: 16px;
+    padding: 15px 13px; display: flex; flex-direction: column; justify-content: space-between;
+    gap: 9px; transition: transform 0.16s, border-color 0.16s;
+  }
+  .hex-card:hover { transform: translateY(-4px); border-color: var(--gold); }
+  .hex-tier { font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; align-self: center; }
+  .tier-silver { background: rgba(168,181,196,0.2); color: #d0d7de; }
+  .tier-gold { background: rgba(242,204,96,0.2); color: #f2cc60; }
+  .tier-prism { background: rgba(188,140,255,0.24); color: #e2c5ff; border: 1px solid rgba(188,140,255,0.45); }
+  .hex-icon { font-size: 36px; margin: 2px 0; }
+  .hex-name { font-size: 15px; font-weight: 900; color: #fff; }
+  .hex-desc { font-size: 12px; color: #cbd5e1; line-height: 1.4; min-height: 46px; }
+  .hex-actions { display: flex; flex-direction: column; gap: 6px; }
+
+  .modal-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 20px;
+    padding: 26px; max-width: 390px; width: 100%; text-align: center;
+  }
+
+  #toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: #1f6feb; color: #fff; padding: 9px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; z-index: 50; box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+  }
+:root{--bg:#100f19;--panel:#201e30;--panel-2:#2b2840;--muted:#b6b1ca;--accent:#d6ff50;--purple:#be9bff;--green:#69e8af;--blue:#70caff;--red:#ff657b}
+body{background:radial-gradient(ellipse at 55% 10%,#59359b44,transparent 65%),repeating-linear-gradient(120deg,#ffffff03 0 1px,transparent 1px 32px),var(--bg)}
+header{background:#151320;padding:12px 4%}.brand i{background:var(--accent);color:#161327;font:italic 900 24px/28px Arial;width:28px;text-align:center;border-radius:7px;transform:rotate(-7deg)}
+.lobby-card{max-width:790px;padding:0;overflow:hidden;box-shadow:0 28px 90px #06040b88}
+.hero{background:linear-gradient(110deg,#5d36c2,#9862f6 75%,#bc99ff);padding:30px 32px;position:relative;isolation:isolate;overflow:hidden}
+.hero svg{position:absolute;height:100%;right:0;bottom:0;z-index:-1}
+.hero small{font:bold 11px monospace;letter-spacing:2px;color:#e5ff8c}
+.hero h1{text-align:left;font-size:clamp(24px,5vw,42px);font-style:italic;letter-spacing:-1px;margin:6px 0;text-shadow:2px 3px #24154d}
+.hero span{color:var(--accent)}.hero p{font-size:14px;color:#f3edff}
+.setup{padding:22px 30px}.nick-row{padding:12px 16px}.nick-input,.chat-input{min-width:0}.nick-row:focus-within{border-color:var(--purple)}
+.tabs{gap:3px;background:#15131f;padding:4px;border-radius:13px}.tab-btn{background:transparent;border:0}.tab-btn.active,.chat-send-btn{background:#7951de}
+#modes{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+#modes button{cursor:pointer;padding:13px 0;background:#2b283d;color:var(--muted);border:1px solid var(--border);border-radius:12px;font-size:12px;transition:.16s}
+#modes b{display:block;font:italic 900 24px/28px Arial,sans-serif;margin-bottom:4px;color:white}
+#modes button:hover,.tab-btn:hover{background:#403857}
+#modes [aria-pressed=true]{background:#d6ff5010;border-color:var(--accent);color:var(--accent)}
+#modes [aria-pressed=true] b{color:inherit}
+#guide{text-align:center;font-size:13px;color:var(--muted);padding:14px 0}
+.room-box,.chat-card,.log-box,.play-stage{background:#171522}
+.room-code-display:empty,#panelHost:has(#btnCopyRoom:disabled) :is(#roomCodeText,#btnCopyRoom){display:none}
+#hostHint{margin-bottom:10px}#btnCreateRoom,#btnStartBot{padding:13px 36px;font-size:15px}
+#btnCreateRoom:only-child,#panelHost:has(#btnCopyRoom:disabled) #btnCreateRoom{width:100%}
+#panelHost:has(#btnCopyRoom:disabled) .btn-row:last-child{display:none}
+.btn-primary,.btn-blue,.btn-green{background:var(--accent);color:#191627;font-weight:900}
+.board,#score{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px}.board{justify-content:space-between}#score strong{font:italic 900 24px Arial;color:var(--accent)}
+.team1{--t:#74ceff}.team2{--t:#ff8399}#score b,.seat-name,.player-chip{color:var(--t,#eee)}
+.meter{background:#ffffff16;border-radius:5px;margin:7px 0;overflow:hidden}.meter i{display:block;height:4px;background:var(--t,var(--green))}
+.ally{cursor:default}.seat-top{flex-wrap:wrap}.seat-stats{flex-wrap:wrap}.opp-seat{min-width:0}
+.card-item:not(.upgraded):not(.chaotic){background:linear-gradient(150deg,#41385f,#211e35 72%)}.player-bar.active-turn{box-shadow:0 0 18px #d6ff5015}
+.hex-modal{max-height:92dvh;overflow:auto}.arena>*{min-width:0}.table-center>*{min-width:0}
+@media(max-width:720px){
+main{padding:9px}.setup{padding:14px}.hero{padding:20px 14px}.hero svg{right:-25px;height:78%}.hero p{max-width:185px;font-size:12px}.hero small{letter-spacing:1px;font-size:9px}.hero h1{font-size:23px}
+#modes{grid-template-columns:repeat(3,1fr)}#modes button{padding:8px 0}#modes b{font-size:20px;margin:0}
+header{padding:9px;flex-wrap:wrap;gap:6px}.brand{font-size:13px}.conn-badge{font-size:10px;padding:4px 6px}.header-right{flex-wrap:wrap}
+.opponents-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.opp-seat:only-child{grid-column:1/-1}.opp-seat{padding:7px}.seat-name{white-space:normal;word-break:break-all}
+.board,#score{gap:7px}#score strong{font-size:18px}.board button{padding:6px;font-size:11px}
+.cards-row{flex-wrap:nowrap;justify-content:start;overflow-x:auto;padding:10px 2px;min-height:0}.cards-row .card-item{flex-shrink:0}
+.table-center{display:contents}.log-box,.arena .chat-card{order:6}.hand-controls>div{gap:4px!important}.hand-controls button{font-size:12px;padding:9px!important}
+.p-info{min-width:0}.p-stats{flex-wrap:wrap}.hero svg{width:39%;right:-6px;height:auto}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand"><i>ϟ</i> 海克斯打工人大乱斗</div>
+  <div class="header-right">
+    <button class="btn btn-ghost" id="btnOpenCodex" style="padding:5px 12px;font-size:12px;">📖 职场图鉴 (50张)</button>
+    <div class="conn-badge">
+      <span class="status-dot" id="connDot"></span>
+      <span id="connText">准备就绪</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- LOBBY VIEW -->
+  <div class="lobby-card" id="lobbyView">
+    <section class="hero">
+<svg viewBox="0 0 330 180" aria-hidden="true">
+<defs><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#18142b" opacity=".26"/></pattern></defs>
+<path fill="url(#dots)" d="M90 0H330V180H0Z"/>
+<path fill="#d6ff50" d="M256 0h49l-55 71 75-32-62 73 67-1v45l-102-5-115 29H19l94-60-92-25 82-5-42-58 89 39z"/>
+<g stroke="#161327" stroke-width="5" stroke-linejoin="round" transform="rotate(9 175 90)">
+<path fill="#f4edff" d="M115 135l48-20 63 16 45 70H75z"/>
+<path fill="#ff586c" d="M161 135h30l-9 14 13 33-16 18-19-17 12-33z"/>
+<rect x="102" y="23" width="150" height="112" rx="19" fill="#9185cb"/>
+<rect x="94" y="23" width="143" height="112" rx="19" fill="#faf6ff"/>
+<rect x="105" y="34" width="121" height="78" rx="14" fill="#221c39"/>
+<path stroke="#d6ff50" stroke-width="8" d="M121 57l28 13-26 9m86-22-28 13 26 9m-56 17 8-6 9 5 8-6 7 5"/>
+<path d="M188 123h23M116 123h6"/>
+<path fill="#fff" d="M69 173l-11-48h39l-7 48z"/><path fill="#ae88ff" d="M55 117h45v11H55zM63 143h30v15H65z"/>
+<path fill="none" stroke="#fff" d="M73 107q-10-10 0-18t-2-17"/>
+</g><path fill="#fff" d="M36 18l4 13 13 4-13 4-4 13-4-13-13-4 13-4zm252 112 4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/></svg>
+<small>OFFICE BRAWL　 /　 CARD BATTLE</small>
+<h1>海克斯<span>打工人大乱斗</span></h1><p>摸鱼蓄力，甩锅反击。今天谁先下班？</p></section>
+<div class="setup">
+
+
+    <div class="nick-row">
+      <label>工牌昵称：</label>
+      <input type="text" class="nick-input" id="nickInput" maxlength="10" placeholder="输入你的打工人花名..." />
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-mode="host">创建房间</button><button class="tab-btn" data-mode="join">加入 / 观战</button><button class="tab-btn" data-mode="bot">AI 对战</button>
+    </div>
+    <div id="modes"><button data-size="1"><b>1v1</b>单挑</button><button data-size="2"><b>2v2</b>双人</button><button data-size="3"><b>3v3</b>三人</button><button data-size="4"><b>4v4</b>四人</button><button data-size="5"><b>5v5</b>五人</button><button data-size="0"><b>乱斗</b>个人战</button></div>
+    <div id="guide"></div><div id="continuity" style="font-size:12px;text-align:center;color:var(--muted);margin:-5px 0 14px">联机中途离线由 AI 接管，房主离开时自动尝试移交</div>
+
+<!-- HOST PANEL -->
+    <div id="panelHost" class="room-box">
+      <div style="font-size:13px;color:var(--muted);" id="hostHint">点击创建房间，邀请好友一起参战</div>
+      <div class="room-code-display" id="roomCodeText">----</div>
+      <div class="btn-row">
+        <button class="btn btn-blue" id="btnCreateRoom">创建房间</button>
+        <button class="btn btn-ghost" id="btnCopyRoom" disabled>复制房号</button>
+      </div>
+      <div class="roster-box hidden" id="hostRosterBox">
+        <div class="roster-title"><span>当前房间工位与观战席</span><span id="hostCountLabel">1 / 10 人</span></div>
+        <div class="roster-list" id="hostRosterList"></div>
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="btn btn-green hidden" id="btnHostStartGame" disabled>全员就绪 · 立即开战！</button>
+      </div>
+    </div>
+
+    <!-- JOIN PANEL -->
+    <div id="panelJoin" class="room-box hidden">
+      <div style="font-size:13px;color:var(--muted);" id="joinHint">输入房主屏幕上的 4 位数字房号（开局后也可直接观战）</div>
+      <input type="tel" maxlength="4" class="room-input" id="joinCodeInput" placeholder="0000" />
+      <div class="btn-row">
+        <button class="btn btn-blue" id="btnJoinRoom">参战加入</button>
+        <button class="btn btn-purple" id="btnSpecRoom">👁️ 观战加入</button>
+      </div>
+      <div class="roster-box hidden" id="guestRosterBox">
+        <div class="roster-title"><span>已进入房间，等待房主发车...</span><span id="guestCountLabel">1 人</span></div>
+        <div class="roster-list" id="guestRosterList"></div>
+      </div>
+    </div>
+
+    <!-- BOT PANEL -->
+    <div id="panelBot" class="room-box hidden">
+<div id="counts">
+      <div class="bot-count-row">
+        <button class="count-btn" data-total="4">4 人乱斗</button>
+        <button class="count-btn selected" data-total="6">6 人混战</button>
+        <button class="count-btn" data-total="8">8 人大乱斗</button>
+        <button class="count-btn" data-total="10">10 人满编</button>
+</div></div>
+      <button class="btn btn-primary" id="btnStartBot" style="width:100%;">立即开始多人大乱斗</button>
+    </div>
+
+    <!-- LOBBY PUBLIC CHAT -->
+    <div class="chat-card hidden" id="lobbyChatBox" style="margin-top:14px;">
+      <div class="chat-header">房间公屏<button id="exitRoom" class="btn btn-ghost">退出房间</button></div>
+      <div class="chat-messages" id="lobbyChatMsgs"></div>
+      <div class="quick-emotes">
+        <button class="emote-btn" data-msg="快发车快发车！🚀">快发车！🚀</button>
+        <button class="emote-btn" data-msg="这把谁先倒下谁请喝奶茶🧋">请喝奶茶🧋</button>
+        <button class="emote-btn" data-msg="别集火我，我只是个实习生😭">别集火我😭</button>
+        <button class="emote-btn" data-msg="666 这手操作太秀了👏">666👏</button>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" class="chat-input" id="lobbyChatInput" maxlength="80" placeholder="在公屏发一句话吹水..." />
+        <button class="chat-send-btn" id="btnLobbyChatSend">发送</button>
+      </div>
+    </div>
+  </div>
+</div>
+  <!-- ARENA VIEW -->
+  <div class="arena hidden" id="arenaView">
+    <div class="board"><div id="score"></div><button id="quit" class="btn btn-ghost">退出对局</button></div><div class="opponents-grid" id="opponentsGrid"></div>
+
+    <div class="table-center">
+      <div class="play-stage">
+        <div class="turn-banner" id="turnBanner">你的工作时段 · 请出牌</div>
+        <div class="last-played-wrap" id="lastPlayedWrap">
+          <div style="font-size:13px;color:var(--muted);">点击上方对手卡片切换集火目标，打出整活手牌！</div>
+        </div>
+      </div>
+
+      <div class="log-box">
+        <div class="log-title">全员工作群实时战报</div>
+        <div id="battleLog"></div>
+      </div>
+
+      <!-- ARENA PUBLIC CHAT -->
+      <div class="chat-card" style="height:215px;">
+        <div class="chat-header"><span>💬 房间公屏聊天</span><span id="specOnlineTag" style="color:var(--purple);"></span></div>
+        <div class="chat-messages" id="arenaChatMsgs" style="flex:1;height:auto;"></div>
+        <div class="quick-emotes">
+          <button class="emote-btn" data-msg="别打我！去打血最多的！🎯">别打我🎯</button>
+          <button class="emote-btn" data-msg="好牌！直接带走🔥">好牌🔥</button>
+          <button class="emote-btn" data-msg="救命，心态要崩了💀">心态崩了💀</button>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" class="chat-input" id="arenaChatInput" maxlength="80" placeholder="公屏打字互动..." />
+          <button class="chat-send-btn" id="btnArenaChatSend">发送</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPECTATOR INSPECTOR BAR (Shown when spectating or eliminated) -->
+    <div class="spec-bar hidden" id="spectatorBar">
+      <div class="spec-header">
+        <div>
+          <span style="font-weight:900;color:#e2c5ff;font-size:14px;">👁️ 上帝视角观战中</span>
+          <span style="font-size:12px;color:var(--muted);margin-left:8px;">点击上方任意存活玩家卡片，可实时偷看他的手牌与海克斯！</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span style="font-size:12px;font-weight:800;color:var(--gold);" id="specTargetTitle">正在偷看：-</span>
+          <button class="btn btn-ghost" id="btnSpecLeave" style="padding:5px 12px;font-size:12px;">退出观战</button>
+        </div>
+      </div>
+      <div class="cards-row" id="specHandRow" style="min-height:175px;"></div>
+    </div>
+
+    <!-- Self Bar (Hidden in pure spectator mode) -->
+    <div class="player-bar active-turn" id="meBar">
+      <div class="p-info">
+        <div class="avatar" style="background:rgba(88,166,255,0.2);color:#58a6ff;">我</div>
+        <div>
+          <div style="font-weight:800;font-size:15px;" id="meName">你 (天选打工人)</div>
+          <div style="font-size:12px;color:var(--muted);">第 <span id="turnNum">1</span> 轮 · 每回合可消耗 1 ☕ 升星一张手牌</div>
+          <div class="status-strip" id="meStatusStrip"></div>
+          <div class="augments-strip" id="meAugmentsStrip"></div>
+        </div>
+      </div>
+      <div class="p-stats">
+        <div class="stat-pill hp-pill">🔋 心态 <span id="meHp">42</span></div>
+        <div class="stat-pill shield-pill">🧱 甩锅盾 <span id="meShield">0</span></div>
+        <div class="stat-pill mana-pill">☕ 咖啡因 <span id="meMana">1/1</span></div>
+      </div>
+    </div>
+
+    <!-- Hand Cards (Hidden in pure spectator mode) -->
+    <div class="hand-area" id="selfHandArea">
+      <div class="hand-controls">
+        <span style="font-size:12px;color:var(--muted);font-weight:700;">点击手牌释放（上限 6 张，同名卡自动合成为金色 ★ 升星卡！）</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-ghost" id="btnForgeCard" style="padding:8px 12px;border-color:var(--gold);color:var(--gold);">🔨 升星手牌 (1☕)</button>
+          <button class="btn btn-ghost" id="btnMute" style="padding:8px 12px;">🔊 音效</button>
+          <button class="btn btn-primary" id="btnEndTurn" style="padding:8px 18px;">下班交接 ⏭️</button>
+        </div>
+      </div>
+      <div class="cards-row" id="handRow"></div>
+    </div>
+  </div>
+</main>
+
+<!-- HEXTECH AUGMENT SELECTION MODAL -->
+<div class="modal-backdrop hidden" id="hexModal">
+  <div class="hex-modal">
+    <div class="hex-title" id="hexModalTitle">✨ 海克斯职场强化 · 三选一</div>
+    <div class="hex-sub" id="hexModalSub">选择一项海克斯强化（每张海克斯可独立刷新 1 次）</div>
+    <div class="hex-grid" id="hexGrid"></div>
+  </div>
+</div>
+
+<!-- CARD CODEX MODAL -->
+<div class="modal-backdrop hidden" id="codexModal">
+  <div class="codex-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h2 style="font-size:19px;font-weight:900;">📖 海克斯打工人 · 50张全卡牌图鉴</h2>
+      <button class="btn btn-ghost" id="btnCloseCodex" style="flex:0 0 auto;padding:6px 14px;">关闭 ✕</button>
+    </div>
+    <div class="codex-filters" id="codexFilters">
+      <button class="filter-pill active" data-cat="ALL">全部 (50张)</button>
+      <button class="filter-pill" data-cat="ATK">单体爆发</button>
+      <button class="filter-pill" data-cat="AOE">群体AOE</button>
+      <button class="filter-pill" data-cat="TRICK">整活偷抢/换牌</button>
+      <button class="filter-pill" data-cat="CTRL">控制/诅咒/陷阱</button>
+      <button class="filter-pill" data-cat="DEF">护盾/回血/续航</button>
+    </div>
+    <div class="codex-grid" id="codexGrid"></div>
+  </div>
+</div>
+
+<!-- End Modal -->
+<div class="modal-backdrop hidden" id="endModal">
+  <div class="modal-box">
+    <div style="font-size:46px;margin-bottom:8px;" id="endIcon">🏆</div>
+    <h2 style="font-size:24px;font-weight:900;margin-bottom:8px;" id="endTitle">大乱斗胜出！</h2>
+    <p style="font-size:14px;color:var(--muted);margin-bottom:20px;" id="endDesc">全办公室只有你准点下班了！</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btnRematch">再来一局</button>
+      <button class="btn btn-ghost" id="btnBackLobby">返回大厅</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="hidden"></div>
+
+<script>
+(() => {
+  const Sound = {
+    ctx: null,
+    muted: false,
+    init() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    },
+    play(type) {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain); gain.connect(this.ctx.destination);
+      if (type === 'card') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.09);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now); osc.stop(now + 0.09);
+      } else if (type === 'dmg') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(70, now + 0.16);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.start(now); osc.stop(now + 0.16);
+      } else if (type === 'heal' || type === 'hex') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(460, now);
+        osc.frequency.linearRampToValueAtTime(920, now + 0.24);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now); osc.stop(now + 0.24);
+      } else if (type === 'chat') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(680, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.06);
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now); osc.stop(now + 0.06);
+      }
+    }
+  };
+
+  const DEFAULT_NICKS = ['摸鱼先锋', '带薪拉屎王', 'PPT战神', '准点下班侠', '冰美式续命', '划水冠军', '工位隐身人', '需求粉碎机', '周报艺术家', '咖啡因依赖'];
+  document.getElementById('nickInput').value = DEFAULT_NICKS[Math.floor(Math.random() * DEFAULT_NICKS.length)];
+
+  // 12 Hextech Augments
+  const HEX_AUGMENTS = [
+    { id: 'ot_king',      tier: 'prism',  tierName: '棱彩海克斯', icon: '⚡', name: '996 永动机',       desc: '每回合额外 +1 咖啡因，所有伤害牌额外 +2 伤害。' },
+    { id: 'fish_master',  tier: 'gold',   tierName: '黄金海克斯', icon: '🐟', name: '带薪摸鱼大师',     desc: '每次打出卡牌时，自动获得 3 点甩锅护盾。' },
+    { id: 'kpi_vampire',  tier: 'prism',  tierName: '棱彩海克斯', icon: '🧛', name: 'KPI 吸血鬼',       desc: '每次造成伤害后，恢复等同于总伤害 40% 的心态血量。' },
+    { id: 'blame_reflect',tier: 'gold',   tierName: '黄金海克斯', icon: '🪞', name: '闭环反甲',         desc: '回合结束时若拥有护盾，对所有存活对手造成 3 点群伤。' },
+    { id: 'coffee_iv',    tier: 'silver', tierName: '白银海克斯', icon: '💉', name: '冰美式静脉注射',   desc: '立即恢复 10 点心态，之后每次打牌额外恢复 1 点心态。' },
+    { id: 'ppt_storm',    tier: 'gold',   tierName: '黄金海克斯', icon: '📊', name: 'PPT 组合拳',       desc: '每回合第 1 张牌费用 -1（最低 0 费），并抽 1 张牌。' },
+    { id: 'auto_star',    tier: 'prism',  tierName: '棱彩海克斯', icon: '🌟', name: '卷王自动升星',     desc: '每回合开始时，随机将手中 1 张普通卡免费升为 ★ 黄金卡！' },
+    { id: 'deadline_boom',tier: 'prism',  tierName: '棱彩海克斯', icon: '💣', name: '周五晚六点改需求', desc: '所有 3 费及以上的卡牌伤害额外提升 65%！' },
+    { id: 'intern_luck',  tier: 'silver', tierName: '白银海克斯', icon: '🍀', name: '实习生背锅侠',     desc: '回合结束时自动抽 1 张牌并获得 4 点甩锅护盾。' },
+    { id: 'salary_thief', tier: 'gold',   tierName: '黄金海克斯', icon: '🏴‍☠️', name: '需求劫掠者',       desc: '每次打出 0~1 费卡牌时，有 50% 概率随机偷取目标 2 点护盾。' },
+    { id: 'cleanse_zen',  tier: 'silver', tierName: '白银海克斯', icon: '🧘', name: '精神免疫防线',     desc: '回合开始时自动清除自身 1 层加班诅咒并恢复 3 点心态。' },
+    { id: 'big_pie',      tier: 'prism',  tierName: '棱彩海克斯', icon: '🪐', name: '画饼宇宙中心',     desc: '每回合可免费锻造升星 1 次（无需消耗咖啡因）！' }
+  ];
+
+  // Full 50-Card Worker Deck
+  const CARD_POOL = [
+    { id: 'ping', cat: 'ATK', cost: 1, type: '单体', art: '📱', name: '钉钉夺命Call', desc: '对目标造成 4 点心态打击', upName: '夺命连环Call★', upDesc: '造成 7 点伤害并获 2 盾', dmg: 4, upDmg: 7, upShield: 2 },
+    { id: 'at_all', cat: 'ATK', cost: 1, type: '单体', art: '🔔', name: '工作群@所有人', desc: '造成 3 点伤害并抽 1 张牌', upName: '凌晨三点@全员★', upDesc: '造成 5 点伤害并抽 1 张牌', dmg: 3, draw: 1, upDmg: 5, upDraw: 1 },
+    { id: 'friday_req', cat: 'ATK', cost: 4, type: '单体核爆', art: '🔥', name: '周五17:59改需求', desc: '对目标造成 10 点暴击伤害', upName: '上线前5分钟重构★', upDesc: '对目标造成 16 点毁灭暴击', dmg: 10, upDmg: 16 },
+    { id: 'ppt_align', cat: 'ATK', cost: 3, type: '穿透真伤', art: '📈', name: '底层逻辑对齐PPT', desc: '无视护盾造成 6 点真实伤害', upName: '方法论组合拳PPT★', upDesc: '无视护盾造成 10 点真实伤害', pierce: 6, upPierce: 10 },
+    { id: 'pip_plan', cat: 'ATK', cost: 3, type: '斩杀收割', art: '📉', name: '绩效改进计划PIP', desc: '造成 5 伤；目标心态 ≤15 伤害翻倍', upName: '末尾淘汰劝退书★', upDesc: '造成 8 伤；目标心态 ≤20 直接翻倍', dmg: 5, execHp: 15, upDmg: 8, upExecHp: 20 },
+    { id: 'pua_drain', cat: 'ATK', cost: 3, type: '吸血', art: '🥞', name: '画大饼精神吸取', desc: '造成 5 点伤害并恢复 5 点心态', upName: '期权上市画大饼★', upDesc: '造成 8 点伤害并恢复 8 点心态', dmg: 5, heal: 5, upDmg: 8, upHeal: 8 },
+    { id: 'audit_bomb', cat: 'ATK', cost: 2, type: '破盾克星', art: '🔍', name: '财务合规突击审计', desc: '清零目标全部护盾，再造成 4 点伤害', upName: '巡视组入驻审查★', upDesc: '清零目标全部护盾，再造成 8 点伤害', shatterShield: true, dmg: 4, upDmg: 8 },
+    { id: 'bug_prod', cat: 'ATK', cost: 2, type: '连击', art: '🐞', name: '线上生产环境炸库', desc: '连续造成两次 3 点伤害（共 6 伤）', upName: '删库跑路级灾难★', upDesc: '连续造成两次 5 点伤害（共 10 伤）', multiHit: 2, dmg: 3, upMultiHit: 2, upDmg: 5 },
+    { id: 'blame_bash', cat: 'ATK', cost: 3, type: '盾猛转化', art: '🛡️', name: '反手甩锅暴击', desc: '消耗全部护盾，造成双倍护盾伤害', upName: '终极乾坤大挪移★', upDesc: '保留一半护盾并造成双倍护盾伤害', shieldBash: 2, upShieldBash: 2, upKeepHalfShield: true },
+    { id: 'combo_jab', cat: 'ATK', cost: 1, type: '连携', art: '⌨️', name: '机械键盘狂暴输出', desc: '造成 2 伤；若本回合已出过牌则造成 6 伤', upName: '青轴全办公室共振★', upDesc: '造成 4 伤；若已出过牌则造成 10 伤', dmg: 2, comboDmg: 6, upDmg: 4, upComboDmg: 10 },
+    { id: 'okrs_arrow', cat: 'ATK', cost: 2, type: '精准', art: '🎯', name: 'OKR 关键结果对齐', desc: '造成 5 点伤害；若目标满血则造成 9 伤', upName: '双倍KPI穿透箭★', upDesc: '造成 8 点伤害；若目标满血造成 14 伤', dmg: 5, fullHpDmg: 9, upDmg: 8, upFullHpDmg: 14 },
+    { id: 'boss_stare', cat: 'ATK', cost: 2, type: '穿透真伤', art: '👁️', name: '老板工位背后凝视', desc: '无视护盾造成 4 点真实伤害并抽 1 牌', upName: '搬椅子坐你旁边看★', upDesc: '无视护盾造成 7 点真实伤害并抽 1 牌', pierce: 4, draw: 1, upPierce: 7, upDraw: 1 },
+
+    { id: 'all_meeting', cat: 'AOE', cost: 2, type: '群攻AOE', isAoe: true, art: '📢', name: '全员拉齐周会', desc: '对所有对手造成 3 点精神折磨', upName: '跨部门拉齐大会★', upDesc: '全员造成 5 点群伤并抽 1 牌', dmg: 3, upDmg: 5, upDraw: 1 },
+    { id: 'cc_boss', cat: 'AOE', cost: 3, type: '群攻AOE', isAoe: true, art: '📧', name: '抄送全员与老板', desc: '对所有对手造成 4 伤，自身 +4 盾', upName: '抄送董事会通报★', upDesc: '全员造成 6 伤，自身 +7 盾', dmg: 4, shield: 4, upDmg: 6, upShield: 7 },
+    { id: 'layoff_n1', cat: 'AOE', cost: 5, type: '终结AOE', isAoe: true, art: '💼', name: '全员优化大礼包', desc: '对所有对手造成 8 点毁灭伤害', upName: 'N+3 裁员大动脉★', upDesc: '对所有对手造成 13 点毁灭伤害', dmg: 8, upDmg: 13 },
+    { id: 'group_redpacket', cat: 'AOE', cost: 3, type: '整活群吸', isAoe: true, art: '🧧', name: '群里发1分钱红包', desc: '全员扣 3 心态，每命中 1 人自己回 2 血', upName: '撤销红包炸群术★', upDesc: '全员扣 5 心态，每命中 1 人自己回 3 血', dmg: 3, vampPerTarget: 2, upDmg: 5, upVampPerTarget: 3 },
+    { id: 'wifi_down', cat: 'AOE', cost: 3, type: '群控AOE', isAoe: true, art: '📡', name: '公司断网全员抓狂', desc: '全员造成 3 伤，且下回合咖啡因 -1', upName: '机房跳闸全员失联★', upDesc: '全员造成 5 伤，且下回合咖啡因 -2', dmg: 3, aoeManaLock: 1, upDmg: 5, upAoeManaLock: 2 },
+    { id: 'monthly_ppt', cat: 'AOE', cost: 4, type: '真实AOE', isAoe: true, art: '📽️', name: '全员月度述职答辩', desc: '无视护盾对所有对手造成 4 点真实伤害', upName: '360度全员环评★', upDesc: '无视护盾对所有对手造成 7 点真实伤害', pierce: 4, upPierce: 7 },
+    { id: 'team_build', cat: 'AOE', cost: 2, type: '周末团建', isAoe: true, art: '🏕️', name: '周末强制户外团建', desc: '全员扣 2 心态并各挂 1 层【加班】', upName: '徒步30公里拉练★', upDesc: '全员扣 4 心态并各挂 2 层【加班】', dmg: 2, aoePoison: 1, upDmg: 4, upAoePoison: 2 },
+    { id: 'elevator_jam', cat: 'AOE', cost: 1, type: '早高峰', isAoe: true, art: '🛗', name: '早高峰电梯排队半小时', desc: '对所有对手造成 2 点伤害', upName: '打卡机排长龙迟到★', upDesc: '全员造成 4 点伤害并获 2 盾', dmg: 2, upDmg: 4, upShield: 2 },
+    { id: 'retro_blame', cat: 'AOE', cost: 3, type: '群盾反击', isAoe: true, art: '🌪️', name: '项目复盘甩锅大会', desc: '获得 6 点护盾，并对全员造成 3 点伤害', upName: '跨团队世纪大甩锅★', upDesc: '获得 10 点护盾，并对全员造成 5 点伤害', shield: 6, dmg: 3, upShield: 10, upDmg: 5 },
+
+    { id: 'steal_ppt', cat: 'TRICK', cost: 2, type: '整活偷牌', art: '🕵️', name: 'Ctrl+C 借鉴方案', desc: '从目标手牌随机偷走 1 张据为己有', upName: '全盘像素级抄袭★', upDesc: '偷走目标 1 张牌并使其费用 -1', steal: 1, upSteal: 1, upStealDiscount: true },
+    { id: 'credit_steal', cat: 'TRICK', cost: 2, type: '整活吸盾', art: '🏅', name: '抢占项目功劳', desc: '吸走目标最多 6 点甩锅盾加到自己身上', upName: '独揽年终奖荣誉★', upDesc: '吸走目标最多 10 点护盾并造成 3 伤', stealShield: 6, upStealShield: 10, upDmg: 3 },
+    { id: 'lottery_tea', cat: 'TRICK', cost: 1, type: '混沌随机', art: '🧋', name: '拼好饭盲盒下午茶', desc: '随机触发：回8血 / 群伤4 / 抽3牌 / +2费', upName: '老板请客星巴克★', upDesc: '连续触发两次豪华随机幸运大奖！', chaos: 1, upChaos: 2 },
+    { id: 'swap_seat', cat: 'TRICK', cost: 3, type: '移花接木', art: '🔄', name: '工位调换大法', desc: '与选定目标互换当前的【甩锅护盾】数值！', upName: '乾坤护盾大置换★', upDesc: '互换护盾后自己额外再 +5 点护盾！', swapShield: true, upSwapShield: true, upShield: 5 },
+    { id: 'copy_self', cat: 'TRICK', cost: 2, type: '复制镜像', art: '🪞', name: 'Ctrl+V 批量复制', desc: '随机复制 1 张你手中的其他卡牌并加入手牌', upName: '无限套娃模板库★', upDesc: '复制 1 张手牌且使其直接升为 ★ 黄金卡！', cloneHand: 1, upCloneHand: 1, upCloneStar: true },
+    { id: 'steal_mana', cat: 'TRICK', cost: 2, type: '偷取咖啡', art: '🥤', name: '顺走同事冰美式', desc: '令目标下回合咖啡因 -1，你立刻 +1 咖啡因', upName: '清空茶水间库存★', upDesc: '令目标下回合咖啡因 -2，你立刻 +2 咖啡因', manaLock: 1, tempMana: 1, upManaLock: 2, upTempMana: 2 },
+    { id: 'hand_reroll', cat: 'TRICK', cost: 1, type: '全手重抽', art: '🎰', name: '推翻重做换赛道', desc: '弃掉当前所有手牌，重新抽取等量新牌并 +1 牌', upName: '颠覆性创新重塑★', upDesc: '重抽全部手牌，且其中 1 张直接升为 ★ 星卡！', mulligan: true, upMulligan: true, upMulliganStar: true },
+    { id: 'pass_bomb', cat: 'TRICK', cost: 2, type: '转嫁诅咒', art: '🧨', name: '历史遗留屎山代码', desc: '把你身上的全部【加班】层数转移给目标并 +3 伤', upName: '祖传代码全权交接★', upDesc: '转移全部【加班】层数并造成 7 点伤害', transferPoison: true, dmg: 3, upTransferPoison: true, upDmg: 7 },
+    { id: 'salary_day', cat: 'TRICK', cost: 0, type: '发薪日', art: '💰', name: '每月15号发薪日', desc: '0费：恢复 3 心态、+3 护盾、抽 1 张牌！', upName: '年终奖到账短信★', upDesc: '0费：恢复 6 心态、+6 护盾、抽 1 张牌！', heal: 3, shield: 3, draw: 1, upHeal: 6, upShield: 6, upDraw: 1 },
+    { id: 'intern_shield', cat: 'TRICK', cost: 2, type: '召唤替身', art: '🧑‍🎓', name: '甩给刚入职实习生', desc: '获得 5 护盾，并随机偷取目标 1 张手牌', upName: '外包团队全权负责★', upDesc: '获得 9 护盾，并随机偷取目标 1 张手牌', shield: 5, steal: 1, upShield: 9, upSteal: 1 },
+
+    { id: 'freeze_pc', cat: 'CTRL', cost: 2, type: '控制锁费', art: '🧊', name: '蓝屏未保存文档', desc: '造成 3 伤，令目标下回合咖啡因 -2', upName: '系统强制更新重启★', upDesc: '造成 6 伤，令目标下回合咖啡因 -3', dmg: 3, manaLock: 2, upDmg: 6, upManaLock: 3 },
+    { id: 'read_no_reply', cat: 'CTRL', cost: 2, type: '陷阱反甲', art: '🙈', name: '已读不回结界', desc: '获 4 盾并挂陷阱：下次挨打反震 6 伤', upName: '飞行模式闭关★', upDesc: '获 7 盾并挂陷阱：下次挨打反震 10 伤', shield: 4, trap: 6, upShield: 7, upTrap: 10 },
+    { id: 'ot_curse', cat: 'CTRL', cost: 2, type: '持续折磨', art: '🌙', name: '连夜通宵上线令', desc: '给目标挂 3 层【加班】：每回合扣 3 心态', upName: '007 福报大礼包★', upDesc: '给目标挂 4 层【加班】并立即造成 4 伤', poison: 3, upPoison: 4, upDmg: 4 },
+    { id: 'burn_hand', cat: 'CTRL', cost: 2, type: '弃牌破坏', art: '🗑️', name: '需求评审全盘否定', desc: '随机销毁目标 1 张手牌，并造成 3 点伤害', upName: '方案打回重写十遍★', upDesc: '随机销毁目标 2 张手牌，并造成 5 点伤害', discardOpp: 1, dmg: 3, upDiscardOpp: 2, upDmg: 5 },
+    { id: 'spike_chair', cat: 'CTRL', cost: 3, type: '高伤陷阱', art: '🦔', name: '带刺的职场红线', desc: '获得 6 点护盾，并挂 9 点高额反击陷阱', upName: '劳动仲裁警告函★', upDesc: '获得 10 点护盾，并挂 15 点毁灭反击陷阱', shield: 6, trap: 9, upShield: 10, upTrap: 15 },
+    { id: 'deadline_rush', cat: 'CTRL', cost: 3, type: '爆发毒伤', art: '⏰', name: 'DDL 倒计时催命符', desc: '给目标挂 2 层【加班】，并引爆所有加班层数造成伤害', upName: '今晚必须上线否则走人★', upDesc: '挂 3 层【加班】并引爆造成双倍层数伤害', poison: 2, detonatePoison: 3, upPoison: 3, upDetonatePoison: 5 },
+    { id: 'mute_mic', cat: 'CTRL', cost: 1, type: '沉默干扰', art: '🔇', name: '开会静音装掉线', desc: '获得 4 盾，令目标下回合咖啡因 -1', upName: '网络信号极差借口★', upDesc: '获得 7 盾，令目标下回合咖啡因 -2', shield: 4, manaLock: 1, upShield: 7, upManaLock: 2 },
+    { id: 'kpi_chain', cat: 'CTRL', cost: 3, type: '群体诅咒', isAoe: true, art: '⛓️', name: '全员背负连带KPI', desc: '给所有对手挂 2 层【加班】诅咒', upName: '末位淘汰高压锅★', upDesc: '给所有对手挂 3 层【加班】并造成 2 伤', aoePoison: 2, upAoePoison: 3, upDmg: 2 },
+    { id: 'hr_talk', cat: 'CTRL', cost: 2, type: '精神威慑', art: '📋', name: 'HR 约谈小黑屋', desc: '造成 4 伤，若目标有护盾则额外减 1 咖啡因', upName: '架构调整优化通知★', upDesc: '造成 7 伤，并令目标下回合咖啡因 -2', dmg: 4, manaLock: 1, upDmg: 7, upManaLock: 2 },
+
+    { id: 'blame', cat: 'DEF', cost: 2, type: '防御', art: '🍳', name: '精准甩锅声明', desc: '获得 7 点甩锅护盾', upName: '完美闭环甩锅★', upDesc: '获得 12 点甩锅护盾并回 3 心态', shield: 7, upShield: 12, upHeal: 3 },
+    { id: 'coffee', cat: 'DEF', cost: 1, type: '续航', art: '☕', name: '双份浓缩冰美式', desc: '恢复 4 点心态，咖啡因 +1', upName: '超大杯生椰拿铁★', upDesc: '恢复 7 点心态，咖啡因 +2', heal: 4, tempMana: 1, upHeal: 7, upTempMana: 2 },
+    { id: 'toilet', cat: 'DEF', cost: 2, type: '摸鱼', art: '🚽', name: '带薪如厕半小时', desc: '恢复 7 点心态并获得 2 盾', upName: '带薪如厕一整天★', upDesc: '恢复 11 点心态并获得 5 盾', heal: 7, shield: 2, upHeal: 11, upShield: 5 },
+    { id: 'brainstorm', cat: 'DEF', cost: 2, type: '过牌', art: '🧠', name: '赋能抓手头脑风暴', desc: '抽取 2 张手牌', upName: '全链路生态赋能★', upDesc: '抽取 3 张手牌并获得 1 咖啡因', draw: 2, upDraw: 3, upTempMana: 1 },
+    { id: 'redbull_rage', cat: 'DEF', cost: 0, type: '零费透支', art: '🥫', name: '空腹灌两罐红牛', desc: '消耗 3 点自身心态，立刻获得 +2 咖啡因！', upName: '肾上腺素狂飙★', upDesc: '消耗 2 点心态，获得 +3 咖啡因并抽 1 牌', selfHpCost: 3, tempMana: 2, upSelfHpCost: 2, upTempMana: 3, upDraw: 1 },
+    { id: 'sick_leave', cat: 'DEF', cost: 3, type: '大额回血', art: '🏥', name: '周五请病假连休三天', desc: '恢复 10 点心态并清除自身所有负面状态', upName: '带薪年假出国游★', upDesc: '恢复 16 点心态、清负面并获 4 盾', heal: 10, cleanse: true, upHeal: 16, upCleanse: true, upShield: 4 },
+    { id: 'iron_pot', cat: 'DEF', cost: 3, type: '绝对防御', art: '🏰', name: '邮件留痕免责金牌', desc: '获得 11 点巨额甩锅护盾', upName: '录音截图公证铁证★', upDesc: '获得 17 点巨额甩锅护盾并抽 1 牌', shield: 11, upShield: 17, upDraw: 1 },
+    { id: 'earphones', cat: 'DEF', cost: 1, type: '降噪防护', art: '🎧', name: '戴上降噪耳机隔绝噪音', desc: '获得 4 点护盾并抽 1 张牌', upName: '开启专注勿扰模式★', upDesc: '获得 7 点护盾并抽 1 张牌', shield: 4, draw: 1, upShield: 7, upDraw: 1 },
+    { id: 'massage', cat: 'DEF', cost: 2, type: '舒缓续航', art: '💆', name: '工位颈椎按摩仪', desc: '恢复 5 点心态，获得 4 点护盾', upName: '公司报销盲人按摩★', upDesc: '恢复 8 点心态，获得 7 点护盾', heal: 5, shield: 4, upHeal: 8, upShield: 7 },
+    { id: 'off_work_bell', cat: 'DEF', cost: 4, type: '终极续航', art: '🏃', name: '18:00 准点打卡冲刺', desc: '恢复 8 心态、获得 8 护盾、抽 2 张牌！', upName: '秒抢第一班地铁座位★', upDesc: '恢复 12 心态、获得 12 护盾、抽 2 牌！', heal: 8, shield: 8, draw: 2, upHeal: 12, upShield: 12, upDraw: 2 }
+  ];
+
+  // Multiplayer Networking (Max 10 Players + Unlimited Spectators + Public Chat)
+  let MAX_PLAYERS = 6, size = 3;
+  const ROOM_PREFIX = 'hexworker-squad-v8-';
+  const el=id=>document.getElementById(id);
+  const label=()=>size?size+'v'+size:'自由乱斗';
+  const side=t=>t===1?'蓝队':'红队';
+  const enemy=(a,b)=>a && a.id!==b.id && (!a.team||a.team!==b.team);
+  function setMode(n){
+    size=n; MAX_PLAYERS=n*2||10;
+    document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.size===n));
+    el('counts').classList.toggle('hidden',!!n);
+    el('guide').textContent=netMode==='join'?'加入后自动同步房主的模式和阵营':n?(n===1?'单人对决，率先耗尽对手心态即可获胜':'蓝红两队交替入座，击败全部敌方成员即可获胜'):'各自为战，最后一位保持心态的玩家获胜';
+    el('btnStartBot').textContent='开始 '+label()+'   →';
+    if(!currentRoomCode) el('hostHint').textContent=label()+'  ·  '+(size?MAX_PLAYERS+' 人满员开战':'2–10 人即可开战')+'，观战不限席位';
+  }
+
+  const PEER_ICE_CONFIG = {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: 'stun:global.stun.twilio.com:3478' }
+    ]
+  };
+
+  let peer = null;
+  let bc = null;
+  let hostConns = []; // [{ conn, id, name, isSpectator }]
+  let guestConn = null;
+  let myId = 'p-' + Math.random().toString(36).slice(2, 8);
+  let netMode = 'host'; // 'host' | 'join' | 'bot'
+  let isSpectator = false;
+  let currentRoomCode = '';
+  let lobbyMembers = []; // [{ id, name, isHost, isSpectator }]
+  let botTotalPlayers = 6;
+  let joinTimeoutTimer = null;
+  let joinRetryTimer = null;
+  let joinCountdownTimer = null;
+  let joinHandshakeDone = false;
+
+  let state = null;
+  let selectedTargetId = null;
+  let currentHexChoices = [];
+  let hexRefreshed = [false, false, false];
+  let draftedRounds = {};
+  let codexCategory = 'ALL';
+
+  function getMyNick() {
+    return (document.getElementById('nickInput').value || '').trim() || '无名打工人';
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+  }
+
+  function setConnStatus(online, text) {
+    document.getElementById('connDot').classList.toggle('online', online);
+    document.getElementById('connText').textContent = text;
+  }
+
+  function cleanupNetwork() {
+    lastHost=recovery=retryAt=0;leader='';changedHost=false;seen.clear();
+    dialing?.close();dialing=null;const closing=hostConns;hostConns=[];joinHandshakeDone=false;
+    if (joinTimeoutTimer) { clearTimeout(joinTimeoutTimer); joinTimeoutTimer = null; }
+    if (joinRetryTimer) { clearInterval(joinRetryTimer); joinRetryTimer = null; }
+    if (joinCountdownTimer) { clearInterval(joinCountdownTimer); joinCountdownTimer = null; }
+    if (bc) { try { bc.close(); } catch {} bc = null; }
+    if (guestConn) { try { guestConn.close(); } catch {} guestConn = null; }
+    closing.forEach(c => { try { c.conn.close(); } catch {} });
+    hostConns = [];
+    if (peer) { try { peer.destroy(); } catch {} peer = null; }
+  }
+
+  // Public Room Chat Append & Broadcast
+  function appendChatMessage(senderName, text, isSpec = false, isSys = false) {
+    ['lobbyChatMsgs', 'arenaChatMsgs'].forEach(boxId => {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      const div = document.createElement('div');
+      if (isSys) {
+        div.className = 'chat-msg sys';
+        div.textContent = `• ${text}`;
+      } else {
+        div.className = 'chat-msg';
+        const tag = isSpec ? '<span class="sender spec-tag">[观战] ' : '<span class="sender">';
+        div.innerHTML = `${tag}${escapeHtml(senderName)}：</span><span>${escapeHtml(text)}</span>`;
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function sendPublicChat(rawText) {
+    const text = (rawText || '').trim();
+    if (!text) return;
+    Sound.init();
+    Sound.play('chat');
+    const nick = getMyNick();
+
+    if (netMode === 'bot') {
+      appendChatMessage(nick, text, false, false);
+      // AI occasionally replies in public chat for fun!
+      if (state && Math.random() < 0.55) {
+        const bots = state.players.filter(p => p.isBot && p.hp > 0);
+        if (bots.length > 0) {
+          const b = bots[Math.floor(Math.random() * bots.length)];
+          const replies = ['收到，正在拉齐颗粒度！', '别急，这个需求排期到下个月了', '先闭环一下你的护盾吧兄弟', '卷不动了，我要准点下班！', '已抄送老板，请知悉👀'];
+          setTimeout(() => appendChatMessage(b.name, replies[Math.floor(Math.random() * replies.length)], false, false), 650);
+        }
+      }
+      return;
+    }
+
+    if (netMode === 'host') {
+      appendChatMessage(nick, text, false, false);
+      broadcastToGuests({ type: 'CHAT', sender: nick, text, isSpec: false });
+    } else if (netMode === 'join') {
+      sendToHost({ type: 'REQ_CHAT', sender: nick, text, isSpec: isSpectator });
+    }
+  }
+
+  function makeCard(base, star = 1, discount = 0) {
+    return { ...base, uid: Math.random().toString(36).slice(2, 9), star, discount };
+  }
+
+  function drawCardIntoHand(playerObj) {
+    if (playerObj.hand.length >= 6) return;
+    const base = CARD_POOL[Math.floor(Math.random() * CARD_POOL.length)];
+    const existingIdx = playerObj.hand.findIndex(c => c.id === base.id && c.star === 1);
+    if (existingIdx !== -1) {
+      playerObj.hand[existingIdx].star = 2;
+      return { merged: true, cardName: base.upName };
+    } else {
+      playerObj.hand.push(makeCard(base, 1));
+      return { merged: false, cardName: base.name };
+    }
+  }
+
+  function hasAug(p, augId) {
+    return p.augments.some(a => a.id === augId);
+  }
+
+  function getEffectiveCost(p, card) {
+    let cost = Math.max(0, card.cost - (card.discount || 0));
+    if (hasAug(p, 'ppt_storm') && p.cardsPlayedThisTurn === 0) {
+      cost = Math.max(0, cost - 1);
+    }
+    return cost;
+  }
+
+  function addLog(text) {
+    const log = document.getElementById('battleLog');
+    const div = document.createElement('div');
+    div.className = 'log-entry';
+    div.textContent = text;
+    log.prepend(div);
+  }
+
+  function sendToHost(payload) {
+    if(safeSend(guestConn,payload))return;
+    if (bc) bc.postMessage({ ...payload, _from: myId, _toHost: true,dest:leader });
+  }
+
+  function broadcastToGuests(payload) {
+    hostConns.forEach(c => {
+      safeSend(c.conn,{...payload,_from:myId});
+    });
+    if (bc) bc.postMessage({ ...payload, _from: myId, _fromHost: true });
+  }
+
+  function broadcastState() {
+    if (netMode === 'host') broadcastToGuests({ type: 'SYNC_STATE', state });
+  }
+
+  function broadcastLog(text) {
+    addLog(text);
+    if (netMode === 'host') broadcastToGuests({ type: 'LOG', text });
+  }
+
+  function buildMatchState(participants) {
+    const players = participants.map((p, idx) => {
+      const obj = {
+        id:p.id, team:size?1+idx%2:0,
+        name: p.name,
+        isBot: !!p.isBot,
+        hp: 42,
+        maxHp: 42,
+        shield: 0,
+        mana: idx === 0 ? 1 : 0,
+        maxMana: idx === 0 ? 1 : 0,
+        hand: [],
+        augments: [],
+        cardsPlayedThisTurn: 0,
+        forgedThisTurn: false,
+        trapDmg: 0,
+        poisonStacks: 0,
+        nextManaLoss: 0
+      };
+      for (let i = 0; i < 4; i++) drawCardIntoHand(obj);
+      if (obj.isBot) {
+        const aug = HEX_AUGMENTS[Math.floor(Math.random() * HEX_AUGMENTS.length)];
+        obj.augments.push(aug);
+        applyInstantAugBonus(obj, aug);
+      }
+      return obj;
+    });
+
+    return {
+      game:myId+'-'+Date.now()+'-'+Math.random(),roundNum: 1,
+      activeIdx: 0,
+      players,
+      lastCard: null,
+      lastActor: '',
+      winnerId: null
+    };
+  }
+
+  function applyInstantAugBonus(p, aug) {
+    if (aug.id === 'coffee_iv') p.hp = Math.min(p.maxHp, p.hp + 10);
+    else if (aug.id === 'ot_king') p.mana += 1;
+  }
+
+  function getMe() {
+    return state ? state.players.find(p => p.id === myId) : null;
+  }
+
+  function isObservingMode() {
+    const me = getMe();
+    return isSpectator || !me || me.isBot || me.hp <= 0;
+  }
+
+  function ensureValidTarget() {
+    if (!state) return null;
+    const alivePool=state.players.filter(p=>(isObservingMode()||enemy(getMe(),p))&&p.hp>0);
+    if (alivePool.length === 0) {
+      selectedTargetId = null;
+      return null;
+    }
+    if (!selectedTargetId || !alivePool.some(p => p.id === selectedTargetId)) {
+      selectedTargetId = alivePool[0].id;
+    }
+    return alivePool.find(p => p.id === selectedTargetId);
+  }
+
+  function dealDamageWithTrap(attacker, target, rawDmg, ignoreShield = false) {
+    if (!target || target.hp <= 0 || rawDmg <= 0) return 0;
+    let rem = rawDmg;
+    if (!ignoreShield && target.shield > 0) {
+      const blk = Math.min(target.shield, rem);
+      target.shield -= blk;
+      rem -= blk;
+    }
+    target.hp = Math.max(0, target.hp - rem);
+
+    if (target.trapDmg > 0 && attacker && attacker.id !== target.id && attacker.hp > 0) {
+      const counter = target.trapDmg;
+      target.trapDmg = 0;
+      let cRem = counter;
+      if (attacker.shield > 0) {
+        const blk = Math.min(attacker.shield, cRem);
+        attacker.shield -= blk;
+        cRem -= blk;
+      }
+      attacker.hp = Math.max(0, attacker.hp - cRem);
+      broadcastLog(`🙈 触发【已读不回陷阱】！${target.name} 反震了 ${attacker.name} ${counter} 点伤害！`);
+    }
+    return rawDmg;
+  }
+
+  function executeCardPlay(actorId, cardUid, targetId) {
+    if (!state || state.winnerId) return;
+    const activePlayer = state.players[state.activeIdx];
+    if (!activePlayer || activePlayer.id !== actorId || activePlayer.hp <= 0) return;
+
+    const cardIdx = activePlayer.hand.findIndex(c => c.uid === cardUid);
+    if (cardIdx === -1) return;
+    const card = activePlayer.hand[cardIdx];
+    const effCost = getEffectiveCost(activePlayer, card);
+    if (activePlayer.mana < effCost) return;
+
+    activePlayer.mana -= effCost;
+    activePlayer.hand.splice(cardIdx, 1);
+
+    const isFirst = activePlayer.cardsPlayedThisTurn === 0;
+    activePlayer.cardsPlayedThisTurn++;
+
+    const isStar = card.star === 2;
+    const cName = isStar ? card.upName : card.name;
+    let baseDmg = isStar ? (card.upDmg !== undefined ? card.upDmg : (card.dmg || 0)) : (card.dmg || 0);
+    const basePierce = isStar ? (card.upPierce || card.pierce || 0) : (card.pierce || 0);
+    const baseShield = isStar ? (card.upShield !== undefined ? card.upShield : (card.shield || 0)) : (card.shield || 0);
+    const baseHeal = isStar ? (card.upHeal !== undefined ? card.upHeal : (card.heal || 0)) : (card.heal || 0);
+    const baseDraw = (isStar ? (card.upDraw !== undefined ? card.upDraw : (card.draw || 0)) : (card.draw || 0)) + (hasAug(activePlayer, 'ppt_storm') && isFirst ? 1 : 0);
+    const baseTempMana = isStar ? (card.upTempMana !== undefined ? card.upTempMana : (card.tempMana || 0)) : (card.tempMana || 0);
+
+    state.lastCard = card;
+    state.lastActor = activePlayer.name;
+
+    let totalDmgDone = 0;
+    let logStr = `${activePlayer.name} 打出【${cName}】`;
+
+    const aliveEnemies=state.players.filter(p=>enemy(activePlayer,p)&&p.hp>0);
+    const primaryTarget = aliveEnemies.find(p => p.id === targetId) || aliveEnemies[0];
+    const targets = card.isAoe ? aliveEnemies : (primaryTarget ? [primaryTarget] : []);
+
+    if (!isFirst && (card.comboDmg || card.upComboDmg)) {
+      baseDmg = isStar ? (card.upComboDmg || card.comboDmg) : card.comboDmg;
+    }
+    if (primaryTarget && primaryTarget.hp === primaryTarget.maxHp && (card.fullHpDmg || card.upFullHpDmg)) {
+      baseDmg = isStar ? (card.upFullHpDmg || card.fullHpDmg) : card.fullHpDmg;
+    }
+
+    const selfCost = isStar ? (card.upSelfHpCost || card.selfHpCost || 0) : (card.selfHpCost || 0);
+    if (selfCost > 0) {
+      activePlayer.hp = Math.max(1, activePlayer.hp - selfCost);
+      logStr += `，透支 ${selfCost} 心态`;
+    }
+
+    if ((isStar && card.upCleanse) || card.cleanse) {
+      activePlayer.poisonStacks = 0;
+      activePlayer.nextManaLoss = 0;
+      logStr += `，净化全部负面状态`;
+    }
+
+    if ((isStar && card.upSwapShield) || card.swapShield) {
+      if (primaryTarget) {
+        const tmp = activePlayer.shield;
+        activePlayer.shield = primaryTarget.shield;
+        primaryTarget.shield = tmp;
+        logStr += `，与 ${primaryTarget.name} 互换护盾(${activePlayer.shield}⇄${primaryTarget.shield})`;
+      }
+    }
+
+    if ((isStar && card.upTransferPoison) || card.transferPoison) {
+      if (primaryTarget && activePlayer.poisonStacks > 0) {
+        primaryTarget.poisonStacks += activePlayer.poisonStacks;
+        logStr += `，把 ${activePlayer.poisonStacks} 层加班甩给了 ${primaryTarget.name}`;
+        activePlayer.poisonStacks = 0;
+      }
+    }
+
+    if ((isStar && card.upMulligan) || card.mulligan) {
+      const count = activePlayer.hand.length + 1;
+      activePlayer.hand = [];
+      for (let m = 0; m < count; m++) drawCardIntoHand(activePlayer);
+      if (isStar && card.upMulliganStar && activePlayer.hand.length > 0) {
+        activePlayer.hand[0].star = 2;
+      }
+      logStr += `，重抽 ${count} 张新牌`;
+    }
+
+    const cloneCnt = isStar ? (card.upCloneHand || card.cloneHand || 0) : (card.cloneHand || 0);
+    if (cloneCnt > 0 && activePlayer.hand.length > 0 && activePlayer.hand.length < 6) {
+      const src = activePlayer.hand[Math.floor(Math.random() * activePlayer.hand.length)];
+      const copy = makeCard(src, (isStar && card.upCloneStar) ? 2 : src.star, src.discount || 0);
+      activePlayer.hand.push(copy);
+      logStr += `，复制了【${copy.star === 2 ? copy.upName : copy.name}】`;
+    }
+
+    if (card.shatterShield && primaryTarget) {
+      const broken = primaryTarget.shield;
+      primaryTarget.shield = 0;
+      if (broken > 0) logStr += `，击碎 ${primaryTarget.name} ${broken} 点护盾`;
+    }
+
+    const stealSh = isStar ? (card.upStealShield || card.stealShield || 0) : (card.stealShield || 0);
+    if (stealSh > 0 && primaryTarget) {
+      const taken = Math.min(primaryTarget.shield, stealSh);
+      primaryTarget.shield -= taken;
+      activePlayer.shield += taken;
+      logStr += `，抢走 ${primaryTarget.name} ${taken} 点护盾`;
+    }
+
+    const stealCnt = isStar ? (card.upSteal || card.steal || 0) : (card.steal || 0);
+    if (stealCnt > 0 && primaryTarget) {
+      if (primaryTarget.hand.length > 0 && activePlayer.hand.length < 6) {
+        const rIdx = Math.floor(Math.random() * primaryTarget.hand.length);
+        const stolen = primaryTarget.hand.splice(rIdx, 1)[0];
+        if (isStar && card.upStealDiscount) stolen.discount = (stolen.discount || 0) + 1;
+        activePlayer.hand.push(stolen);
+        logStr += `，从 ${primaryTarget.name} 顺走了【${stolen.star === 2 ? stolen.upName : stolen.name}】`;
+      } else {
+        drawCardIntoHand(activePlayer);
+        logStr += `，对手空手转而摸 1 张牌`;
+      }
+    }
+
+    const discCnt = isStar ? (card.upDiscardOpp || card.discardOpp || 0) : (card.discardOpp || 0);
+    if (discCnt > 0 && primaryTarget && primaryTarget.hand.length > 0) {
+      let actualDisc = 0;
+      for (let d = 0; d < discCnt && primaryTarget.hand.length > 0; d++) {
+        const rIdx = Math.floor(Math.random() * primaryTarget.hand.length);
+        primaryTarget.hand.splice(rIdx, 1);
+        actualDisc++;
+      }
+      logStr += `，打掉了 ${primaryTarget.name} ${actualDisc} 张手牌`;
+    }
+
+    const lockAmt = isStar ? (card.upManaLock || card.manaLock || 0) : (card.manaLock || 0);
+    if (lockAmt > 0 && primaryTarget) {
+      primaryTarget.nextManaLoss += lockAmt;
+      logStr += `，锁定 ${primaryTarget.name} 下回合 ${lockAmt} 点咖啡因`;
+    }
+    const aoeLock = isStar ? (card.upAoeManaLock || card.aoeManaLock || 0) : (card.aoeManaLock || 0);
+    if (aoeLock > 0) {
+      aliveEnemies.forEach(t => { t.nextManaLoss += aoeLock; });
+      logStr += `，全员下回合咖啡因 -${aoeLock}`;
+    }
+
+    const poisonAmt = isStar ? (card.upPoison || card.poison || 0) : (card.poison || 0);
+    if (poisonAmt > 0 && primaryTarget) {
+      primaryTarget.poisonStacks += poisonAmt;
+      logStr += `，给 ${primaryTarget.name} 施加 ${poisonAmt} 层加班`;
+    }
+    const aoePoisonAmt = isStar ? (card.upAoePoison || card.aoePoison || 0) : (card.aoePoison || 0);
+    if (aoePoisonAmt > 0) {
+      aliveEnemies.forEach(t => { t.poisonStacks += aoePoisonAmt; });
+      logStr += `，全员施加 ${aoePoisonAmt} 层加班`;
+    }
+
+    const detMult = isStar ? (card.upDetonatePoison || card.detonatePoison || 0) : (card.detonatePoison || 0);
+    if (detMult > 0 && primaryTarget && primaryTarget.poisonStacks > 0) {
+      const detDmg = primaryTarget.poisonStacks * detMult;
+      dealDamageWithTrap(activePlayer, primaryTarget, detDmg, true);
+      totalDmgDone += detDmg;
+      logStr += `，引爆加班造成 ${detDmg} 点真实伤害`;
+    }
+
+    const trapVal = isStar ? (card.upTrap || card.trap || 0) : (card.trap || 0);
+    if (trapVal > 0) {
+      activePlayer.trapDmg = Math.max(activePlayer.trapDmg, trapVal);
+      logStr += `，布置 ${trapVal} 伤反击陷阱`;
+    }
+
+    if (card.shieldBash && primaryTarget) {
+      const curShield = activePlayer.shield;
+      const bashDmg = curShield * card.shieldBash;
+      activePlayer.shield = (isStar && card.upKeepHalfShield) ? Math.floor(curShield * 0.5) : 0;
+      if (bashDmg > 0) {
+        dealDamageWithTrap(activePlayer, primaryTarget, bashDmg, false);
+        totalDmgDone += bashDmg;
+        logStr += `，盾猛暴击 ${primaryTarget.name} ${bashDmg} 点伤害`;
+      } else {
+        logStr += `，但身上没有护盾可砸`;
+      }
+    }
+
+    if (basePierce > 0 && targets.length > 0) {
+      let pDmg = basePierce + (hasAug(activePlayer, 'ot_king') ? 2 : 0);
+      if (hasAug(activePlayer, 'deadline_boom') && card.cost >= 3) pDmg = Math.ceil(pDmg * 1.65);
+      targets.forEach(t => {
+        dealDamageWithTrap(activePlayer, t, pDmg, true);
+        totalDmgDone += pDmg;
+      });
+      logStr += card.isAoe ? `，全员穿透 ${pDmg} 伤` : `，对 ${targets[0].name} 穿透 ${pDmg} 伤`;
+    }
+
+    if (baseDmg > 0 && targets.length > 0) {
+      const hits = isStar ? (card.upMultiHit || card.multiHit || 1) : (card.multiHit || 1);
+      let dmg = baseDmg + (hasAug(activePlayer, 'ot_king') ? 2 : 0);
+      if (hasAug(activePlayer, 'deadline_boom') && card.cost >= 3) dmg = Math.ceil(dmg * 1.65);
+
+      const execThreshold = isStar ? (card.upExecHp || card.execHp || 0) : (card.execHp || 0);
+      targets.forEach(t => {
+        for (let h = 0; h < hits; h++) {
+          let finalDmg = dmg;
+          if (execThreshold > 0 && t.hp <= execThreshold) finalDmg *= 2;
+          dealDamageWithTrap(activePlayer, t, finalDmg, false);
+          totalDmgDone += finalDmg;
+        }
+      });
+
+      if (card.isAoe) {
+        logStr += `，横扫全场造成 ${dmg} 点群伤`;
+        const vampEach = isStar ? (card.upVampPerTarget || card.vampPerTarget || 0) : (card.vampPerTarget || 0);
+        if (vampEach > 0) {
+          const totalVamp = vampEach * targets.length;
+          activePlayer.hp = Math.min(activePlayer.maxHp, activePlayer.hp + totalVamp);
+          logStr += `，吸取 ${totalVamp} 点心态`;
+        }
+      } else {
+        logStr += hits > 1
+          ? `，对 ${targets[0].name} ${hits}连击共造成 ${totalDmgDone} 点伤害`
+          : `，对 ${targets[0].name} 造成 ${totalDmgDone} 点伤害`;
+      }
+    }
+
+    const chaosTimes = isStar ? (card.upChaos || card.chaos || 0) : (card.chaos || 0);
+    for (let k = 0; k < chaosTimes; k++) {
+      const roll = Math.floor(Math.random() * 4);
+      if (roll === 0) {
+        activePlayer.hp = Math.min(activePlayer.maxHp, activePlayer.hp + 8);
+        logStr += ` [盲盒:回8血!]`;
+      } else if (roll === 1) {
+        aliveEnemies.forEach(t => dealDamageWithTrap(activePlayer, t, 4, false));
+        totalDmgDone += 4 * aliveEnemies.length;
+        logStr += ` [盲盒:全场炸4伤!]`;
+      } else if (roll === 2) {
+        for (let d = 0; d < 3; d++) drawCardIntoHand(activePlayer);
+        logStr += ` [盲盒:连抽3牌!]`;
+      } else {
+        activePlayer.mana += 2;
+        logStr += ` [盲盒:+2咖啡因!]`;
+      }
+    }
+
+    if (baseShield > 0) {
+      activePlayer.shield += baseShield;
+      logStr += `，+${baseShield} 甩锅盾`;
+    }
+    if (baseHeal > 0) {
+      activePlayer.hp = Math.min(activePlayer.maxHp, activePlayer.hp + baseHeal);
+      logStr += `，恢复 ${baseHeal} 心态`;
+    }
+    if (baseTempMana > 0) {
+      activePlayer.mana += baseTempMana;
+      logStr += `，+${baseTempMana} 咖啡因`;
+    }
+
+    if (hasAug(activePlayer, 'fish_master')) {
+      activePlayer.shield += 3;
+      logStr += ` [摸鱼+3盾]`;
+    }
+    if (hasAug(activePlayer, 'coffee_iv')) {
+      activePlayer.hp = Math.min(activePlayer.maxHp, activePlayer.hp + 1);
+    }
+    if (hasAug(activePlayer, 'salary_thief') && effCost <= 1 && primaryTarget && primaryTarget.shield > 0 && Math.random() < 0.5) {
+      const st = Math.min(2, primaryTarget.shield);
+      primaryTarget.shield -= st;
+      activePlayer.shield += st;
+      logStr += ` [劫掠+${st}盾]`;
+    }
+    if (hasAug(activePlayer, 'kpi_vampire') && totalDmgDone > 0) {
+      const vamp = Math.ceil(totalDmgDone * 0.4);
+      activePlayer.hp = Math.min(activePlayer.maxHp, activePlayer.hp + vamp);
+      logStr += ` [KPI吸血+${vamp}]`;
+    }
+
+    for (let i = 0; i < baseDraw; i++) drawCardIntoHand(activePlayer);
+
+    broadcastLog(logStr);
+    checkBattleEnd();
+    if(!state.winnerId && activePlayer.hp<=0) return executeEndTurn(actorId);
+    broadcastState();
+    renderArena();
+  }
+
+  function executeForgeCard(actorId) {
+    if (!state || state.winnerId) return;
+    const p = state.players[state.activeIdx];
+    const freeForge = hasAug(p, 'big_pie');
+    const forgeCost = freeForge ? 0 : 1;
+    if (!p || p.id !== actorId || p.forgedThisTurn || p.mana < forgeCost) return;
+    const upgradable = p.hand.filter(c => c.star === 1);
+    if (upgradable.length === 0) return;
+
+    p.mana -= forgeCost;
+    p.forgedThisTurn = true;
+    const pick = upgradable[Math.floor(Math.random() * upgradable.length)];
+    pick.star = 2;
+    broadcastLog(`🔨 ${p.name} ${freeForge ? '免费' : '消耗 1 咖啡因'}将【${pick.name}】升星为【${pick.upName}】！`);
+    broadcastState();
+    renderArena();
+  }
+
+  function executeEndTurn(actorId) {
+    if (!state || state.winnerId) return;
+    const current = state.players[state.activeIdx];
+    if (!current || current.id !== actorId) return;
+    if(current.hp>0){
+    if (hasAug(current, 'blame_reflect') && current.shield > 0) {
+      state.players.forEach(p => {
+        if(enemy(current,p)&&p.hp>0)p.hp=Math.max(0,p.hp-3);
+      });
+      broadcastLog(`🪞 ${current.name} 的【闭环反甲】对所有对手造成 3 点反震伤害！`);
+    }
+    if (hasAug(current, 'intern_luck')) {
+      current.shield += 4;
+      drawCardIntoHand(current);
+      broadcastLog(`🍀 ${current.name} 的【实习生背锅侠】触发，+4 盾并摸 1 牌！`);
+    }
+    }
+    checkBattleEnd();
+    if (state.winnerId) {
+      broadcastState();
+      renderArena();
+      return;
+    }
+
+    const n = state.players.length;
+    let nextIdx = state.activeIdx;
+    for (let step = 1; step <= n; step++) {
+      const candidate = (state.activeIdx + step) % n;
+      if(candidate===0) state.roundNum++;
+      if (state.players[candidate].hp > 0) {
+        nextIdx = candidate;
+        break;
+      }
+    }
+
+    state.activeIdx = nextIdx;
+    const nextPlayer = state.players[nextIdx];
+    nextPlayer.cardsPlayedThisTurn = 0;
+    nextPlayer.forgedThisTurn = false;
+    nextPlayer.maxMana = Math.min(10, nextPlayer.maxMana + 1);
+
+    const locked = nextPlayer.nextManaLoss || 0;
+    nextPlayer.nextManaLoss = 0;
+    const baseGain = nextPlayer.maxMana + (hasAug(nextPlayer, 'ot_king') ? 1 : 0);
+    nextPlayer.mana = Math.max(1, baseGain - locked);
+    if (locked > 0) {
+      broadcastLog(`🧊 ${nextPlayer.name} 电脑蓝屏，本回合咖啡因减少 ${locked} 点！`);
+    }
+
+    if (hasAug(nextPlayer, 'cleanse_zen')) {
+      if (nextPlayer.poisonStacks > 0) nextPlayer.poisonStacks--;
+      nextPlayer.hp = Math.min(nextPlayer.maxHp, nextPlayer.hp + 3);
+    }
+
+    if (nextPlayer.poisonStacks > 0 && nextPlayer.hp > 0) {
+      const tickDmg = nextPlayer.poisonStacks * 2;
+      nextPlayer.hp = Math.max(0, nextPlayer.hp - tickDmg);
+      nextPlayer.poisonStacks = Math.max(0, nextPlayer.poisonStacks - 1);
+      broadcastLog(`🌙 ${nextPlayer.name} 触发【加班诅咒】，扣除 ${tickDmg} 点心态（剩余 ${nextPlayer.poisonStacks} 层）！`);
+      checkBattleEnd();
+      if (state.winnerId) {
+        broadcastState();
+        renderArena();
+        return;
+      }
+    }
+
+    if(nextPlayer.hp<=0)return executeEndTurn(nextPlayer.id);
+    const drawRes=drawCardIntoHand(nextPlayer);
+    if (drawRes && drawRes.merged && nextPlayer.id === myId) {
+      showToast(`✨ 两张同名卡自动合成【${drawRes.cardName}】！`);
+    }
+
+    if (hasAug(nextPlayer, 'auto_star')) {
+      const cands = nextPlayer.hand.filter(c => c.star === 1);
+      if (cands.length > 0) {
+        const up = cands[Math.floor(Math.random() * cands.length)];
+        up.star = 2;
+        broadcastLog(`🌟 ${nextPlayer.name} 的【卷王自动升星】将手牌升级为【${up.upName}】！`);
+      }
+    }
+
+    if (nextPlayer.isBot && state.roundNum === 4 && nextPlayer.augments.length < 2) {
+      const pool = HEX_AUGMENTS.filter(a => !nextPlayer.augments.some(x => x.id === a.id));
+      const aug = pool[Math.floor(Math.random() * pool.length)];
+      nextPlayer.augments.push(aug);
+      applyInstantAugBonus(nextPlayer, aug);
+      broadcastLog(`✨ ${nextPlayer.name} 激活了海克斯：【${aug.name}】`);
+    }
+
+    broadcastLog(`--- 第 ${state.roundNum} 轮：轮到 ${nextPlayer.name} 行动 ---`);
+    broadcastState();
+    renderArena();
+    triggerRoundDraftIfNeeded();
+
+    if (nextPlayer.isBot && !state.winnerId) {
+      runBotStep(nextPlayer.id);
+    }
+  }
+
+  function checkBattleEnd(){
+    if(!state)return;
+    const alive=state.players.filter(p=>p.hp>0);
+    if(new Set(alive.map(p=>p.team||p.id)).size>1)return;
+    state.winnerId=alive[0]?.id||'draw';
+    const champ=alive[0], won=champ&&getMe()&&!enemy(getMe(),champ);
+    el('hexModal').classList.add('hidden');
+    el('endIcon').textContent=!champ?'🤝':won?'🏆':isSpectator?'👁️':'💼';
+    el('endTitle').textContent=!champ?'全员加班 · 平局':(size?side(champ.team):champ.name)+'获胜！';
+    el('endDesc').textContent=label()+' · 第 '+state.roundNum+' 轮'+(champ?' · '+(won?'准点下班！':'')+'存活成员 '+alive.map(p=>p.name).join('、'):'');
+    el('btnRematch').classList.toggle('hidden',changedHost);el('btnRematch').textContent=netMode==='join'?'等待房主再开':'再来一局';
+    el('endModal').classList.remove('hidden');
+  }
+
+function runBotStep(botId) {
+    const game=state;
+    setTimeout(()=>{if(game!==state)return;
+      if (!state || state.winnerId) return;
+      const bot = state.players[state.activeIdx];
+      if (!bot || !bot.isBot || bot.id !== botId || bot.hp <= 0) return;
+
+      const fCost = hasAug(bot, 'big_pie') ? 0 : 1;
+      if (!bot.forgedThisTurn && bot.mana >= fCost + 1 && bot.hand.some(c => c.star === 1) && Math.random() < 0.35) {
+        executeForgeCard(botId);
+        runBotStep(botId);
+        return;
+      }
+
+      const playable = bot.hand.filter(c => getEffectiveCost(bot, c) <= bot.mana);
+      if (playable.length > 0) {
+        playable.sort((a, b) => b.cost - a.cost);
+        const card = playable[0];
+        const aliveOpps=state.players.filter(p=>enemy(bot,p)&&p.hp>0);
+        aliveOpps.sort((a, b) => a.hp - b.hp);
+        const target = aliveOpps[0];
+        executeCardPlay(botId, card.uid, target ? target.id : null);
+        if(!state.winnerId && state.players[state.activeIdx]===bot)runBotStep(botId);
+      } else {
+        executeEndTurn(botId);
+      }
+    }, 680);
+  }
+
+  function triggerRoundDraftIfNeeded() {
+    if (isSpectator) return;
+    const me = getMe();
+    if (!me || me.isBot || me.hp <= 0 || state.winnerId) return;
+    if ((state.roundNum === 1 || state.roundNum === 4) && !draftedRounds[state.roundNum]) {
+      draftedRounds[state.roundNum] = true;
+      openHextechDraft(state.roundNum === 1 ? '开局海克斯三选一' : '第 4 轮进阶海克斯');
+    }
+  }
+
+  function rollSingleAugment(excludeIds) {
+    const pool = HEX_AUGMENTS.filter(a => !excludeIds.includes(a.id));
+    if (pool.length === 0) return HEX_AUGMENTS[Math.floor(Math.random() * HEX_AUGMENTS.length)];
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function openHextechDraft(label) {
+    Sound.play('hex');
+    const me = getMe();
+    const owned = me ? me.augments.map(a => a.id) : [];
+    currentHexChoices = [];
+    hexRefreshed = [false, false, false];
+    for (let i = 0; i < 3; i++) {
+      currentHexChoices.push(rollSingleAugment([...owned, ...currentHexChoices.map(c => c.id)]));
+    }
+    document.getElementById('hexModalTitle').textContent = `✨ 海克斯职场强化 · ${label}`;
+    renderHexGrid();
+    document.getElementById('hexModal').classList.remove('hidden');
+  }
+
+  function renderHexGrid() {
+    const grid = document.getElementById('hexGrid');
+    grid.innerHTML = '';
+    const me = getMe();
+    currentHexChoices.forEach((aug, idx) => {
+      const card = document.createElement('div');
+      card.className = 'hex-card';
+      const tierCls = aug.tier === 'prism' ? 'tier-prism' : (aug.tier === 'gold' ? 'tier-gold' : 'tier-silver');
+      card.innerHTML = `
+        <span class="hex-tier ${tierCls}">${aug.tierName}</span>
+        <div class="hex-icon">${aug.icon}</div>
+        <div class="hex-name">${aug.name}</div>
+        <div class="hex-desc">${aug.desc}</div>
+        <div class="hex-actions">
+          <button class="btn btn-primary" data-pick="${idx}">选择此海克斯</button>
+          <button class="btn btn-ghost" data-reroll="${idx}" ${hexRefreshed[idx] ? 'disabled' : ''}>
+            ${hexRefreshed[idx] ? '已刷新' : '🎲 刷新此项 (1次)'}
+          </button>
+        </div>
+      `;
+      card.querySelector(`[data-pick="${idx}"]`).addEventListener('click', () => {
+        Sound.play('hex');
+        document.getElementById('hexModal').classList.add('hidden');
+        if (netMode === 'join') {
+          sendToHost({ type: 'REQ_AUG', playerId: myId, aug });
+        } else {
+          const self = getMe();
+          self.augments.push(aug);
+          applyInstantAugBonus(self, aug);
+          broadcastLog(`✨ ${self.name} 激活了海克斯：【${aug.name}】`);
+          broadcastState();
+          renderArena();
+        }
+      });
+      const rerollBtn = card.querySelector(`[data-reroll="${idx}"]`);
+      if (!hexRefreshed[idx]) {
+        rerollBtn.addEventListener('click', () => {
+          Sound.play('card');
+          hexRefreshed[idx] = true;
+          const exclude = [...(me ? me.augments.map(a => a.id) : []), ...currentHexChoices.map(c => c.id)];
+          currentHexChoices[idx] = rollSingleAugment(exclude);
+          renderHexGrid();
+        });
+      }
+      grid.appendChild(card);
+    });
+  }
+
+  function renderStatusBadges(p) {
+    let html = '';
+    if (p.trapDmg > 0) html += `<span class="buff-badge">🙈 反击陷阱(${p.trapDmg})</span>`;
+    if (p.poisonStacks > 0) html += `<span class="debuff-badge">🌙 加班x${p.poisonStacks}</span>`;
+    if (p.nextManaLoss > 0) html += `<span class="debuff-badge">🧊 蓝屏-${p.nextManaLoss}费</span>`;
+    return html;
+  }
+
+  function buildCardElement(card, canPlay, effCost) {
+    const isStar = card.star === 2;
+    const tagCls = card.isAoe ? 'aoe' : (card.cat === 'TRICK' ? 'trick' : (card.cat === 'CTRL' ? 'ctrl' : ''));
+    const div = document.createElement('div');
+    div.className = 'card-item' + (isStar ? ' upgraded' : '') + (tagCls === 'trick' ? ' chaotic' : '') + (canPlay ? '' : ' disabled');
+    const costStyle = effCost < card.cost ? 'background:#3fb950;' : '';
+    div.innerHTML = `
+      <div class="card-top">
+        <span class="cost-orb" style="${costStyle}">${effCost}</span>
+        <span class="card-tag ${tagCls}">${card.type}</span>
+      </div>
+      <div class="card-art">${card.art}</div>
+      <div class="card-name ${isStar ? 'gold-txt' : ''}">${isStar ? card.upName : card.name}</div>
+      <div class="card-desc">${isStar ? card.upDesc : card.desc}</div>
+    `;
+    return div;
+  }
+
+  function renderArena() {
+    if (!state) return;
+    const me = getMe();
+    const observing = isObservingMode();
+    const isMyTurn = !observing && state.players[state.activeIdx]?.id === myId && !state.winnerId;
+    const targetObj = ensureValidTarget();
+    const live=state.players.filter(p=>p.hp>0);
+    el('score').innerHTML='<strong>'+label()+'</strong><span>第 '+state.roundNum+' 轮</span>'+(size?[1,2].map(t=>'<b class="team'+t+'">'+side(t)+(me?.team===t?' · 我方':'')+'　'+live.filter(p=>p.team===t).length+' / '+size+'</b>').join(''):'<b>存活 '+live.length+' / '+state.players.length+'</b>');
+    if(observing)el('hexModal').classList.add('hidden');
+    // Update spectator count badge in chat header
+    const specCount = lobbyMembers.filter(m => m.isSpectator).length;
+    document.getElementById('specOnlineTag').textContent = specCount > 0 ? `👁️ ${specCount}人观战` : '';
+
+    // Render Seats Grid (All players if spectating; all other players if playing)
+    const oppGrid = document.getElementById('opponentsGrid');
+    oppGrid.innerHTML = '';
+    state.players.forEach((p, idx) => {
+      if (!observing && p.id === myId) return;
+      const isTarget = targetObj && targetObj.id === p.id && p.hp > 0;
+      const isActive = state.activeIdx === idx && p.hp > 0;
+      const seat = document.createElement('div');
+      seat.className = 'opp-seat' + (p.hp <= 0 ? ' dead' : '') + (isTarget ? ' targeted' : '') + (isActive ? ' active-turn' : '');
+      const ally=!observing&&!enemy(me,p);
+      seat.classList.add('team'+p.team);
+      if(ally)seat.classList.add('ally');
+      const augHtml=p.augments.map(a=>`<span class="aug-badge" title="${a.desc}">${a.icon}${a.name}</span>`).join('');
+      const stHtml = renderStatusBadges(p);
+      const badgeLabel = observing ? '👁️ 偷看手牌' : '🎯 集火目标';
+      seat.innerHTML = `
+        <div class="seat-top">
+          <div class="seat-name">${size?side(p.team)+(ally?' · 队友':''):(p.isBot?'🤖':'🧑')}　${escapeHtml(p.name)}${p.managed?' · AI 托管':''}</div>
+          <div>
+            ${isTarget ? `<span class="target-tag">${badgeLabel}</span>` : ''}
+            ${isActive ? '<span class="turn-tag">行动中</span>' : ''}
+            ${p.hp <= 0 ? '<span class="card-tag">已下线</span>' : ''}
+          </div>
+        </div>
+        <div class="meter"><i style="width:${100*p.hp/p.maxHp}%"></i></div><div class="seat-stats">
+          <span class="mini-pill" style="color:var(--green)">🔋 ${p.hp}</span>
+          <span class="mini-pill" style="color:var(--blue)">🧱 ${p.shield}</span>
+          <span class="mini-pill" style="color:var(--purple)">☕ ${p.mana}/${p.maxMana}</span>
+          <span class="mini-pill">🃏 ${p.hand.length}</span>
+        </div>
+        ${stHtml ? `<div class="status-strip">${stHtml}</div>` : ''}
+        <div class="augments-strip">${augHtml}</div>
+      `;
+      if(p.hp>0&&!ally){
+        seat.addEventListener('click', () => {
+          selectedTargetId = p.id;
+          Sound.play('card');
+          renderArena();
+        });
+      }
+      oppGrid.appendChild(seat);
+    });
+
+    // Show/Hide Spectator Inspector vs Player Hand
+    document.getElementById('spectatorBar').classList.toggle('hidden', !observing);
+    document.getElementById('meBar').classList.toggle('hidden', isSpectator);
+    document.getElementById('selfHandArea').classList.toggle('hidden', observing);
+
+    if (observing) {
+      const specHandRow = document.getElementById('specHandRow');
+      specHandRow.innerHTML = '';
+      if (targetObj) {
+        document.getElementById('specTargetTitle').textContent = `正在偷看【${targetObj.name}】的手牌 (${targetObj.hand.length}张)`;
+        targetObj.hand.forEach(c => {
+          const el = buildCardElement(c, true, getEffectiveCost(targetObj, c));
+          el.style.cursor = 'default';
+          specHandRow.appendChild(el);
+        });
+      } else {
+        document.getElementById('specTargetTitle').textContent = '对局已结束';
+      }
+    }
+
+    if (me && !isSpectator) {
+      document.getElementById('meName').textContent = `${me.name} (你)`;
+      document.getElementById('meHp').textContent = me.hp;
+      document.getElementById('meShield').textContent = me.shield;
+      document.getElementById('meMana').textContent = `${me.mana}/${me.maxMana}`;
+      document.getElementById('turnNum').textContent = state.roundNum;
+      document.getElementById('meStatusStrip').innerHTML = renderStatusBadges(me);
+      document.getElementById('meAugmentsStrip').innerHTML = me.augments
+        .map(a => `<span class="aug-badge" title="${a.desc}">${a.icon} ${a.name}</span>`).join('');
+
+      document.getElementById('meBar').classList.toggle('active-turn', isMyTurn);
+      document.getElementById('btnEndTurn').disabled = !isMyTurn;
+
+      const forgeCost = hasAug(me, 'big_pie') ? 0 : 1;
+      const forgeBtn = document.getElementById('btnForgeCard');
+      forgeBtn.textContent = forgeCost === 0 ? '🔨 免费升星手牌' : '🔨 升星手牌 (1☕)';
+      const canForge = isMyTurn && !me.forgedThisTurn && me.mana >= forgeCost && me.hand.some(c => c.star === 1);
+      forgeBtn.disabled = !canForge;
+
+      const handRow = document.getElementById('handRow');
+      handRow.innerHTML = '';
+      me.hand.forEach(card => {
+        const effCost = getEffectiveCost(me, card);
+        const canPlay = isMyTurn && me.mana >= effCost;
+        const div = buildCardElement(card, canPlay, effCost);
+        div.addEventListener('click', () => {
+          if (!canPlay) return;
+          Sound.init();
+          Sound.play(card.dmg || card.pierce || card.shieldBash ? 'dmg' : 'card');
+          if (netMode === 'join') {
+            sendToHost({ type: 'REQ_PLAY', playerId: myId, cardUid: card.uid, targetId: selectedTargetId });
+          } else {
+            executeCardPlay(myId, card.uid, selectedTargetId);
+          }
+        });
+        handRow.appendChild(div);
+      });
+    }
+
+    const activeP = state.players[state.activeIdx];
+    const banner = document.getElementById('turnBanner');
+    banner.classList.remove('enemy', 'spec');
+    if (isSpectator) {
+      banner.textContent = `👁️ 观战模式 · 第 ${state.roundNum} 轮【${activeP ? activeP.name : ''}】出牌中`;
+      banner.classList.add('spec');
+    } else if (me && me.hp <= 0) {
+      banner.textContent = '💀 你已心态崩盘 · 已切换上帝视角观战';
+      banner.classList.add('spec');
+    } else if (isMyTurn) {
+      banner.textContent = `⚡ 你的回合 · 当前锁定【${targetObj ? targetObj.name : '无'}】`;
+    } else {
+      banner.textContent = `⏳ 等待【${activeP ? activeP.name : ''}】出牌...`;
+      banner.classList.add('enemy');
+    }
+
+    const stage = document.getElementById('lastPlayedWrap');
+    if (state.lastCard) {
+      const c = state.lastCard;
+      const isStar = c.star === 2;
+      stage.innerHTML = `
+        <div style="text-align:center;">
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">${escapeHtml(state.lastActor)} 打出</div>
+          <div class="card-item mini ${isStar ? 'upgraded' : ''}">
+            <div class="card-top"><span class="cost-orb">${c.cost}</span><span class="card-tag ${c.isAoe ? 'aoe' : ''}">${c.type}</span></div>
+            <div class="card-art">${c.art}</div>
+            <div class="card-name ${isStar ? 'gold-txt' : ''}">${isStar ? c.upName : c.name}</div>
+            <div class="card-desc">${isStar ? c.upDesc : c.desc}</div>
+          </div>
+        </div>
+      `;
+    } else {
+      stage.innerHTML = `<div style="font-size:13px;color:var(--muted);">点击上方玩家卡片切换目标，打出整活手牌！</div>`;
+    }
+  }
+
+  // Codex Render
+  function renderCodexGrid() {
+    const grid = document.getElementById('codexGrid');
+    grid.innerHTML = '';
+    const list = codexCategory === 'ALL' ? CARD_POOL : CARD_POOL.filter(c => c.cat === codexCategory);
+    list.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'card-item';
+      div.style.width = '100%';
+      div.style.height = '188px';
+      div.style.cursor = 'default';
+      div.innerHTML = `
+        <div class="card-top"><span class="cost-orb">${c.cost}</span><span class="card-tag">${c.type}</span></div>
+        <div class="card-art">${c.art}</div>
+        <div class="card-name">${c.name}</div>
+        <div class="card-desc">${c.desc}<br><span style="color:var(--gold);font-size:10px;">★ ${c.upName}</span></div>
+      `;
+      grid.appendChild(div);
+    });
+  }
+
+  function openCodex() {
+    renderCodexGrid();
+    document.getElementById('codexModal').classList.remove('hidden');
+  }
+
+  // Lobby Roster & Networking
+  function renderRosters() {
+    const combatants = lobbyMembers.filter(m => !m.isSpectator);
+    const specs = lobbyMembers.filter(m => m.isSpectator);
+
+    const html = lobbyMembers.map(m => {
+      if (m.isSpectator) return `<span class="player-chip spec">👁️ ${escapeHtml(m.name)} (观战)</span>`;
+      const team=state?.players.find(x=>x.id===m.id)?.team||1+combatants.indexOf(m)%2;
+      return '<span class="player-chip team'+(size?team:0)+'">'+(size?side(team)+' · ':'')+(m.isHost?'👑 ':'')+escapeHtml(m.name)+(m.id===myId?' (我)':'')+'</span>';
+    }).join('');
+
+    document.getElementById('hostRosterList').innerHTML = html;
+    document.getElementById('hostCountLabel').textContent = `参战 ${combatants.length}/${MAX_PLAYERS} 人` + (specs.length ? ` · 观战 ${specs.length} 人` : '');
+    const missing=(size?MAX_PLAYERS:2)-combatants.length;
+    el('btnHostStartGame').disabled=missing>0;
+    el('btnHostStartGame').textContent=missing>0?'还差 '+missing+' 人':'开始 '+label();
+
+    document.getElementById('guestRosterList').innerHTML = html;
+    document.getElementById('guestCountLabel').textContent = `参战 ${combatants.length}/${MAX_PLAYERS} 人` + (specs.length ? ` · 观战 ${specs.length} 人` : '');
+  }
+
+  function broadcastRoster() {
+    renderRosters();
+    broadcastToGuests({type:'ROSTER',members:lobbyMembers,size});
+  }
+
+  function enterArenaView() {
+    lastHost=now();seen.clear();lobbyMembers.forEach(m=>seen.set(m.id,lastHost));
+    document.getElementById('lobbyView').classList.add('hidden');
+    document.getElementById('endModal').classList.add('hidden');
+    document.getElementById('arenaView').classList.remove('hidden');
+    document.getElementById('battleLog').innerHTML = '';
+    draftedRounds={};selectedTargetId=null;el('hexModal').classList.add('hidden');
+    renderArena();
+    triggerRoundDraftIfNeeded();
+  }
+
+  function handleHostIncoming(msg, incomingConn = null) {
+    if (!msg || typeof msg !== 'object') return;
+    const senderId=incomingConn?hostConns.find(x=>x.conn===incomingConn)?.id:msg._from;
+    if(msg.type==='RESUME'){
+      if(!state||msg.game!==state.game)return;
+      if(incomingConn&&incomingConn.peer!==ROOM_PREFIX+currentRoomCode+'-'+msg.id)return;
+      if(!incomingConn&&msg._from!==msg.id)return;
+      if(!lobbyMembers.some(m=>m.id===msg.id)){
+        const former=state.players.find(p=>p.id===msg.id&&(p.managed||p.hp<=0));
+        if(!former)return;
+        lobbyMembers.push({id:msg.id,name:former.name,isSpectator:true,isHost:false});
+        broadcastRoster();
+      }
+      seen.set(msg.id,now());
+      hostConns=hostConns.filter(c=>c.id!==msg.id);
+      if(incomingConn)hostConns.push({id:msg.id,conn:incomingConn});
+      const response={type:'RESTORE',state,members:lobbyMembers,targetId:msg.id,_from:myId};
+      if(incomingConn)safeSend(incomingConn,response);
+      else bc?.postMessage({...response,_fromHost:true});
+      return;
+    }
+    if(senderId&&lobbyMembers.some(m=>m.id===senderId))seen.set(senderId,now());
+    if(msg.type==='PULSE')return;
+    if(typeof msg.type!=='string')return;
+    if(msg.type.startsWith('REQ_')){
+      const member=lobbyMembers.find(m=>m.id===senderId);if(!member)return;
+      if(msg.type==='REQ_CHAT'){msg.sender=member.name;msg.isSpec=member.isSpectator;}
+      else if(member.isSpectator||msg.playerId!==senderId)return;
+    }
+    if(msg.type==='LEAVE'){dropMember(senderId);return;}
+    if (msg.type === 'HELLO') {
+      if(lobbyMembers.some(m=>m.id===msg.id)){broadcastRoster();return;}
+      const wantSpec=!!msg.isSpectator;
+      const combatants = lobbyMembers.filter(m => !m.isSpectator);
+
+      // If joining as player, check if full (10) or match already started
+      if (!wantSpec && (combatants.length >= MAX_PLAYERS || state)) {
+        const reason = state ? '对局已开始，请点击【👁️ 观战加入】' : `参战席已满(${MAX_PLAYERS}人)，可选择【👁️ 观战加入】`;
+        if (incomingConn) {
+          incomingConn.send({ type: 'REJECT', reason });
+          setTimeout(() => incomingConn.close(), 200);
+        } else if (bc) {
+          bc.postMessage({type:'REJECT',targetId:msg.id,reason,_fromHost:true});
+        }
+        return;
+      }
+
+      if (!lobbyMembers.some(m => m.id === msg.id)) {
+        if (incomingConn) hostConns.push({ conn: incomingConn, id: msg.id, name: msg.name, isSpectator: wantSpec });
+        lobbyMembers.push({ id: msg.id, name: msg.name, isHost: false, isSpectator: wantSpec });
+        const joinText = `${msg.name} ${wantSpec ? '进入观战席 👁️' : '加入了工位房间！'}`;
+        showToast(joinText);
+        appendChatMessage('系统', joinText, false, true);
+        broadcastToGuests({ type: 'CHAT', sender: '系统', text: joinText, isSys: true });
+      }
+      broadcastRoster();
+
+      // If game is already running and a spectator joined, immediately send live state!
+      if (state && wantSpec) {
+        if (incomingConn) {
+          incomingConn.send({ type: 'START_GAME', state });
+        } else if (bc) {
+          bc.postMessage({ type: 'START_GAME', targetId: msg.id, state, _fromHost: true });
+        }
+      }
+    } else if (msg.type === 'REQ_CHAT') {
+      appendChatMessage(msg.sender, msg.text, !!msg.isSpec, false);
+      broadcastToGuests({ type: 'CHAT', sender: msg.sender, text: msg.text, isSpec: !!msg.isSpec });
+    } else if (msg.type === 'REQ_PLAY') {
+      executeCardPlay(msg.playerId, msg.cardUid, msg.targetId);
+    } else if (msg.type === 'REQ_FORGE') {
+      executeForgeCard(msg.playerId);
+    } else if (msg.type === 'REQ_END') {
+      executeEndTurn(msg.playerId);
+    } else if (msg.type === 'REQ_AUG') {
+      const p = state && state.players.find(x => x.id === msg.playerId);
+      msg.aug=HEX_AUGMENTS.find(a=>a.id===msg.aug?.id);
+      if(p&&p.hp>0&&msg.aug&&!state.winnerId&&p.augments.length<(state.roundNum>=4?2:1)&&!hasAug(p,msg.aug.id)){
+        p.augments.push(msg.aug);
+        applyInstantAugBonus(p, msg.aug);
+        broadcastLog(`✨ ${p.name} 激活了海克斯：【${msg.aug.name}】`);
+        broadcastState();
+        renderArena();
+      }
+    }
+  }
+
+  function handleGuestIncoming(msg) {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.targetId && msg.targetId !== myId) return;
+
+    if(netMode!=='join'||!currentRoomCode)return;
+    if(leader&&msg._from&&leader!==msg._from)return;
+    if(msg._fromHost&&!joinHandshakeDone&&!['ROSTER','REJECT'].includes(msg.type))return;
+    if(msg.type==='RESTORE'){
+      if(!state||state.game!==msg.state.game||!recovery)return;
+      if(msg._fromHost){const old=guestConn;guestConn=null;old?.close()}
+      recovery=0;lastHost=now();lobbyMembers=msg.members;state=msg.state;
+      if(getMe()?.managed){isSpectator=true;showToast('该工位已由 AI 接管，继续观战')}
+      setConnStatus(true,'已恢复对局');renderArena();checkBattleEnd();triggerRoundDraftIfNeeded();return;
+    }
+    if(msg.type==='TRANSFER'&&playing()&&msg.state.game===state.game){state=msg.state;migrate();return}
+    if(msg.type==='BEAT'&&state?.game!==msg.game)return;
+    if(msg.type==='BEAT'&&recovery&&msg._fromHost)sendToHost({type:'PULSE',game:state.game});
+    if(msg.type==='BEAT'||msg.type==='SYNC_STATE'||msg.type==='START_GAME'){
+      lastHost=now();
+      if(recovery){recovery=0;setConnStatus(true,'连接已恢复')}
+      if(msg.type==='BEAT')return;
+    }
+    if (msg.type === 'REJECT') {
+      joinHandshakeDone = true;
+      if (joinTimeoutTimer) clearTimeout(joinTimeoutTimer);
+      if (joinRetryTimer) clearInterval(joinRetryTimer);
+      if (joinCountdownTimer) clearInterval(joinCountdownTimer);
+      leaveRoom();
+      setConnStatus(false, '加入受限');
+      showToast(msg.reason || '无法加入该房间');
+      return;
+    }
+    if(msg.type==='ROSTER'&&!msg.members.some(m=>m.id===myId))return;
+    if(msg.type==='CLOSED'){leaveRoom();showToast('房主已解散房间');return;}
+    if (msg.type === 'ROSTER') {
+      if (!joinHandshakeDone) {
+        joinHandshakeDone = true;
+        if (joinTimeoutTimer) clearTimeout(joinTimeoutTimer);
+        if (joinRetryTimer) clearInterval(joinRetryTimer);
+        if (joinCountdownTimer) clearInterval(joinCountdownTimer);
+        setConnStatus(true, isSpectator ? `观战中 · 房间 ${currentRoomCode}` : `已加入房间 ${currentRoomCode}`);
+        document.getElementById('btnJoinRoom').disabled = true;
+        document.getElementById('btnSpecRoom').disabled = true;
+        document.getElementById('btnJoinRoom').textContent = isSpectator ? '观战模式已连接 ✓' : '已成功入座 ✓';
+        document.getElementById('guestRosterBox').classList.remove('hidden');
+        document.getElementById('lobbyChatBox').classList.remove('hidden');
+        showToast(isSpectator ? `已进入房间 ${currentRoomCode} 观战席！` : `成功进入房间 ${currentRoomCode}！`);
+      }
+      leader=msg.members.find(m=>m.isHost)?.id||leader;
+      lobbyMembers=msg.members;setMode(msg.size);el('guide').textContent='房间模式 · '+label();
+      renderRosters();
+    } else if (msg.type === 'CHAT') {
+      Sound.play('chat');
+      appendChatMessage(msg.sender, msg.text, !!msg.isSpec, !!msg.isSys);
+    } else if (msg.type === 'START_GAME') {
+      state = msg.state;
+      enterArenaView();checkBattleEnd();
+      addLog(isSpectator ? '👁️ 你已进入上帝视角观战席！' : '🚀 房主已发车，对局正式开始！');
+    } else if (msg.type === 'SYNC_STATE') {
+      state = msg.state;
+      checkBattleEnd();
+      renderArena();triggerRoundDraftIfNeeded();
+    } else if (msg.type === 'LOG') {
+      addLog(msg.text);
+    }
+  }
+
+  function resetJoinButtons() {
+    const b1 = document.getElementById('btnJoinRoom');
+    const b2 = document.getElementById('btnSpecRoom');
+    b1.disabled = false;
+    b2.disabled = false;
+    b1.textContent = '参战加入';
+    b2.textContent = '👁️ 观战加入';
+  }
+
+  function createMultiplayerRoom() {
+    Sound.init();
+    if(currentRoomCode)leaveRoom();
+    cleanupNetwork();
+
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    currentRoomCode = code;
+    netMode = 'host';
+    isSpectator = false;
+
+    if (typeof BroadcastChannel !== 'undefined') {
+      bc = new BroadcastChannel(ROOM_PREFIX + code);
+      hostChannel();
+    }
+
+    document.getElementById('roomCodeText').textContent = code;
+    document.getElementById('hostHint').textContent = '正在向联机服务器注册房号...';
+    document.getElementById('btnCopyRoom').disabled = false;
+    document.getElementById('btnCreateRoom').disabled = false;
+    el('btnCreateRoom').textContent='重置房号';
+    document.getElementById('hostRosterBox').classList.remove('hidden');
+    document.getElementById('btnHostStartGame').classList.remove('hidden');
+    document.getElementById('lobbyChatBox').classList.remove('hidden');
+    document.getElementById('lobbyChatMsgs').innerHTML = '';
+    document.getElementById('arenaChatMsgs').innerHTML = '';
+
+    lobbyMembers = [{ id: myId, name: getMyNick(), isHost: true, isSpectator: false }];
+    broadcastRoster();
+    appendChatMessage('系统','已创建 '+label()+' 房间，房号 '+code,false,true);
+    setConnStatus(false, `房间 ${code} · 正在上线...`);
+    if(typeof Peer==='undefined'){el('hostHint').textContent='本地房间 · 可在同一浏览器另开标签页加入';setConnStatus(true,'本地房间 '+code);}
+    if (typeof Peer !== 'undefined') {
+      peer = new Peer(ROOM_PREFIX + code, { ...PEER_ICE_CONFIG, debug: 0 });
+      peer.on('open', () => {
+        el('hostHint').textContent='房间已上线 · '+label()+' · 分享房号邀请好友';
+        setConnStatus(true, `房间 ${code} · 联机就绪`);
+      });
+      peer.on('disconnected', () => {
+        if (peer && !peer.destroyed) { try { peer.reconnect(); } catch {} }
+      });
+      peer.on('connection',listen);
+      peer.on('error', err => {
+        if(err.type==='unavailable-id')createMultiplayerRoom();
+        else if(!peer?.open){el('hostHint').textContent='联机服务暂不可用，可在同一浏览器另开标签页加入';setConnStatus(false,'本地房间 '+code);}
+      });
+    }
+  }
+
+  function joinMultiplayerRoom(asSpectator = false) {
+    Sound.init();
+    const code = document.getElementById('joinCodeInput').value.trim();
+    if (!/^\d{4}$/.test(code)) {
+      showToast('请输入 4 位数字房间号');
+      return;
+    }
+
+    cleanupNetwork();
+    currentRoomCode = code;
+    netMode = 'join';
+    isSpectator = asSpectator;
+    joinHandshakeDone = false;
+    document.getElementById('lobbyChatMsgs').innerHTML = '';
+    document.getElementById('arenaChatMsgs').innerHTML = '';
+
+    const btnJoin = document.getElementById('btnJoinRoom');
+    const btnSpec = document.getElementById('btnSpecRoom');
+    btnJoin.disabled = true;
+    btnSpec.disabled = true;
+
+    let remainSec = 60;
+    const actionLabel = asSpectator ? '正在进入观战' : '正在搜寻房间';
+    btnJoin.textContent = `${actionLabel} (${remainSec}s)...`;
+    setConnStatus(false, `正在连接 ${code} (${remainSec}s)...`);
+
+    joinCountdownTimer = setInterval(() => {
+      if (joinHandshakeDone) { clearInterval(joinCountdownTimer); return; }
+      remainSec = Math.max(0, remainSec - 1);
+      btnJoin.textContent = `${actionLabel} (${remainSec}s)...`;
+      setConnStatus(false, `正在连接 ${code} (${remainSec}s)...`);
+    }, 1000);
+
+    const sendHelloOnce = () => {
+      if(joinHandshakeDone)return;
+      const hello={type:'HELLO',id:myId,name:getMyNick(),isSpectator:asSpectator};
+      if(guestConn?.open)safeSend(guestConn,hello);
+      else if(bc)bc.postMessage({...hello,_from:myId,_toHost:true});
+
+
+
+    };
+
+    const dialHostPeer = () => {
+      if (joinHandshakeDone || !peer || peer.destroyed || !peer.id) return;
+      if (guestConn && guestConn.open) {
+        sendHelloOnce();
+        return;
+      }
+      if (guestConn) { try { guestConn.close(); } catch {} }
+      guestConn = peer.connect(ROOM_PREFIX + code, { reliable: true, serialization: 'json' });
+      const link=guestConn;
+      link.on('open',()=>{if(link===guestConn)sendHelloOnce()});
+      link.on('data',msg=>{if(link===guestConn)handleGuestIncoming(msg)});
+      link.on('close',()=>{
+        if(link===guestConn&&joinHandshakeDone){
+
+
+
+          if(playing()){if(!recovery){recovery=now();retryAt=0}return}
+          setConnStatus(false, '与房主断开连接');
+          showToast('已与房间断开连接');
+          resetJoinButtons();
+        }
+      });
+    };
+
+    if (typeof BroadcastChannel !== 'undefined') {
+      bc = new BroadcastChannel(ROOM_PREFIX + code);
+      bc.onmessage = e => {
+        if(e.data?._fromHost){
+          if(e.data.type==='ROSTER'&&e.data.members.some(m=>m.id===myId)&&!joinHandshakeDone){
+            const old=guestConn;guestConn=null;old?.close();
+          }
+          handleGuestIncoming(e.data);
+        }
+      };
+      sendHelloOnce();
+    }
+
+    if (typeof Peer !== 'undefined') {
+      peer = new Peer(ROOM_PREFIX+code+'-'+myId,{ ...PEER_ICE_CONFIG, debug: 0 });
+      peer.on('connection',listen);
+      peer.on('disconnected',()=>{if(peer&&!peer.destroyed){try{peer.reconnect()}catch{}}});
+      peer.on('open', () => dialHostPeer());
+      peer.on('error', () => {});
+    }
+
+    joinRetryTimer = setInterval(() => {
+      if (joinHandshakeDone) { clearInterval(joinRetryTimer); return; }
+      sendHelloOnce();
+      dialHostPeer();
+    }, 3000);
+
+    joinTimeoutTimer = setTimeout(() => {
+      if (!joinHandshakeDone) {
+        cleanupNetwork();
+        leaveRoom();
+        setConnStatus(false, '连接超时');
+        showToast('1分钟内未找到该房间或房间已满，请核对房号后重试');
+      }
+    }, 60000);
+  }
+
+  function startHostMatch() {
+    if(netMode!=='host'||changedHost)return;
+    const combatants = lobbyMembers.filter(m => !m.isSpectator);
+    if(combatants.length<(size?MAX_PLAYERS:2)){if(state?.winnerId){showToast('有玩家离开，请返回大厅重新组队');return}state=null;el('endModal').classList.add('hidden');el('arenaView').classList.add('hidden');el('lobbyView').classList.remove('hidden');renderRosters();return;}
+    state=buildMatchState(size?combatants:[...combatants].sort(()=>Math.random()-.5));
+    if(size&&Math.random()<.5)state.players.push(state.players.shift());
+    state.players.forEach((p,i)=>p.mana=p.maxMana=i?0:1);
+
+
+    broadcastToGuests({ type: 'START_GAME', state });
+    enterArenaView();
+    broadcastLog(`🚀 ${combatants.length} 人大乱斗正式发车！先手：${state.players[0].name}`);
+  }
+
+  function startBotBrawl() {
+    Sound.init();
+    cleanupNetwork();
+    netMode = 'bot';
+    isSpectator = false;
+    document.getElementById('arenaChatMsgs').innerHTML = '';
+    const aiNames = [
+      'AI 卷王总监', 'AI 需求产品经理', 'AI 甩锅大师兄', 'AI 凌晨两点发周报',
+      'AI 赋能抓手专家', 'AI 跨部门对齐专员', 'AI 薪水小偷', 'AI 绩效考评官', 'AI 钉钉狂魔'
+    ];
+    const participants = [{ id: myId, name: getMyNick(), isBot: false }];
+    const total=size*2||botTotalPlayers;
+    for(let i=0;i<total-1;i++){
+      participants.push({ id: 'bot-' + i, name: aiNames[i % aiNames.length], isBot: true });
+    }
+    state = buildMatchState(participants);
+    setConnStatus(true,'AI · '+label());
+    enterArenaView();
+    addLog(label()+' · '+total+' 人开战，点击对手切换目标。');
+    appendChatMessage('系统', '已开启 AI 公屏互动，发消息试试看！', false, true);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(`已复制房号：${text}`)).catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast(`已复制房号：${text}`); } catch {}
+    ta.remove();
+  }
+
+  let lastHost=0, leader='', recovery=0, retryAt=0, dialing=null, changedHost=false;
+  const seen=new Map(), now=()=>Date.now();
+  const playing=()=>state&&!state.winnerId&&netMode!=='bot';
+  function safeSend(link,msg){try{if(link?.open){link.send(msg);return true}}catch{}return false}
+  function takeOver(id){
+    const p=state?.players.find(x=>x.id===id);
+    if(!playing()||!p||p.isBot||p.hp<=0)return;
+    p.isBot=true;
+    p.managed=true;
+    if(!p.augments.length || (state.roundNum>=4&&p.augments.length<2)){
+      const aug=rollSingleAugment(p.augments.map(a=>a.id));
+      p.augments.push(aug);applyInstantAugBonus(p,aug);
+    }
+    broadcastLog(p.name+' 离线，AI 接管本局');
+    broadcastState();renderArena();
+    if(state.players[state.activeIdx]===p)runBotStep(id);
+  }
+  function dropMember(id){
+    if(!id||id===myId)return;
+    seen.delete(id);hostConns=hostConns.filter(c=>c.id!==id);
+    lobbyMembers=lobbyMembers.filter(m=>m.id!==id);
+    takeOver(id);broadcastRoster();
+    if(state)renderArena();
+  }
+  function hostChannel(){
+    if(bc)bc.onmessage=e=>{
+      const d=e.data;
+      if(d?._toHost&&(!d.dest||d.dest===myId))handleHostIncoming(d);
+    };
+  }
+  function listen(link){
+    link.on('data',d=>{if(netMode==='host'&&currentRoomCode)handleHostIncoming(d,link)});
+    const gone=()=>{
+      const prev=hostConns.find(x=>x.conn===link);
+      if(!prev)return;
+      hostConns=hostConns.filter(x=>x.conn!==link);
+      if(playing())seen.set(prev.id,now()-6000);
+      else dropMember(prev.id);
+    };
+    link.on('close',gone);link.on('error',gone);
+  }
+  function becomeHost(){
+    changedHost=true;netMode='host';leader=myId;recovery=0;
+    const old=guestConn;guestConn=null;old?.close();
+    hostChannel();
+    lobbyMembers.forEach(m=>{m.isHost=m.id===myId;seen.set(m.id,now())});
+    setConnStatus(true,'已接任房主');broadcastRoster();
+    broadcastLog('房主已切换，按最近同步的进度继续');
+    const active=state.players[state.activeIdx];
+    if(active.isBot)runBotStep(active.id);
+    state.players.filter(p=>!lobbyMembers.some(m=>m.id===p.id)).forEach(p=>takeOver(p.id));
+    broadcastState();renderArena();triggerRoundDraftIfNeeded();
+  }
+  function migrate(){
+    if(!playing()||netMode!=='join')return;
+    changedHost=true;
+    lobbyMembers=lobbyMembers.filter(m=>m.id!==leader);
+    const next=lobbyMembers.find(m=>!m.isSpectator)||lobbyMembers[0];
+    if(!next||next.id===myId){becomeHost();return}
+    leader=next.id;recovery=now();retryAt=0;
+    setConnStatus(false,'正在切换房主');
+    reconnect();
+  }
+  function reconnect(){
+    const dest=leader, game=state.game;
+    retryAt=now()+4500;
+    const msg={type:'RESUME',id:myId,game,dest};
+    if(bc)bc.postMessage({...msg,_from:myId,_toHost:true});
+    if(!peer?.open)return;
+    const addr=ROOM_PREFIX+currentRoomCode+(changedHost?'-'+dest:'');
+    try{
+      const link=peer.connect(addr,{reliable:true,serialization:'json'});
+      dialing?.close();dialing=link;
+      link.on('open',()=>{if(link===dialing&&recovery&&dest===leader)safeSend(link,msg);else link.close()});
+      link.on('data',d=>{
+        if(link===dialing&&recovery&&leader===dest&&d.type==='RESTORE'){
+          const old=guestConn;guestConn=link;dialing=null;old?.close();
+        }
+        if(link===guestConn)handleGuestIncoming(d);
+      });
+      link.on('error',()=>{});
+    }catch{}
+  }
+  function pulse(){
+    if(!playing())return;
+    if(netMode==='host'){
+      for(const m of [...lobbyMembers]){
+        if(m.id===myId)continue;
+        if(!seen.has(m.id))seen.set(m.id,now());
+        if(now()-seen.get(m.id)>16000)dropMember(m.id);
+      }
+      broadcastToGuests({type:'BEAT',game:state.game});
+    }else if(joinHandshakeDone){
+      if(!recovery&&now()-lastHost>10000){recovery=now();retryAt=0;setConnStatus(false,'正在恢复连接')}
+      if(recovery){
+        if(now()-recovery>10500)migrate();
+        else if(now()>=retryAt)reconnect();
+      }else sendToHost({type:'PULSE',game:state.game});
+    }
+  }
+  setInterval(pulse,2000);
+  function leaveRoom(){
+    if(netMode==='join'&&joinHandshakeDone)sendToHost({type:'LEAVE'});
+    if(netMode==='host')broadcastToGuests(playing()?{type:'TRANSFER',state}:{type:'CLOSED'});
+    cleanupNetwork();state=null;currentRoomCode='';lobbyMembers=[];isSpectator=false;joinHandshakeDone=false;
+    for(const id of ['hostRosterBox','guestRosterBox','lobbyChatBox','btnHostStartGame','arenaView','hexModal','endModal'])el(id).classList.add('hidden');
+    el('lobbyView').classList.remove('hidden');el('roomCodeText').textContent='----';el('btnCopyRoom').disabled=true;el('btnCreateRoom').textContent='创建房间';
+    resetJoinButtons();setConnStatus(false,'准备就绪');setMode(size);
+  }
+  window.addEventListener('pagehide',()=>{if(currentRoomCode)leaveRoom()});
+  el('quit').onclick=()=>{if(netMode==='bot'||confirm(netMode==='host'?'离开本局并将房主移交给其他人？':'离开本局并返回大厅？'))leaveRoom()};
+  document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{
+    if(currentRoomCode)return showToast('房间模式已锁定，请先退出房间');
+    setMode(+b.dataset.size);
+  });
+  el('exitRoom').onclick=leaveRoom;
+  setMode(size);
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      if(netMode!==btn.dataset.mode&&currentRoomCode)leaveRoom();
+      netMode=btn.dataset.mode;el('continuity').classList.toggle('hidden',netMode==='bot');el('modes').classList.toggle('hidden',netMode==='join');setMode(size);
+      document.getElementById('panelHost').classList.toggle('hidden', netMode !== 'host');
+      document.getElementById('panelJoin').classList.toggle('hidden', netMode !== 'join');
+      document.getElementById('panelBot').classList.toggle('hidden', netMode !== 'bot');
+    });
+  });
+
+  document.querySelectorAll('.count-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      botTotalPlayers = parseInt(btn.dataset.total, 10);
+    });
+  });
+
+  document.querySelectorAll('.filter-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      codexCategory = btn.dataset.cat;
+      renderCodexGrid();
+    });
+  });
+
+  // Chat Event Bindings
+  document.getElementById('btnLobbyChatSend').addEventListener('click', () => {
+    const inp = document.getElementById('lobbyChatInput');
+    sendPublicChat(inp.value);
+    inp.value = '';
+  });
+  document.getElementById('lobbyChatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      sendPublicChat(e.target.value);
+      e.target.value = '';
+    }
+  });
+  document.getElementById('btnArenaChatSend').addEventListener('click', () => {
+    const inp = document.getElementById('arenaChatInput');
+    sendPublicChat(inp.value);
+    inp.value = '';
+  });
+  document.getElementById('arenaChatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      sendPublicChat(e.target.value);
+      e.target.value = '';
+    }
+  });
+  document.querySelectorAll('.emote-btn').forEach(btn => {
+    btn.addEventListener('click', () => sendPublicChat(btn.dataset.msg));
+  });
+
+  document.getElementById('btnOpenCodex').addEventListener('click', openCodex);
+  document.getElementById('btnCloseCodex').addEventListener('click', () => {
+    document.getElementById('codexModal').classList.add('hidden');
+  });
+
+  document.getElementById('btnCreateRoom').addEventListener('click', createMultiplayerRoom);
+  document.getElementById('btnCopyRoom').addEventListener('click', () => {
+    if (currentRoomCode) copyText(currentRoomCode);
+  });
+  document.getElementById('btnHostStartGame').addEventListener('click', startHostMatch);
+  document.getElementById('btnJoinRoom').addEventListener('click', () => joinMultiplayerRoom(false));
+  document.getElementById('btnSpecRoom').addEventListener('click', () => joinMultiplayerRoom(true));
+  document.getElementById('joinCodeInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') joinMultiplayerRoom(false);
+  });
+  document.getElementById('btnStartBot').addEventListener('click', startBotBrawl);
+
+  el('btnSpecLeave').onclick=()=>el('quit').click();
+
+document.getElementById('btnForgeCard').addEventListener('click', () => {
+    Sound.init();
+    Sound.play('hex');
+    if (netMode === 'join') {
+      sendToHost({ type: 'REQ_FORGE', playerId: myId });
+    } else {
+      executeForgeCard(myId);
+    }
+  });
+
+  document.getElementById('btnEndTurn').addEventListener('click', () => {
+    Sound.init();
+    Sound.play('card');
+    if (netMode === 'join') {
+      sendToHost({ type: 'REQ_END', playerId: myId });
+    } else {
+      executeEndTurn(myId);
+    }
+  });
+
+  document.getElementById('btnMute').addEventListener('click', () => {
+    Sound.init();
+    Sound.muted = !Sound.muted;
+    document.getElementById('btnMute').textContent = Sound.muted ? '🔇 静音' : '🔊 音效';
+  });
+
+  document.getElementById('btnRematch').addEventListener('click', () => {
+    if (netMode === 'bot') {
+      startBotBrawl();
+    } else if (netMode === 'host') {
+      startHostMatch();
+    } else {
+      showToast('等待房主点击再来一局...');
+    }
+  });
+
+  el('btnBackLobby').onclick=leaveRoom;
+
+})();
+</script>
+</body>
+</html>
