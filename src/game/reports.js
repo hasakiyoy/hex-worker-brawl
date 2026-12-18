@@ -1,0 +1,109 @@
+import { game } from '../session.js';
+import { enemy, side } from '../game/match.js';
+import { emit } from './events.js';
+
+function logCard(before, actor, cardName, cost, summary, card, recipient, primary) {
+  const changes = [];
+  let hit = false,
+    gain = false,
+    ko = false;
+  game.match.players.forEach((p, i) => {
+    const old = before[i],
+      effects = [];
+    const diff = (key, name) => {
+      const d = Math.round((p[key] - old[key]) * 10) / 10;
+      if (d) effects.push(name + (d > 0 ? '+' : '') + d);
+    };
+    if (p.hp !== old.hp)
+      effects.push(
+        '心态 ' + old.hp + '→' + p.hp + '（' + (p.hp > old.hp ? '+' : '') + (p.hp - old.hp) + '）',
+      );
+    diff('shield', '盾');
+    diff('poisonStacks', '加班');
+    diff('nextManaLoss', '锁费');
+    if (old.handCount !== p.hand.length) effects.push('手牌 ' + old.handCount + '→' + p.hand.length);
+    if (p.hp < old.hp || p.shield < old.shield) hit = true;
+    if (p.hp > old.hp || p.shield > old.shield) gain = true;
+    if (old.hp > 0 && p.hp <= 0) {
+      ko = true;
+      effects.push('已淘汰');
+    }
+    if (effects.length)
+      changes.push((game.size ? side(p.team) + ' ' : '') + p.name + ' ' + effects.join(' '));
+  });
+  const affected = game.match.players.filter(
+    (p, i) =>
+      ['hp', 'shield', 'poisonStacks', 'nextManaLoss', 'trapDmg'].some((k) => p[k] !== before[i][k]) &&
+      p !== actor,
+  );
+  if (
+    primary &&
+    !affected.includes(primary) &&
+    (primary.hand.length !== before[game.match.players.indexOf(primary)].handCount ||
+      card.poison ||
+      card.manaLock ||
+      card.discardOpp ||
+      card.steal ||
+      card.swapShield ||
+      card.shatterShield ||
+      card.shieldBash ||
+      card.transferPoison)
+  )
+    affected.push(primary);
+  if (card.isAoe)
+    before.forEach((p, i) => {
+      if (p.hp > 0 && enemy(actor, p) && !affected.includes(game.match.players[i]))
+        affected.push(game.match.players[i]);
+    });
+  if ((card.heal || card.upHeal) && !affected.includes(recipient)) affected.push(recipient);
+  if (!affected.length && !card.groupHeal) affected.push(actor);
+  if (card.groupHeal)
+    before.forEach((p, i) => {
+      if (p.hp > 0 && !enemy(actor, p) && !affected.includes(game.match.players[i]))
+        affected.push(game.match.players[i]);
+    });
+  const route =
+    (card.groupHeal && card.isAoe
+      ? '群攻＋群疗 · '
+      : card.groupHeal
+        ? '群疗 · '
+        : card.isAoe
+          ? '群攻 · '
+          : affected.length > 1
+            ? '多目标 · '
+            : '') + affected.map((p) => (p === actor ? '自己' : p.name)).join('、');
+  game.match.fx = {
+    seq: (game.match.fx?.seq || 0) + 1,
+    from: game.match.players.indexOf(actor),
+    to: affected.map((p) => game.match.players.indexOf(p)),
+    route,
+    delta: game.match.players.map((p, i) => p.hp - before[i].hp),
+  };
+  cardName += ' → ' + route;
+  broadcastLog(
+    (game.size ? side(actor.team) + ' ' : '') + actor.name + ' · ' + cardName + '（' + cost + ' 费）',
+    ko ? 'ko' : hit ? 'hit' : gain ? 'gain' : 'play',
+    changes.join(' ｜ ') || summary.split('】').slice(1).join('】').replace(/^，/, ''),
+  );
+}
+
+function broadcastLog(text, kind, details = '') {
+  if (!game.match) return;
+  kind =
+    kind ||
+    (/淘汰|出局/.test(text)
+      ? 'ko'
+      : /离线|房主/.test(text)
+        ? 'net'
+        : /激活|升星/.test(text)
+          ? 'aug'
+          : /轮到/.test(text)
+            ? 'turn'
+            : /扣除|伤害/.test(text)
+              ? 'hit'
+              : 'note');
+  const round = game.match.roundNum;
+  (game.match.reports ??= []).push({ text, kind, round, details });
+  emit('report', { text, kind, round, details });
+}
+export { broadcastLog, logCard };

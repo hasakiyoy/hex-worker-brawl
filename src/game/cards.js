@@ -1,0 +1,93 @@
+import { themes } from '../data/decks.js';
+import { game } from '../session.js';
+import { HEX_AUGMENTS, odds } from '../data/augments.js';
+
+const randomPick = (a) => a[Math.floor(Math.random() * a.length)];
+
+function drawBase(exclude = []) {
+  const roll = Math.random(),
+    tier = roll < 0.01 ? 'prism' : roll < 0.04 ? 'chaos' : undefined;
+  const pool = themes[game.deck].cards.filter((c) => !exclude.includes(c.id));
+  return randomPick(pool.filter((c) => c.rarity === tier)) || randomPick(pool.filter((c) => !c.rarity));
+}
+
+function limitDebuffs(t) {
+  t.poisonStacks = Math.max(0, Math.min(3, Math.round(t.poisonStacks * 10) / 10));
+  t.nextManaLoss = Math.min(2, t.nextManaLoss);
+}
+
+function makeCard(base, star = 1, discount = 0) {
+  return { ...base, uid: Math.random().toString(36).slice(2, 9), star, discount };
+}
+
+function drawCardIntoHand(playerObj) {
+  if (playerObj.hand.length >= 6) return;
+  const base = drawBase();
+  const existingIdx = playerObj.hand.findIndex((c) => c.id === base.id && c.star === 1);
+  if (existingIdx !== -1) {
+    playerObj.hand[existingIdx].star = 2;
+    return { merged: true, cardName: base.upName };
+  } else {
+    playerObj.hand.push(makeCard(base, 1));
+    return { merged: false, cardName: base.name };
+  }
+}
+
+function hasAug(p, augId) {
+  return p.augments.some((a) => a.id === augId);
+}
+
+function getEffectiveCost(p, card) {
+  let cost = Math.max(0, card.cost - (card.discount || 0));
+  if (hasAug(p, 'ppt_storm') && p.cardsPlayedThisTurn === 0) {
+    cost = Math.max(0, cost - 1);
+  }
+  return cost;
+}
+
+function applyInstantAugBonus(p, aug) {
+  if (aug.id === 'reserve') p.gold += 4;
+  if (aug.id === 'vest') p.shield += 9;
+  if (aug.id === 'stock') {
+    drawCardIntoHand(p);
+    drawCardIntoHand(p);
+  }
+  if (aug.id === 'health') {
+    p.maxHp += 6;
+    p.hp += 6;
+  }
+  if (aug.id === 'coffee_iv') p.hp = Math.min(p.maxHp, p.hp + 10);
+  else if (aug.id === 'ot_king') p.mana += 1;
+}
+
+function forgePlan(p) {
+  if (!p) return null;
+  if (hasAug(p, 'auto_star') && !p.bonusUsed) return { bonus: true, cost: 0 };
+  if (p.forgedThisTurn) return null;
+  return { bonus: false, cost: hasAug(p, 'big_pie') ? 0 : 1 };
+}
+
+function rollSingleAugment(excludeIds) {
+  const pool = HEX_AUGMENTS.filter((a) => !excludeIds.includes(a.id));
+  if (pool.length === 0) return rollSingleAugment([]);
+  const n = Math.random() * 100;
+  return (
+    randomPick(
+      pool.filter(
+        (a) => a.tier === (n < odds.silver ? 'silver' : n < 100 - odds.prism ? 'gold' : 'prism'),
+      ),
+    ) || randomPick(pool)
+  );
+}
+export {
+  applyInstantAugBonus,
+  drawBase,
+  drawCardIntoHand,
+  forgePlan,
+  getEffectiveCost,
+  hasAug,
+  limitDebuffs,
+  makeCard,
+  randomPick,
+  rollSingleAugment,
+};

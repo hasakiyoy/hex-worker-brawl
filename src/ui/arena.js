@@ -1,0 +1,340 @@
+import { roleOf } from '../data/roles.js';
+import { game, net, ui } from '../session.js';
+import { hideTip } from './tooltips.js';
+import {
+  enemy,
+  ensureValidTarget,
+  getMe,
+  isObservingMode,
+  label,
+  raid,
+  side,
+  slot,
+} from '../game/match.js';
+import { el, escapeHtml } from './dom.js';
+import { chooseAid, closeChoice, playOwn } from './choices.js';
+import { toggleChat, updateAudience } from './chat.js';
+import { drawPool, triggerRoundDraftIfNeeded } from './augments.js';
+import { Sound } from '../audio.js';
+import { managedMine } from '../network/identity.js';
+import { forgePlan, getEffectiveCost } from '../game/cards.js';
+import { bonusReady, themes, validDeck } from '../data/decks.js';
+import { drawField } from './board.js';
+import { now, seen } from '../network/transport.js';
+import { addLog, archive } from './history.js';
+
+const roleTag = (p) =>
+  '<span class="aug-badge" data-tip="' +
+  roleOf(p).skill +
+  '｜' +
+  roleOf(p).desc +
+  '">' +
+  roleOf(p).icon +
+  ' ' +
+  roleOf(p).name +
+  '</span>';
+
+function renderStatusBadges(p) {
+  let html = '';
+  if (p.trapDmg > 0) html += `<span class="buff-badge">🙈 反击陷阱(${p.trapDmg})</span>`;
+  if (p.poisonStacks > 0) html += `<span class="debuff-badge">🌙 加班x${p.poisonStacks}</span>`;
+  if (p.nextManaLoss > 0) html += `<span class="debuff-badge">🧊 蓝屏-${p.nextManaLoss}费</span>`;
+  return html;
+}
+
+function buildCardElement(card, canPlay, effCost) {
+  const isStar = card.star === 2;
+  const tagCls = card.isAoe ? 'aoe' : card.cat === 'TRICK' ? 'trick' : card.cat === 'CTRL' ? 'ctrl' : '';
+  const div = document.createElement('div');
+  div.className =
+    'card-item' +
+    (isStar ? ' upgraded' : '') +
+    (tagCls === 'trick' ? ' chaotic' : '') +
+    (canPlay ? '' : ' disabled');
+  div.dataset.fee = effCost;
+  if (card.rarity) div.dataset.rare = card.rarity;
+  div.dataset.tip =
+    (isStar ? card.upName : card.name) +
+    '｜' +
+    (isStar ? card.upDesc : card.desc + '　★ ' + card.upDesc);
+  if (card.heal || card.upHeal || card.groupHeal) div.classList.add('healing');
+  div.innerHTML = `
+      <div class="card-top">
+        <span class="cost-orb">${effCost}</span>${effCost < card.cost ? '<s class="was">' + card.cost + '</s>' : ''}
+        <span class="card-tag ${tagCls}">${card.type}</span>
+      </div>
+      <div class="card-art">${card.art}</div>
+      <div class="card-name ${isStar ? 'gold-txt' : ''}">${isStar ? card.upName.replace(/★/g, '') : card.name}</div>
+      <div class="card-desc">${isStar ? card.upDesc : card.desc}</div>
+    `;
+  return div;
+}
+
+function renderArena() {
+  if (!game.match) return;
+  hideTip();
+  const me = getMe();
+  const observing = isObservingMode();
+  const isMyTurn =
+    !me?.auto &&
+    !observing &&
+    game.match.players[game.match.activeIdx]?.id === net.myId &&
+    !game.match.winnerId;
+  const targetObj = ensureValidTarget(managedMine());
+  const live = game.match.players.filter((p) => p.hp > 0);
+  el('score').innerHTML =
+    '<strong>' +
+    label() +
+    '</strong><span>第 ' +
+    game.match.roundNum +
+    ' 轮</span>' +
+    (game.size
+      ? [1, 2]
+          .map(
+            (t) =>
+              '<b class="team' +
+              t +
+              '">' +
+              side(t) +
+              (me?.team === t ? ' · 我方' : '') +
+              '　' +
+              live.filter((p) => p.team === t).length +
+              ' / ' +
+              (raid() ? (t === 1 ? 5 : 1) : game.size) +
+              '</b>',
+          )
+          .join('')
+      : '<b>存活 ' + live.length + ' / ' + game.match.players.length + '</b>');
+  if (!isMyTurn) closeChoice();
+  if (observing || me?.auto) el('hexModal').classList.add('hidden');
+  updateAudience();
+  drawPool();
+  el('leftTitle').textContent = game.size
+    ? side(1) + (me?.team === 1 ? ' · 我方' : '')
+    : '自由乱斗 · 左席';
+  el('rightTitle').textContent = game.size
+    ? side(2) + (me?.team === 2 ? ' · 我方' : '')
+    : '自由乱斗 · 右席';
+  const offsets = ['leftSeats', 'rightSeats'].map((id) => el(id).scrollTop);
+  el('leftSeats').innerHTML = el('rightSeats').innerHTML = '';
+  game.match.players.forEach((p, idx) => {
+    const self = p.id === net.myId && !net.isSpectator;
+    const isTarget = targetObj && targetObj.id === p.id && p.hp > 0;
+    const isActive = game.match.activeIdx === idx && p.hp > 0;
+    const seat = document.createElement('div');
+    seat.dataset.pos = idx;
+    seat.className =
+      'opp-seat' +
+      (p.hp <= 0 ? ' dead' : '') +
+      (isTarget ? ' targeted' : '') +
+      (isActive ? ' active-turn' : '');
+    const ally = !observing && !enemy(me, p);
+    seat.classList.add('team' + p.team);
+    if (ally) seat.classList.add('ally');
+    if (p.boss) seat.classList.add('chief');
+    if (self) seat.classList.add('mine');
+    if (p.hp / p.maxHp < 0.3) seat.classList.add('critical');
+    const augHtml =
+      roleTag(p) +
+      p.augments
+        .map(
+          (a) =>
+            `<span class="aug-badge" data-tier="${a.tier}" tabindex="0" data-tip="${a.tierName} · ${a.name}｜${a.desc}">${a.icon}${a.name}</span>`,
+        )
+        .join('');
+    const stHtml = renderStatusBadges(p);
+    const badgeLabel = observing ? '观战中' : '目标';
+    seat.innerHTML = `
+        <div class="seat-top">
+          <div class="seat-name"><span class="seatNo">${slot(p)
+            .replace(/^(蓝队|红队) /, '')
+            .replace(
+              ' 号位',
+              '号位',
+            )}</span>${self ? '<b class="myTag">我</b>' : p.isBot ? '🤖 ' : ''}${escapeHtml(p.name)}${p.managed || p.auto ? ' · AI 托管' : ''}</div>
+          <div>
+            ${isTarget ? `<span class="target-tag">${badgeLabel}</span>` : ''}
+            ${isActive ? '<span class="turn-tag">行动中</span>' : ''}
+            ${p.hp <= 0 ? '<span class="card-tag">已淘汰</span>' : ''}
+          </div>
+        </div>
+        <div class="vital"><strong>♥ ${p.hp}<small> / ${p.maxHp}</small></strong><div class="meter"><i style="width:${(100 * p.hp) / p.maxHp}%"></i></div></div><div class="seat-stats">
+
+          <span class="mini-pill" style="color:var(--blue)">盾 ${p.shield}</span>
+          <span class="mini-pill" style="color:var(--purple)">☕ ${p.mana}/${p.maxMana}</span>
+          <span class="mini-pill">手牌 ${p.hand.length}</span>
+        </div>
+        ${stHtml ? `<div class="status-strip">${stHtml}</div>` : ''}
+        <div class="augments-strip">${augHtml}</div>
+      `;
+    if (p.boss) {
+      const enraged = p.hp <= 80;
+      seat.innerHTML =
+        '<div class="bossArt"><span>♛</span><strong>' +
+        (enraged ? '狂暴 · 终审总监' : '终审总监') +
+        '</strong></div>' +
+        seat.innerHTML +
+        '<div class="bossRules"><b>全员述职</b>　交接时对所有敌人造成 ' +
+        (enraged ? 5 : 3) +
+        ' 点伤害<br><b>预算追加</b>　回合开始抽 2 张牌，获得 4 盾<br><b>狂暴</b>　心态 ≤ 80 时群伤提高至 5</div>';
+    }
+    if (p.hp > 0 && !ally) {
+      seat.addEventListener('click', () => {
+        game.selectedTargetId = p.id;
+        Sound.play('card');
+        renderArena();
+      });
+    }
+    el((game.size ? p.team === 1 : idx % 2 === 0) ? 'leftSeats' : 'rightSeats').appendChild(seat);
+  });
+
+  ['leftSeats', 'rightSeats'].forEach((id, i) => (el(id).scrollTop = offsets[i]));
+  const waiting = managedMine();
+  el('returnSeat').classList.toggle('hidden', !waiting);
+  el('retryRoom').classList.toggle('hidden', !net.recovery || net.mode !== 'join');
+  if (waiting) el('returnSeat').textContent = slot(waiting) + ' · 接回操作';
+  // Show/Hide Spectator Inspector vs Player Hand
+  document.getElementById('spectatorBar').classList.toggle('hidden', !observing);
+  document.getElementById('meBar').classList.toggle('hidden', net.isSpectator);
+  document.getElementById('selfHandArea').classList.toggle('hidden', observing);
+
+  if (observing) {
+    const specHandRow = document.getElementById('specHandRow');
+    specHandRow.innerHTML = '';
+    if (targetObj) {
+      document.getElementById('specTargetTitle').textContent =
+        `正在观战【${targetObj.name}】的手牌 (${targetObj.hand.length}张)`;
+      targetObj.hand.forEach((c) => {
+        const el = buildCardElement(c, true, getEffectiveCost(targetObj, c));
+        el.style.cursor = 'default';
+        specHandRow.appendChild(el);
+      });
+    } else {
+      document.getElementById('specTargetTitle').textContent = '对局已结束';
+    }
+  }
+
+  if (me && !net.isSpectator) {
+    document.getElementById('meName').textContent = `${slot(me)} · ${me.name}（我）`;
+    document.getElementById('meHp').textContent = me.hp;
+    document.getElementById('meShield').textContent = me.shield;
+    document.getElementById('meMana').textContent = `${me.mana}/${me.maxMana}`;
+    document.getElementById('turnNum').textContent = game.match.roundNum;
+    document.getElementById('meStatusStrip').innerHTML = renderStatusBadges(me);
+    document.getElementById('meAugmentsStrip').innerHTML =
+      roleTag(me) +
+      me.augments
+        .map(
+          (a) =>
+            `<span class="aug-badge" data-tier="${a.tier}" tabindex="0" data-tip="${a.tierName} · ${a.name}｜${a.desc}">${a.icon} ${a.name}</span>`,
+        )
+        .join('');
+
+    document.getElementById('meBar').classList.toggle('active-turn', isMyTurn);
+    document.getElementById('btnEndTurn').disabled = !isMyTurn;
+
+    const plan = forgePlan(me),
+      forgeBtn = el('btnForgeCard');
+    forgeBtn.textContent = !plan ? '本回合已升星' : plan.cost ? '升星 · 1 ☕' : '★ 免费升星';
+    forgeBtn.disabled = !isMyTurn || !plan || me.mana < plan.cost || !me.hand.some((c) => c.star === 1);
+
+    const handRow = document.getElementById('handRow');
+    handRow.innerHTML = '';
+    me.hand.forEach((card) => {
+      const effCost = getEffectiveCost(me, card);
+      const canPlay = isMyTurn && me.mana >= effCost;
+      const div = buildCardElement(card, canPlay, effCost);
+      if (card.bonus) {
+        div.dataset.tip = themes[game.deck].tip + ' ' + div.dataset.tip;
+        if (bonusReady(me, card)) {
+          div.classList.add('ready');
+          div.querySelector('.card-tag').prepend('✦ ');
+        }
+      }
+      div.addEventListener('click', () => {
+        if (!canPlay) return;
+        Sound.init();
+        Sound.play(card.dmg || card.pierce || card.shieldBash ? 'dmg' : 'card');
+        const heal = card.star === 2 ? (card.upHeal ?? card.heal) : card.heal;
+        if (heal && game.match.players.some((p) => p.hp > 0 && p.id !== net.myId && !enemy(me, p)))
+          chooseAid(card, heal);
+        else playOwn(card.uid, net.myId);
+      });
+      handRow.appendChild(div);
+    });
+  }
+
+  drawField(me, isMyTurn, observing, targetObj);
+  const activeP = game.match.players[game.match.activeIdx];
+  const banner = document.getElementById('turnBanner');
+  banner.classList.remove('enemy', 'spec');
+  if (net.isSpectator) {
+    banner.textContent = `👁️ 观战模式 · 第 ${game.match.roundNum} 轮【${activeP ? activeP.name : ''}】出牌中`;
+    banner.classList.add('spec');
+  } else if (me && me.hp <= 0) {
+    banner.textContent = '💀 你已心态崩盘 · 已切换上帝视角观战';
+    banner.classList.add('spec');
+  } else if (isMyTurn) {
+    banner.textContent = `⚡ 你的回合 · 当前锁定【${targetObj ? targetObj.name : '无'}】`;
+  } else {
+    banner.textContent = `⏳ 等待【${activeP ? activeP.name : ''}】出牌...`;
+    banner.classList.add('enemy');
+  }
+
+  const stage = document.getElementById('lastPlayedWrap');
+  const c = game.match.lastCard;
+  stage.textContent = c
+    ? '上次出牌  ·  ' +
+      game.match.lastActor +
+      '　' +
+      c.art +
+      ' ' +
+      (c.star === 2 ? c.upName : c.name) +
+      '　' +
+      (c.paid ?? c.cost) +
+      ' 费 → ' +
+      (game.match.fx?.route || '')
+    : observing
+      ? '点击任意存活玩家查看手牌'
+      : '点击对手切换集火目标';
+}
+
+function enterArenaView() {
+  game.deck = validDeck(game.match.deck);
+  document.querySelectorAll('.fold').forEach((btn) => {
+    if (btn.getAttribute('aria-expanded') === 'false') btn.click();
+  });
+  el('watchInvite').classList.remove('hidden');
+  el('watchInvite').textContent = '房号 ' + net.currentRoomCode + ' · 邀观战';
+  net.lastHost = now();
+  seen.clear();
+  net.lobbyMembers.forEach((m) => seen.set(m.id, net.lastHost));
+  document.getElementById('lobbyView').classList.add('hidden');
+  document.getElementById('endModal').classList.add('hidden');
+  document.getElementById('arenaView').classList.remove('hidden');
+  document.getElementById('battleLog').innerHTML = '';
+  ui.restoring = archive.some((g) => g.id === game.match.game);
+  ui.focusedAug = '';
+  ui.unread = 0;
+  toggleChat(false);
+  for (const r of game.match.reports || []) addLog(r.text, r.kind, r.round, r.details);
+  ui.restoring = false;
+  ui.draftedRounds = {};
+  game.selectedTargetId = null;
+  el('hexModal').classList.add('hidden');
+  renderArena();
+  triggerRoundDraftIfNeeded();
+}
+
+function initArena() {
+  document.querySelectorAll('.fold').forEach(
+    (btn) =>
+      (btn.onclick = () => {
+        const list = el(btn.getAttribute('aria-controls'));
+        list.hidden = !list.hidden;
+        btn.setAttribute('aria-expanded', String(!list.hidden));
+        btn.textContent = list.hidden ? '展开 ' + list.childElementCount + ' 人' : '收起';
+      }),
+  );
+}
+export { enterArenaView, initArena, renderArena };

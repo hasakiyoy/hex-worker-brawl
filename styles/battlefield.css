@@ -1,0 +1,430 @@
+/* 牌桌与观战 */
+.arena {
+  max-width: 1320px;
+  gap: 9px;
+  position: relative;
+}
+main:has(.arena:not(.hidden)) {
+  align-items: flex-start;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #d8c5ff;
+}
+.tools button,
+#filterLog,
+#hideChat {
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: #e7ddff;
+  font-size: 12px;
+  cursor: pointer;
+  background: #29253e;
+  border: 1px solid #ffffff26;
+}
+#chatSwitch {
+  background: #443364;
+}
+#chatDock {
+  position: absolute;
+  z-index: 20;
+  top: 42px;
+  right: 0;
+  width: min(310px, 100%);
+  height: 226px;
+  padding: 10px;
+  gap: 7px;
+  box-shadow: 0 18px 60px #000b;
+  border-color: #8666bd;
+  background: #1e1b30;
+}
+#arenaChatMsgs {
+  height: auto;
+  min-height: 0;
+  flex: 1;
+}
+#chatDock .quick-emotes {
+  flex-wrap: nowrap;
+}
+#chatDock .emote-btn {
+  font-size: 11px;
+  padding: 4px 7px;
+}
+.battlefield {
+  display: grid;
+  grid-template-columns: minmax(245px, 1fr) minmax(350px, 1.44fr) minmax(245px, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.wing,
+.core {
+  min-width: 0;
+}
+.wing h3 {
+  font-size: 13px;
+  color: var(--t);
+  letter-spacing: 1px;
+  padding: 7px 12px;
+  border-left: 3px solid;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #23558666, transparent);
+}
+.wing.team2 h3 {
+  background: linear-gradient(270deg, #9c2e5566, transparent);
+  border-left: 0;
+  border-right: 3px solid;
+  text-align: right;
+}
+.wing .opp-seat {
+  margin-top: 5px;
+  padding: 7px 10px;
+  border-width: 1px;
+  background: linear-gradient(110deg, #222f46, #1a1a2b);
+  border-radius: 10px;
+}
+.wing.team2 .opp-seat {
+  background: linear-gradient(250deg, #3b2236, #1a1a2b);
+}
+.wing .targeted {
+  border-color: var(--t);
+  box-shadow:
+    inset 0 0 0 1px var(--t),
+    0 0 12px #0003;
+}
+.wing .active-turn {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.wing .turn-tag {
+  background: var(--accent);
+  color: #171824;
+}
+.wing .seat-top {
+  margin-bottom: 2px;
+  gap: 3px;
+}
+.wing .meter {
+  margin: 4px 0;
+}
+.wing .meter i {
+  height: 4px;
+}
+.wing .seat-stats {
+  gap: 5px;
+}
+.wing .mini-pill {
+  padding: 1px 3px;
+}
+.wing .augments-strip:empty {
+  display: none;
+}
+.wing .augments-strip {
+  margin-top: 3px;
+}
+.wing .aug-badge {
+  padding: 1px 4px;
+}
+.core {
+  background: radial-gradient(ellipse at 50% 20%, #42306855, transparent 65%), #191723;
+  border: 1px solid #c3abfc30;
+  border-radius: 16px;
+  padding: 12px;
+}
+.core .turn-banner {
+  margin: 0 0 9px;
+  overflow-wrap: anywhere;
+}
+.poolhead,
+.core .log-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: white;
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+.poolhead small {
+  font-size: 11px;
+  color: #beb4d4;
+}
+#pool {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+#pool button {
+  font-size: 22px;
+  position: relative;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background:
+    linear-gradient(135deg, var(--base), #191622) padding-box,
+    var(--metal) border-box;
+  min-height: 41px;
+}
+#pool button b {
+  font: 700 10px Arial;
+  background: var(--gem);
+  color: #17111a;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 1px 4px;
+  border-radius: 6px 0 8px 0;
+}
+#pool button:hover,
+#pool button[aria-pressed='true'] {
+  box-shadow:
+    inset 0 0 0 2px var(--gem),
+    0 0 10px var(--base);
+}
+#poolInfo {
+  padding: 8px 0 5px;
+  color: #eeeafc;
+  font-size: 12px;
+  line-height: 1.5;
+  min-height: 62px;
+}
+#poolInfo strong {
+  color: var(--gem);
+}
+#poolInfo div {
+  color: #bfb5d0;
+  font-size: 11px;
+  max-height: 34px;
+  overflow: auto;
+}
+#lastPlayedWrap {
+  border-top: 1px solid #ffffff1c;
+  color: #cdc3e3;
+  font-size: 12px;
+  padding: 7px 0;
+  text-align: center;
+}
+.core .log-box {
+  height: 165px;
+  background: #100f1b;
+}
+#battleLog {
+  gap: 4px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.report {
+  line-height: 1.5;
+  padding: 4px 5px;
+  background: #ffffff05;
+  border-radius: 5px;
+  color: #dbd6eb;
+}
+.report b {
+  font-size: 11px;
+  color: #cabcde;
+  margin-right: 4px;
+}
+.report div {
+  color: #f5efff;
+  font-weight: 600;
+}
+.report.hit b,
+.report.hit div {
+  color: #ff9aa6;
+}
+.report.ko {
+  background: #9b1f3955;
+}
+.report.ko b {
+  color: #ff90a1;
+}
+.report.gain b,
+.report.gain div {
+  color: #7affe0;
+}
+.report.aug b {
+  color: #edbbff;
+}
+.report.turn b {
+  color: #97d3ff;
+}
+.report.net b {
+  color: #f7cc72;
+}
+#filterLog {
+  font-size: 11px;
+  padding: 3px 7px;
+}
+#filterLog[aria-pressed='true'] {
+  background: #d6ff50;
+  color: #17121e;
+}
+#battleLog.keyOnly :is(.turn, .note, .play) {
+  display: none;
+}
+#meBar {
+  padding: 7px 12px;
+}
+#meBar .avatar {
+  width: 34px;
+  height: 34px;
+}
+#spectatorBar {
+  padding: 10px;
+}
+@media (max-width: 759px) {
+  .battlefield {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .core {
+    grid-row: 2;
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 12px;
+    padding: 9px;
+  }
+  .core .log-box {
+    grid-column: 2;
+    grid-row: 1/6;
+    height: 100%;
+    max-height: 264px;
+  }
+  .core .turn-banner,
+  .poolhead {
+    margin: 0;
+  }
+  .wing .opp-seat {
+    padding: 6px;
+  }
+  .wing .seat-stats {
+    gap: 2px;
+  }
+  .wing .mini-pill {
+    font-size: 10px;
+  }
+}
+@media (max-width: 610px) {
+  .core {
+    display: block;
+  }
+  .core .turn-banner {
+    margin-bottom: 6px;
+  }
+  #score {
+    font-size: 11px;
+  }
+  .tools {
+    margin-left: auto;
+  }
+  #chatDock {
+    position: fixed;
+    top: auto;
+    bottom: 10px;
+    right: 8px;
+    max-width: calc(100vw - 16px);
+  }
+  #pool button {
+    min-height: 31px;
+    font-size: 17px;
+  }
+  #poolInfo {
+    min-height: 0;
+  }
+  .core .log-box {
+    height: 133px;
+  }
+  .wing .seat-name {
+    font-size: 11px;
+  }
+  .wing .aug-badge {
+    font-size: 9px;
+  }
+  .wing .seat-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .wing .seat-top {
+    display: block;
+  }
+  .wing .seat-top > div:empty {
+    display: none;
+  }
+  #battleLog {
+    font-size: 11px;
+  }
+  .poolhead {
+    margin-bottom: 5px;
+  }
+  .wing .target-tag,
+  .wing .turn-tag {
+    font-size: 9px;
+  }
+}
+.tools button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@media (min-width: 760px) and (max-width: 960px) {
+  .battlefield {
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 1.43fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .core {
+    padding: 8px;
+  }
+  .wing .opp-seat {
+    padding: 7px;
+  }
+  .wing .seat-stats {
+    gap: 2px;
+  }
+  .wing .mini-pill {
+    font-size: 10px;
+  }
+  .wing .seat-name {
+    font-size: 11px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .wing .aug-badge {
+    font-size: 9px;
+  }
+  .wing .seat-top {
+    gap: 3px;
+  }
+  .wing .seat-top > div:empty {
+    display: none;
+  }
+  #pool button {
+    min-height: 35px;
+    font-size: 18px;
+  }
+  #pool {
+    gap: 4px;
+  }
+  .core .log-box {
+    height: 154px;
+  }
+  #battleLog {
+    font-size: 11px;
+  }
+  .poolhead small {
+    font-size: 10px;
+  }
+}
+@media (min-width: 760px) and (max-width: 1050px) {
+  .cards-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding: 8px 1px;
+  }
+  .cards-row .card-item {
+    flex: 0 0 142px;
+  }
+}

@@ -1,0 +1,336 @@
+import { Sound } from '../audio.js';
+import { game, net } from '../session.js';
+import {
+  PEER_ICE_CONFIG,
+  ROOM_PREFIX,
+  broadcastToGuests,
+  cleanupNetwork,
+  now,
+  playing,
+  safeSend,
+  sendToHost,
+} from './transport.js';
+import { chosenRole, getMyNick, renderRosters, setMode, showDeck } from '../ui/lobby.js';
+import { hostChannel, listen } from './recovery.js';
+import { el, setConnStatus, showToast } from '../ui/dom.js';
+import { broadcastRoster, handleGuestIncoming } from './messages.js';
+import { appendChatMessage, toggleChat } from '../ui/chat.js';
+import { buildMatchState, label, raid } from '../game/match.js';
+import { keyReady, publicKey } from './identity.js';
+import { enterArenaView } from '../ui/arena.js';
+import { broadcastLog } from '../game/reports.js';
+import { addLog } from '../ui/history.js';
+import { closeChoice } from '../ui/choices.js';
+
+function resetJoinButtons() {
+  const b1 = document.getElementById('btnJoinRoom');
+  const b2 = document.getElementById('btnSpecRoom');
+  b1.disabled = false;
+  b2.disabled = false;
+  b1.textContent = '参战加入';
+  b2.textContent = '👁️ 观战加入';
+}
+
+function createMultiplayerRoom(ai = false) {
+  ai = ai === true;
+  Sound.init();
+  if (net.currentRoomCode) leaveRoom();
+  cleanupNetwork();
+
+  const code = String(Math.floor(1000 + Math.random() * 9000));
+  net.currentRoomCode = code;
+  net.mode = ai ? 'bot' : 'host';
+  showDeck();
+  net.isSpectator = false;
+
+  if (typeof BroadcastChannel !== 'undefined') {
+    net.bc = new BroadcastChannel(ROOM_PREFIX + code);
+    hostChannel();
+  }
+
+  document.getElementById('roomCodeText').textContent = code;
+  document.getElementById('hostHint').textContent = '正在向联机服务器注册房号...';
+  document.getElementById('btnCopyRoom').disabled = false;
+  document.getElementById('btnCreateRoom').disabled = false;
+  el('btnCreateRoom').textContent = '重置房号';
+  document.getElementById('hostRosterBox').classList.remove('hidden');
+  document.getElementById('btnHostStartGame').classList.remove('hidden');
+  document.getElementById('lobbyChatBox').classList.remove('hidden');
+  document.getElementById('lobbyChatMsgs').innerHTML = '';
+  document.getElementById('arenaChatMsgs').innerHTML = '';
+
+  net.lobbyMembers = [{ id: net.myId, name: getMyNick(), isHost: true, isSpectator: false }];
+  broadcastRoster();
+  appendChatMessage('系统', '已创建 ' + label() + ' 房间，房号 ' + code, false, true);
+  setConnStatus(false, `房间 ${code} · 正在上线...`);
+  if (typeof Peer === 'undefined') {
+    el('hostHint').textContent = '本地房间 · 可在同一浏览器另开标签页加入';
+    setConnStatus(true, '本地房间 ' + code);
+  }
+  if (typeof Peer !== 'undefined') {
+    net.peer = new Peer(ROOM_PREFIX + code, { ...PEER_ICE_CONFIG, debug: 0 });
+    net.peer.on('open', () => {
+      el('hostHint').textContent = '房间已上线 · ' + label() + ' · 分享房号邀请好友';
+      setConnStatus(true, `房间 ${code} · 联机就绪`);
+    });
+    net.peer.on('disconnected', () => {
+      if (net.peer && !net.peer.destroyed) {
+        try {
+          net.peer.reconnect();
+        } catch {}
+      }
+    });
+    net.peer.on('connection', listen);
+    net.peer.on('error', (err) => {
+      if (err.type === 'unavailable-id' && net.currentRoomCode === code) {
+        net.currentRoomCode = '';
+        createMultiplayerRoom(ai);
+        el('watchInvite').textContent = '房号 ' + net.currentRoomCode + ' · 邀观战';
+      } else if (!net.peer?.open) {
+        el('hostHint').textContent = '联机服务暂不可用，可在同一浏览器另开标签页加入';
+        setConnStatus(false, '本地房间 ' + code);
+      }
+    });
+  }
+}
+
+async function joinMultiplayerRoom(asSpectator = false) {
+  await keyReady;
+  const code = document.getElementById('joinCodeInput').value.trim();
+  if (!/^\d{4}$/.test(code)) {
+    showToast('请输入 4 位数字房间号');
+    return;
+  }
+
+  cleanupNetwork();
+  net.currentRoomCode = code;
+  net.mode = 'join';
+  net.isSpectator = asSpectator;
+  net.joinHandshakeDone = false;
+  document.getElementById('lobbyChatMsgs').innerHTML = '';
+  document.getElementById('arenaChatMsgs').innerHTML = '';
+
+  const btnJoin = document.getElementById('btnJoinRoom');
+  const btnSpec = document.getElementById('btnSpecRoom');
+  btnJoin.disabled = true;
+  btnSpec.disabled = true;
+
+  let dialTime = 0,
+    remainSec = 60;
+  const actionLabel = asSpectator ? '正在进入观战' : '正在搜寻房间';
+  btnJoin.textContent = `${actionLabel} (${remainSec}s)...`;
+  setConnStatus(false, `正在连接 ${code} (${remainSec}s)...`);
+
+  net.joinCountdownTimer = setInterval(() => {
+    if (net.joinHandshakeDone) {
+      clearInterval(net.joinCountdownTimer);
+      return;
+    }
+    remainSec = Math.max(0, remainSec - 1);
+    btnJoin.textContent = `${actionLabel} (${remainSec}s)...`;
+    setConnStatus(false, `正在连接 ${code} (${remainSec}s)...`);
+  }, 1000);
+
+  const sendHelloOnce = () => {
+    if (net.joinHandshakeDone) return;
+    const hello = {
+      type: 'HELLO',
+      role: chosenRole(),
+      owner: publicKey,
+      id: net.myId,
+      name: getMyNick(),
+      isSpectator: asSpectator,
+    };
+    if (net.guestConn?.open) safeSend(net.guestConn, hello);
+    else if (net.bc) net.bc.postMessage({ ...hello, _from: net.myId, _toHost: true });
+  };
+
+  const dialHostPeer = () => {
+    if (net.joinHandshakeDone || !net.peer || net.peer.destroyed || !net.peer.id) return;
+    if (net.guestConn && net.guestConn.open) {
+      sendHelloOnce();
+      return;
+    }
+    if (net.guestConn && now() - dialTime < 12000) return;
+    dialTime = now();
+    if (net.guestConn) {
+      try {
+        net.guestConn.close();
+      } catch {}
+    }
+    net.guestConn = net.peer.connect(ROOM_PREFIX + code, { reliable: true, serialization: 'binary' });
+    const link = net.guestConn;
+    link.on('open', () => {
+      if (link === net.guestConn) sendHelloOnce();
+    });
+    link.on('data', (msg) => {
+      if (link === net.guestConn) handleGuestIncoming(msg);
+    });
+    link.on('close', () => {
+      if (link === net.guestConn && !net.joinHandshakeDone) {
+        net.guestConn = null;
+        dialTime = 0;
+        return;
+      }
+      if (link === net.guestConn && net.joinHandshakeDone) {
+        if (playing()) {
+          if (!net.recovery) {
+            net.recovery = now();
+            net.retryAt = 0;
+          }
+          return;
+        }
+        setConnStatus(false, '与房主断开连接');
+        showToast('已与房间断开连接');
+        resetJoinButtons();
+      }
+    });
+  };
+
+  if (typeof BroadcastChannel !== 'undefined') {
+    net.bc = new BroadcastChannel(ROOM_PREFIX + code);
+    net.bc.onmessage = (e) => {
+      if (e.data?._fromHost) {
+        if (
+          ['LIVE', 'ROSTER'].includes(e.data.type) &&
+          e.data.members.some((m) => m.id === net.myId) &&
+          !net.joinHandshakeDone
+        ) {
+          const old = net.guestConn;
+          net.guestConn = null;
+          old?.close();
+        }
+        handleGuestIncoming(e.data);
+      }
+    };
+    sendHelloOnce();
+  }
+
+  if (typeof Peer !== 'undefined') {
+    net.peer = new Peer(ROOM_PREFIX + code + '-' + net.myId, { ...PEER_ICE_CONFIG, debug: 0 });
+    net.peer.on('connection', listen);
+    net.peer.on('disconnected', () => {
+      if (net.peer && !net.peer.destroyed) {
+        try {
+          net.peer.reconnect();
+        } catch {}
+      }
+    });
+    net.peer.on('open', () => dialHostPeer());
+    net.peer.on('error', () => {});
+  }
+
+  net.joinRetryTimer = setInterval(() => {
+    if (net.joinHandshakeDone) {
+      clearInterval(net.joinRetryTimer);
+      return;
+    }
+    sendHelloOnce();
+    dialHostPeer();
+  }, 3000);
+
+  net.joinTimeoutTimer = setTimeout(() => {
+    if (!net.joinHandshakeDone) {
+      cleanupNetwork();
+      leaveRoom();
+      setConnStatus(false, '连接超时');
+      showToast('1分钟内未找到该房间或房间已满，请核对房号后重试');
+    }
+  }, 60000);
+}
+
+async function startHostMatch() {
+  await keyReady;
+  if (net.mode !== 'host' || net.changedHost) return;
+  const combatants = net.lobbyMembers.filter((m) => !m.isSpectator);
+  if (combatants.length < (game.size ? game.capacity : 2)) {
+    if (game.match?.winnerId) {
+      showToast('有玩家离开，请返回大厅重新组队');
+      return;
+    }
+    game.match = null;
+    el('endModal').classList.add('hidden');
+    el('arenaView').classList.add('hidden');
+    el('lobbyView').classList.remove('hidden');
+    renderRosters();
+    return;
+  }
+  if (raid() && game.coop) combatants.push({ id: 'raid-chief', name: 'AI 终审总监', isBot: true });
+  game.match = buildMatchState(
+    game.size ? combatants : [...combatants].sort(() => Math.random() - 0.5),
+    chosenRole(),
+    publicKey,
+  );
+  if (!raid() && game.size && Math.random() < 0.5) {
+    const order = game.match.players.slice();
+    game.match.players = order.map((p, i) => order[i ^ 1]);
+  }
+  if (!raid()) game.match.players.forEach((p, i) => (p.mana = p.maxMana = i ? 0 : 1));
+
+  broadcastToGuests({ type: 'START_GAME', state: game.match });
+  enterArenaView();
+  broadcastLog(`🚀 ${label()} 开局 · 先手 ${game.match.players[0].name}`);
+}
+
+function startBotBrawl() {
+  Sound.init();
+  if (!net.currentRoomCode || net.mode !== 'bot') createMultiplayerRoom(true);
+  net.isSpectator = false;
+  document.getElementById('arenaChatMsgs').innerHTML = '';
+  const aiNames = [
+    'AI 卷王总监',
+    'AI 需求产品经理',
+    'AI 甩锅大师兄',
+    'AI 凌晨两点发周报',
+    'AI 赋能抓手专家',
+    'AI 跨部门对齐专员',
+    'AI 薪水小偷',
+    'AI 绩效考评官',
+    'AI 钉钉狂魔',
+  ];
+  const participants = [{ id: net.myId, name: getMyNick(), isBot: false }];
+  const total = raid() ? 6 : game.size * 2 || net.botTotalPlayers;
+  for (let i = 0; i < total - 1; i++) {
+    participants.push({ id: 'bot-' + i, name: aiNames[i % aiNames.length], isBot: true });
+  }
+  if (raid() && game.coop) participants[5].name = 'AI 终审总监';
+  game.match = buildMatchState(participants, chosenRole(), publicKey);
+  broadcastToGuests({ type: 'START_GAME', state: game.match });
+  setConnStatus(true, 'AI · ' + label());
+  enterArenaView();
+  addLog(label() + ' · ' + total + ' 人开战，点击对手切换目标。');
+  appendChatMessage('系统', '已开启 AI 公屏互动，发消息试试看！', false, true);
+}
+
+function leaveRoom() {
+  if (net.mode === 'join' && net.joinHandshakeDone) sendToHost({ type: 'LEAVE' });
+  if (net.mode === 'bot') broadcastToGuests({ type: 'CLOSED' });
+  if (net.mode === 'host')
+    broadcastToGuests(playing() ? { type: 'TRANSFER', state: game.match } : { type: 'CLOSED' });
+  closeChoice();
+  toggleChat(false);
+  cleanupNetwork();
+  game.match = null;
+  net.currentRoomCode = '';
+  net.lobbyMembers = [];
+  net.isSpectator = false;
+  net.joinHandshakeDone = false;
+  for (const id of [
+    'hostRosterBox',
+    'guestRosterBox',
+    'lobbyChatBox',
+    'btnHostStartGame',
+    'arenaView',
+    'hexModal',
+    'endModal',
+  ])
+    el(id).classList.add('hidden');
+  el('lobbyView').classList.remove('hidden');
+  el('roomCodeText').textContent = '----';
+  el('btnCopyRoom').disabled = true;
+  el('btnCreateRoom').textContent = '创建房间';
+  resetJoinButtons();
+  setConnStatus(false, '准备就绪');
+  setMode(game.size);
+}
+export { createMultiplayerRoom, joinMultiplayerRoom, leaveRoom, startBotBrawl, startHostMatch };

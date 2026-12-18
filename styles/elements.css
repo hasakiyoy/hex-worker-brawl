@@ -1,0 +1,123 @@
+#btnOpenCodex {
+  padding: 5px 12px;
+  font-size: 12px;
+}
+#continuity {
+  font-size: 12px;
+  text-align: center;
+  color: var(--muted);
+  margin: -5px 0 14px;
+}
+#hostHint {
+  font-size: 13px;
+  color: var(--muted);
+}
+.room-actions {
+  margin-top: 12px;
+}
+#joinHint {
+  font-size: 13px;
+  color: var(--muted);
+}
+.bot-note {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  margin: 8px;
+}
+#btnStartBot {
+  width: 100%;
+}
+#lobbyChatBox {
+  margin-top: 14px;
+}
+.watch-title {
+  font-weight: 900;
+  color: #e2c5ff;
+  font-size: 14px;
+}
+.watch-instruction {
+  font-size: 12px;
+  color: var(--muted);
+  margin-left: 8px;
+}
+.watch-tools {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#specTargetTitle {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gold);
+}
+#btnSpecLeave {
+  padding: 5px 12px;
+  font-size: 12px;
+}
+#specHandRow {
+  min-height: 175px;
+}
+#meBar .avatar {
+  background: rgba(88, 166, 255, 0.2);
+  color: #58a6ff;
+}
+#meName {
+  font-weight: 800;
+  font-size: 15px;
+}
+.turn-instruction {
+  font-size: 12px;
+  color: var(--muted);
+}
+.hand-info {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 700;
+}
+.hand-buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#btnForgeCard {
+  padding: 8px 12px;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+#btnMute {
+  padding: 8px 12px;
+}
+#btnEndTurn {
+  padding: 8px 18px;
+}
+.catalog-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.catalog-heading h2 {
+  font-size: 19px;
+  font-weight: 900;
+}
+#btnCloseCodex {
+  flex: 0 0 auto;
+  padding: 6px 14px;
+}
+#endIcon {
+  font-size: 46px;
+  margin-bottom: 8px;
+}
+#endTitle {
+  font-size: 24px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+#endDesc {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+.work-scroll {
+  overflow: auto;
+}

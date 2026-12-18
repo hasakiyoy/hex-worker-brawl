@@ -1,0 +1,361 @@
+#deskKey {
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 6px 10px;
+  color: #e0dafa;
+}
+#choiceModal {
+  z-index: 45;
+}
+.choiceBox {
+  background: linear-gradient(155deg, #302848, #191727);
+  border: 1px solid #a78afe77;
+  border-radius: 22px;
+  padding: 20px;
+  width: min(465px, 100%);
+  max-height: 90dvh;
+  overflow: auto;
+}
+.choiceBox h2 {
+  font-size: 20px;
+}
+.choiceBox p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #c9bfdc;
+  margin: 8px 0 14px;
+}
+#choiceList {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+#choiceList button {
+  padding: 12px 14px;
+  background: #161324;
+  border-radius: 12px;
+  border: 1px solid #574770;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+  gap: 8px;
+  line-height: 1.5;
+}
+#choiceList button:hover {
+  background: #383054;
+  border-color: var(--accent);
+}
+#choiceList small {
+  color: #c5bed7;
+}
+#choiceList b {
+  white-space: nowrap;
+  color: var(--accent);
+}
+#cancelChoice {
+  width: 100%;
+}
+.wing .opp-seat {
+  padding: 8px 11px 7px;
+  background: linear-gradient(107deg, #1d3650, #191c2d 80%);
+  border-radius: 13px;
+}
+.wing.team2 .opp-seat {
+  background: linear-gradient(252deg, #482536, #251b2a 80%);
+}
+.wing .opp-seat.mine {
+  border-color: #b6f5ff;
+  box-shadow:
+    inset 4px 0 #79ddff,
+    0 0 12px #4699ff40;
+  background: linear-gradient(105deg, #174566, #21223d);
+}
+.wing.team2 .opp-seat.mine {
+  background: linear-gradient(105deg, #542742, #271d32);
+  border-color: #ffb6cb;
+  box-shadow:
+    inset -4px 0 #ff86a9,
+    0 0 12px #f3638740;
+}
+.wing .opp-seat.active-turn {
+  outline: 2px solid #d6ff50;
+  outline-offset: -1px;
+}
+.wing .seat-name {
+  font-size: 13px;
+  color: #fbf8ff;
+  font-weight: 800;
+  gap: 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.seatNo,
+.myTag {
+  font-size: 11px;
+  padding: 2px 6px;
+  background: #0b0a177a;
+  color: var(--t, #d8d0ed);
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.myTag {
+  color: #19222c;
+  background: var(--accent);
+}
+.wing .seat-top {
+  gap: 4px;
+}
+.wing .seat-top > div:last-child {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+}
+.vital {
+  color: #74e9b3;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 3px 0;
+}
+.vital strong {
+  font: bold 17px/20px Arial;
+  white-space: nowrap;
+}
+.vital small {
+  font: 500 11px Arial;
+  color: #cecbdc;
+}
+.vital .meter {
+  flex: 1;
+  height: 7px;
+  margin: 0;
+  background: #0d0b18;
+  border-radius: 9px;
+}
+.vital .meter i {
+  height: 100%;
+  background: linear-gradient(90deg, #26b489, #84f2b8);
+  border-radius: 8px;
+  transition: width 0.25s;
+}
+.critical .vital {
+  color: #ff7789;
+}
+.critical .meter i {
+  background: #ff6c81;
+}
+.wing .seat-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wing .mini-pill {
+  background: #10102070;
+  font-weight: 700;
+  font-size: 11px;
+  padding: 2px 6px;
+}
+.wing .augments-strip {
+  gap: 4px;
+}
+.wing .aug-badge {
+  font-size: 10px;
+}
+.wing .opp-seat.dead {
+  opacity: 0.54;
+}
+#meName {
+  color: var(--accent);
+  letter-spacing: 0.3px;
+}
+.card-item.healing .card-tag {
+  color: #8affcc;
+  background: #082822;
+}
+#watchInvite {
+  color: #b5e5ff;
+}
+.tools {
+  flex-wrap: wrap;
+}
+.board {
+  gap: 6px;
+}
+body.working {
+  overflow: hidden;
+  background: white;
+}
+body.working > *:not(#workScreen) {
+  display: none !important;
+}
+#workScreen {
+  position: fixed;
+  z-index: 99999;
+  inset: 0;
+  background: #f4f6fa;
+  color: #28354a;
+  overflow: auto;
+  font:
+    14px/1.5 -apple-system,
+    'PingFang SC',
+    sans-serif;
+}
+#workScreen nav {
+  height: 60px;
+  padding: 0 4vw;
+  background: white;
+  border-bottom: 1px solid #e5e9f0;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+}
+#workScreen nav strong {
+  color: #3267cc;
+  font-size: 17px;
+}
+#workScreen nav span,
+#workScreen small,
+#workScreen p {
+  color: #7a8596;
+  font-size: 13px;
+}
+#workScreen button {
+  border: 0;
+  background: transparent;
+  color: #57667c;
+  cursor: pointer;
+  padding: 9px 14px;
+  white-space: nowrap;
+}
+#workScreen #backWork {
+  margin-left: auto;
+  font-size: 21px;
+}
+#workScreen article {
+  width: min(1180px, 94vw);
+  margin: 36px auto;
+}
+#workScreen h1 {
+  font-size: 24px;
+  margin: 20px 0 5px;
+}
+.workFilters {
+  display: flex;
+  margin: 24px 0 12px;
+  overflow-x: auto;
+}
+#workScreen .sel {
+  color: #245fc8;
+  border-bottom: 2px solid #3267cc;
+  font-weight: bold;
+}
+#workScreen table {
+  border-collapse: collapse;
+  width: 100%;
+  white-space: nowrap;
+  background: white;
+  text-align: left;
+  font-size: 13px;
+}
+#workScreen th,
+#workScreen td {
+  border: 1px solid #e5e9f0;
+  padding: 13px 16px;
+}
+#workScreen th {
+  background: #ecf0f7;
+  font-weight: 600;
+}
+#workScreen tr:hover {
+  background: #f5f9ff;
+}
+#workScreen progress {
+  accent-color: #477ee8;
+  width: 92px;
+  height: 9px;
+}
+#workScreen td span {
+  background: #e9f3ff;
+  color: #285fc5;
+  padding: 4px 9px;
+  border-radius: 5px;
+}
+#workScreen .job2 {
+  background: #ddf6ec;
+  color: #188158;
+}
+#workScreen .job1 {
+  background: #fff4dd;
+  color: #a16810;
+}
+@media (max-width: 960px) {
+  .wing .seat-name {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .wing .opp-seat {
+    padding: 6px 7px;
+  }
+  .wing .seat-stats {
+    gap: 3px;
+  }
+  .wing .mini-pill {
+    font-size: 10px;
+    padding: 2px 4px;
+  }
+  .tools {
+    gap: 5px;
+  }
+  .vital strong {
+    font-size: 15px;
+  }
+  .seatNo,
+  .myTag {
+    font-size: 10px;
+    padding: 2px 4px;
+  }
+}
+@media (max-width: 610px) {
+  #workScreen nav span {
+    display: none;
+  }
+  .wing .seat-stats {
+    display: flex;
+  }
+  .wing .mini-pill {
+    font-size: 10px;
+    padding: 1px 3px;
+  }
+  .wing .seat-top > div:empty {
+    display: none;
+  }
+  .wing .seat-name {
+    font-size: 11px;
+  }
+  .tools button {
+    font-size: 10px;
+    padding: 6px;
+  }
+  .tools {
+    margin-left: 0;
+  }
+  .header-right {
+    gap: 4px;
+  }
+  .wing .seat-top > div:last-child:not(:empty) {
+    margin-top: 3px;
+  }
+  .wing .seat-name {
+    flex-wrap: wrap;
+  }
+  .vital {
+    gap: 4px;
+  }
+  .vital strong {
+    font-size: 14px;
+  }
+}

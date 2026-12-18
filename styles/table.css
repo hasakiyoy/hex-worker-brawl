@@ -1,0 +1,466 @@
+#past {
+  float: right;
+  margin: 4px 0 0 8px;
+  font-size: 12px;
+}
+.jobs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 14px;
+  color: #d4cae6;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.jobs select,
+#book select,
+#book input {
+  max-width: 100%;
+  font: inherit;
+  color: white;
+  background: #242337;
+  border: 1px solid #706392;
+  border-radius: 7px;
+  padding: 8px;
+}
+#talent {
+  color: #fddea0;
+  flex: 1;
+  min-width: 155px;
+}
+#book {
+  margin: auto;
+  padding: 20px;
+  width: min(760px, 96vw);
+  color: #fff;
+  background: #18182a;
+  border: 1px solid #71638f;
+  border-radius: 16px;
+}
+#book::backdrop {
+  background: #070617c9;
+}
+#book button {
+  float: right;
+}
+#book small {
+  color: #b3b1cc;
+}
+#book > div {
+  margin: 12px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#book section {
+  height: 55dvh;
+  overflow: auto;
+}
+#book .report {
+  padding: 8px;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+#money {
+  color: #ffd67d;
+  font-size: 16px;
+}
+#arenaView {
+  max-width: 1720px;
+}
+#arenaView .battlefield {
+  grid-template-columns: minmax(0, 1fr) clamp(240px, 21vw, 340px);
+  gap: 10px;
+}
+#arenaView .core {
+  display: grid;
+  grid-template-columns: clamp(224px, 19vw, 305px) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) 110px;
+  grid-column: 1;
+  grid-row: 1;
+  background: none;
+  border: none;
+  gap: 6px 10px;
+  padding: 0;
+  overflow: hidden;
+}
+.perks,
+.ranking,
+.tableau,
+#arenaView .log-box {
+  background: #111927;
+  border: 1px solid #ae906255;
+  border-radius: 12px;
+  min-height: 0;
+  min-width: 0;
+}
+.perks {
+  grid-row: 1/3;
+  overflow: auto;
+  padding: 10px;
+  scrollbar-width: thin;
+}
+.perks small {
+  color: #b7b4c7;
+  line-height: 1.6;
+  font-size: 12px;
+}
+.perks .poolhead small {
+  display: none;
+}
+#arenaView #pool .band {
+  flex-wrap: wrap;
+  padding: 4px;
+  gap: 3px;
+}
+#arenaView #pool .band > span {
+  width: 100%;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+#arenaView #pool .band button {
+  width: calc((100% - 18px) / 7);
+}
+.ranking {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.ranking .wing {
+  flex: 1;
+  overflow: hidden;
+}
+.ranking .wing:has([hidden]) {
+  flex: none;
+}
+.ranking .wing > div {
+  flex: 1;
+}
+#arenaView .log-box {
+  display: flex;
+  flex-direction: column;
+  grid-column: 2;
+  grid-row: 2;
+  height: 100%;
+  padding: 6px 10px;
+}
+#arenaView .log-title {
+  font-size: 12px;
+  margin: 0;
+}
+#battleLog {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  overflow: auto;
+}
+.tableau {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at center, #56417680, transparent 72%),
+    linear-gradient(165deg, #672f4b, #261d39 42%, #142b43 80%, #174359);
+  box-shadow:
+    inset 0 0 0 4px #111624,
+    inset 0 0 0 5px #c59c6066,
+    inset 0 0 40px #0c0e23;
+  padding: 7px;
+}
+#arenaView #turnBanner {
+  align-self: center;
+  margin: 0;
+  padding: 5px 22px;
+  font-size: 14px;
+  background: #11182b;
+  color: #ffe2a1;
+  border: 1px solid #c29658;
+  border-radius: 0 0 14px 14px;
+}
+#field {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='52'%3E%3Cpath d='M-15 0H15L30 26 15 52H-15M30 26H60L75 0H105M60 26L75 52H105' fill='none' stroke='%23e9dcff' opacity='.115'/%3E%3C/svg%3E")
+    center;
+}
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 4px;
+  flex: 1;
+  min-height: 0;
+}
+.pawn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  flex: 0 1 132px;
+  cursor: pointer;
+  background: #1217289c;
+  border: 1px solid #ffffff1f;
+  color: white;
+  border-radius: 12px;
+  padding: 3px;
+  font-size: 12px;
+  gap: 2px;
+}
+.pawn small,
+.pawn span {
+  font-size: 12px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pawn span {
+  color: #eddbb4;
+}
+.pawn strong {
+  color: #a5ffda;
+  font-size: 12px;
+}
+.pawn meter {
+  width: 85%;
+  height: 8px;
+  accent-color: #3be59c;
+}
+.pawn i {
+  display: grid;
+  place-items: center;
+  font: normal clamp(19px, 15cqh, 54px) / 1.15 sans-serif;
+  min-width: 55%;
+  border-radius: 50%;
+  box-shadow:
+    0 3px 0 var(--t),
+    0 9px 14px #030723;
+  background: radial-gradient(ellipse at bottom, var(--t), transparent 70%);
+  margin-bottom: 5px;
+}
+.pawn.aim {
+  border-color: #ff9a87;
+  background: #8a304e7a;
+}
+.pawn.aim:before {
+  content: '◆';
+  position: absolute;
+  color: #ff9284;
+  right: 1px;
+  top: 0;
+}
+.pawn.out {
+  opacity: 0.42;
+  filter: grayscale(1);
+}
+#field em,
+.pawn b {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+}
+#field em {
+  background: #15243e;
+  border: 2px solid #efc374;
+  border-radius: 5px;
+  font: 22px/42px sans-serif;
+  text-align: center;
+  width: 34px;
+}
+.pawn b {
+  font: bold 28px Arial;
+  text-shadow: 0 2px 5px black;
+}
+#arenaView #lastPlayedWrap {
+  color: #ffe1ab;
+  min-height: 25px;
+  padding: 3px;
+  max-height: 42px;
+  overflow: auto;
+}
+@keyframes focusTurn {
+  from {
+    box-shadow: inset 0 0 0 1px #ffde83;
+  }
+  to {
+    box-shadow:
+      inset 0 0 0 2px #fff1a3,
+      inset 0 0 22px #fbc45959,
+      0 0 10px #fbd06580;
+  }
+}
+#arenaView .lit,
+#arenaView .opp-seat.active-turn,
+#arenaView #meBar.active-turn {
+  border-color: #ffe195;
+  animation: focusTurn 0.85s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  #arenaView * {
+    animation: none !important;
+  }
+}
+@container (max-height:235px) {
+  .pawn {
+    gap: 0;
+  }
+  .pawn i {
+    font-size: 20px;
+  }
+  .pawn meter {
+    display: none;
+  }
+  .pawn span,
+  .pawn small {
+    font-size: 10px;
+  }
+}
+@media (min-width: 760px) and (max-height: 800px) {
+  #arenaView .core {
+    grid-template-rows: minmax(0, 1fr) 79px;
+  }
+  #arenaView .hand-controls > span {
+    font-size: 0 !important;
+  }
+  body:has(#arenaView:not(.hidden)):not(.working) {
+    min-height: 745px;
+  }
+}
+@media (max-width: 1050px) {
+  #arenaView .core {
+    grid-template-columns: 177px minmax(0, 1fr);
+  }
+  #arenaView .battlefield {
+    grid-template-columns: minmax(0, 1fr) 206px;
+  }
+  .pawn strong,
+  .pawn small,
+  .pawn span {
+    font-size: 10px;
+  }
+  .perks {
+    padding: 5px;
+  }
+}
+@media (max-width: 900px) {
+  #arenaView .battlefield {
+    display: block;
+    overflow: auto;
+  }
+  #arenaView .core {
+    display: flex;
+    flex-direction: column;
+  }
+  .tableau {
+    order: -2;
+    height: 350px;
+    flex: none;
+  }
+  #arenaView .log-box {
+    order: -1;
+    height: 105px;
+    flex: none;
+  }
+  .perks {
+    max-height: 130px;
+  }
+  .ranking {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 5px;
+    height: 220px;
+  }
+  #arenaView #pool .band > span {
+    width: 65px;
+  }
+  #arenaView #pool .band button {
+    width: 25px;
+  }
+  .pawn strong {
+    font-size: 10px;
+  }
+  .pawn i {
+    font-size: 24px;
+  }
+}
+
+#field .pawn i svg {
+  height: clamp(25px, 19cqh, 79px);
+  max-width: 100%;
+  filter: drop-shadow(0 3px 2px #09132b88);
+}
+#field .pawn i {
+  box-shadow: 0 2px 0 var(--t);
+  margin-bottom: 3px;
+}
+#field .pawn span {
+  line-height: 14px;
+}
+#field .pawn {
+  gap: 1px;
+}
+@container (max-height:260px) {
+  #field .pawn i svg {
+    height: clamp(24px, 19cqh, 46px);
+  }
+  #field .pawn {
+    padding: 1px;
+  }
+  #field .pawn small,
+  #field .pawn strong {
+    line-height: 13px;
+  }
+}
+@container (max-height:162px) {
+  #field .pawn span {
+    display: none;
+  }
+}
+@media (min-width: 901px) and (max-height: 850px) {
+  #meBar {
+    padding: 5px 12px;
+  }
+  #meBar .p-info > div:nth-child(2) > div:nth-child(2) {
+    display: none;
+  }
+  #handRow,
+  #specHandRow {
+    min-height: 157px;
+  }
+  #handRow .card-item,
+  #specHandRow .card-item {
+    height: auto;
+    min-height: 154px;
+    padding: 5px;
+  }
+  #arenaView .card-art {
+    width: 32px;
+    height: 32px;
+    font-size: 23px;
+  }
+  #arenaView .card-desc {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+  #arenaView .card-name {
+    font-size: 13px;
+  }
+  body:has(#arenaView:not(.hidden)):not(.working) {
+    min-height: 720px;
+  }
+}
+#book .report {
+  overflow-wrap: anywhere;
+}
+#arenaView .log-box .report {
+  flex: none;
+}
+#arenaView #lastPlayedWrap {
+  line-height: 1.35;
+}

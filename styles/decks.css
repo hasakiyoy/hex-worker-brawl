@@ -1,0 +1,135 @@
+.deck-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin-top: 12px;
+}
+.deck-tabs button {
+  padding: 10px 3px;
+  border: 1px solid #48415c;
+  border-radius: 11px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  color: #e1daee;
+  background: #282536;
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: bold;
+}
+.deck-tabs i {
+  font: 24px/1.1 sans-serif;
+}
+.deck-tabs small {
+  display: block;
+  text-align: left;
+  font: 12px/1.4 Arial;
+  color: #bfb9cc;
+}
+.deck-tabs button[aria-pressed='true'],
+.deck-tabs button:enabled:hover {
+  border-color: var(--tone);
+  background: linear-gradient(115deg, color-mix(in srgb, var(--tone) 18%, #171520), #211e32);
+  color: var(--tone);
+}
+.deck-tabs button:disabled {
+  cursor: default;
+}
+#deckRule,
+.catalogTools {
+  color: #c8c1d9;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 7px 0 12px;
+}
+.catalogTools {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 0;
+}
+#findCard {
+  background: #100f1c;
+  color: white;
+  min-width: 0;
+  width: 32%;
+  padding: 7px 10px;
+  border: 1px solid #53496c;
+  border-radius: 8px;
+}
+#codexGrid {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#codexGrid .card-item {
+  height: auto;
+  min-height: 234px;
+}
+#codexGrid .card-desc span {
+  font-size: 12px !important;
+}
+#handRow .ready .card-tag {
+  color: #12191b;
+  background: #aff8d2;
+}
+#handTip {
+  font-size: 12px;
+  color: #c9c7e1;
+}
+@media (max-width: 1050px) {
+  #handTip {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .deck-tabs {
+    gap: 4px;
+  }
+  .deck-tabs button {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    padding: 6px 1px;
+  }
+  .deck-tabs i {
+    font-size: 19px;
+  }
+  .deck-tabs small {
+    text-align: center;
+    font-size: 10px;
+  }
+  #codexDeck button {
+    flex-direction: row;
+    gap: 2px;
+    font-size: 11px;
+  }
+  #codexDeck i {
+    font-size: 13px;
+  }
+  #codexDeck small,
+  #fees {
+    display: none;
+  }
+  .catalogTools {
+    gap: 7px;
+    font-size: 11px;
+  }
+  #findCard {
+    width: 42%;
+    padding: 6px;
+  }
+  #codexModal .codex-modal {
+    max-height: 96dvh;
+  }
+  #codexFilters button {
+    font-size: 11px;
+    padding: 4px 6px;
+  }
+  #score strong {
+    font-size: 16px;
+  }
+}

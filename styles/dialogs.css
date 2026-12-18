@@ -1,0 +1,169 @@
+/* Card Codex Modal */
+.codex-modal {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  padding: 22px;
+  max-width: 940px;
+  width: 100%;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+}
+.codex-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.filter-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+}
+.filter-pill.active {
+  border-color: var(--blue);
+  color: #fff;
+  background: rgba(88, 166, 255, 0.18);
+}
+.codex-grid {
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+  gap: 10px;
+  padding: 8px 4px;
+  margin-top: 10px;
+}
+
+/* Hextech Augment Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 9, 15, 0.88);
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 40;
+  padding: 18px;
+}
+.hex-modal {
+  background: var(--panel);
+  border: 1px solid rgba(188, 140, 255, 0.35);
+  border-radius: 22px;
+  padding: 22px;
+  max-width: 720px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+}
+.hex-title {
+  font-size: 21px;
+  font-weight: 900;
+  margin-bottom: 4px;
+  background: linear-gradient(90deg, #58a6ff, #bc8cff, #f2cc60);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hex-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.hex-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+@media (max-width: 680px) {
+  .hex-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.hex-card {
+  background: linear-gradient(180deg, #1b2538 0%, #101622 100%);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  padding: 15px 13px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 9px;
+  transition:
+    transform 0.16s,
+    border-color 0.16s;
+}
+.hex-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold);
+}
+.hex-tier {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 10px;
+  border-radius: 999px;
+  align-self: center;
+}
+.tier-silver {
+  background: rgba(168, 181, 196, 0.2);
+  color: #d0d7de;
+}
+.tier-gold {
+  background: rgba(242, 204, 96, 0.2);
+  color: #f2cc60;
+}
+.tier-prism {
+  background: rgba(188, 140, 255, 0.24);
+  color: #e2c5ff;
+  border: 1px solid rgba(188, 140, 255, 0.45);
+}
+.hex-icon {
+  font-size: 36px;
+  margin: 2px 0;
+}
+.hex-name {
+  font-size: 15px;
+  font-weight: 900;
+  color: #fff;
+}
+.hex-desc {
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.4;
+  min-height: 46px;
+}
+.hex-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.modal-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 26px;
+  max-width: 390px;
+  width: 100%;
+  text-align: center;
+}
+
+#toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1f6feb;
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 50;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}

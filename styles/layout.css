@@ -1,0 +1,418 @@
+#btnOpenCodex,
+.hand-controls .btn,
+.tools .btn {
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .hand-controls > div {
+    flex-wrap: wrap;
+  }
+  .hand-controls .btn {
+    font-size: 11px !important;
+    padding: 7px !important;
+  }
+}
+#modes {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+#modes [data-size='6'] {
+  background: linear-gradient(135deg, #713351, #321c3b);
+  color: #ffbbc4;
+  border-color: #fa86a8;
+}
+#modes [data-size='6'][aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  color: var(--accent);
+}
+#bossSetup {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+#bossSetup button {
+  flex: 1;
+  padding: 10px 5px;
+  border-radius: 9px;
+  border: 1px solid #524263;
+  background: #211a32;
+  color: #e1def7;
+  font-weight: 700;
+  cursor: pointer;
+}
+#bossSetup [aria-pressed='true'] {
+  background: #ffba78;
+  color: #261622;
+}
+.wing .opp-seat.chief {
+  background: radial-gradient(ellipse at 50% 0, #662842, #251829 72%);
+  border-color: #ff9e79;
+  padding: 14px;
+}
+.bossArt {
+  text-align: center;
+  margin: 7px auto 17px;
+  color: #ffd499;
+  font-size: 21px;
+  letter-spacing: 3px;
+}
+.bossArt span {
+  font:
+    70px/1.1 Georgia,
+    serif;
+  display: block;
+  color: #ffe8ae;
+  text-shadow: 0 0 26px #ff7144;
+}
+.critical .bossArt {
+  color: #ff6c85;
+}
+.chief .vital strong {
+  font-size: 22px;
+}
+.chief .meter {
+  height: 11px;
+}
+.bossRules {
+  font-size: 13px;
+  line-height: 1.85;
+  margin-top: 16px;
+  border-top: 1px solid #ffffff28;
+  padding-top: 10px;
+  color: #e5ccda;
+}
+.bossRules b {
+  color: #ffcc91;
+}
+[data-tier='chaos'] {
+  --gem: #ff818f;
+  --base: #762044;
+  --metal: linear-gradient(115deg, #ff9361, #ff618b 45%, #d393ff);
+}
+.aug-badge[data-tier='chaos'] {
+  background: #581a37;
+  color: #ffb0b6;
+}
+#fastTip {
+  position: fixed;
+  z-index: 100000;
+  background: #151524f9;
+  color: #f5f3ff;
+  box-shadow: 0 10px 30px #03020c99;
+  border: 1px solid #8c82bc;
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1.55;
+  pointer-events: none;
+  padding: 12px 15px;
+  width: max-content;
+  max-width: min(360px, 94vw);
+  white-space: normal;
+}
+#fastTip strong {
+  display: block;
+  color: #e0ff89;
+  font-size: 17px;
+}
+#fastTip div {
+  margin-top: 4px;
+}
+.wing .aug-badge,
+.aug-badge[data-tier] {
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+#pool {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: #100d1d80;
+  border: 1px solid #f6eaff1a;
+  padding: 5px;
+  border-radius: 14px;
+}
+#pool .band {
+  display: flex;
+  align-items: center;
+  gap: clamp(2px, 0.4vw, 7px);
+  padding: 3px 6px;
+  border-radius: 9px;
+  color: var(--gem);
+  background: linear-gradient(95deg, color-mix(in srgb, var(--base) 56%, transparent), transparent);
+}
+#pool .band > span {
+  font:
+    700 13px/1.3 'PingFang SC',
+    sans-serif;
+  letter-spacing: 2px;
+  min-width: 38px;
+}
+#pool .band button {
+  border: 0;
+  background: none;
+  box-shadow: none;
+  min-height: 0;
+  min-width: 0;
+  width: clamp(28px, 3.1vw, 39px);
+  color: inherit;
+  display: grid;
+  place-items: center;
+  outline-offset: 1px;
+  transition: transform 0.14s;
+}
+#pool .band svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px #06030c);
+}
+#pool .band button:hover {
+  transform: translateY(-2px) scale(1.06);
+}
+#pool .band button[aria-pressed='true'] svg {
+  filter: drop-shadow(0 0 5px var(--gem));
+  color: white;
+}
+#pool .band button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  width: 11px;
+  height: 3px;
+  background: var(--gem);
+  border-radius: 4px;
+  bottom: -1px;
+}
+#pool .band button b {
+  border-radius: 50%;
+  bottom: -1px;
+  right: -3px;
+  min-width: 15px;
+  line-height: 15px;
+  padding: 0;
+  font-size: 11px;
+  box-shadow: 0 0 0 1px #161322;
+}
+#pool .band[data-tier='prism'] {
+  --gem: #deb2ff;
+  background: linear-gradient(110deg, #6557c745, #ba65b526, #68e6fc12);
+}
+#pool .band[data-tier='prism'] button:nth-of-type(3n + 1) {
+  color: #8ff6f7;
+}
+#pool .band[data-tier='prism'] button:nth-of-type(3n) {
+  color: #ffb8e8;
+}
+#poolInfo {
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 8px 3px;
+}
+#poolInfo div {
+  font-size: 12px;
+}
+#poolInfo strong {
+  margin-right: 3px;
+}
+#battleLog {
+  font-size: 13px;
+}
+.report b {
+  font-size: 12px;
+}
+.hex-desc {
+  font-size: 14px;
+}
+.card-item[data-fee] .card-desc {
+  font-size: 12px;
+}
+.card-item[data-fee] .card-name {
+  font-size: 14px;
+}
+body .card-item[data-fee][data-rare='prism'] {
+  background:
+    linear-gradient(155deg, #3c486a, #322454 52%, #21182c) padding-box,
+    linear-gradient(135deg, #8dffef, #df9dff, #ffe9a7, #9bfaff) border-box;
+}
+body .card-item[data-fee][data-rare='chaos'] {
+  background:
+    linear-gradient(145deg, #702e4a, #291624 76%) padding-box,
+    linear-gradient(130deg, #ffd06b, #ff5f8f, #b17bf3) border-box;
+}
+.card-item[data-fee][data-rare] .card-tag {
+  background: #f8cbff;
+  color: #251535;
+}
+.card-item[data-fee][data-rare='chaos'] .card-tag {
+  background: #ff9b9e;
+}
+@media (max-width: 1100px) {
+  #pool .band {
+    padding: 3px;
+    gap: 3px;
+  }
+  #pool .band > span {
+    font-size: 12px;
+    letter-spacing: 0;
+    min-width: 27px;
+  }
+  .wing .aug-badge {
+    font-size: 11px;
+  }
+}
+@media (max-width: 759px) {
+  #modes {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  #modes [data-size='6'] {
+    grid-column: span 2;
+  }
+  #pool .band button {
+    width: 32px;
+  }
+  .wing .opp-seat.chief {
+    padding: 8px;
+  }
+  .bossArt span {
+    font-size: 46px;
+  }
+  .bossArt {
+    font-size: 16px;
+  }
+  .bossRules {
+    font-size: 12px;
+  }
+  .chief .vital strong {
+    font-size: 16px;
+  }
+  .core .log-box {
+    max-height: 340px;
+  }
+}
+
+.fold {
+  background: #ffffff12;
+  border: 1px solid #ffffff22;
+  color: inherit;
+  border-radius: 7px;
+  padding: 3px 9px;
+  font: inherit;
+  cursor: pointer;
+}
+.wing h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.team2 h3 {
+  flex-direction: row-reverse;
+}
+#leftSeats,
+#rightSeats,
+.battlefield .core {
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #746a96 #171626;
+  overscroll-behavior: contain;
+}
+#leftSeats,
+#rightSeats {
+  padding: 1px 4px 4px;
+}
+#returnSeat {
+  box-shadow: 0 0 12px #d6ff5022;
+}
+#retryRoom {
+  color: #ffcb91;
+}
+#arenaView .wing > div[hidden] {
+  display: none;
+}
+#arenaView .fold:hover {
+  background: #ffffff24;
+}
+#arenaView .wing:has([hidden]) h3 {
+  border-radius: 9px;
+}
+#arenaView .wing h3 {
+  flex: none;
+}
+#arenaView .wing > div {
+  min-height: 0;
+}
+#arenaView .wing .opp-seat {
+  scroll-margin: 6px;
+}
+#handRow,
+#specHandRow {
+  justify-content: center;
+  overflow: visible;
+  gap: 7px;
+  flex-wrap: nowrap;
+}
+#handRow .card-item,
+#specHandRow .card-item {
+  flex: 0 1 158px;
+  min-width: 0;
+}
+@media (min-width: 760px) {
+  body:not(.working):has(#arenaView:not(.hidden)) {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+    min-height: 650px;
+  }
+  main:has(#arenaView:not(.hidden)) {
+    min-height: 0;
+    min-width: 0;
+    padding: 6px 12px;
+  }
+  #arenaView {
+    height: 100%;
+    gap: 6px;
+  }
+  #arenaView > * {
+    flex: none;
+  }
+  #arenaView .battlefield {
+    flex: 1 1 0;
+    min-height: 155px;
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .battlefield .wing {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .wing h3 {
+    padding-block: 4px;
+  }
+  #handRow {
+    padding: 3px 0;
+  }
+  #selfHandArea {
+    gap: 4px;
+  }
+}
+@media (max-width: 759px) {
+  #leftSeats,
+  #rightSeats {
+    max-height: 32dvh;
+  }
+  #handRow,
+  #specHandRow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #handRow .card-item,
+  #specHandRow .card-item {
+    width: 100%;
+    padding: 5px;
+    height: auto;
+    min-height: 188px;
+    overflow-wrap: anywhere;
+  }
+  #arenaView .tools {
+    flex-wrap: wrap;
+  }
+}

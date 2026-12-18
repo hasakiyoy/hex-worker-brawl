@@ -1,0 +1,109 @@
+import { initLobby } from './ui/lobby.js';
+import { initCatalog } from './ui/catalog.js';
+import { initChat } from './ui/chat.js';
+import { initArena, renderArena } from './ui/arena.js';
+import { initChoices } from './ui/choices.js';
+import { initHistory, addLog } from './ui/history.js';
+import { initTooltips } from './ui/tooltips.js';
+import { initIdentity } from './network/identity.js';
+import { initRecovery } from './network/recovery.js';
+import { initWorkspace } from './ui/workspace.js';
+import { net } from './session.js';
+import {
+  createMultiplayerRoom,
+  joinMultiplayerRoom,
+  leaveRoom,
+  startBotBrawl,
+  startHostMatch,
+} from './network/rooms.js';
+import { copyText, el, showToast } from './ui/dom.js';
+
+import { on } from './game/events.js';
+import { runBotStep } from './game/bots.js';
+import { showResults } from './ui/results.js';
+import { triggerRoundDraftIfNeeded } from './ui/augments.js';
+import { broadcastState, broadcastToGuests } from './network/transport.js';
+
+on('report', (row) => {
+  addLog(row.text, row.kind, row.round, row.details);
+  if (net.mode !== 'join') broadcastToGuests({ type: 'LOG', ...row });
+});
+on('change', () => {
+  broadcastState();
+  renderArena();
+});
+on('draft', triggerRoundDraftIfNeeded);
+on('finished', showResults);
+on('bot', runBotStep);
+on('toast', showToast);
+initLobby();
+initCatalog();
+initChat();
+initArena();
+initChoices();
+initHistory();
+initTooltips();
+initIdentity();
+initRecovery();
+initWorkspace();
+window.addEventListener('pagehide', () => {
+  if (net.currentRoomCode) leaveRoom();
+});
+
+el('quit').onclick = () => {
+  if (
+    net.mode === 'bot' ||
+    confirm(net.mode === 'host' ? '离开本局并将房主移交给其他人？' : '离开本局并返回大厅？')
+  )
+    leaveRoom();
+};
+
+document.getElementById('btnCreateRoom').addEventListener('click', createMultiplayerRoom);
+
+document.getElementById('btnCopyRoom').addEventListener('click', () => {
+  if (net.currentRoomCode) copyText(net.currentRoomCode);
+});
+
+document.getElementById('btnHostStartGame').addEventListener('click', startHostMatch);
+
+document.getElementById('btnJoinRoom').addEventListener('click', () => joinMultiplayerRoom(false));
+
+document.getElementById('btnSpecRoom').addEventListener('click', () => joinMultiplayerRoom(true));
+
+document.getElementById('joinCodeInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !el('btnJoinRoom').disabled) joinMultiplayerRoom(false);
+});
+
+document.getElementById('btnStartBot').addEventListener('click', startBotBrawl);
+
+el('btnSpecLeave').onclick = () => el('quit').click();
+
+document.getElementById('btnRematch').addEventListener('click', () => {
+  if (net.mode === 'bot') {
+    startBotBrawl();
+  } else if (net.mode === 'host') {
+    startHostMatch();
+  } else {
+    showToast('等待房主点击再来一局...');
+  }
+});
+
+el('btnBackLobby').onclick = leaveRoom;
+
+if (typeof location !== 'undefined') {
+  const link = new URL(location.href),
+    code = link.searchParams.get('watch');
+  if (/^\d{4}$/.test(code || '')) {
+    link.searchParams.delete('watch');
+    history.replaceState(null, '', link.href);
+    document.querySelector('[data-mode="join"]').click();
+    el('joinCodeInput').value = code;
+    window.addEventListener(
+      'load',
+      () => {
+        if (!net.currentRoomCode && net.mode === 'join') joinMultiplayerRoom(true);
+      },
+      { once: true },
+    );
+  }
+}
