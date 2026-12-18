@@ -599,6 +599,44 @@ body.working>*:not(#workScreen){display:none!important}
 
 #btnOpenCodex,.hand-controls .btn,.tools .btn{white-space:nowrap}
 @media(max-width:720px){.hand-controls>div{flex-wrap:wrap}.hand-controls .btn{font-size:11px!important;padding:7px!important}}
+#modes{grid-template-columns:repeat(7,minmax(0,1fr))}
+#modes [data-size="6"]{background:linear-gradient(135deg,#713351,#321c3b);color:#ffbbc4;border-color:#fa86a8}
+#modes [data-size="6"][aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent);color:var(--accent)}
+#bossSetup{display:flex;gap:8px;margin-top:12px}
+#bossSetup button{flex:1;padding:10px 5px;border-radius:9px;border:1px solid #524263;background:#211a32;color:#e1def7;font-weight:700;cursor:pointer}
+#bossSetup [aria-pressed=true]{background:#ffba78;color:#261622}
+.wing .opp-seat.chief{background:radial-gradient(ellipse at 50% 0,#662842,#251829 72%);border-color:#ff9e79;padding:14px}
+.bossArt{text-align:center;margin:7px auto 17px;color:#ffd499;font-size:21px;letter-spacing:3px}
+.bossArt span{font:70px/1.1 Georgia,serif;display:block;color:#ffe8ae;text-shadow:0 0 26px #ff7144}
+.critical .bossArt{color:#ff6c85}.chief .vital strong{font-size:22px}.chief .meter{height:11px}
+.bossRules{font-size:13px;line-height:1.85;margin-top:16px;border-top:1px solid #ffffff28;padding-top:10px;color:#e5ccda}.bossRules b{color:#ffcc91}
+[data-tier=chaos]{--gem:#ff818f;--base:#762044;--metal:linear-gradient(115deg,#ff9361,#ff618b 45%,#d393ff)}
+.aug-badge[data-tier=chaos]{background:#581a37;color:#ffb0b6}
+#fastTip{position:fixed;z-index:100000;background:#151524f9;color:#f5f3ff;box-shadow:0 10px 30px #03020c99;border:1px solid #8c82bc;border-radius:12px;font-size:16px;line-height:1.55;pointer-events:none;padding:12px 15px;width:max-content;max-width:min(360px,94vw);white-space:normal}
+#fastTip strong{display:block;color:#e0ff89;font-size:17px}#fastTip div{margin-top:4px}
+.wing .aug-badge,.aug-badge[data-tier]{font-size:12px;padding:2px 6px;border-radius:6px}
+#pool{display:flex;flex-direction:column;gap:3px;background:#100d1d80;border:1px solid #f6eaff1a;padding:5px;border-radius:14px}
+#pool .band{display:flex;align-items:center;gap:clamp(2px,.4vw,7px);padding:3px 6px;border-radius:9px;color:var(--gem);background:linear-gradient(95deg,color-mix(in srgb,var(--base) 56%,transparent),transparent)}
+#pool .band>span{font:700 13px/1.3 "PingFang SC",sans-serif;letter-spacing:2px;min-width:38px}
+#pool .band button{border:0;background:none;box-shadow:none;min-height:0;min-width:0;width:clamp(28px,3.1vw,39px);color:inherit;display:grid;place-items:center;outline-offset:1px;transition:transform .14s}
+#pool .band svg{width:100%;display:block;overflow:visible;filter:drop-shadow(0 2px 2px #06030c)}
+#pool .band button:hover{transform:translateY(-2px) scale(1.06)}
+#pool .band button[aria-pressed=true] svg{filter:drop-shadow(0 0 5px var(--gem));color:white}
+#pool .band button[aria-pressed=true]:after{content:"";position:absolute;width:11px;height:3px;background:var(--gem);border-radius:4px;bottom:-1px}
+#pool .band button b{border-radius:50%;bottom:-1px;right:-3px;min-width:15px;line-height:15px;padding:0;font-size:11px;box-shadow:0 0 0 1px #161322}
+#pool .band[data-tier=prism]{--gem:#deb2ff;background:linear-gradient(110deg,#6557c745,#ba65b526,#68e6fc12)}
+#pool .band[data-tier=prism] button:nth-of-type(3n+1){color:#8ff6f7}
+#pool .band[data-tier=prism] button:nth-of-type(3n){color:#ffb8e8}
+#poolInfo{font-size:14px;line-height:1.45;padding:8px 3px}#poolInfo div{font-size:12px}
+#poolInfo strong{margin-right:3px}
+#battleLog{font-size:13px}.report b{font-size:12px}.hex-desc{font-size:14px}
+.card-item[data-fee] .card-desc{font-size:12px}.card-item[data-fee] .card-name{font-size:14px}
+body .card-item[data-fee][data-rare=prism]{background:linear-gradient(155deg,#3c486a,#322454 52%,#21182c) padding-box,linear-gradient(135deg,#8dffef,#df9dff,#ffe9a7,#9bfaff) border-box}
+body .card-item[data-fee][data-rare=chaos]{background:linear-gradient(145deg,#702e4a,#291624 76%) padding-box,linear-gradient(130deg,#ffd06b,#ff5f8f,#b17bf3) border-box}
+.card-item[data-fee][data-rare] .card-tag{background:#f8cbff;color:#251535}.card-item[data-fee][data-rare=chaos] .card-tag{background:#ff9b9e}
+@media(max-width:1100px){#pool .band{padding:3px;gap:3px}#pool .band>span{font-size:12px;letter-spacing:0;min-width:27px}.wing .aug-badge{font-size:11px}}
+@media(max-width:759px){#modes{grid-template-columns:repeat(4,1fr)}#modes [data-size="6"]{grid-column:span 2}#pool .band button{width:32px}.wing .opp-seat.chief{padding:8px}.bossArt span{font-size:46px}.bossArt{font-size:16px}.bossRules{font-size:12px}.chief .vital strong{font-size:16px}.core .log-box{max-height:340px}}
+
 </style>
 </head>
 <body>
@@ -606,7 +644,7 @@ body.working>*:not(#workScreen){display:none!important}
 <header>
   <div class="brand"><i>ϟ</i> 海克斯打工人大乱斗</div>
   <div class="header-right"><button class="btn btn-ghost" id="deskKey" title="F8 或 B 切换工作页">老板键 · B</button>
-    <button class="btn btn-ghost" id="btnOpenCodex" style="padding:5px 12px;font-size:12px;">📖 职场图鉴 (100张)</button>
+    <button class="btn btn-ghost" id="btnOpenCodex" style="padding:5px 12px;font-size:12px;">📖 职场图鉴 (112张)</button>
     <div class="conn-badge">
       <span class="status-dot" id="connDot"></span>
       <span id="connText">准备就绪</span>
@@ -646,7 +684,7 @@ body.working>*:not(#workScreen){display:none!important}
     <div class="tabs">
       <button class="tab-btn active" data-mode="host">创建房间</button><button class="tab-btn" data-mode="join">加入 / 观战</button><button class="tab-btn" data-mode="bot">AI 对战</button>
     </div>
-    <div id="modes"><button data-size="1"><b>1v1</b>单挑</button><button data-size="2"><b>2v2</b>双人</button><button data-size="3"><b>3v3</b>三人</button><button data-size="4"><b>4v4</b>四人</button><button data-size="5"><b>5v5</b>五人</button><button data-size="0"><b>乱斗</b>个人战</button></div>
+    <div id="modes"><button data-size="1"><b>1v1</b>单挑</button><button data-size="2"><b>2v2</b>双人</button><button data-size="3"><b>3v3</b>三人</button><button data-size="4"><b>4v4</b>四人</button><button data-size="5"><b>5v5</b>五人</button><button data-size="0"><b>乱斗</b>个人战</button><button data-size="6"><b>1v5</b>BOSS 战</button></div><div id="bossSetup" class="hidden"><button id="beBoss">我当 BOSS</button><button id="raidBoss">组队挑战 AI BOSS</button></div>
     <div id="guide"></div><div id="continuity" style="font-size:12px;text-align:center;color:var(--muted);margin:-5px 0 14px">联机中途离线由 AI 接管，房主离开时自动尝试移交</div>
 
 <!-- HOST PANEL -->
@@ -715,7 +753,7 @@ body.working>*:not(#workScreen){display:none!important}
       <section class="wing team1"><h3 id="leftTitle"></h3><div id="leftSeats"></div></section>
       <section class="core">
         <div class="turn-banner" id="turnBanner"></div>
-        <div class="poolhead"><strong>海克斯池</strong><small>点击查看效果与持有者</small></div>
+        <div class="poolhead"><strong>海克斯池</strong><small>悬停看效果 · 点击看持有者</small></div>
         <div id="pool"></div><div id="poolInfo"></div>
         <div class="last-played-wrap" id="lastPlayedWrap"></div>
         <div class="log-box"><div class="log-title">实时战报 <button id="filterLog" aria-pressed="false">只看关键</button></div>
@@ -794,16 +832,16 @@ body.working>*:not(#workScreen){display:none!important}
 <div class="modal-backdrop hidden" id="codexModal">
   <div class="codex-modal">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h2 style="font-size:19px;font-weight:900;">📖 海克斯打工人 · 100张全卡牌图鉴</h2>
+      <h2 style="font-size:19px;font-weight:900;">📖 海克斯打工人 · 112张全卡牌图鉴</h2>
       <button class="btn btn-ghost" id="btnCloseCodex" style="flex:0 0 auto;padding:6px 14px;">关闭 ✕</button>
     </div>
     <div class="codex-filters" id="codexFilters">
-      <button class="filter-pill active" data-cat="ALL">全部 (100张)</button>
+      <button class="filter-pill active" data-cat="ALL">全部 (112张)</button>
       <button class="filter-pill" data-cat="ATK">单体爆发</button>
       <button class="filter-pill" data-cat="AOE">敌方群攻</button>
       <button class="filter-pill" data-cat="TRICK">整活偷抢/换牌</button>
       <button class="filter-pill" data-cat="CTRL">控制/诅咒/陷阱</button>
-      <button class="filter-pill" data-cat="DEF">护盾/回血/续航</button><button class="filter-pill" data-cat="HEAL">治疗</button>
+      <button class="filter-pill" data-cat="DEF">护盾/回血/续航</button><button class="filter-pill" data-cat="HEAL">治疗</button><button class="filter-pill" data-cat="PRISM">棱彩</button><button class="filter-pill" data-cat="CHAOS">混沌</button>
     </div>
     <div id="fees" aria-label="咖啡因费用配色"><span data-fee="0">0 费</span><span data-fee="1">1 费</span><span data-fee="2">2 费</span><span data-fee="3">3 费</span><span data-fee="4">4 费</span><span data-fee="5">5 费</span></div>
     <div class="codex-grid" id="codexGrid"></div>
@@ -831,7 +869,7 @@ body.working>*:not(#workScreen){display:none!important}
 <div class="workFilters"><button data-job="全部">全部事项</button><button data-job="进行中">进行中</button><button data-job="待验收">待验收</button><button data-job="已完成">已完成</button></div>
 <div style="overflow:auto"><table><thead><tr><th>任务编号</th><th>工作事项</th><th>责任组</th><th>优先级</th><th>状态</th><th>完成进度</th></tr></thead><tbody id="jobs"></tbody></table></div>
 </article></section>
-<div id="toast" class="hidden"></div>
+<div id="fastTip" class="hidden" role="tooltip"></div><div id="toast" class="hidden"></div>
 
 <script>
 (() => {
@@ -1034,18 +1072,100 @@ body.working>*:not(#workScreen){display:none!important}
     if(c.heal||c.upHeal)c.type=c.dmg?'攻击＋治疗':'单体治疗';
   }
 
+  const randomPick=a=>a[Math.floor(Math.random()*a.length)];
+  const luckEffects={
+    blast:['随机一敌受伤',6,10],wave:['敌方全体受伤',3,5],ward:['自己加盾',7,11],draw:['抽牌',2,3],
+    coffee:['咖啡因+',2,3],zap:['目标真伤',5,8],curse:['目标加班+',2,4],lock:['敌方全体锁费',1,2],
+    squad:['己方全体回血',4,6],mirror:['获得反伤陷阱',7,12],star:['随机手牌升星',1,2],spark:['随机一敌真伤',4,7]
+  };
+  const luckDeck=[
+    ['prism','💎','折光提案',2,'zap ward coffee'],
+    ['prism','🌌','星河年会',4,'wave squad draw'],
+    ['prism','🪩','闪耀晋升',3,'star coffee ward'],
+    ['prism','🔮','未来工位',2,'mirror spark draw'],
+    ['prism','🌠','流星签呈',3,'blast zap wave'],
+    ['prism','🪽','极光假期',4,'squad ward coffee'],
+    ['chaos','🎲','混沌骰局',1,'spark ward curse'],
+    ['chaos','🎪','临时变卦',2,'lock coffee blast'],
+    ['chaos','🃏','小丑提案',2,'wave mirror draw'],
+    ['chaos','🌀','工位虫洞',3,'star curse spark'],
+    ['chaos','🧿','随机背锅',3,'blast mirror lock'],
+    ['chaos','🌪️','失控团建',4,'wave squad zap']
+  ];
+  luckDeck.forEach(([rarity,art,name,cost,effects],i)=>{
+    const options=effects.split(' '),prism=rarity==='prism';
+    const desc=k=>(prism?'随机触发两项：':'随机触发一项：')+options.map(key=>luckEffects[key][0]+luckEffects[key][k]).join(' / ');
+    CARD_POOL.push({id:'luck_'+i,cat:prism?'PRISM':'CHAOS',rarity,type:prism?'棱彩':'混沌',art,name,upName:name+'★',cost,options,desc:desc(1),upDesc:desc(2)});
+  });
+  [
+    ['p_rain','prism','🌈','虹光补给','每回合首张牌额外随机获得 4 盾、抽 1 张牌或回复 1 咖啡因。'],
+    ['p_arc','prism','💫','星轨弹射','每回合首张牌额外对随机一名敌人造成 4 点真实伤害。'],
+    ['c_die','chaos','🎲','骰子工位','每回合首张牌额外随机获得 1 至 8 点护盾。'],
+    ['c_storm','chaos','🌪️','乱流快递','每回合首张牌会随机给一名敌人增加 1 至 3 层加班。'],
+    ['c_shift','chaos','🌀','时空错班','每回合首张牌随机额外抽 1 至 2 张，手牌上限 6 张。'],
+    ['c_heal','chaos','🧪','茶水间实验','每回合首张牌给随机受伤友方回复 6 心态，全员满血时自己加 3 盾。']
+  ].forEach(([id,tier,icon,name,desc])=>HEX_AUGMENTS.push({id,tier,tierName:(tier==='prism'?'棱彩':'混沌')+'海克斯',icon,name,desc}));
+
+  function resolveLuck(p,card,first,target){
+    const notes=[],enemies=()=>state.players.filter(t=>t.hp>0&&enemy(p,t)),friends=()=>state.players.filter(t=>t.hp>0&&!enemy(p,t));
+    function apply(key,n){
+      const foes=enemies(),aim=target?.hp>0&&foes.includes(target)?target:randomPick(foes),rand=randomPick(foes);
+      let detail='';
+      if(key==='draw'){
+        for(let i=0;i<n;i++)drawCardIntoHand(p);
+      }else if(key==='ward')p.shield+=n;
+      else if(key==='coffee')p.mana+=n;
+      else if(key==='mirror')p.trapDmg=Math.max(p.trapDmg,n);
+      else if(key==='squad')friends().forEach(t=>t.hp=Math.min(t.maxHp,t.hp+n));
+      else if(key==='star'){
+        const choices=p.hand.filter(c=>c.star===1);
+        if(!choices.length){apply('ward',4*n);return}
+        n=Math.min(n,choices.length);
+        for(let j=0;j<n;j++)choices.splice(Math.floor(Math.random()*choices.length),1)[0].star=2;
+      }else if(!foes.length)return;
+      else if(key==='wave')foes.forEach(t=>dealDamageWithTrap(p,t,n));
+      else if(key==='lock')foes.forEach(t=>t.nextManaLoss+=n);
+      else if(key==='curse'){aim.poisonStacks+=n;detail=aim.name}
+      else{const victim=key==='zap'?aim:rand;dealDamageWithTrap(p,victim,n,key!=='blast');detail=victim.name}
+      notes.push(luckEffects[key][0]+n+(detail?' · '+detail:''));
+    }
+    if(card.options){
+      const options=card.options.slice();
+      for(let j=0;j<(card.rarity==='prism'?2:1);j++){
+        const key=options.splice(Math.floor(Math.random()*options.length),1)[0];
+        apply(key,luckEffects[key][card.star===2?2:1]);
+      }
+    }
+    if(first&&p.hp>0){
+      if(hasAug(p,'p_rain')){const [k,n]=randomPick([['ward',4],['draw',1],['coffee',1]]);apply(k,n)}
+      if(hasAug(p,'p_arc'))apply('spark',4);
+      if(hasAug(p,'c_die'))apply('ward',1+Math.floor(Math.random()*8));
+      if(hasAug(p,'c_storm')){const t=randomPick(enemies());if(t){const n=1+Math.floor(Math.random()*3);t.poisonStacks+=n;notes.push(t.name+' 加班+'+n)}}
+      if(hasAug(p,'c_shift'))apply('draw',randomPick([1,2]));
+      if(hasAug(p,'c_heal')){
+        const t=randomPick(friends().filter(f=>f.hp<f.maxHp));
+        if(t){t.hp=Math.min(t.maxHp,t.hp+6);notes.push(t.name+' 回复心态')}else apply('ward',3);
+      }
+    }
+    if(notes.length)broadcastLog(p.name+' · 随机效果','aug',notes.join(' ｜ '));
+  }
+
   // Multiplayer Networking (Max 10 Players + Unlimited Spectators + Public Chat)
   let MAX_PLAYERS = 6, size = 3;
-  const ROOM_PREFIX = 'hexworker-squad-v8-';
+  const ROOM_PREFIX = 'hexworker-squad-v9-';
   const el=id=>document.getElementById(id);
-  const label=()=>size?size+'v'+size:'自由乱斗';
-  const side=t=>t===1?'蓝队':'红队';
+  let coop=false;const raid=()=>size===6;
+  const label=()=>raid()?'BOSS 1v5':size?size+'v'+size:'自由乱斗';
+  const side=t=>raid()?(t===1?'挑战队':'BOSS'):t===1?'蓝队':'红队';
   const enemy=(a,b)=>a && a.id!==b.id && (!a.team||a.team!==b.team);
   function setMode(n){
-    size=n; MAX_PLAYERS=n*2||10;
+    size=n; MAX_PLAYERS=raid()?(coop?5:6):n*2||10;
+    el('bossSetup').classList.toggle('hidden',!raid()||netMode==='join');
+    el('beBoss').setAttribute('aria-pressed',!coop);el('raidBoss').setAttribute('aria-pressed',coop);
     document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.size===n));
     el('counts').classList.toggle('hidden',!!n);
     el('guide').textContent=netMode==='join'?'加入后自动同步房主的模式和阵营':n?(n===1?'单人对决，率先耗尽对手心态即可获胜':'蓝红两队交替入座，击败全部敌方成员即可获胜'):'各自为战，最后一位保持心态的玩家获胜';
+    if(raid()&&netMode!=='join')el('guide').textContent=(coop?'五人一队，挑战 AI 总监':'你是总监，独自迎战五人')+' · BOSS 160 心态，每回合抽 2 张，交接时群攻，半血狂暴';
     el('btnStartBot').textContent='开始 '+label()+'   →';
     if(!currentRoomCode) el('hostHint').textContent=label()+'  ·  '+(size?MAX_PLAYERS+' 人满员开战':'2–10 人即可开战')+'，观战不限席位';
   }
@@ -1234,19 +1354,69 @@ body.working>*:not(#workScreen){display:none!important}
     el('filterLog').setAttribute('aria-pressed',importantOnly);
     el('battleLog').classList.toggle('keyOnly',importantOnly);
   };
+  const sigils={
+    ot_king:'M14 2 4 14h7l-1 8 10-13h-7z',
+    fish_master:'M3 12Q10 2 18 11l4-4v10l-4-4Q10 22 3 12ZM8 11h1',
+    kpi_vampire:'M3 6l7 3 2-5 2 5 7-3-3 10-6 5-6-5z M8 12l1 4 2-4m2 0 2 4 1-4',
+    blame_reflect:'M12 2 3 6v6q1 6 9 10 8-4 9-10V6zM7 12h10m-5-5 5 5-5 5',
+    coffee_iv:'M5 9h12v5a6 6 0 0 1-12 0zM17 10h2a3 3 0 0 1 0 6h-2M8 3v3m4-3v3',
+    ppt_storm:'M3 4h18v13H3zM8 21l4-4 4 4M7 13l4-4 3 2 3-4',
+    auto_star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
+    deadline_boom:'M12 3v5m0 8v5M3 12h5m8 0h5M6 6l3 3m6 6 3 3M6 18l3-3m6-6 3-3M10 12l2-2 2 2-2 2z',
+    intern_luck:'M12 12C-5 10 7-4 12 9c5-13 17 1 0 3 16 2 6 15 0 3-6 12-16-1 0-3zM12 14v8',
+    salary_thief:'M2 12q10-14 20 0-10 14-20 0zM8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+    cleanse_zen:'M12 3q-8 9 0 16 8-7 0-16ZM8 11 2 8q0 12 10 12 10 0 10-12l-6 3',
+    big_pie:'M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0M6 11Q-6 23 12 15T18 9',
+    p_rain:'M2 17a10 10 0 0 1 20 0M6 17a6 6 0 0 1 12 0M10 17a2 2 0 0 1 4 0',
+    p_arc:'M3 20 11 12M8 21l5-5M3 15l4-4M15 2l2 5 5 2-5 2-2 5-2-5-5-2 5-2z',
+    c_die:'M4 4h16v16H4zM8 8h.5M12 12h.5M16 16h.5M8 16h.5M16 8h.5',
+    c_storm:'M2 4h20M4 8h14M7 12h13M6 16h9m-5 4h4',
+    c_shift:'M20 6v6h-6M4 18v-6h6M20 12A8 8 0 0 0 6 7M4 12a8 8 0 0 0 14 5',
+    c_heal:'M8 3h8m-6 0v6L4 19q0 2 2 2h12q2 0 2-2L14 9V3M8 14h8'
+  };
+  function gem(a){
+    return '<svg aria-hidden="true" viewBox="0 0 40 44"><path d="M20 1 38 11v22L20 43 2 33V11Z" fill="currentColor" opacity=".18"/><path d="M20 1 38 11v22L20 43 2 33V11Z" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M2 11 20 1 38 11 20 7ZM2 11l5 3v16l-5 3Zm36 0-5 3v16l5 3Z" fill="currentColor" opacity=".55"/><path transform="translate(8 10)" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="'+sigils[a.id]+'"/></svg>';
+  }
   function drawPool(){
-    const pool=el('pool');
-    const list=[...HEX_AUGMENTS].sort((a,b)=>['silver','gold','prism'].indexOf(a.tier)-['silver','gold','prism'].indexOf(b.tier));
+    const pool=el('pool'),list=HEX_AUGMENTS;
     const owners=a=>state.players.filter(p=>p.augments.some(x=>x.id===a.id));
     const focus=list.find(a=>a.id===focusedAug)||getMe()?.augments[0]||list.find(a=>owners(a).length)||list[0];
-    pool.innerHTML=list.map(a=>{
-      const count=owners(a).length;
-      return '<button data-aug="'+a.id+'" data-tier="'+a.tier+'" title="'+a.name+' · '+a.desc+'" aria-label="'+a.name+'" aria-pressed="'+(focus.id===a.id)+'">'+a.icon+(count?'<b>'+count+'</b>':'')+'</button>';
+    pool.innerHTML=['silver','gold','prism','chaos'].map(t=>{
+      const group=list.filter(a=>a.tier===t);
+      return '<div class="band" data-tier="'+t+'"><span>'+group[0].tierName.slice(0,2)+'</span>'+group.map(a=>{
+        const count=owners(a).length;
+        return '<button data-aug="'+a.id+'" data-tip="'+a.tierName+' · '+a.name+'｜'+a.desc+'" aria-label="'+a.name+'" aria-pressed="'+(focus.id===a.id)+'">'+gem(a)+(count?'<b>'+count+'</b>':'')+'</button>';
+      }).join('')+'</div>';
     }).join('');
-    pool.onclick=e=>{const btn=e.target.closest('[data-aug]');if(btn){focusedAug=btn.dataset.aug;drawPool()}};
+    pool.onclick=e=>{const btn=e.target.closest('[data-aug]');if(btn){focusedAug=btn.dataset.aug;hideTip();drawPool()}};
     const group=owners(focus).map(p=>escapeHtml(p.name)+(p.hp<=0?'（淘汰）':''));
     el('poolInfo').innerHTML='<strong data-tier="'+focus.tier+'">'+focus.tierName.slice(0,2)+' · '+focus.name+'</strong> '+focus.desc+'<div>'+(group.length?'持有者：'+group.join('、'):'暂无持有者')+'</div>';
   }
+  let tipTimer=0,tipNode=null;
+  function hideTip(){
+    clearTimeout(tipTimer);tipNode=null;el('fastTip').classList.add('hidden');
+  }
+  function showTip(node){
+    if(tipNode===node)return;
+    hideTip();tipNode=node;
+    tipTimer=setTimeout(()=>{
+      if(!node.isConnected||covered)return;
+      const box=el('fastTip'),rect=node.getBoundingClientRect();
+      const [heading,body]=node.dataset.tip.split('｜');
+      box.innerHTML='<strong>'+escapeHtml(heading)+'</strong>'+(body?'<div>'+escapeHtml(body)+'</div>':'');
+      box.classList.remove('hidden');
+      const top=rect.top-box.offsetHeight-10;
+      box.style.left=Math.max(8,Math.min(innerWidth-box.offsetWidth-12,rect.left+rect.width/2-box.offsetWidth/2))+'px';
+      box.style.top=Math.max(6,top>=6?top:Math.min(innerHeight-box.offsetHeight-8,rect.bottom+10))+'px';
+    },230);
+  }
+  window.addEventListener('pointerover',e=>{
+    const node=e.target.closest?.('[data-tip]');
+    if(node&&e.pointerType!=='touch')showTip(node);else hideTip();
+  });
+  window.addEventListener('pointerout',e=>{if(tipNode&&!tipNode.contains(e.relatedTarget))hideTip()});
+  window.addEventListener('focusin',e=>{if(e.target.dataset?.tip)showTip(e.target)});
+  for(const ev of ['scroll','resize','blur','focusout','pointerdown'])window.addEventListener(ev,hideTip,true);
   function addLog(text,kind='note',round=state?.roundNum,details=''){
     const log=el('battleLog'),row=document.createElement('div');
     row.className='report '+kind;
@@ -1298,7 +1468,8 @@ body.working>*:not(#workScreen){display:none!important}
   function buildMatchState(participants) {
     const players = participants.map((p, idx) => {
       const obj = {
-        id:p.id, team:size?1+idx%2:0,
+        id:p.id, team:raid()?(idx===(coop?5:0)?2:1):size?1+idx%2:0,
+        boss:raid()&&idx===(coop?5:0),
         name: p.name,
         isBot: !!p.isBot,
         hp: 42,
@@ -1314,7 +1485,10 @@ body.working>*:not(#workScreen){display:none!important}
         poisonStacks: 0,
         nextManaLoss: 0
       };
-      for (let i = 0; i < 4; i++) drawCardIntoHand(obj);
+      if(obj.boss){
+        obj.hp=obj.maxHp=160;obj.shield=8;obj.mana=obj.maxMana=idx===0?3:2;
+      }
+      for(let i=0;i<(obj.boss?6:4);i++)drawCardIntoHand(obj);
       if (obj.isBot) {
         const aug = HEX_AUGMENTS[Math.floor(Math.random() * HEX_AUGMENTS.length)];
         obj.augments.push(aug);
@@ -1629,7 +1803,7 @@ body.working>*:not(#workScreen){display:none!important}
       activePlayer.shield += baseShield;
       logStr += `，+${baseShield} 甩锅盾`;
     }
-    if (baseHeal > 0) {
+    if (baseHeal > 0 && recipient.hp>0) {
       recipient.hp=Math.min(recipient.maxHp,recipient.hp+baseHeal);
       logStr += `，恢复 ${baseHeal} 心态`;
     }
@@ -1661,6 +1835,7 @@ body.working>*:not(#workScreen){display:none!important}
       logStr += ` [KPI吸血+${vamp}]`;
     }
 
+    resolveLuck(activePlayer,card,isFirst,primaryTarget);
     for (let i = 0; i < baseDraw; i++) drawCardIntoHand(activePlayer);
 
     logCard(before,activePlayer,cName,effCost,logStr);
@@ -1695,14 +1870,23 @@ body.working>*:not(#workScreen){display:none!important}
     if (!current || current.id !== actorId) return;
     if(current.hp>0){
     if(forgePlan(current)?.bonus)executeForgeCard(current.id,null,true);
-    if (hasAug(current, 'blame_reflect') && current.shield > 0) {
+    if(current.boss){
+      const rage=current.hp<=current.maxHp/2,dmg=rage?5:3,hits=[];
+      for(const t of state.players.filter(t=>t.hp>0&&enemy(current,t))){
+        const hp=t.hp,shield=t.shield;
+        dealDamageWithTrap(current,t,dmg);
+        hits.push(t.name+' 心态−'+(hp-t.hp)+' 盾−'+(shield-t.shield)+(t.hp<=0?' 淘汰':''));
+      }
+      broadcastLog('BOSS · '+(rage?'狂暴清场':'全员述职')+' · 敌方全体 '+dmg+' 伤',hits.some(x=>x.endsWith('淘汰'))?'ko':'hit',hits.join(' ｜ '));
+    }
+    if (current.hp>0&&hasAug(current, 'blame_reflect') && current.shield > 0) {
       const reflected=[];
       state.players.forEach(p => {
         if(enemy(current,p)&&p.hp>0){const loss=Math.min(3,p.hp);p.hp-=loss;reflected.push(p.name+' 心态−'+loss+(p.hp===0?' 已淘汰':''))}
       });
       broadcastLog(current.name+' · 闭环反甲',reflected.some(x=>x.endsWith('已淘汰'))?'ko':'hit',reflected.join(' ｜ '));
     }
-    if (hasAug(current, 'intern_luck')) {
+    if (current.hp>0&&hasAug(current, 'intern_luck')) {
       current.shield += 4;
       drawCardIntoHand(current);
       broadcastLog(`🍀 ${current.name} 的【实习生背锅侠】触发，+4 盾并摸 1 牌！`);
@@ -1760,6 +1944,7 @@ body.working>*:not(#workScreen){display:none!important}
 
     if(nextPlayer.hp<=0)return executeEndTurn(nextPlayer.id);
     const drawRes=drawCardIntoHand(nextPlayer);
+    if(nextPlayer.boss){drawCardIntoHand(nextPlayer);nextPlayer.shield+=4}
     if (drawRes && drawRes.merged && nextPlayer.id === myId) {
       showToast(`✨ 两张同名卡自动合成【${drawRes.cardName}】！`);
     }
@@ -1863,9 +2048,9 @@ function runBotStep(botId) {
     currentHexChoices.forEach((aug, idx) => {
       const card = document.createElement('div');
       card.className = 'hex-card';card.dataset.tier=aug.tier;
-      const tierCls = aug.tier === 'prism' ? 'tier-prism' : (aug.tier === 'gold' ? 'tier-gold' : 'tier-silver');
+      const tierCls='tier-'+aug.tier;
       card.innerHTML = `
-        <span class="hex-tier ${tierCls}">${{silver:'◆',gold:'◆◆',prism:'◆◆◆'}[aug.tier]} ${aug.tierName}</span>
+        <span class="hex-tier ${tierCls}">${{silver:'◆',gold:'◆◆',prism:'◆◆◆',chaos:'✦ ✦'}[aug.tier]} ${aug.tierName}</span>
         <div class="hex-icon">${aug.icon}</div>
         <div class="hex-name">${aug.name}</div>
         <div class="hex-desc">${aug.desc}</div>
@@ -1917,7 +2102,8 @@ function runBotStep(botId) {
     const tagCls = card.isAoe ? 'aoe' : (card.cat === 'TRICK' ? 'trick' : (card.cat === 'CTRL' ? 'ctrl' : ''));
     const div = document.createElement('div');
     div.className = 'card-item' + (isStar ? ' upgraded' : '') + (tagCls === 'trick' ? ' chaotic' : '') + (canPlay ? '' : ' disabled');
-    div.dataset.fee=effCost;
+    div.dataset.fee=effCost;if(card.rarity)div.dataset.rare=card.rarity;
+    div.dataset.tip=(isStar?card.upName:card.name)+"｜"+(isStar?card.upDesc:card.desc+"　★ "+card.upDesc);
     if(card.heal||card.upHeal||card.groupHeal)div.classList.add('healing');
     div.innerHTML = `
       <div class="card-top">
@@ -1933,17 +2119,17 @@ function runBotStep(botId) {
 
   function renderArena() {
     if (!state) return;
-    const me = getMe();
+    hideTip();const me = getMe();
     const observing = isObservingMode();
     const isMyTurn = !observing && state.players[state.activeIdx]?.id === myId && !state.winnerId;
     const targetObj = ensureValidTarget();
     const live=state.players.filter(p=>p.hp>0);
-    el('score').innerHTML='<strong>'+label()+'</strong><span>第 '+state.roundNum+' 轮</span>'+(size?[1,2].map(t=>'<b class="team'+t+'">'+side(t)+(me?.team===t?' · 我方':'')+'　'+live.filter(p=>p.team===t).length+' / '+size+'</b>').join(''):'<b>存活 '+live.length+' / '+state.players.length+'</b>');
+    el('score').innerHTML='<strong>'+label()+'</strong><span>第 '+state.roundNum+' 轮</span>'+(size?[1,2].map(t=>'<b class="team'+t+'">'+side(t)+(me?.team===t?' · 我方':'')+'　'+live.filter(p=>p.team===t).length+' / '+(raid()?(t===1?5:1):size)+'</b>').join(''):'<b>存活 '+live.length+' / '+state.players.length+'</b>');
     if(!isMyTurn)closeChoice();
     if(observing)el('hexModal').classList.add('hidden');
     updateAudience();drawPool();
-    el('leftTitle').textContent=size?'蓝队'+(me?.team===1?' · 我方':''):'自由乱斗 · 左席';
-    el('rightTitle').textContent=size?'红队'+(me?.team===2?' · 我方':''):'自由乱斗 · 右席';
+    el('leftTitle').textContent=size?side(1)+(me?.team===1?' · 我方':''):'自由乱斗 · 左席';
+    el('rightTitle').textContent=size?side(2)+(me?.team===2?' · 我方':''):'自由乱斗 · 右席';
     el('leftSeats').innerHTML=el('rightSeats').innerHTML='';
     state.players.forEach((p, idx) => {
       const self=p.id===myId&&!isSpectator;
@@ -1954,9 +2140,10 @@ function runBotStep(botId) {
       const ally=!observing&&!enemy(me,p);
       seat.classList.add('team'+p.team);
       if(ally)seat.classList.add('ally');
+      if(p.boss)seat.classList.add('chief');
       if(self)seat.classList.add('mine');
       if(p.hp/p.maxHp<0.3)seat.classList.add('critical');
-      const augHtml=p.augments.map(a=>`<span class="aug-badge" data-tier="${a.tier}" title="${a.tierName} · ${a.desc}">${a.icon}${a.name}</span>`).join('');
+      const augHtml=p.augments.map(a=>`<span class="aug-badge" data-tier="${a.tier}" tabindex="0" data-tip="${a.tierName} · ${a.name}｜${a.desc}">${a.icon}${a.name}</span>`).join('');
       const stHtml = renderStatusBadges(p);
       const badgeLabel = observing ? '观战中' : '目标';
       seat.innerHTML = `
@@ -1977,6 +2164,10 @@ function runBotStep(botId) {
         ${stHtml ? `<div class="status-strip">${stHtml}</div>` : ''}
         <div class="augments-strip">${augHtml}</div>
       `;
+      if(p.boss){
+        const enraged=p.hp<=80;
+        seat.innerHTML='<div class="bossArt"><span>♛</span><strong>'+(enraged?'狂暴 · 终审总监':'终审总监')+'</strong></div>'+seat.innerHTML+'<div class="bossRules"><b>全员述职</b>　交接时对所有敌人造成 '+(enraged?5:3)+' 点伤害<br><b>预算追加</b>　回合开始抽 2 张牌，获得 4 盾<br><b>狂暴</b>　心态 ≤ 80 时群伤提高至 5</div>';
+      }
       if(p.hp>0&&!ally){
         seat.addEventListener('click', () => {
           selectedTargetId = p.id;
@@ -2015,7 +2206,7 @@ function runBotStep(botId) {
       document.getElementById('turnNum').textContent = state.roundNum;
       document.getElementById('meStatusStrip').innerHTML = renderStatusBadges(me);
       document.getElementById('meAugmentsStrip').innerHTML = me.augments
-        .map(a => `<span class="aug-badge" data-tier="${a.tier}" title="${a.tierName} · ${a.desc}">${a.icon} ${a.name}</span>`).join('');
+        .map(a => `<span class="aug-badge" data-tier="${a.tier}" tabindex="0" data-tip="${a.tierName} · ${a.name}｜${a.desc}">${a.icon} ${a.name}</span>`).join('');
 
       document.getElementById('meBar').classList.toggle('active-turn', isMyTurn);
       document.getElementById('btnEndTurn').disabled = !isMyTurn;
@@ -2069,10 +2260,10 @@ function runBotStep(botId) {
     const list = codexCategory === 'ALL' ? CARD_POOL : CARD_POOL.filter(c=>codexCategory==='HEAL'?(c.heal||c.upHeal||c.groupHeal):c.cat===codexCategory);
     list.forEach(c => {
       const div = document.createElement('div');
-      div.className = 'card-item';div.dataset.fee=c.cost;
+      div.className = 'card-item';div.dataset.fee=c.cost;if(c.rarity)div.dataset.rare=c.rarity;
       div.style.width = '100%';
 
-      div.style.cursor = 'default';div.title='升星效果 · '+c.upDesc;
+      div.style.cursor = 'default';div.dataset.tip=c.upName+'｜'+c.upDesc;
       div.innerHTML = `
         <div class="card-top"><span class="cost-orb">${c.cost}</span><span class="card-tag">${c.type}</span></div>
         <div class="card-art">${c.art}</div>
@@ -2095,6 +2286,7 @@ function runBotStep(botId) {
 
     const html = lobbyMembers.map(m => {
       if (m.isSpectator) return `<span class="player-chip spec">👁️ ${escapeHtml(m.name)} (观战)</span>`;
+      if(raid())return '<span class="player-chip team'+(!coop&&m.isHost?2:1)+'">'+(!coop&&m.isHost?'♛ BOSS':'挑战队 '+(combatants.indexOf(m)+(coop?1:0))+' 号')+' · '+escapeHtml(m.name)+(m.id===myId?' (我)':'')+'</span>';
       const team=state?.players.find(x=>x.id===m.id)?.team||1+combatants.indexOf(m)%2;
       return '<span class="player-chip team'+(size?team:0)+'">'+(size?side(team)+' '+(Math.floor(combatants.indexOf(m)/2)+1)+' 号 · ':'')+(m.isHost?'👑 ':'')+escapeHtml(m.name)+(m.id===myId?' (我)':'')+'</span>';
     }).join('');
@@ -2111,7 +2303,7 @@ function runBotStep(botId) {
 
   function broadcastRoster() {
     renderRosters();
-    broadcastToGuests({type:'ROSTER',members:lobbyMembers,size,game:state?.game});if(state)updateAudience();
+    broadcastToGuests({type:'ROSTER',members:lobbyMembers,size,coop,game:state?.game});if(state)updateAudience();
   }
 
   function enterArenaView() {
@@ -2130,7 +2322,7 @@ function runBotStep(botId) {
   }
 
   function sendLive(id,link){
-    const packet={type:'LIVE',_from:myId,targetId:id,members:lobbyMembers,size,state,changedHost};
+    const packet={type:'LIVE',_from:myId,targetId:id,members:lobbyMembers,size,coop,state,changedHost};
     if(link)safeSend(link,packet);
     else bc?.postMessage({...packet,_fromHost:true});
   }
@@ -2241,7 +2433,7 @@ function runBotStep(botId) {
       const mine=msg.members.find(m=>m.id===myId);
       if(!mine||!msg.state)return;
       isSpectator=mine.isSpectator;changedHost=!!msg.changedHost;
-      handleGuestIncoming({type:'ROSTER',members:msg.members,size:msg.size});
+      handleGuestIncoming({type:'ROSTER',members:msg.members,size:msg.size,coop:msg.coop});
       handleGuestIncoming({type:state?.game===msg.state.game?'SYNC_STATE':'START_GAME',state:msg.state});
       return;
     }
@@ -2290,7 +2482,7 @@ function runBotStep(botId) {
         showToast(isSpectator ? `已进入房间 ${currentRoomCode} 观战席！` : `成功进入房间 ${currentRoomCode}！`);
       }
       leader=msg.members.find(m=>m.isHost)?.id||leader;
-      lobbyMembers=msg.members;setMode(msg.size);el('guide').textContent='房间模式 · '+label();
+      lobbyMembers=msg.members;coop=!!msg.coop;setMode(msg.size);el('guide').textContent='房间模式 · '+label();
       renderRosters();if(state)updateAudience();
       if(msg.game&&msg.game!==state?.game)sendToHost({type:'SNAPSHOT'});
     } else if (msg.type === 'CHAT') {
@@ -2475,12 +2667,13 @@ function runBotStep(botId) {
     if(netMode!=='host'||changedHost)return;
     const combatants = lobbyMembers.filter(m => !m.isSpectator);
     if(combatants.length<(size?MAX_PLAYERS:2)){if(state?.winnerId){showToast('有玩家离开，请返回大厅重新组队');return}state=null;el('endModal').classList.add('hidden');el('arenaView').classList.add('hidden');el('lobbyView').classList.remove('hidden');renderRosters();return;}
+    if(raid()&&coop)combatants.push({id:'raid-chief',name:'AI 终审总监',isBot:true});
     state=buildMatchState(size?combatants:[...combatants].sort(()=>Math.random()-.5));
-    if(size&&Math.random()<.5){
+    if(!raid()&&size&&Math.random()<.5){
       const order=state.players.slice();
       state.players=order.map((p,i)=>order[i^1]);
     }
-    state.players.forEach((p,i)=>p.mana=p.maxMana=i?0:1);
+    if(!raid())state.players.forEach((p,i)=>p.mana=p.maxMana=i?0:1);
 
 
     broadcastToGuests({ type: 'START_GAME', state });
@@ -2499,10 +2692,11 @@ function runBotStep(botId) {
       'AI 赋能抓手专家', 'AI 跨部门对齐专员', 'AI 薪水小偷', 'AI 绩效考评官', 'AI 钉钉狂魔'
     ];
     const participants = [{ id: myId, name: getMyNick(), isBot: false }];
-    const total=size*2||botTotalPlayers;
+    const total=raid()?6:size*2||botTotalPlayers;
     for(let i=0;i<total-1;i++){
       participants.push({ id: 'bot-' + i, name: aiNames[i % aiNames.length], isBot: true });
     }
+    if(raid()&&coop)participants[5].name='AI 终审总监';
     state = buildMatchState(participants);
     setConnStatus(true,'AI · '+label());
     enterArenaView();
@@ -2655,6 +2849,11 @@ function runBotStep(botId) {
     if(currentRoomCode)return showToast('房间模式已锁定，请先退出房间');
     setMode(+b.dataset.size);
   });
+  function bossRole(v){
+    if(currentRoomCode)return showToast('房间角色已锁定，退出房间后可更换');
+    coop=v;setMode(6);
+  }
+  el('beBoss').onclick=()=>bossRole(false);el('raidBoss').onclick=()=>bossRole(true);
   el('exitRoom').onclick=leaveRoom;
   setMode(size);
   document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -2746,7 +2945,7 @@ function runBotStep(botId) {
   }
   document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>drawWork(b.dataset.job));
   function switchDesk(){
-    covered=!covered;
+    hideTip();covered=!covered;
     if(covered){
       normalTitle=document.title;lastMute=Sound.muted;priorFocus=document.activeElement;
       Sound.muted=true;Sound.ctx?.suspend?.().catch(()=>{});
@@ -2770,6 +2969,7 @@ function runBotStep(botId) {
   },true);
 
   function slot(p){
+    if(p.boss)return 'BOSS';
     const n=state.players.filter(x=>x.team===p.team).findIndex(x=>x.id===p.id)+1;
     return (p.team?side(p.team)+' ':'')+n+' 号位';
   }
