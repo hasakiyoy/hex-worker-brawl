@@ -670,6 +670,87 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
 #handRow .card-item,#specHandRow .card-item{width:100%;padding:5px;height:auto;min-height:188px;overflow-wrap:anywhere}
 #arenaView .tools{flex-wrap:wrap}
 }
+#past{float:right;margin:4px 0 0 8px;font-size:12px}
+.jobs{display:flex;align-items:center;gap:12px;margin:10px 0 14px;color:#d4cae6;font-size:13px;flex-wrap:wrap}
+.jobs select,#book select,#book input{max-width:100%;font:inherit;color:white;background:#242337;border:1px solid #706392;border-radius:7px;padding:8px}
+#talent{color:#fddea0;flex:1;min-width:155px}
+#book{margin:auto;padding:20px;width:min(760px,96vw);color:#fff;background:#18182a;border:1px solid #71638f;border-radius:16px}
+#book::backdrop{background:#070617c9}
+#book button{float:right}#book small{color:#b3b1cc}#book>div{margin:12px 0;display:flex;flex-wrap:wrap;gap:5px}
+#book section{height:55dvh;overflow:auto}#book .report{padding:8px;margin-bottom:4px;font-size:14px}
+#money{color:#ffd67d;font-size:16px}
+#arenaView{max-width:1720px}
+#arenaView .battlefield{grid-template-columns:minmax(0,1fr) clamp(240px,21vw,340px);gap:10px}
+#arenaView .core{display:grid;grid-template-columns:clamp(224px,19vw,305px) minmax(0,1fr);grid-template-rows:minmax(0,1fr) 110px;grid-column:1;grid-row:1;background:none;border:none;gap:6px 10px;padding:0;overflow:hidden}
+.perks,.ranking,.tableau,#arenaView .log-box{background:#111927;border:1px solid #ae906255;border-radius:12px;min-height:0;min-width:0}
+.perks{grid-row:1/3;overflow:auto;padding:10px;scrollbar-width:thin}
+.perks small{color:#b7b4c7;line-height:1.6;font-size:12px}
+.perks .poolhead small{display:none}
+#arenaView #pool .band{flex-wrap:wrap;padding:4px;gap:3px}
+#arenaView #pool .band>span{width:100%;font-size:12px;letter-spacing:1px}
+#arenaView #pool .band button{width:calc((100% - 18px)/7)}
+.ranking{display:flex;flex-direction:column;overflow:hidden}
+.ranking .wing{flex:1;overflow:hidden}
+.ranking .wing:has([hidden]){flex:none}
+.ranking .wing>div{flex:1}
+#arenaView .log-box{display:flex;flex-direction:column;grid-column:2;grid-row:2;height:100%;padding:6px 10px}
+#arenaView .log-title{font-size:12px;margin:0}
+#battleLog{flex:1;min-height:0;height:auto;overflow:auto}
+.tableau{position:relative;display:flex;flex-direction:column;background:radial-gradient(ellipse at center,#56417680,transparent 72%),linear-gradient(165deg,#672f4b,#261d39 42%,#142b43 80%,#174359);box-shadow:inset 0 0 0 4px #111624,inset 0 0 0 5px #c59c6066,inset 0 0 40px #0c0e23;padding:7px}
+#arenaView #turnBanner{align-self:center;margin:0;padding:5px 22px;font-size:14px;background:#11182b;color:#ffe2a1;border:1px solid #c29658;border-radius:0 0 14px 14px}
+#field{display:flex;flex-direction:column;position:relative;flex:1;min-height:0;container-type:size;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='52'%3E%3Cpath d='M-15 0H15L30 26 15 52H-15M30 26H60L75 0H105M60 26L75 52H105' fill='none' stroke='%23e9dcff' opacity='.115'/%3E%3C/svg%3E") center}
+.line{display:flex;align-items:center;justify-content:space-evenly;gap:4px;flex:1;min-height:0}
+.pawn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;flex:0 1 132px;cursor:pointer;background:#1217289c;border:1px solid #ffffff1f;color:white;border-radius:12px;padding:3px;font-size:12px;gap:2px}
+.pawn small,.pawn span{font-size:12px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pawn span{color:#eddbb4}.pawn strong{color:#a5ffda;font-size:12px}
+.pawn meter{width:85%;height:8px;accent-color:#3be59c}
+.pawn i{display:grid;place-items:center;font:normal clamp(19px,15cqh,54px)/1.15 sans-serif;min-width:55%;border-radius:50%;box-shadow:0 3px 0 var(--t),0 9px 14px #030723;background:radial-gradient(ellipse at bottom,var(--t),transparent 70%);margin-bottom:5px}
+.pawn.aim{border-color:#ff9a87;background:#8a304e7a}
+.pawn.aim:before{content:'◆';position:absolute;color:#ff9284;right:1px;top:0}
+.pawn.out{opacity:.42;filter:grayscale(1)}
+#field em,.pawn b{position:absolute;pointer-events:none;z-index:5}
+#field em{background:#15243e;border:2px solid #efc374;border-radius:5px;font:22px/42px sans-serif;text-align:center;width:34px}
+.pawn b{font:bold 28px Arial;text-shadow:0 2px 5px black}
+#arenaView #lastPlayedWrap{color:#ffe1ab;min-height:25px;padding:3px;max-height:42px;overflow:auto}
+@keyframes focusTurn{from{box-shadow:inset 0 0 0 1px #ffde83}to{box-shadow:inset 0 0 0 2px #fff1a3,inset 0 0 22px #fbc45959,0 0 10px #fbd06580}}
+#arenaView .lit,#arenaView .opp-seat.active-turn,#arenaView #meBar.active-turn{border-color:#ffe195;animation:focusTurn .85s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){#arenaView *{animation:none!important}}
+@container (max-height:235px){.pawn{gap:0}.pawn i{font-size:20px}.pawn meter{display:none}.pawn span,.pawn small{font-size:10px}}
+@media(min-width:760px) and (max-height:800px){#arenaView .core{grid-template-rows:minmax(0,1fr) 79px}#arenaView .hand-controls>span{font-size:0!important}body:has(#arenaView:not(.hidden)):not(.working){min-height:745px}}
+@media(max-width:1050px){#arenaView .core{grid-template-columns:177px minmax(0,1fr)}#arenaView .battlefield{grid-template-columns:minmax(0,1fr) 206px}.pawn strong,.pawn small,.pawn span{font-size:10px}.perks{padding:5px}}
+@media(max-width:900px){
+#arenaView .battlefield{display:block;overflow:auto}
+#arenaView .core{display:flex;flex-direction:column}
+.tableau{order:-2;height:350px;flex:none}
+#arenaView .log-box{order:-1;height:105px;flex:none}
+.perks{max-height:130px}.ranking{display:grid;grid-template-columns:1fr 1fr;margin-top:5px;height:220px}
+#arenaView #pool .band>span{width:65px}#arenaView #pool .band button{width:25px}
+.pawn strong{font-size:10px}.pawn i{font-size:24px}
+}
+
+#field .pawn i svg{height:clamp(25px,19cqh,79px);max-width:100%;filter:drop-shadow(0 3px 2px #09132b88)}
+#field .pawn i{box-shadow:0 2px 0 var(--t);margin-bottom:3px}
+#field .pawn span{line-height:14px}
+#field .pawn{gap:1px}
+@container (max-height:260px){
+ #field .pawn i svg{height:clamp(24px,19cqh,46px)}
+ #field .pawn{padding:1px}
+ #field .pawn small,#field .pawn strong{line-height:13px}
+}
+@container (max-height:162px){#field .pawn span{display:none}}
+@media(min-width:901px) and (max-height:850px){
+ #meBar{padding:5px 12px}
+ #meBar .p-info>div:nth-child(2)>div:nth-child(2){display:none}
+ #handRow,#specHandRow{min-height:157px}
+ #handRow .card-item,#specHandRow .card-item{height:auto;min-height:154px;padding:5px}
+ #arenaView .card-art{width:32px;height:32px;font-size:23px}
+ #arenaView .card-desc{font-size:11px;line-height:1.25}
+ #arenaView .card-name{font-size:13px}
+ body:has(#arenaView:not(.hidden)):not(.working){min-height:720px}
+}
+#book .report{overflow-wrap:anywhere}
+#arenaView .log-box .report{flex:none}
+#arenaView #lastPlayedWrap{line-height:1.35}
 </style>
 </head>
 <body>
@@ -714,6 +795,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
       <input type="text" class="nick-input" id="nickInput" maxlength="10" placeholder="输入昵称" /><button id="shuffleNick" type="button" title="随机更换昵称"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5h2c5 0 6 10 11 10h3m-3-3 3 3-3 3M2 15h2q2 0 4-3m4-5q1-2 3-2h3m-3-3 3 3-3 3"/></svg>随机</button>
     </div>
 
+    <button class="btn btn-ghost" id="past">对局历史</button><div class="jobs"><label>角色 <select id="job"></select></label><span id="talent"></span></div>
     <div class="tabs">
       <button class="tab-btn active" data-mode="host">创建房间</button><button class="tab-btn" data-mode="join">加入 / 观战</button><button class="tab-btn" data-mode="bot">AI 对战</button>
     </div>
@@ -782,17 +864,18 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
 </div>
   <!-- ARENA VIEW -->
   <div class="arena hidden" id="arenaView">
-    <div class="board"><div id="score"></div><div class="tools"><button class="btn btn-ghost hidden" id="retryRoom">重新连接</button><button class="btn btn-primary hidden" id="returnSeat">接回操作</button><button id="watchInvite" class="btn btn-ghost">邀观战</button><span id="specOnlineTag"></span><button id="chatSwitch" class="btn btn-ghost">💬 公屏</button><button id="quit" class="btn btn-ghost">退出对局</button></div></div><div class="battlefield">
-      <section class="wing team1"><h3><span id="leftTitle"></span><button class="fold" aria-controls="leftSeats" aria-expanded="true">收起</button></h3><div id="leftSeats"></div></section>
-      <section class="core">
-        <div class="turn-banner" id="turnBanner"></div>
-        <div class="poolhead"><strong>海克斯池</strong><small>悬停看效果 · 点击看持有者</small></div>
+    <div class="board"><div id="score"></div><div class="tools"><button class="btn btn-ghost hidden" id="retryRoom">重新连接</button><button class="btn btn-primary hidden" id="returnSeat">接回操作</button><button id="autoPlay"></button><button id="records">对局历史</button><button id="watchInvite" class="btn btn-ghost">邀观战</button><span id="specOnlineTag"></span><button id="chatSwitch" class="btn btn-ghost">💬 公屏</button><button id="quit" class="btn btn-ghost">退出对局</button></div></div><div class="battlefield">
+      <section class="core"><div class="perks">
+        <div class="poolhead"><strong>海克斯池 · 单次概率</strong><small>悬停看效果 · 点击看持有者</small></div>
         <div id="pool"></div><div id="poolInfo"></div>
-        <div class="last-played-wrap" id="lastPlayedWrap"></div>
+        <small>加班上限 3 层，每回合每整层扣 1 心态，再减 1 层。蓝屏上限 2 费，生效后清除。</small></div>
+        <div class="tableau"><div class="turn-banner" id="turnBanner"></div><div id="field"></div>
+        <div class="last-played-wrap" id="lastPlayedWrap"></div></div>
         <div class="log-box"><div class="log-title">实时战报 <button id="filterLog" aria-pressed="false">只看关键</button></div>
         <div id="battleLog" role="log"></div></div>
       </section>
-      <section class="wing team2"><h3><span id="rightTitle"></span><button class="fold" aria-controls="rightSeats" aria-expanded="true">收起</button></h3><div id="rightSeats"></div></section>
+      <aside class="ranking"><section class="wing team1"><h3><span id="leftTitle"></span><button class="fold" aria-controls="leftSeats" aria-expanded="true">收起</button></h3><div id="leftSeats"></div></section>
+      <section class="wing team2"><h3><span id="rightTitle"></span><button class="fold" aria-controls="rightSeats" aria-expanded="true">收起</button></h3><div id="rightSeats"></div></section></aside>
     </div>
     <aside class="chat-card hidden" id="chatDock">
         <div class="chat-header">房间公屏 <button id="hideChat">收起 ×</button></div>
@@ -840,9 +923,9 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     <!-- Hand Cards (Hidden in pure spectator mode) -->
     <div class="hand-area" id="selfHandArea">
       <div class="hand-controls">
-        <span style="font-size:12px;color:var(--muted);font-weight:700;">点击手牌释放（上限 6 张，同名卡自动合成为金色 ★ 升星卡！）</span>
+        <span style="font-size:12px;color:var(--muted);font-weight:700;"><b id='money'></b>　每轮 +2 金 · 手牌上限 6</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-ghost" id="btnForgeCard" style="padding:8px 12px;border-color:var(--gold);color:var(--gold);">🔨 升星手牌 (1☕)</button>
+          <button class="btn btn-ghost" id="shuffle">洗牌 · 2 金</button><button class="btn btn-ghost" id="swap">弃 1 补 1</button><button class="btn btn-ghost" id="btnForgeCard" style="padding:8px 12px;border-color:var(--gold);color:var(--gold);">🔨 升星手牌 (1☕)</button>
           <button class="btn btn-ghost" id="btnMute" style="padding:8px 12px;">🔊 音效</button>
           <button class="btn btn-primary" id="btnEndTurn" style="padding:8px 18px;">下班交接 ⏭️</button>
         </div>
@@ -856,7 +939,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
 <div class="modal-backdrop hidden" id="hexModal">
   <div class="hex-modal">
     <div class="hex-title" id="hexModalTitle">✨ 海克斯职场强化 · 三选一</div>
-    <div class="hex-sub" id="hexModalSub">选择一项海克斯强化（每张海克斯可独立刷新 1 次）</div>
+    <div class="hex-sub" id="hexModalSub">白银 82% · 黄金 16% · 棱彩 2%　每项可独立刷新 1 次</div>
     <div class="hex-grid" id="hexGrid"></div>
   </div>
 </div>
@@ -888,7 +971,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     <h2 style="font-size:24px;font-weight:900;margin-bottom:8px;" id="endTitle">大乱斗胜出！</h2>
     <p style="font-size:14px;color:var(--muted);margin-bottom:20px;" id="endDesc">全办公室只有你准点下班了！</p>
     <div class="btn-row">
-      <button class="btn btn-primary" id="btnRematch">再来一局</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('records').click()">本局复盘</button><button class="btn btn-primary" id="btnRematch">再来一局</button>
       <button class="btn btn-ghost" id="btnBackLobby">返回大厅</button>
     </div>
   </div>
@@ -1011,10 +1094,10 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
 
     { id: 'freeze_pc', cat: 'CTRL', cost: 2, type: '控制锁费', art: '🧊', name: '蓝屏未保存文档', desc: '造成 3 伤，令目标下回合咖啡因 -2', upName: '系统强制更新重启★', upDesc: '造成 6 伤，令目标下回合咖啡因 -3', dmg: 3, manaLock: 2, upDmg: 6, upManaLock: 3 },
     { id: 'read_no_reply', cat: 'CTRL', cost: 2, type: '陷阱反甲', art: '🙈', name: '已读不回结界', desc: '获 4 盾并挂陷阱：下次挨打反震 6 伤', upName: '飞行模式闭关★', upDesc: '获 7 盾并挂陷阱：下次挨打反震 10 伤', shield: 4, trap: 6, upShield: 7, upTrap: 10 },
-    { id: 'ot_curse', cat: 'CTRL', cost: 2, type: '持续折磨', art: '🌙', name: '连夜通宵上线令', desc: '给目标挂 3 层【加班】：每回合扣 3 心态', upName: '007 福报大礼包★', upDesc: '给目标挂 4 层【加班】并立即造成 4 伤', poison: 3, upPoison: 4, upDmg: 4 },
+    { id: 'ot_curse', cat: 'CTRL', cost: 2, type: '持续折磨', art: '🌙', name: '连夜通宵上线令', desc: '挂 2 层加班，每整层扣 1，结算后减 1 层', upName: '007 福报大礼包★', upDesc: '给目标挂 3 层【加班】并立即造成 4 伤', poison: 2, upPoison: 3, upDmg: 4 },
     { id: 'burn_hand', cat: 'CTRL', cost: 2, type: '弃牌破坏', art: '🗑️', name: '需求评审全盘否定', desc: '随机销毁目标 1 张手牌，并造成 3 点伤害', upName: '方案打回重写十遍★', upDesc: '随机销毁目标 2 张手牌，并造成 5 点伤害', discardOpp: 1, dmg: 3, upDiscardOpp: 2, upDmg: 5 },
     { id: 'spike_chair', cat: 'CTRL', cost: 3, type: '高伤陷阱', art: '🦔', name: '带刺的职场红线', desc: '获得 6 点护盾，并挂 9 点高额反击陷阱', upName: '劳动仲裁警告函★', upDesc: '获得 10 点护盾，并挂 15 点毁灭反击陷阱', shield: 6, trap: 9, upShield: 10, upTrap: 15 },
-    { id: 'deadline_rush', cat: 'CTRL', cost: 3, type: '爆发毒伤', art: '⏰', name: 'DDL 倒计时催命符', desc: '给目标挂 2 层【加班】，并引爆所有加班层数造成伤害', upName: '今晚必须上线否则走人★', upDesc: '挂 3 层【加班】并引爆造成双倍层数伤害', poison: 2, detonatePoison: 3, upPoison: 3, upDetonatePoison: 5 },
+    { id: 'deadline_rush', cat: 'CTRL', cost: 3, type: '爆发毒伤', art: '⏰', name: 'DDL 倒计时催命符', desc: '给目标挂 2 层【加班】，每层引爆 1 伤', upName: '今晚必须上线否则走人★', upDesc: '挂 3 层【加班】并引爆造成双倍层数伤害，最多 5', poison: 2, detonatePoison: 1, upPoison: 3, upDetonatePoison: 2 },
     { id: 'mute_mic', cat: 'CTRL', cost: 1, type: '沉默干扰', art: '🔇', name: '开会静音装掉线', desc: '获得 4 盾，令目标下回合咖啡因 -1', upName: '网络信号极差借口★', upDesc: '获得 7 盾，令目标下回合咖啡因 -2', shield: 4, manaLock: 1, upShield: 7, upManaLock: 2 },
     { id: 'kpi_chain', cat: 'CTRL', cost: 3, type: '群体诅咒', isAoe: true, art: '⛓️', name: '全员背负连带KPI', desc: '给所有对手挂 2 层【加班】诅咒', upName: '末位淘汰高压锅★', upDesc: '给所有对手挂 3 层【加班】并造成 2 伤', aoePoison: 2, upAoePoison: 3, upDmg: 2 },
     { id: 'hr_talk', cat: 'CTRL', cost: 2, type: '精神威慑', art: '📋', name: 'HR 约谈小黑屋', desc: '造成 4 伤，若目标有护盾则额外减 1 咖啡因', upName: '架构调整优化通知★', upDesc: '造成 7 伤，并令目标下回合咖啡因 -2', dmg: 4, manaLock: 1, upDmg: 7, upManaLock: 2 },
@@ -1067,7 +1150,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     ['CTRL','🔒','锁定共享表格',2,{manaLock:[1,2],poison:[1,2]}],
     ['CTRL','🧾','补签申请驳回',3,{discardOpp:[1,1],poison:[2,3]}],
     ['CTRL','⛓️','审批无限循环',3,{trap:[7,11],manaLock:[1,2]}],
-    ['CTRL','🌙','通宵值班表',4,{poison:[3,4],pierce:[3,5]}],
+    ['CTRL','🌙','通宵值班表',4,{poison:[2,3],pierce:[3,5]}],
     ['CTRL','🚧','封闭式培训',4,{discardOpp:[1,2],manaLock:[2,3],shield:[4,6]}],
     ['DEF','🫖','热茶续杯',0,{heal:[2,4]}],
     ['DEF','🍊','同桌分橘子',1,{heal:[4,7]}],
@@ -1108,7 +1191,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
   const randomPick=a=>a[Math.floor(Math.random()*a.length)];
   const luckEffects={
     blast:['随机一敌受伤',6,10],wave:['敌方全体受伤',3,5],ward:['自己加盾',7,11],draw:['抽牌',2,3],
-    coffee:['咖啡因+',2,3],zap:['目标真伤',5,8],curse:['目标加班+',2,4],lock:['敌方全体锁费',1,2],
+    coffee:['咖啡因+',2,3],zap:['目标真伤',5,8],curse:['目标加班+',1,2],lock:['敌方全体锁费',1,2],
     squad:['己方全体回血',4,6],mirror:['获得反伤陷阱',7,12],star:['随机手牌升星',1,2],spark:['随机一敌真伤',4,7]
   };
   const luckDeck=[
@@ -1130,18 +1213,37 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     const desc=k=>(prism?'随机触发两项：':'随机触发一项：')+options.map(key=>luckEffects[key][0]+luckEffects[key][k]).join(' / ');
     CARD_POOL.push({id:'luck_'+i,cat:prism?'PRISM':'CHAOS',rarity,type:prism?'棱彩':'混沌',art,name,upName:name+'★',cost,options,desc:desc(1),upDesc:desc(2)});
   });
-  [
+  const roles=[
     ['p_rain','prism','🌈','虹光补给','每回合首张牌额外随机获得 4 盾、抽 1 张牌或回复 1 咖啡因。'],
     ['p_arc','prism','💫','星轨弹射','每回合首张牌额外对随机一名敌人造成 4 点真实伤害。'],
     ['c_die','chaos','🎲','骰子工位','每回合首张牌额外随机获得 1 至 8 点护盾。'],
-    ['c_storm','chaos','🌪️','乱流快递','每回合首张牌会随机给一名敌人增加 1 至 3 层加班。'],
+    ['c_storm','chaos','🌪️','乱流快递','每回合首张牌会随机给一名敌人增加 0.1 至 0.3 层加班。'],
     ['c_shift','chaos','🌀','时空错班','每回合首张牌随机额外抽 1 至 2 张，手牌上限 6 张。'],
     ['c_heal','chaos','🧪','茶水间实验','每回合首张牌给随机受伤友方回复 6 心态，全员满血时自己加 3 盾。']
-  ].forEach(([id,tier,icon,name,desc])=>HEX_AUGMENTS.push({id,tier,tierName:(tier==='prism'?'棱彩':'混沌')+'海克斯',icon,name,desc}));
-
+  ].map(([id,_,icon,skill,desc],i)=>({id,icon,skill,desc,name:['行政主管','技术总监','风控专员','项目经理','创意设计','心理顾问'][i]}));
+  const roleOf=p=>roles.find(r=>r.id===p.role)||roles[0];
+  const chosenRole=()=>el('job').value;
+  for(const [id,icon,name,desc] of [
+    ['reserve','💰','年终奖','立即获得 4 金币。'],
+    ['vest','🦺','试用期保护','立即获得 9 盾。'],
+    ['stock','📚','资料包','立即抽 2 张牌。'],
+    ['health','💗','年度体检','心态上限和当前心态增加 6 点。']
+  ])HEX_AUGMENTS.push({id,icon,name,desc,tier:'silver',tierName:'白银海克斯'});
+  const odds={silver:82,gold:16,prism:2};
+  function drawBase(exclude=[]){
+    const roll=Math.random(),tier=roll<.01?'prism':roll<.04?'chaos':undefined;
+    const pool=CARD_POOL.filter(c=>!exclude.includes(c.id));
+    return randomPick(pool.filter(c=>c.rarity===tier))||randomPick(pool.filter(c=>!c.rarity));
+  }
+  function limitDebuffs(t){
+    t.poisonStacks=Math.max(0,Math.min(3,Math.round(t.poisonStacks*10)/10));
+    t.nextManaLoss=Math.min(2,t.nextManaLoss);
+  }
   function resolveLuck(p,card,first,target){
     const notes=[],enemies=()=>state.players.filter(t=>t.hp>0&&enemy(p,t)),friends=()=>state.players.filter(t=>t.hp>0&&!enemy(p,t));
     function apply(key,n){
+      if(key==='wave'||key==='lock')state.lastCard.isAoe=true;
+      if(key==='squad')state.lastCard.groupHeal=true;
       const foes=enemies(),aim=target?.hp>0&&foes.includes(target)?target:randomPick(foes),rand=randomPick(foes);
       let detail='';
       if(key==='draw'){
@@ -1170,23 +1272,27 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
       }
     }
     if(first&&p.hp>0){
-      if(hasAug(p,'p_rain')){const [k,n]=randomPick([['ward',4],['draw',1],['coffee',1]]);apply(k,n)}
-      if(hasAug(p,'p_arc'))apply('spark',4);
-      if(hasAug(p,'c_die'))apply('ward',1+Math.floor(Math.random()*8));
-      if(hasAug(p,'c_storm')){const t=randomPick(enemies());if(t){const n=1+Math.floor(Math.random()*3);t.poisonStacks+=n;notes.push(t.name+' 加班+'+n)}}
-      if(hasAug(p,'c_shift'))apply('draw',randomPick([1,2]));
-      if(hasAug(p,'c_heal')){
+      if(p.role==='p_rain'){const [k,n]=randomPick([['ward',4],['draw',1],['coffee',1]]);apply(k,n)}
+      if(p.role==='p_arc')apply('spark',4);
+      if(p.role==='c_die')apply('ward',1+Math.floor(Math.random()*8));
+      if(p.role==='c_storm'){const t=randomPick(enemies());if(t){const n=randomPick([0.1,0.2,0.3]);t.poisonStacks+=n;notes.push(t.name+' 加班+'+n)}}
+      if(p.role==='c_shift')apply('draw',randomPick([1,2]));
+      if(p.role==='c_heal'){
         const t=randomPick(friends().filter(f=>f.hp<f.maxHp));
         if(t){t.hp=Math.min(t.maxHp,t.hp+6);notes.push(t.name+' 回复心态')}else apply('ward',3);
       }
     }
-    if(notes.length)broadcastLog(p.name+' · 随机效果','aug',notes.join(' ｜ '));
+    state.players.forEach(limitDebuffs);if(notes.length)broadcastLog(p.name+' · '+(card.options?'随机效果':roleOf(p).skill),'aug',notes.join(' ｜ '));
   }
 
   // Multiplayer Networking (Max 10 Players + Unlimited Spectators + Public Chat)
   let MAX_PLAYERS = 6, size = 3;
-  const ROOM_PREFIX = 'hexworker-squad-v9-';
+  const ROOM_PREFIX = 'hexworker-squad-v10-';
   const el=id=>document.getElementById(id);
+  roles.forEach(r=>el('job').add(new Option(r.icon+' '+r.name,r.id)));
+  function jobTip(){const r=roleOf({role:chosenRole()});el('talent').textContent='天赋 · '+r.skill+' · '+r.desc}
+  jobTip();el('job').onchange=()=>{jobTip();if(netMode==='join')sendToHost({type:'REQ_JOB',playerId:myId,role:chosenRole()})};
+
   let coop=false;const raid=()=>size===6;
   const label=()=>raid()?'BOSS 1v5':size?size+'v'+size:'自由乱斗';
   const side=t=>raid()?(t===1?'挑战队':'BOSS'):t===1?'蓝队':'红队';
@@ -1335,13 +1441,139 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     }
   }
 
+  const roleTag=p=>'<span class="aug-badge" data-tip="'+roleOf(p).skill+'｜'+roleOf(p).desc+'">'+roleOf(p).icon+' '+roleOf(p).name+'</span>';
+  function deskAction(m){
+    if(!state||state.winnerId||state.game!==m.game)return;
+    const p=state.players.find(x=>x.id===m.playerId);
+    if(!p||p.hp<=0||p.isBot||p.generation!==m.gen)return;
+    const active=p===state.players[state.activeIdx];
+    if(m.action==='auto'){
+      p.auto=!p.auto;p.generation++;
+      broadcastLog(p.name+(p.auto?' 开启 AI 托管':' 收回操作'),'net');
+      if(p.auto&&p.augments.length<(state.roundNum>=4?2:1)){
+        const a=rollSingleAugment(p.augments.map(x=>x.id));
+        p.augments.push(a);applyInstantAugBonus(p,a);broadcastLog(p.name+' 自动选择 '+a.name,'aug');
+      }
+      if(active&&p.auto)runBotStep(p.id);
+    }else{
+      if(!active||p.auto||!p.hand.length||state.roundNum!==m.round)return;
+      const ids=p.hand.map(c=>c.id);
+      if(m.action==='shuffle'&&p.gold>=2){
+        p.gold-=2;
+        p.hand=p.hand.map(()=>{const c=drawBase(ids);ids.push(c.id);return makeCard(c)});
+        broadcastLog(p.name+' 花 2 金重抽 '+p.hand.length+' 张牌');
+      }else if(m.action==='swap'&&!p.swapped){
+        const i=p.hand.findIndex(c=>c.uid===m.uid);if(i<0)return;
+        p.swapped=true;
+        broadcastLog(p.name+' 弃掉 '+p.hand[i].name+'，随机补 1 张');
+        p.hand[i]=makeCard(drawBase(ids));
+      }else return;
+    }
+    broadcastState();renderArena();
+  }
+  function requestDesk(action,uid){
+    const m={type:'REQ_DESK',playerId:myId,action,uid,round:state.roundNum,game:state.game,gen:getMe().generation};
+    if(netMode==='join')sendToHost(m);else deskAction(m);
+  }
+  el('autoPlay').onclick=()=>requestDesk('auto');
+  el('shuffle').onclick=()=>choose('整手重抽 · 2 金','包括升星牌在内，全部换成同样数量的新普通牌。',[{label:'确认洗牌',go:()=>requestDesk('shuffle')}]);
+  el('swap').onclick=()=>choose('免费弃 1 补 1','每回合一次，点选要弃掉的牌，新牌不继承星级。',getMe().hand.map(c=>({label:c.art+' '+(c.star===2?c.upName:c.name)+' · '+getEffectiveCost(getMe(),c)+' 费',go:()=>requestDesk('swap',c.uid)})));
+
+  let archive=[],restoring=false,storageError=false;
+  const historyKey='worker.logs.1';
+  try{archive=JSON.parse(localStorage.getItem(historyKey)||'[]')}catch{}
+  function saveReport(row){
+    if(restoring||!state)return;
+    let g=archive.find(x=>x.id===state.game);
+    if(!g){
+      g={id:state.game,title:new Date().toLocaleString('zh-CN')+' · '+label()+' · '+state.players.length+' 人',rows:[]};
+      archive.unshift(g);archive.length=Math.min(archive.length,10);
+    }
+    g.rows.push(row);
+    try{localStorage.setItem(historyKey,JSON.stringify(archive))}catch{storageError=true}
+  }
+  const book=document.createElement('dialog');
+  book.id='book';
+  book.innerHTML='<form method="dialog"><button class="btn btn-ghost">关闭 ✕</button><h2>对局历史</h2></form><small>本机最近 10 局 · 按发生顺序记录</small><div><select id="games"></select> <select id="rounds"></select> <input id="queryLog" placeholder="搜索玩家、卡名或效果"></div><section></section>';
+  document.body.append(book);
+  function listRows(){
+    const rows=archive[+el('games').value]?.rows||[],q=el('queryLog').value.trim();
+    const pane=book.querySelector('section');
+    pane.innerHTML=rows.filter(r=>(!el('rounds').value||r.round==el('rounds').value)&&(r.text+' '+r.details).includes(q)).map(r=>'<div class="report '+r.kind+'"><b>第 '+(r.round||1)+' 轮</b>'+escapeHtml(r.text)+'<div>'+escapeHtml(r.details||'')+'</div></div>').join('')||'暂无记录';
+    pane.scrollTop=0;
+  }
+  el('games').onchange=()=>{
+    const rs=el('rounds');rs.innerHTML='<option value="">全部轮次</option>';
+    for(const n of new Set(archive[+el('games').value]?.rows.map(r=>r.round)||[]))rs.add(new Option('第 '+n+' 轮',n));
+    listRows();
+  };
+  el('rounds').onchange=el('queryLog').oninput=listRows;
+  el('records').onclick=el('past').onclick=()=>{
+    if(storageError)book.querySelector('small').textContent='本机存储不可用，本次记录仅在当前页面保留';
+    el('games').innerHTML='';archive.forEach((g,i)=>el('games').add(new Option(g.title,i)));
+    el('queryLog').value='';el('games').onchange();book.showModal();
+  };
+  function portrait(p){
+    const i=roles.indexOf(roleOf(p));
+    const hair=['#794373','#263452','#bf573c','#39294a','#6748bb','#1e5459'][i];
+    const coat=['#f0a4ae','#61bfff','#eaa55a','#ac91ff','#f58ad7','#72ebd0'][i];
+    const fringe=['M12 27Q10 5 32 6Q57 6 52 31L42 18Q31 30 12 27','M10 28L6 14L19 16L14 5L34 10L51 4L49 16L58 17L51 31L43 20L33 25L34 20Z','M10 28Q3 13 18 12Q17 0 34 8Q51 1 51 15Q63 18 52 31L45 22Q34 29 28 21Q21 28 10 28','M10 30Q6 15 18 10Q29 0 48 11L59 9L52 17L56 28L45 19L30 27L31 20Z','M8 27Q4 6 32 6Q60 6 54 31L44 21L43 27L26 23L25 17L20 25Z','M9 31Q6 8 24 10Q32 1 47 10Q58 14 53 32L42 20L38 24L35 17Q25 29 9 31'][i];
+    const glasses=i===1||i===5?'<path d="M17 29h12v4q-6 7-12 0zm18 0h12v4q-6 7-12 0zM29 31h6" fill="none" stroke="#403555" stroke-width="1.6"/>':'';
+    return '<svg viewBox="0 0 64 68" aria-hidden="true"><path fill="#17152b" d="M19 56h26v10H34l-2-6-2 6H19Z"/><path fill="'+coat+'" stroke="#181931" stroke-width="2" d="M12 56Q14 42 32 42T52 56L42 59H22Z"/><path fill="#fff" d="M24 45h16l-8 12Z"/><path fill="#473957" d="M30 49h4l1 7-3 3-3-3Z"/><rect x="9" y="10" width="46" height="37" rx="17" fill="'+hair+'"/><rect x="13" y="15" width="38" height="30" rx="13" fill="#ffdab5"/><path fill="'+hair+'" d="'+fringe+'"/><path d="M23 30v3m18-3v3" stroke-linecap="round" stroke-width="3.7" stroke="#251e36"/><path d="M29 37q3 3 6 0" fill="none" stroke="#9d5343" stroke-width="1.6"/>'+glasses+'<path fill="#ff8d8877" d="M16 35h6v3h-6zm26 0h6v3h-6z"/><circle cx="49" cy="53" r="10" fill="#1c1d35"/><text x="49" y="58" font-size="13" text-anchor="middle">'+roleOf(p).icon+'</text>'+(p.boss?'<path fill="#ffd35a" d="M18 2l10 6 5-8 6 8 9-6-3 12H21Z"/>':'')+'</svg>';
+  }
+  let seenPlay='',seenTurn='';
+  function drawField(me,myTurn,observing,target){
+    el('autoPlay').hidden=observing||!!state.winnerId;
+    el('autoPlay').textContent=me?.auto?'收回托管':'AI 托管';
+    el('autoPlay').classList.toggle('lit',!!me?.auto);
+    el('money').textContent='◈ '+(me?.gold||0)+' 金';
+    el('swap').disabled=!myTurn||me.swapped||!me.hand.length;
+    el('shuffle').disabled=!myTurn||me.gold<2||!me.hand.length;
+    const field=el('field');field.innerHTML='';
+    const nodes=[],turn=state.game+'-'+state.roundNum+'-'+state.activeIdx;
+    for(const half of [1,0]){
+      const line=document.createElement('div');line.className='line';
+      state.players.forEach((p,i)=>{
+        if((size?p.team-1:i%2)!==half)return;
+        const r=roleOf(p),b=document.createElement('button');
+        b.className='pawn team'+(half+1)+(p.hp<=0?' out':'')+(p===target?' aim':'')+(i===state.activeIdx?' lit':'');
+        b.dataset.tip=r.name+' · '+r.skill+'｜'+r.desc;
+        b.innerHTML='<small>'+(p===me?'我 · ':'')+escapeHtml(p.name)+'</small><strong>'+p.hp+' ♥'+(p.shield?'　'+p.shield+' ◇':'')+'</strong><meter min="0" max="'+p.maxHp+'" value="'+p.hp+'"></meter><i>'+portrait(p)+'</i><span>'+(p.hp<=0?'淘汰':r.name)+(p.poisonStacks?' 🌙'+p.poisonStacks:'')+'</span>';
+        b.onclick=()=>document.querySelector('.opp-seat[data-pos="'+i+'"]').click();
+        nodes[i]=b;line.append(b);
+      });
+      field.append(line);
+    }
+    if(turn!==seenTurn){
+      seenTurn=turn;
+      const seat=document.querySelector('.opp-seat.active-turn');
+      if(seat&&innerWidth>=760){
+        const box=seat.parentElement;
+        box.scrollTop+=seat.getBoundingClientRect().top-box.getBoundingClientRect().top;
+      }
+    }
+    const f=state.fx;
+    if(!f||seenPlay===state.game+f.seq)return;
+    seenPlay=state.game+f.seq;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const rect=i=>nodes[i].querySelector('i').getBoundingClientRect(),a=rect(f.from),base=field.getBoundingClientRect();
+    f.to.forEach(i=>{
+      const b=rect(i),tile=document.createElement('em');
+      tile.textContent=state.lastCard.art;field.append(tile);
+      tile.style.left=(a.left+a.width/2-base.left-17)+'px';tile.style.top=(a.top+a.height/2-base.top-21)+'px';
+      tile.animate([{transform:'scale(.5) rotate(-20deg)'},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px) scale(1.3)'},{transform:'translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px)',opacity:0}],{duration:760,easing:'ease-in-out'}).onfinish=()=>tile.remove();
+      nodes[i].animate([{filter:'brightness(2.8)'},{filter:'brightness(1)'}],{delay:360,duration:500});
+    });
+    f.delta.forEach((n,i)=>{if(n){const d=document.createElement('b');d.textContent=n>0?'+'+n:n;d.style.color=n>0?'#65ffca':'#ff838b';nodes[i].append(d);d.animate([{transform:'translateY(12px)'},{transform:'translateY(-32px)',opacity:0}],{duration:1150}).onfinish=()=>d.remove()}});
+  }
+
   function makeCard(base, star = 1, discount = 0) {
     return { ...base, uid: Math.random().toString(36).slice(2, 9), star, discount };
   }
 
   function drawCardIntoHand(playerObj) {
     if (playerObj.hand.length >= 6) return;
-    const base = CARD_POOL[Math.floor(Math.random() * CARD_POOL.length)];
+    const base = drawBase();
     const existingIdx = playerObj.hand.findIndex(c => c.id === base.id && c.star === 1);
     if (existingIdx !== -1) {
       playerObj.hand[existingIdx].star = 2;
@@ -1409,15 +1641,15 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     c_heal:'M8 3h8m-6 0v6L4 19q0 2 2 2h12q2 0 2-2L14 9V3M8 14h8'
   };
   function gem(a){
-    return '<svg aria-hidden="true" viewBox="0 0 40 44"><path d="M20 1 38 11v22L20 43 2 33V11Z" fill="currentColor" opacity=".18"/><path d="M20 1 38 11v22L20 43 2 33V11Z" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M2 11 20 1 38 11 20 7ZM2 11l5 3v16l-5 3Zm36 0-5 3v16l5 3Z" fill="currentColor" opacity=".55"/><path transform="translate(8 10)" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="'+sigils[a.id]+'"/></svg>';
+    return '<svg aria-hidden="true" viewBox="0 0 40 44"><path d="M20 1 38 11v22L20 43 2 33V11Z" fill="currentColor" opacity=".18"/><path d="M20 1 38 11v22L20 43 2 33V11Z" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M2 11 20 1 38 11 20 7ZM2 11l5 3v16l-5 3Zm36 0-5 3v16l5 3Z" fill="currentColor" opacity=".55"/><path transform="translate(8 10)" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="'+(sigils[a.id]||({reserve:'M12 2L21 12 12 22 3 12Z M12 8V16',vest:'M4 4H20V13L12 21 4 13Z',stock:'M3 5H11V20H3ZM13 5H21V20H13Z',health:'M12 3V21M3 12H21'})[a.id])+'"/></svg>';
   }
   function drawPool(){
     const pool=el('pool'),list=HEX_AUGMENTS;
     const owners=a=>state.players.filter(p=>p.augments.some(x=>x.id===a.id));
     const focus=list.find(a=>a.id===focusedAug)||getMe()?.augments[0]||list.find(a=>owners(a).length)||list[0];
-    pool.innerHTML=['silver','gold','prism','chaos'].map(t=>{
+    pool.innerHTML=['silver','gold','prism'].map(t=>{
       const group=list.filter(a=>a.tier===t);
-      return '<div class="band" data-tier="'+t+'"><span>'+group[0].tierName.slice(0,2)+'</span>'+group.map(a=>{
+      return '<div class="band" data-tier="'+t+'"><span>'+group[0].tierName.slice(0,2)+' '+odds[t]+'%'+'</span>'+group.map(a=>{
         const count=owners(a).length;
         return '<button data-aug="'+a.id+'" data-tip="'+a.tierName+' · '+a.name+'｜'+a.desc+'" aria-label="'+a.name+'" aria-pressed="'+(focus.id===a.id)+'">'+gem(a)+(count?'<b>'+count+'</b>':'')+'</button>';
       }).join('')+'</div>';
@@ -1452,6 +1684,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
   window.addEventListener('focusin',e=>{if(e.target.dataset?.tip)showTip(e.target)});
   for(const ev of ['scroll','resize','blur','focusout','pointerdown'])window.addEventListener(ev,hideTip,true);
   function addLog(text,kind='note',round=state?.roundNum,details=''){
+    saveReport({text,kind,round,details});
     const log=el('battleLog'),row=document.createElement('div');
     row.className='report '+kind;
     const tag={ko:'淘汰',hit:'伤害',gain:'恢复',play:'出牌',aug:'强化',turn:'回合',note:'提示',net:'托管'}[kind]||'提示';
@@ -1460,19 +1693,29 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     if(log.childElementCount>80)log.lastElementChild.remove();
     log.scrollTop=0;
   }
-  function logCard(before,actor,cardName,cost,summary){
+  function logCard(before,actor,cardName,cost,summary,card,recipient,primary){
     const changes=[];let hit=false,gain=false,ko=false;
     state.players.forEach((p,i)=>{
       const old=before[i],effects=[];
       const diff=(key,name)=>{
-        const d=p[key]-old[key];if(d)effects.push(name+(d>0?'+':'')+d);
+        const d=Math.round((p[key]-old[key])*10)/10;if(d)effects.push(name+(d>0?'+':'')+d);
       };
-      diff('hp','心态');diff('shield','盾');diff('poisonStacks','加班');diff('nextManaLoss','锁费');
+      if(p.hp!==old.hp)effects.push('心态 '+old.hp+'→'+p.hp+'（'+(p.hp>old.hp?'+':'')+(p.hp-old.hp)+'）');diff('shield','盾');diff('poisonStacks','加班');diff('nextManaLoss','锁费');
+      if(old.handCount!==p.hand.length)effects.push('手牌 '+old.handCount+'→'+p.hand.length);
       if(p.hp<old.hp||p.shield<old.shield)hit=true;
       if(p.hp>old.hp||p.shield>old.shield)gain=true;
       if(old.hp>0&&p.hp<=0){ko=true;effects.push('已淘汰')}
       if(effects.length)changes.push((size?side(p.team)+' ':'')+p.name+' '+effects.join(' '));
     });
+    const affected=state.players.filter((p,i)=>['hp','shield','poisonStacks','nextManaLoss','trapDmg'].some(k=>p[k]!==before[i][k])&&p!==actor);
+    if(primary&&!affected.includes(primary)&&(primary.hand.length!==before[state.players.indexOf(primary)].handCount||card.poison||card.manaLock||card.discardOpp||card.steal||card.swapShield||card.shatterShield||card.shieldBash||card.transferPoison))affected.push(primary);
+    if(card.isAoe)before.forEach((p,i)=>{if(p.hp>0&&enemy(actor,p)&&!affected.includes(state.players[i]))affected.push(state.players[i])});
+    if((card.heal||card.upHeal)&&!affected.includes(recipient))affected.push(recipient);
+    if(!affected.length&&!card.groupHeal)affected.push(actor);
+    if(card.groupHeal)before.forEach((p,i)=>{if(p.hp>0&&!enemy(actor,p)&&!affected.includes(state.players[i]))affected.push(state.players[i])});
+    const route=(card.groupHeal&&card.isAoe?'群攻＋群疗 · ':card.groupHeal?'群疗 · ':card.isAoe?'群攻 · ':affected.length>1?'多目标 · ':'')+affected.map(p=>p===actor?'自己':p.name).join('、');
+    state.fx={seq:(state.fx?.seq||0)+1,from:state.players.indexOf(actor),to:affected.map(p=>state.players.indexOf(p)),route,delta:state.players.map((p,i)=>p.hp-before[i].hp)};
+    cardName+=' → '+route;
     broadcastLog((size?side(actor.team)+' ':'')+actor.name+' · '+cardName+'（'+cost+' 费）',ko?'ko':hit?'hit':gain?'gain':'play',changes.join(' ｜ ')||summary.split('】').slice(1).join('】').replace(/^，/,''));
   }
   function sendToHost(payload) {
@@ -1489,14 +1732,14 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
   }
 
   function broadcastState() {
-    if (netMode !== 'join') broadcastToGuests({ type: 'SYNC_STATE', state });
+    if (netMode !== 'join') broadcastToGuests({ type: 'SYNC_STATE', state:{...state,reports:state.reports?.slice(-18)} });
   }
 
   function broadcastLog(text,kind,details=''){
     if(!state)return;
     kind=kind||(/淘汰|出局/.test(text)?'ko':/离线|房主/.test(text)?'net':/激活|升星/.test(text)?'aug':/轮到/.test(text)?'turn':/扣除|伤害/.test(text)?'hit':'note');
     const round=state.roundNum;
-    state.reports=[...(state.reports||[]).slice(-17),{text,kind,round,details}];
+    (state.reports??=[]).push({text,kind,round,details});
     addLog(text,kind,round,details);
     if(netMode!=='join')broadcastToGuests({type:'LOG',text,kind,round,details});
   }
@@ -1506,7 +1749,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
         id:p.id, owner:p.id===myId?publicKey:p.owner||'',generation:0, team:raid()?(idx===(coop?5:0)?2:1):size?1+idx%2:0,
         boss:raid()&&idx===(coop?5:0),
         name: p.name,
-        isBot: !!p.isBot,
+        isBot: !!p.isBot,auto:false,gold:3,role:p.id===myId?chosenRole():p.isBot?randomPick(roles).id:roleOf(p).id,
         hp: 42,
         maxHp: 42,
         shield: 0,
@@ -1525,7 +1768,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
       }
       for(let i=0;i<(obj.boss?6:4);i++)drawCardIntoHand(obj);
       if (obj.isBot) {
-        const aug = HEX_AUGMENTS[Math.floor(Math.random() * HEX_AUGMENTS.length)];
+        const aug = rollSingleAugment([]);
         obj.augments.push(aug);
         applyInstantAugBonus(obj, aug);
       }
@@ -1543,6 +1786,10 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
   }
 
   function applyInstantAugBonus(p, aug) {
+    if(aug.id==='reserve')p.gold+=4;
+    if(aug.id==='vest')p.shield+=9;
+    if(aug.id==='stock'){drawCardIntoHand(p);drawCardIntoHand(p)}
+    if(aug.id==='health'){p.maxHp+=6;p.hp+=6}
     if (aug.id === 'coffee_iv') p.hp = Math.min(p.maxHp, p.hp + 10);
     else if (aug.id === 'ot_king') p.mana += 1;
   }
@@ -1609,7 +1856,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
 
     const recipient=healId==null?activePlayer:state.players.find(p=>p.id===healId);
     if(!recipient||recipient.hp<=0||enemy(activePlayer,recipient))return;
-    const before=state.players.map(p=>({...p}));
+    const before=state.players.map(p=>({...p,handCount:p.hand.length}));
     activePlayer.mana -= effCost;
     activePlayer.hand.splice(cardIdx, 1);
 
@@ -1752,7 +1999,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
 
     const detMult = isStar ? (card.upDetonatePoison || card.detonatePoison || 0) : (card.detonatePoison || 0);
     if (detMult > 0 && primaryTarget && primaryTarget.poisonStacks > 0) {
-      const detDmg = primaryTarget.poisonStacks * detMult;
+      const detDmg = Math.min(5,Math.floor(primaryTarget.poisonStacks * detMult));
       dealDamageWithTrap(activePlayer, primaryTarget, detDmg, true);
       totalDmgDone += detDmg;
       logStr += `，引爆加班造成 ${detDmg} 点真实伤害`;
@@ -1872,10 +2119,11 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
       logStr += ` [KPI吸血+${vamp}]`;
     }
 
+    state.players.forEach(limitDebuffs);
     resolveLuck(activePlayer,card,isFirst,primaryTarget);
     for (let i = 0; i < baseDraw; i++) drawCardIntoHand(activePlayer);
 
-    logCard(before,activePlayer,cName,effCost,logStr);
+    logCard(before,activePlayer,cName,effCost,logStr,state.lastCard,recipient,primaryTarget);
     checkBattleEnd();
     if(!state.winnerId && activePlayer.hp<=0) return executeEndTurn(actorId);
     broadcastState();
@@ -1949,7 +2197,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
 
     state.activeIdx = nextIdx;
     const nextPlayer = state.players[nextIdx];
-    nextPlayer.cardsPlayedThisTurn = 0;
+    nextPlayer.cardsPlayedThisTurn = 0;nextPlayer.swapped=false;nextPlayer.gold+=state.roundNum>1?2:0;
     nextPlayer.forgedThisTurn = false;nextPlayer.bonusUsed=false;
     nextPlayer.maxMana = Math.min(10, nextPlayer.maxMana + 1);
 
@@ -1958,18 +2206,19 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     const baseGain = nextPlayer.maxMana + (hasAug(nextPlayer, 'ot_king') ? 1 : 0);
     nextPlayer.mana = Math.max(1, baseGain - locked);
     if (locked > 0) {
-      broadcastLog(`🧊 ${nextPlayer.name} 电脑蓝屏，本回合咖啡因减少 ${locked} 点！`);
+      broadcastLog(`🧊 ${nextPlayer.name} 电脑蓝屏，本回合咖啡因减少 ${baseGain-nextPlayer.mana} 点！`);
     }
 
     if (hasAug(nextPlayer, 'cleanse_zen')) {
-      if (nextPlayer.poisonStacks > 0) nextPlayer.poisonStacks--;
+      broadcastLog(nextPlayer.name+' · 精神免疫防线，清除 '+Math.min(1,nextPlayer.poisonStacks)+' 层加班，心态 +'+Math.min(3,nextPlayer.maxHp-nextPlayer.hp),'gain');
+      if (nextPlayer.poisonStacks > 0) nextPlayer.poisonStacks=Math.max(0,Math.round(nextPlayer.poisonStacks*10-10)/10);
       nextPlayer.hp = Math.min(nextPlayer.maxHp, nextPlayer.hp + 3);
     }
 
     if (nextPlayer.poisonStacks > 0 && nextPlayer.hp > 0) {
-      const tickDmg = Math.min(nextPlayer.hp,nextPlayer.poisonStacks*2);
+      const tickDmg = Math.min(nextPlayer.hp,Math.floor(nextPlayer.poisonStacks));
       nextPlayer.hp = Math.max(0, nextPlayer.hp - tickDmg);
-      nextPlayer.poisonStacks = Math.max(0, nextPlayer.poisonStacks - 1);
+      nextPlayer.poisonStacks = Math.max(0, Math.round(nextPlayer.poisonStacks*10-10)/10);
       broadcastLog(`🌙 ${nextPlayer.name} 触发【加班诅咒】，扣除 ${tickDmg} 点心态（剩余 ${nextPlayer.poisonStacks} 层）${nextPlayer.hp<=0?" · 已淘汰":""}`);
       checkBattleEnd();
       if (state.winnerId) {
@@ -1981,14 +2230,13 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
 
     if(nextPlayer.hp<=0)return executeEndTurn(nextPlayer.id);
     const drawRes=drawCardIntoHand(nextPlayer);
-    if(nextPlayer.boss){drawCardIntoHand(nextPlayer);nextPlayer.shield+=4}
+    if(nextPlayer.boss){drawCardIntoHand(nextPlayer);nextPlayer.shield+=4;broadcastLog(nextPlayer.name+' · 预算追加，护盾 +4','gain')}
     if (drawRes && drawRes.merged && nextPlayer.id === myId) {
       showToast(`✨ 两张同名卡自动合成【${drawRes.cardName}】！`);
     }
 
-    if (nextPlayer.isBot && state.roundNum === 4 && nextPlayer.augments.length < 2) {
-      const pool = HEX_AUGMENTS.filter(a => !nextPlayer.augments.some(x => x.id === a.id));
-      const aug = pool[Math.floor(Math.random() * pool.length)];
+    if ((nextPlayer.isBot||nextPlayer.auto) && state.roundNum === 4 && nextPlayer.augments.length < 2) {
+      const aug=rollSingleAugment(nextPlayer.augments.map(a=>a.id));
       nextPlayer.augments.push(aug);
       applyInstantAugBonus(nextPlayer, aug);
       broadcastLog(`✨ ${nextPlayer.name} 激活了海克斯：【${aug.name}】`);
@@ -1999,7 +2247,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     renderArena();
     triggerRoundDraftIfNeeded();
 
-    if (nextPlayer.isBot && !state.winnerId) {
+    if ((nextPlayer.isBot||nextPlayer.auto) && !state.winnerId) {
       runBotStep(nextPlayer.id);
     }
   }
@@ -2023,7 +2271,7 @@ function runBotStep(botId) {
     setTimeout(()=>{if(game!==state||state?.players[state.activeIdx]?.generation!==generation)return;
       if (!state || state.winnerId || netMode==='join') return;
       const bot = state.players[state.activeIdx];
-      if (!bot || !bot.isBot || bot.id !== botId || bot.hp <= 0) return;
+      if (!bot || !(bot.isBot||bot.auto) || bot.id !== botId || bot.hp <= 0) return;
 
       const fCost=forgePlan(bot)?.cost??Infinity;
       if (bot.mana >= fCost && bot.hand.some(c => c.star === 1) && (!fCost||Math.random() < 0.35)) {
@@ -2045,14 +2293,14 @@ function runBotStep(botId) {
       } else {
         executeEndTurn(botId);
       }
-    }, 680);
+    }, 1400);
   }
 
   function triggerRoundDraftIfNeeded() {
     if (isSpectator) return;
     const me = getMe();
     if(me?.augments.length>=(state.roundNum>=4?2:1))return;
-    if (!me || me.isBot || me.hp <= 0 || state.winnerId) return;
+    if (!me || me.auto || me.isBot || me.hp <= 0 || state.winnerId) return;
     if ((state.roundNum === 1 || state.roundNum === 4) && !draftedRounds[state.roundNum]) {
       draftedRounds[state.roundNum] = true;
       openHextechDraft(state.roundNum === 1 ? '开局海克斯三选一' : '第 4 轮进阶海克斯');
@@ -2061,8 +2309,8 @@ function runBotStep(botId) {
 
   function rollSingleAugment(excludeIds) {
     const pool = HEX_AUGMENTS.filter(a => !excludeIds.includes(a.id));
-    if (pool.length === 0) return HEX_AUGMENTS[Math.floor(Math.random() * HEX_AUGMENTS.length)];
-    return pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length === 0) return rollSingleAugment([]);
+    const n=Math.random()*100;return randomPick(pool.filter(a=>a.tier===(n<odds.silver?'silver':n<100-odds.prism?'gold':'prism')))||randomPick(pool);
   }
 
   function openHextechDraft(label) {
@@ -2074,7 +2322,7 @@ function runBotStep(botId) {
     for (let i = 0; i < 3; i++) {
       currentHexChoices.push(rollSingleAugment([...owned, ...currentHexChoices.map(c => c.id)]));
     }
-    document.getElementById('hexModalTitle').textContent = `✨ 海克斯职场强化 · ${label}`;
+    document.getElementById('hexModalTitle').textContent = `✨ 海克斯强化 · ${label}`;
     renderHexGrid();
     document.getElementById('hexModal').classList.remove('hidden');
   }
@@ -2159,12 +2407,12 @@ function runBotStep(botId) {
     if (!state) return;
     hideTip();const me = getMe();
     const observing = isObservingMode();
-    const isMyTurn = !observing && state.players[state.activeIdx]?.id === myId && !state.winnerId;
+    const isMyTurn = !me?.auto && !observing && state.players[state.activeIdx]?.id === myId && !state.winnerId;
     const targetObj = ensureValidTarget();
     const live=state.players.filter(p=>p.hp>0);
     el('score').innerHTML='<strong>'+label()+'</strong><span>第 '+state.roundNum+' 轮</span>'+(size?[1,2].map(t=>'<b class="team'+t+'">'+side(t)+(me?.team===t?' · 我方':'')+'　'+live.filter(p=>p.team===t).length+' / '+(raid()?(t===1?5:1):size)+'</b>').join(''):'<b>存活 '+live.length+' / '+state.players.length+'</b>');
     if(!isMyTurn)closeChoice();
-    if(observing)el('hexModal').classList.add('hidden');
+    if(observing||me?.auto)el('hexModal').classList.add('hidden');
     updateAudience();drawPool();
     el('leftTitle').textContent=size?side(1)+(me?.team===1?' · 我方':''):'自由乱斗 · 左席';
     el('rightTitle').textContent=size?side(2)+(me?.team===2?' · 我方':''):'自由乱斗 · 右席';
@@ -2175,19 +2423,19 @@ function runBotStep(botId) {
       const isTarget = targetObj && targetObj.id === p.id && p.hp > 0;
       const isActive = state.activeIdx === idx && p.hp > 0;
       const seat = document.createElement('div');
-      seat.className = 'opp-seat' + (p.hp <= 0 ? ' dead' : '') + (isTarget ? ' targeted' : '') + (isActive ? ' active-turn' : '');
+      seat.dataset.pos=idx;seat.className = 'opp-seat' + (p.hp <= 0 ? ' dead' : '') + (isTarget ? ' targeted' : '') + (isActive ? ' active-turn' : '');
       const ally=!observing&&!enemy(me,p);
       seat.classList.add('team'+p.team);
       if(ally)seat.classList.add('ally');
       if(p.boss)seat.classList.add('chief');
       if(self)seat.classList.add('mine');
       if(p.hp/p.maxHp<0.3)seat.classList.add('critical');
-      const augHtml=p.augments.map(a=>`<span class="aug-badge" data-tier="${a.tier}" tabindex="0" data-tip="${a.tierName} · ${a.name}｜${a.desc}">${a.icon}${a.name}</span>`).join('');
+      const augHtml=roleTag(p)+p.augments.map(a=>`<span class="aug-badge" data-tier="${a.tier}" tabindex="0" data-tip="${a.tierName} · ${a.name}｜${a.desc}">${a.icon}${a.name}</span>`).join('');
       const stHtml = renderStatusBadges(p);
       const badgeLabel = observing ? '观战中' : '目标';
       seat.innerHTML = `
         <div class="seat-top">
-          <div class="seat-name"><span class="seatNo">${slot(p).replace(/^(蓝队|红队) /,'').replace(' 号位','号位')}</span>${self?'<b class="myTag">我</b>':p.isBot?'🤖 ':''}${escapeHtml(p.name)}${p.managed?' · AI 托管':''}</div>
+          <div class="seat-name"><span class="seatNo">${slot(p).replace(/^(蓝队|红队) /,'').replace(' 号位','号位')}</span>${self?'<b class="myTag">我</b>':p.isBot?'🤖 ':''}${escapeHtml(p.name)}${p.managed||p.auto?' · AI 托管':''}</div>
           <div>
             ${isTarget ? `<span class="target-tag">${badgeLabel}</span>` : ''}
             ${isActive ? '<span class="turn-tag">行动中</span>' : ''}
@@ -2249,7 +2497,7 @@ function runBotStep(botId) {
       document.getElementById('meMana').textContent = `${me.mana}/${me.maxMana}`;
       document.getElementById('turnNum').textContent = state.roundNum;
       document.getElementById('meStatusStrip').innerHTML = renderStatusBadges(me);
-      document.getElementById('meAugmentsStrip').innerHTML = me.augments
+      document.getElementById('meAugmentsStrip').innerHTML = roleTag(me)+me.augments
         .map(a => `<span class="aug-badge" data-tier="${a.tier}" tabindex="0" data-tip="${a.tierName} · ${a.name}｜${a.desc}">${a.icon} ${a.name}</span>`).join('');
 
       document.getElementById('meBar').classList.toggle('active-turn', isMyTurn);
@@ -2277,6 +2525,7 @@ function runBotStep(botId) {
       });
     }
 
+    drawField(me,isMyTurn,observing,targetObj);
     const activeP = state.players[state.activeIdx];
     const banner = document.getElementById('turnBanner');
     banner.classList.remove('enemy', 'spec');
@@ -2295,7 +2544,7 @@ function runBotStep(botId) {
 
     const stage = document.getElementById('lastPlayedWrap');
     const c=state.lastCard;
-    stage.textContent=c?'上次出牌  ·  '+state.lastActor+'　'+c.art+' '+(c.star===2?c.upName:c.name)+'　'+(c.paid??c.cost)+' 费':observing?'点击任意存活玩家查看手牌':'点击对手切换集火目标';
+    stage.textContent=c?'上次出牌  ·  '+state.lastActor+'　'+c.art+' '+(c.star===2?c.upName:c.name)+'　'+(c.paid??c.cost)+' 费 → '+(state.fx?.route||''):observing?'点击任意存活玩家查看手牌':'点击对手切换集火目标';
   }
   // Codex Render
   function renderCodexGrid() {
@@ -2365,9 +2614,10 @@ function runBotStep(botId) {
     document.getElementById('endModal').classList.add('hidden');
     document.getElementById('arenaView').classList.remove('hidden');
     document.getElementById('battleLog').innerHTML = '';
+    restoring=archive.some(g=>g.id===state.game);
     focusedAug='';unread=0;toggleChat(false);
     for(const r of state.reports||[])addLog(r.text,r.kind,r.round,r.details);
-    draftedRounds={};selectedTargetId=null;el('hexModal').classList.add('hidden');
+    restoring=false;draftedRounds={};selectedTargetId=null;el('hexModal').classList.add('hidden');
     renderArena();
     triggerRoundDraftIfNeeded();
   }
@@ -2411,6 +2661,9 @@ function runBotStep(botId) {
     if(typeof msg.type!=='string')return;
     if(msg.type.startsWith('REQ_')){
       const member=lobbyMembers.find(m=>m.id===senderId);if(!member)return;
+      if(msg.type==='REQ_JOB'&&!state){member.role=roleOf(msg).id;return}
+      if(msg.type==='REQ_DESK'){if(!member.isSpectator&&senderId===msg.playerId)deskAction(msg);return}
+      if(['REQ_PLAY','REQ_END','REQ_FORGE','REQ_AUG'].includes(msg.type)&&state?.players.find(p=>p.id===senderId)?.auto)return;
       if(msg.type==='REQ_NICK'&&!state){member.name=String(msg.name||'').trim().slice(0,10)||'无名打工人';broadcastRoster();return}
       if(msg.type==='REQ_CHAT'){msg.sender=member.name;msg.isSpec=member.isSpectator;}
       else if(member.isSpectator||msg.playerId!==senderId)return;
@@ -2450,7 +2703,7 @@ function runBotStep(botId) {
 
       if (!lobbyMembers.some(m => m.id === msg.id)) {
         if (incomingConn) hostConns.push({ conn: incomingConn, id: msg.id, name: msg.name, isSpectator: wantSpec });
-        lobbyMembers.push({ id: msg.id, owner:msg.owner||'', name: msg.name, isHost: false, isSpectator: wantSpec });
+        lobbyMembers.push({ id: msg.id, role:roleOf(msg).id, owner:msg.owner||'', name: msg.name, isHost: false, isSpectator: wantSpec });
         const joinText = `${msg.name} ${wantSpec ? '进入观战席 👁️' : '加入了工位房间！'}`;
         showToast(joinText);
         appendChatMessage('系统', joinText, false, true);
@@ -2490,6 +2743,8 @@ function runBotStep(botId) {
     if(leader&&msg._from&&leader!==msg._from)return;
     if(msg._fromHost&&!joinHandshakeDone&&!['LIVE','ROSTER','REJECT'].includes(msg.type))return;
     if(msg.type==='LIVE'){
+      const entry=archive.find(g=>g.id===msg.state?.game);
+      if(entry&&msg.state.reports?.length)entry.rows=msg.state.reports.slice();
       const mine=msg.members.find(m=>m.id===myId);
       if(!mine||!msg.state)return;
       isSpectator=mine.isSpectator;changedHost=!!msg.changedHost;
@@ -2659,7 +2914,7 @@ function runBotStep(botId) {
 
     const sendHelloOnce = () => {
       if(joinHandshakeDone)return;
-      const hello={type:'HELLO',owner:publicKey,id:myId,name:getMyNick(),isSpectator:asSpectator};
+      const hello={type:'HELLO',role:chosenRole(),owner:publicKey,id:myId,name:getMyNick(),isSpectator:asSpectator};
       if(guestConn?.open)safeSend(guestConn,hello);
       else if(bc)bc.postMessage({...hello,_from:myId,_toHost:true});
 
@@ -2868,7 +3123,7 @@ function runBotStep(botId) {
   function takeOver(id){
     const p=state?.players.find(x=>x.id===id);
     if(!playing()||!p||p.isBot||p.hp<=0)return;
-    p.isBot=true;
+    p.isBot=true;p.auto=false;p.generation++;
     p.managed=true;
     if(!p.augments.length || (state.roundNum>=4&&p.augments.length<2)){
       const aug=rollSingleAugment(p.augments.map(a=>a.id));
@@ -2923,7 +3178,8 @@ function runBotStep(botId) {
     setConnStatus(true,'已接任房主');broadcastRoster();
     broadcastLog('房主已切换，按最近同步的进度继续');
     const active=state.players[state.activeIdx];
-    if(active.isBot)runBotStep(active.id);
+    state.reports=archive.find(g=>g.id===state.game)?.rows.slice()||state.reports;
+    if(active.isBot||active.auto)runBotStep(active.id);
     state.players.filter(p=>!lobbyMembers.some(m=>m.id===p.id)).forEach(p=>takeOver(p.id));
     broadcastState();renderArena();triggerRoundDraftIfNeeded();
   }
