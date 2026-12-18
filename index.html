@@ -484,6 +484,62 @@ body .card-item[data-fee]:hover:not(.disabled){box-shadow:0 0 17px var(--wash),i
 .codex-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.codex-modal h2{font-size:15px!important}.codex-filters{gap:4px}.filter-pill{font-size:11px;padding:5px 7px}
 #shuffleNick{padding:6px 8px}.nick-row{gap:4px;padding-left:8px}
 }
+/* 牌桌与观战 */
+.arena{max-width:1320px;gap:9px;position:relative}
+main:has(.arena:not(.hidden)){align-items:flex-start}
+.tools{display:flex;align-items:center;gap:8px;font-size:12px;color:#d8c5ff}
+.tools button,#filterLog,#hideChat{padding:6px 10px;border-radius:8px;color:#e7ddff;font-size:12px;cursor:pointer;background:#29253e;border:1px solid #ffffff26}
+#chatSwitch{background:#443364}
+#chatDock{position:absolute;z-index:20;top:42px;right:0;width:min(310px,100%);height:226px;padding:10px;gap:7px;box-shadow:0 18px 60px #000b;border-color:#8666bd;background:#1e1b30}
+#arenaChatMsgs{height:auto;min-height:0;flex:1}
+#chatDock .quick-emotes{flex-wrap:nowrap}#chatDock .emote-btn{font-size:11px;padding:4px 7px}
+.battlefield{display:grid;grid-template-columns:minmax(245px,1fr) minmax(350px,1.44fr) minmax(245px,1fr);gap:12px;align-items:start}
+.wing,.core{min-width:0}
+.wing h3{font-size:13px;color:var(--t);letter-spacing:1px;padding:7px 12px;border-left:3px solid;border-radius:4px;background:linear-gradient(90deg,#23558666,transparent)}
+.wing.team2 h3{background:linear-gradient(270deg,#9c2e5566,transparent);border-left:0;border-right:3px solid;text-align:right}
+.wing .opp-seat{margin-top:5px;padding:7px 10px;border-width:1px;background:linear-gradient(110deg,#222f46,#1a1a2b);border-radius:10px}
+.wing.team2 .opp-seat{background:linear-gradient(250deg,#3b2236,#1a1a2b)}
+.wing .targeted{border-color:var(--t);box-shadow:inset 0 0 0 1px var(--t),0 0 12px #0003}
+.wing .active-turn{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.wing .turn-tag{background:var(--accent);color:#171824}
+.wing .seat-top{margin-bottom:2px;gap:3px}.wing .meter{margin:4px 0}.wing .meter i{height:4px}
+.wing .seat-stats{gap:5px}.wing .mini-pill{padding:1px 3px}
+.wing .augments-strip:empty{display:none}.wing .augments-strip{margin-top:3px}.wing .aug-badge{padding:1px 4px}
+.core{background:radial-gradient(ellipse at 50% 20%,#42306855,transparent 65%),#191723;border:1px solid #c3abfc30;border-radius:16px;padding:12px}
+.core .turn-banner{margin:0 0 9px;overflow-wrap:anywhere}
+.poolhead,.core .log-title{display:flex;justify-content:space-between;align-items:center;color:white;font-size:14px;margin-bottom:7px}
+.poolhead small{font-size:11px;color:#beb4d4}
+#pool{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#pool button{font-size:22px;position:relative;cursor:pointer;border:1px solid transparent;border-radius:11px;background:linear-gradient(135deg,var(--base),#191622) padding-box,var(--metal) border-box;min-height:41px}
+#pool button b{font:700 10px Arial;background:var(--gem);color:#17111a;position:absolute;bottom:0;right:0;padding:1px 4px;border-radius:6px 0 8px 0}
+#pool button:hover,#pool button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--gem),0 0 10px var(--base)}
+#poolInfo{padding:8px 0 5px;color:#eeeafc;font-size:12px;line-height:1.5;min-height:62px}
+#poolInfo strong{color:var(--gem)}
+#poolInfo div{color:#bfb5d0;font-size:11px;max-height:34px;overflow:auto}
+#lastPlayedWrap{border-top:1px solid #ffffff1c;color:#cdc3e3;font-size:12px;padding:7px 0;text-align:center}
+.core .log-box{height:165px;background:#100f1b}
+#battleLog{gap:4px;font-size:12px;overflow-wrap:anywhere;scrollbar-width:thin}
+.report{line-height:1.5;padding:4px 5px;background:#ffffff05;border-radius:5px;color:#dbd6eb}
+.report b{font-size:11px;color:#cabcde;margin-right:4px}
+.report div{color:#f5efff;font-weight:600}.report.hit b,.report.hit div{color:#ff9aa6}.report.ko{background:#9b1f3955}.report.ko b{color:#ff90a1}
+.report.gain b,.report.gain div{color:#7affe0}.report.aug b{color:#edbbff}.report.turn b{color:#97d3ff}.report.net b{color:#f7cc72}
+#filterLog{font-size:11px;padding:3px 7px}#filterLog[aria-pressed=true]{background:#d6ff50;color:#17121e}
+#battleLog.keyOnly :is(.turn,.note,.play){display:none}
+#meBar{padding:7px 12px}#meBar .avatar{width:34px;height:34px}
+#spectatorBar{padding:10px}
+@media(max-width:920px){
+.battlefield{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.core{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;padding:9px}
+.core .log-box{grid-column:2;grid-row:1/6;height:100%;max-height:264px}.core .turn-banner,.poolhead{margin:0}
+.wing .opp-seat{padding:6px}.wing .seat-stats{gap:2px}.wing .mini-pill{font-size:10px}
+}
+@media(max-width:610px){
+.core{display:block}.core .turn-banner{margin-bottom:6px}
+#score{font-size:11px}.tools{margin-left:auto}#chatDock{position:fixed;top:auto;bottom:10px;right:8px;max-width:calc(100vw - 16px)}
+#pool button{min-height:31px;font-size:17px}#poolInfo{min-height:0}.core .log-box{height:133px}.wing .seat-name{font-size:11px}
+.wing .aug-badge{font-size:9px}.wing .seat-stats{display:grid;grid-template-columns:1fr 1fr}.wing .seat-top{display:block}.wing .seat-top>div:empty{display:none}
+#battleLog{font-size:11px}.poolhead{margin-bottom:5px}.wing .target-tag,.wing .turn-tag{font-size:9px}
+}
 </style>
 </head>
 <body>
@@ -553,7 +609,7 @@ body .card-item[data-fee]:hover:not(.disabled){box-shadow:0 0 17px var(--wash),i
 
     <!-- JOIN PANEL -->
     <div id="panelJoin" class="room-box hidden">
-      <div style="font-size:13px;color:var(--muted);" id="joinHint">输入房主屏幕上的 4 位数字房号（开局后也可直接观战）</div>
+      <div style="font-size:13px;color:var(--muted);" id="joinHint">输入 4 位房号，已开局的房间将自动进入观战</div>
       <input type="tel" maxlength="4" class="room-input" id="joinCodeInput" placeholder="0000" />
       <div class="btn-row">
         <button class="btn btn-blue" id="btnJoinRoom">参战加入</button>
@@ -596,46 +652,37 @@ body .card-item[data-fee]:hover:not(.disabled){box-shadow:0 0 17px var(--wash),i
 </div>
   <!-- ARENA VIEW -->
   <div class="arena hidden" id="arenaView">
-    <div class="board"><div id="score"></div><button id="quit" class="btn btn-ghost">退出对局</button></div><div class="opponents-grid" id="opponentsGrid"></div>
-
-    <div class="table-center">
-      <div class="play-stage">
-        <div class="turn-banner" id="turnBanner">你的工作时段 · 请出牌</div>
-        <div class="last-played-wrap" id="lastPlayedWrap">
-          <div style="font-size:13px;color:var(--muted);">点击上方对手卡片切换集火目标，打出整活手牌！</div>
-        </div>
-      </div>
-
-      <div class="log-box">
-        <div class="log-title">全员工作群实时战报</div>
-        <div id="battleLog"></div>
-      </div>
-
-      <!-- ARENA PUBLIC CHAT -->
-      <div class="chat-card" style="height:215px;">
-        <div class="chat-header"><span>💬 房间公屏聊天</span><span id="specOnlineTag" style="color:var(--purple);"></span></div>
-        <div class="chat-messages" id="arenaChatMsgs" style="flex:1;height:auto;"></div>
-        <div class="quick-emotes">
-          <button class="emote-btn" data-msg="别打我！去打血最多的！🎯">别打我🎯</button>
-          <button class="emote-btn" data-msg="好牌！直接带走🔥">好牌🔥</button>
-          <button class="emote-btn" data-msg="救命，心态要崩了💀">心态崩了💀</button>
-        </div>
-        <div class="chat-input-row">
-          <input type="text" class="chat-input" id="arenaChatInput" maxlength="80" placeholder="公屏打字互动..." />
-          <button class="chat-send-btn" id="btnArenaChatSend">发送</button>
-        </div>
-      </div>
+    <div class="board"><div id="score"></div><div class="tools"><span id="specOnlineTag"></span><button id="chatSwitch" class="btn btn-ghost">💬 公屏</button><button id="quit" class="btn btn-ghost">退出对局</button></div></div><div class="battlefield">
+      <section class="wing team1"><h3 id="leftTitle"></h3><div id="leftSeats"></div></section>
+      <section class="core">
+        <div class="turn-banner" id="turnBanner"></div>
+        <div class="poolhead"><strong>海克斯池</strong><small>点击查看效果与持有者</small></div>
+        <div id="pool"></div><div id="poolInfo"></div>
+        <div class="last-played-wrap" id="lastPlayedWrap"></div>
+        <div class="log-box"><div class="log-title">实时战报 <button id="filterLog" aria-pressed="false">只看关键</button></div>
+        <div id="battleLog" role="log"></div></div>
+      </section>
+      <section class="wing team2"><h3 id="rightTitle"></h3><div id="rightSeats"></div></section>
     </div>
-
+    <aside class="chat-card hidden" id="chatDock">
+        <div class="chat-header">房间公屏 <button id="hideChat">收起 ×</button></div>
+        <div class="chat-messages" id="arenaChatMsgs"></div>
+        <div class="quick-emotes">
+          <button class="emote-btn" data-msg="别打我！去打血最多的！🎯">别打我</button>
+          <button class="emote-btn" data-msg="好牌！直接带走🔥">好牌🔥</button>
+          <button class="emote-btn" data-msg="救命，心态要崩了💀">救命</button>
+        </div>
+        <div class="chat-input-row"><input type="text" class="chat-input" id="arenaChatInput" maxlength="80" placeholder="发到公屏…" /><button class="chat-send-btn" id="btnArenaChatSend">发送</button></div>
+    </aside>
     <!-- SPECTATOR INSPECTOR BAR (Shown when spectating or eliminated) -->
     <div class="spec-bar hidden" id="spectatorBar">
       <div class="spec-header">
         <div>
-          <span style="font-weight:900;color:#e2c5ff;font-size:14px;">👁️ 上帝视角观战中</span>
-          <span style="font-size:12px;color:var(--muted);margin-left:8px;">点击上方任意存活玩家卡片，可实时偷看他的手牌与海克斯！</span>
+          <span style="font-weight:900;color:#e2c5ff;font-size:14px;">👁️ 实时观战</span>
+          <span style="font-size:12px;color:var(--muted);margin-left:8px;">点击存活玩家切换观战视角</span>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
-          <span style="font-size:12px;font-weight:800;color:var(--gold);" id="specTargetTitle">正在偷看：-</span>
+          <span style="font-size:12px;font-weight:800;color:var(--gold);" id="specTargetTitle">正在观战：-</span>
           <button class="btn btn-ghost" id="btnSpecLeave" style="padding:5px 12px;font-size:12px;">退出观战</button>
         </div>
       </div>
@@ -924,6 +971,7 @@ body .card-item[data-fee]:hover:not(.disabled){box-shadow:0 0 17px var(--wash),i
   }
 
   function cleanupNetwork() {
+    const oldAlias=roomAlias;roomAlias=null;aliasRetry=0;oldAlias?.destroy();
     lastHost=recovery=retryAt=0;leader='';changedHost=false;seen.clear();
     dialing?.close();dialing=null;const closing=hostConns;hostConns=[];joinHandshakeDone=false;
     if (joinTimeoutTimer) { clearTimeout(joinTimeoutTimer); joinTimeoutTimer = null; }
@@ -938,6 +986,7 @@ body .card-item[data-fee]:hover:not(.disabled){box-shadow:0 0 17px var(--wash),i
 
   // Public Room Chat Append & Broadcast
   function appendChatMessage(senderName, text, isSpec = false, isSys = false) {
+    if(state&&!chatOpen){unread++;updateAudience()}
     ['lobbyChatMsgs', 'arenaChatMsgs'].forEach(boxId => {
       const box = document.getElementById(boxId);
       if (!box) return;
@@ -1020,14 +1069,62 @@ body .card-item[data-fee]:hover:not(.disabled){box-shadow:0 0 17px var(--wash),i
     return cost;
   }
 
-  function addLog(text) {
-    const log = document.getElementById('battleLog');
-    const div = document.createElement('div');
-    div.className = 'log-entry';
-    div.textContent = text;
-    log.prepend(div);
+  let focusedAug='',unread=0,chatOpen=false;
+  function updateAudience(){
+    el('specOnlineTag').textContent=lobbyMembers.filter(m=>m.isSpectator).length+' 人观战';
+    el('chatSwitch').textContent='💬 公屏'+(unread?' · '+Math.min(unread,99):'');
   }
-
+  function toggleChat(open){
+    chatOpen=open;
+    el('chatDock').classList.toggle('hidden',!open);
+    if(open){unread=0;el('arenaChatMsgs').scrollTop=el('arenaChatMsgs').scrollHeight}
+    updateAudience();
+  }
+  el('hideChat').onclick=()=>toggleChat(false);
+  el('chatSwitch').onclick=()=>toggleChat(!chatOpen);
+  let importantOnly=false;
+  el('filterLog').onclick=()=>{
+    importantOnly=!importantOnly;
+    el('filterLog').setAttribute('aria-pressed',importantOnly);
+    el('battleLog').classList.toggle('keyOnly',importantOnly);
+  };
+  function drawPool(){
+    const pool=el('pool');
+    const list=[...HEX_AUGMENTS].sort((a,b)=>['silver','gold','prism'].indexOf(a.tier)-['silver','gold','prism'].indexOf(b.tier));
+    const owners=a=>state.players.filter(p=>p.augments.some(x=>x.id===a.id));
+    const focus=list.find(a=>a.id===focusedAug)||getMe()?.augments[0]||list.find(a=>owners(a).length)||list[0];
+    pool.innerHTML=list.map(a=>{
+      const count=owners(a).length;
+      return '<button data-aug="'+a.id+'" data-tier="'+a.tier+'" title="'+a.name+' · '+a.desc+'" aria-label="'+a.name+'" aria-pressed="'+(focus.id===a.id)+'">'+a.icon+(count?'<b>'+count+'</b>':'')+'</button>';
+    }).join('');
+    pool.onclick=e=>{const btn=e.target.closest('[data-aug]');if(btn){focusedAug=btn.dataset.aug;drawPool()}};
+    const group=owners(focus).map(p=>escapeHtml(p.name)+(p.hp<=0?'（淘汰）':''));
+    el('poolInfo').innerHTML='<strong data-tier="'+focus.tier+'">'+focus.tierName.slice(0,2)+' · '+focus.name+'</strong> '+focus.desc+'<div>'+(group.length?'持有者：'+group.join('、'):'暂无持有者')+'</div>';
+  }
+  function addLog(text,kind='note',round=state?.roundNum,details=''){
+    const log=el('battleLog'),row=document.createElement('div');
+    row.className='report '+kind;
+    const tag={ko:'淘汰',hit:'伤害',gain:'恢复',play:'出牌',aug:'强化',turn:'回合',note:'提示',net:'托管'}[kind]||'提示';
+    row.innerHTML='<b>R'+(round||1)+' '+tag+'</b> '+escapeHtml(text)+(details?'<div>'+escapeHtml(details)+'</div>':'');
+    log.prepend(row);
+    if(log.childElementCount>80)log.lastElementChild.remove();
+    log.scrollTop=0;
+  }
+  function logCard(before,actor,cardName,cost,summary){
+    const changes=[];let hit=false,gain=false,ko=false;
+    state.players.forEach((p,i)=>{
+      const old=before[i],effects=[];
+      const diff=(key,name)=>{
+        const d=p[key]-old[key];if(d)effects.push(name+(d>0?'+':'')+d);
+      };
+      diff('hp','心态');diff('shield','盾');diff('poisonStacks','加班');diff('nextManaLoss','锁费');
+      if(p.hp<old.hp||p.shield<old.shield)hit=true;
+      if(p.hp>old.hp||p.shield>old.shield)gain=true;
+      if(old.hp>0&&p.hp<=0){ko=true;effects.push('已淘汰')}
+      if(effects.length)changes.push((size?side(p.team)+' ':'')+p.name+' '+effects.join(' '));
+    });
+    broadcastLog((size?side(actor.team)+' ':'')+actor.name+' · '+cardName+'（'+cost+' 费）',ko?'ko':hit?'hit':gain?'gain':'play',changes.join(' ｜ ')||summary.split('】').slice(1).join('】').replace(/^，/,''));
+  }
   function sendToHost(payload) {
     if(safeSend(guestConn,payload))return;
     if (bc) bc.postMessage({ ...payload, _from: myId, _toHost: true,dest:leader });
@@ -1044,11 +1141,14 @@ body .card-item[data-fee]:hover:not(.disabled){box-shadow:0 0 17px var(--wash),i
     if (netMode === 'host') broadcastToGuests({ type: 'SYNC_STATE', state });
   }
 
-  function broadcastLog(text) {
-    addLog(text);
-    if (netMode === 'host') broadcastToGuests({ type: 'LOG', text });
+  function broadcastLog(text,kind,details=''){
+    if(!state)return;
+    kind=kind||(/淘汰|出局/.test(text)?'ko':/离线|房主/.test(text)?'net':/激活|升星/.test(text)?'aug':/轮到/.test(text)?'turn':/扣除|伤害/.test(text)?'hit':'note');
+    const round=state.roundNum;
+    state.reports=[...(state.reports||[]).slice(-17),{text,kind,round,details}];
+    addLog(text,kind,round,details);
+    if(netMode==='host')broadcastToGuests({type:'LOG',text,kind,round,details});
   }
-
   function buildMatchState(participants) {
     const players = participants.map((p, idx) => {
       const obj = {
@@ -1150,6 +1250,7 @@ body .card-item[data-fee]:hover:not(.disabled){box-shadow:0 0 17px var(--wash),i
     const effCost = getEffectiveCost(activePlayer, card);
     if (activePlayer.mana < effCost) return;
 
+    const before=state.players.map(p=>({...p}));
     activePlayer.mana -= effCost;
     activePlayer.hand.splice(cardIdx, 1);
 
@@ -1410,7 +1511,7 @@ body .card-item[data-fee]:hover:not(.disabled){box-shadow:0 0 17px var(--wash),i
 
     for (let i = 0; i < baseDraw; i++) drawCardIntoHand(activePlayer);
 
-    broadcastLog(logStr);
+    logCard(before,activePlayer,cName,effCost,logStr);
     checkBattleEnd();
     if(!state.winnerId && activePlayer.hp<=0) return executeEndTurn(actorId);
     broadcastState();
@@ -1441,10 +1542,11 @@ body .card-item[data-fee]:hover:not(.disabled){box-shadow:0 0 17px var(--wash),i
     if (!current || current.id !== actorId) return;
     if(current.hp>0){
     if (hasAug(current, 'blame_reflect') && current.shield > 0) {
+      const reflected=[];
       state.players.forEach(p => {
-        if(enemy(current,p)&&p.hp>0)p.hp=Math.max(0,p.hp-3);
+        if(enemy(current,p)&&p.hp>0){const loss=Math.min(3,p.hp);p.hp-=loss;reflected.push(p.name+' 心态−'+loss+(p.hp===0?' 已淘汰':''))}
       });
-      broadcastLog(`🪞 ${current.name} 的【闭环反甲】对所有对手造成 3 点反震伤害！`);
+      broadcastLog(current.name+' · 闭环反甲',reflected.some(x=>x.endsWith('已淘汰'))?'ko':'hit',reflected.join(' ｜ '));
     }
     if (hasAug(current, 'intern_luck')) {
       current.shield += 4;
@@ -1490,10 +1592,10 @@ body .card-item[data-fee]:hover:not(.disabled){box-shadow:0 0 17px var(--wash),i
     }
 
     if (nextPlayer.poisonStacks > 0 && nextPlayer.hp > 0) {
-      const tickDmg = nextPlayer.poisonStacks * 2;
+      const tickDmg = Math.min(nextPlayer.hp,nextPlayer.poisonStacks*2);
       nextPlayer.hp = Math.max(0, nextPlayer.hp - tickDmg);
       nextPlayer.poisonStacks = Math.max(0, nextPlayer.poisonStacks - 1);
-      broadcastLog(`🌙 ${nextPlayer.name} 触发【加班诅咒】，扣除 ${tickDmg} 点心态（剩余 ${nextPlayer.poisonStacks} 层）！`);
+      broadcastLog(`🌙 ${nextPlayer.name} 触发【加班诅咒】，扣除 ${tickDmg} 点心态（剩余 ${nextPlayer.poisonStacks} 层）${nextPlayer.hp<=0?" · 已淘汰":""}`);
       checkBattleEnd();
       if (state.winnerId) {
         broadcastState();
@@ -1691,15 +1793,12 @@ function runBotStep(botId) {
     const live=state.players.filter(p=>p.hp>0);
     el('score').innerHTML='<strong>'+label()+'</strong><span>第 '+state.roundNum+' 轮</span>'+(size?[1,2].map(t=>'<b class="team'+t+'">'+side(t)+(me?.team===t?' · 我方':'')+'　'+live.filter(p=>p.team===t).length+' / '+size+'</b>').join(''):'<b>存活 '+live.length+' / '+state.players.length+'</b>');
     if(observing)el('hexModal').classList.add('hidden');
-    // Update spectator count badge in chat header
-    const specCount = lobbyMembers.filter(m => m.isSpectator).length;
-    document.getElementById('specOnlineTag').textContent = specCount > 0 ? `👁️ ${specCount}人观战` : '';
-
-    // Render Seats Grid (All players if spectating; all other players if playing)
-    const oppGrid = document.getElementById('opponentsGrid');
-    oppGrid.innerHTML = '';
+    updateAudience();drawPool();
+    el('leftTitle').textContent=size?'蓝队'+(me?.team===1?' · 我方':''):'自由乱斗 · 左席';
+    el('rightTitle').textContent=size?'红队'+(me?.team===2?' · 我方':''):'自由乱斗 · 右席';
+    el('leftSeats').innerHTML=el('rightSeats').innerHTML='';
     state.players.forEach((p, idx) => {
-      if (!observing && p.id === myId) return;
+      const self=p.id===myId&&!observing;
       const isTarget = targetObj && targetObj.id === p.id && p.hp > 0;
       const isActive = state.activeIdx === idx && p.hp > 0;
       const seat = document.createElement('div');
@@ -1709,10 +1808,10 @@ function runBotStep(botId) {
       if(ally)seat.classList.add('ally');
       const augHtml=p.augments.map(a=>`<span class="aug-badge" data-tier="${a.tier}" title="${a.tierName} · ${a.desc}">${a.icon}${a.name}</span>`).join('');
       const stHtml = renderStatusBadges(p);
-      const badgeLabel = observing ? '👁️ 偷看手牌' : '🎯 集火目标';
+      const badgeLabel = observing ? '观战中' : '目标';
       seat.innerHTML = `
         <div class="seat-top">
-          <div class="seat-name">${size?side(p.team)+(ally?' · 队友':''):(p.isBot?'🤖':'🧑')}　${escapeHtml(p.name)}${p.managed?' · AI 托管':''}</div>
+          <div class="seat-name">${self?'我 · ':p.isBot?'🤖 ':''}${escapeHtml(p.name)}${p.managed?' · AI 托管':''}</div>
           <div>
             ${isTarget ? `<span class="target-tag">${badgeLabel}</span>` : ''}
             ${isActive ? '<span class="turn-tag">行动中</span>' : ''}
@@ -1735,7 +1834,7 @@ function runBotStep(botId) {
           renderArena();
         });
       }
-      oppGrid.appendChild(seat);
+      el((size?p.team===1:idx%2===0)?'leftSeats':'rightSeats').appendChild(seat);
     });
 
     // Show/Hide Spectator Inspector vs Player Hand
@@ -1747,7 +1846,7 @@ function runBotStep(botId) {
       const specHandRow = document.getElementById('specHandRow');
       specHandRow.innerHTML = '';
       if (targetObj) {
-        document.getElementById('specTargetTitle').textContent = `正在偷看【${targetObj.name}】的手牌 (${targetObj.hand.length}张)`;
+        document.getElementById('specTargetTitle').textContent = `正在观战【${targetObj.name}】的手牌 (${targetObj.hand.length}张)`;
         targetObj.hand.forEach(c => {
           const el = buildCardElement(c, true, getEffectiveCost(targetObj, c));
           el.style.cursor = 'default';
@@ -1814,25 +1913,9 @@ function runBotStep(botId) {
     }
 
     const stage = document.getElementById('lastPlayedWrap');
-    if (state.lastCard) {
-      const c = state.lastCard;
-      const isStar = c.star === 2;
-      stage.innerHTML = `
-        <div style="text-align:center;">
-          <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">${escapeHtml(state.lastActor)} 打出</div>
-          <div data-fee="${c.paid??c.cost}" class="card-item mini ${isStar ? 'upgraded' : ''}">
-            <div class="card-top"><span class="cost-orb">${c.paid??c.cost}</span><span class="card-tag ${c.isAoe ? 'aoe' : ''}">${c.type}</span></div>
-            <div class="card-art">${c.art}</div>
-            <div class="card-name ${isStar ? 'gold-txt' : ''}">${isStar ? c.upName : c.name}</div>
-            <div class="card-desc">${isStar ? c.upDesc : c.desc}</div>
-          </div>
-        </div>
-      `;
-    } else {
-      stage.innerHTML = `<div style="font-size:13px;color:var(--muted);">点击上方玩家卡片切换目标，打出整活手牌！</div>`;
-    }
+    const c=state.lastCard;
+    stage.textContent=c?'上次出牌  ·  '+state.lastActor+'　'+c.art+' '+(c.star===2?c.upName:c.name)+'　'+(c.paid??c.cost)+' 费':observing?'点击任意存活玩家查看手牌':'点击对手切换集火目标';
   }
-
   // Codex Render
   function renderCodexGrid() {
     const grid = document.getElementById('codexGrid');
@@ -1882,7 +1965,7 @@ function runBotStep(botId) {
 
   function broadcastRoster() {
     renderRosters();
-    broadcastToGuests({type:'ROSTER',members:lobbyMembers,size});
+    broadcastToGuests({type:'ROSTER',members:lobbyMembers,size,game:state?.game});if(state)updateAudience();
   }
 
   function enterArenaView() {
@@ -1891,11 +1974,18 @@ function runBotStep(botId) {
     document.getElementById('endModal').classList.add('hidden');
     document.getElementById('arenaView').classList.remove('hidden');
     document.getElementById('battleLog').innerHTML = '';
+    focusedAug='';unread=0;toggleChat(false);
+    for(const r of state.reports||[])addLog(r.text,r.kind,r.round,r.details);
     draftedRounds={};selectedTargetId=null;el('hexModal').classList.add('hidden');
     renderArena();
     triggerRoundDraftIfNeeded();
   }
 
+  function sendLive(id,link){
+    const packet={type:'LIVE',_from:myId,targetId:id,members:lobbyMembers,size,state,changedHost};
+    if(link)safeSend(link,packet);
+    else bc?.postMessage({...packet,_fromHost:true});
+  }
   function handleHostIncoming(msg, incomingConn = null) {
     if (!msg || typeof msg !== 'object') return;
     const senderId=incomingConn?hostConns.find(x=>x.conn===incomingConn)?.id:msg._from;
@@ -1919,6 +2009,7 @@ function runBotStep(botId) {
     }
     if(senderId&&lobbyMembers.some(m=>m.id===senderId))seen.set(senderId,now());
     if(msg.type==='PULSE')return;
+    if(msg.type==='SNAPSHOT'&&state&&lobbyMembers.some(m=>m.id===senderId)){sendLive(senderId,incomingConn);return}
     if(typeof msg.type!=='string')return;
     if(msg.type.startsWith('REQ_')){
       const member=lobbyMembers.find(m=>m.id===senderId);if(!member)return;
@@ -1928,8 +2019,18 @@ function runBotStep(botId) {
     }
     if(msg.type==='LEAVE'){dropMember(senderId);return;}
     if (msg.type === 'HELLO') {
-      if(lobbyMembers.some(m=>m.id===msg.id)){broadcastRoster();return;}
-      const wantSpec=!!msg.isSpectator;
+      if(msg.id===myId||!msg.id)return;
+      const existing=lobbyMembers.find(m=>m.id===msg.id);
+      if(existing){
+        if(incomingConn&&incomingConn.peer===ROOM_PREFIX+currentRoomCode+'-'+msg.id){
+          hostConns=hostConns.filter(x=>x.id!==msg.id);
+          hostConns.push({conn:incomingConn,id:msg.id});
+        }
+        if(state)sendLive(msg.id,incomingConn);
+        else broadcastRoster();
+        return;
+      }
+      const wantSpec=!!msg.isSpectator||!!state;
       const combatants = lobbyMembers.filter(m => !m.isSpectator);
 
       // If joining as player, check if full (10) or match already started
@@ -1952,16 +2053,9 @@ function runBotStep(botId) {
         appendChatMessage('系统', joinText, false, true);
         broadcastToGuests({ type: 'CHAT', sender: '系统', text: joinText, isSys: true });
       }
+      seen.set(msg.id,now());
+      if(state)sendLive(msg.id,incomingConn);
       broadcastRoster();
-
-      // If game is already running and a spectator joined, immediately send live state!
-      if (state && wantSpec) {
-        if (incomingConn) {
-          incomingConn.send({ type: 'START_GAME', state });
-        } else if (bc) {
-          bc.postMessage({ type: 'START_GAME', targetId: msg.id, state, _fromHost: true });
-        }
-      }
     } else if (msg.type === 'REQ_CHAT') {
       appendChatMessage(msg.sender, msg.text, !!msg.isSpec, false);
       broadcastToGuests({ type: 'CHAT', sender: msg.sender, text: msg.text, isSpec: !!msg.isSpec });
@@ -1990,7 +2084,15 @@ function runBotStep(botId) {
 
     if(netMode!=='join'||!currentRoomCode)return;
     if(leader&&msg._from&&leader!==msg._from)return;
-    if(msg._fromHost&&!joinHandshakeDone&&!['ROSTER','REJECT'].includes(msg.type))return;
+    if(msg._fromHost&&!joinHandshakeDone&&!['LIVE','ROSTER','REJECT'].includes(msg.type))return;
+    if(msg.type==='LIVE'){
+      const mine=msg.members.find(m=>m.id===myId);
+      if(!mine||!msg.state)return;
+      isSpectator=mine.isSpectator;changedHost=!!msg.changedHost;
+      handleGuestIncoming({type:'ROSTER',members:msg.members,size:msg.size});
+      handleGuestIncoming({type:state?.game===msg.state.game?'SYNC_STATE':'START_GAME',state:msg.state});
+      return;
+    }
     if(msg.type==='RESTORE'){
       if(!state||state.game!==msg.state.game||!recovery)return;
       if(msg._fromHost){const old=guestConn;guestConn=null;old?.close()}
@@ -1999,7 +2101,9 @@ function runBotStep(botId) {
       setConnStatus(true,'已恢复对局');renderArena();checkBattleEnd();triggerRoundDraftIfNeeded();return;
     }
     if(msg.type==='TRANSFER'&&playing()&&msg.state.game===state.game){state=msg.state;migrate();return}
-    if(msg.type==='BEAT'&&state?.game!==msg.game)return;
+    if(msg.type==='BEAT'&&state?.game!==msg.game){
+      if(joinHandshakeDone)sendToHost({type:'SNAPSHOT'});return;
+    }
     if(msg.type==='BEAT'&&recovery&&msg._fromHost)sendToHost({type:'PULSE',game:state.game});
     if(msg.type==='BEAT'||msg.type==='SYNC_STATE'||msg.type==='START_GAME'){
       lastHost=now();
@@ -2019,6 +2123,7 @@ function runBotStep(botId) {
     if(msg.type==='ROSTER'&&!msg.members.some(m=>m.id===myId))return;
     if(msg.type==='CLOSED'){leaveRoom();showToast('房主已解散房间');return;}
     if (msg.type === 'ROSTER') {
+      isSpectator=!!msg.members.find(m=>m.id===myId)?.isSpectator;
       if (!joinHandshakeDone) {
         joinHandshakeDone = true;
         if (joinTimeoutTimer) clearTimeout(joinTimeoutTimer);
@@ -2034,7 +2139,8 @@ function runBotStep(botId) {
       }
       leader=msg.members.find(m=>m.isHost)?.id||leader;
       lobbyMembers=msg.members;setMode(msg.size);el('guide').textContent='房间模式 · '+label();
-      renderRosters();
+      renderRosters();if(state)updateAudience();
+      if(msg.game&&msg.game!==state?.game)sendToHost({type:'SNAPSHOT'});
     } else if (msg.type === 'CHAT') {
       Sound.play('chat');
       appendChatMessage(msg.sender, msg.text, !!msg.isSpec, !!msg.isSys);
@@ -2043,11 +2149,12 @@ function runBotStep(botId) {
       enterArenaView();checkBattleEnd();
       addLog(isSpectator ? '👁️ 你已进入上帝视角观战席！' : '🚀 房主已发车，对局正式开始！');
     } else if (msg.type === 'SYNC_STATE') {
+      if(!state||state.game!==msg.state.game){state=msg.state;enterArenaView();checkBattleEnd();return}
       state = msg.state;
       checkBattleEnd();
       renderArena();triggerRoundDraftIfNeeded();
     } else if (msg.type === 'LOG') {
-      addLog(msg.text);
+      addLog(msg.text,msg.kind,msg.round,msg.details);
     }
   }
 
@@ -2129,7 +2236,7 @@ function runBotStep(botId) {
     btnJoin.disabled = true;
     btnSpec.disabled = true;
 
-    let remainSec = 60;
+    let dialTime=0,remainSec = 60;
     const actionLabel = asSpectator ? '正在进入观战' : '正在搜寻房间';
     btnJoin.textContent = `${actionLabel} (${remainSec}s)...`;
     setConnStatus(false, `正在连接 ${code} (${remainSec}s)...`);
@@ -2157,13 +2264,14 @@ function runBotStep(botId) {
         sendHelloOnce();
         return;
       }
+      if(guestConn&&now()-dialTime<12000)return;dialTime=now();
       if (guestConn) { try { guestConn.close(); } catch {} }
-      guestConn = peer.connect(ROOM_PREFIX + code, { reliable: true, serialization: 'json' });
+      guestConn = peer.connect(ROOM_PREFIX + code, { reliable: true, serialization: 'binary' });
       const link=guestConn;
       link.on('open',()=>{if(link===guestConn)sendHelloOnce()});
       link.on('data',msg=>{if(link===guestConn)handleGuestIncoming(msg)});
       link.on('close',()=>{
-        if(link===guestConn&&joinHandshakeDone){
+        if(link===guestConn&&!joinHandshakeDone){guestConn=null;dialTime=0;return}if(link===guestConn&&joinHandshakeDone){
 
 
 
@@ -2179,7 +2287,7 @@ function runBotStep(botId) {
       bc = new BroadcastChannel(ROOM_PREFIX + code);
       bc.onmessage = e => {
         if(e.data?._fromHost){
-          if(e.data.type==='ROSTER'&&e.data.members.some(m=>m.id===myId)&&!joinHandshakeDone){
+          if(['LIVE','ROSTER'].includes(e.data.type)&&e.data.members.some(m=>m.id===myId)&&!joinHandshakeDone){
             const old=guestConn;guestConn=null;old?.close();
           }
           handleGuestIncoming(e.data);
@@ -2306,10 +2414,21 @@ function runBotStep(botId) {
     };
     link.on('close',gone);link.on('error',gone);
   }
+  let roomAlias=null,aliasRetry=0;
+  function keepRoomAddress(){
+    if(!changedHost||netMode!=='host'||!playing()||typeof Peer==='undefined'||roomAlias||aliasRetry>=8)return;
+    const alias=roomAlias=new Peer(ROOM_PREFIX+currentRoomCode,{...PEER_ICE_CONFIG,debug:0});
+    alias.on('connection',listen);
+    alias.on('error',e=>{
+      if(roomAlias!==alias||alias.open)return;
+      alias.destroy();roomAlias=null;aliasRetry++;
+      setTimeout(keepRoomAddress,4000);
+    });
+  }
   function becomeHost(){
     changedHost=true;netMode='host';leader=myId;recovery=0;
     const old=guestConn;guestConn=null;old?.close();
-    hostChannel();
+    hostChannel();keepRoomAddress();
     lobbyMembers.forEach(m=>{m.isHost=m.id===myId;seen.set(m.id,now())});
     setConnStatus(true,'已接任房主');broadcastRoster();
     broadcastLog('房主已切换，按最近同步的进度继续');
@@ -2336,7 +2455,7 @@ function runBotStep(botId) {
     if(!peer?.open)return;
     const addr=ROOM_PREFIX+currentRoomCode+(changedHost?'-'+dest:'');
     try{
-      const link=peer.connect(addr,{reliable:true,serialization:'json'});
+      const link=peer.connect(addr,{reliable:true,serialization:'binary'});
       dialing?.close();dialing=link;
       link.on('open',()=>{if(link===dialing&&recovery&&dest===leader)safeSend(link,msg);else link.close()});
       link.on('data',d=>{
@@ -2369,7 +2488,7 @@ function runBotStep(botId) {
   function leaveRoom(){
     if(netMode==='join'&&joinHandshakeDone)sendToHost({type:'LEAVE'});
     if(netMode==='host')broadcastToGuests(playing()?{type:'TRANSFER',state}:{type:'CLOSED'});
-    cleanupNetwork();state=null;currentRoomCode='';lobbyMembers=[];isSpectator=false;joinHandshakeDone=false;
+    toggleChat(false);cleanupNetwork();state=null;currentRoomCode='';lobbyMembers=[];isSpectator=false;joinHandshakeDone=false;
     for(const id of ['hostRosterBox','guestRosterBox','lobbyChatBox','btnHostStartGame','arenaView','hexModal','endModal'])el(id).classList.add('hidden');
     el('lobbyView').classList.remove('hidden');el('roomCodeText').textContent='----';el('btnCopyRoom').disabled=true;el('btnCreateRoom').textContent='创建房间';
     resetJoinButtons();setConnStatus(false,'准备就绪');setMode(size);
@@ -2451,7 +2570,7 @@ function runBotStep(botId) {
   document.getElementById('btnJoinRoom').addEventListener('click', () => joinMultiplayerRoom(false));
   document.getElementById('btnSpecRoom').addEventListener('click', () => joinMultiplayerRoom(true));
   document.getElementById('joinCodeInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') joinMultiplayerRoom(false);
+    if(e.key==='Enter'&&!el('btnJoinRoom').disabled)joinMultiplayerRoom(false);
   });
   document.getElementById('btnStartBot').addEventListener('click', startBotBrawl);
 
