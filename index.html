@@ -751,6 +751,31 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
 #book .report{overflow-wrap:anywhere}
 #arenaView .log-box .report{flex:none}
 #arenaView #lastPlayedWrap{line-height:1.35}
+
+.deck-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
+.deck-tabs button{padding:10px 3px;border:1px solid #48415c;border-radius:11px;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:9px;color:#e1daee;background:#282536;font:inherit;font-size:14px;line-height:1.4;font-weight:bold}
+.deck-tabs i{font:24px/1.1 sans-serif}.deck-tabs small{display:block;text-align:left;font:12px/1.4 Arial;color:#bfb9cc}
+.deck-tabs button[aria-pressed=true],.deck-tabs button:enabled:hover{border-color:var(--tone);background:linear-gradient(115deg,color-mix(in srgb,var(--tone) 18%,#171520),#211e32);color:var(--tone)}
+.deck-tabs button:disabled{cursor:default}
+#deckRule,.catalogTools{color:#c8c1d9;font-size:12px;line-height:1.5;margin:7px 0 12px}
+.catalogTools{display:flex;align-items:center;gap:12px;margin-bottom:0}
+#findCard{background:#100f1c;color:white;min-width:0;width:32%;padding:7px 10px;border:1px solid #53496c;border-radius:8px}
+#codexGrid{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#codexGrid .card-item{height:auto;min-height:234px}
+#codexGrid .card-desc span{font-size:12px!important}
+#handRow .ready .card-tag{color:#12191b;background:#aff8d2}
+#handTip{font-size:12px;color:#c9c7e1}
+@media(max-width:1050px){#handTip{display:none}}
+@media(max-width:620px){
+.deck-tabs{gap:4px}.deck-tabs button{flex-direction:column;gap:4px;font-size:12px;padding:6px 1px}
+.deck-tabs i{font-size:19px}.deck-tabs small{text-align:center;font-size:10px}
+#codexDeck button{flex-direction:row;gap:2px;font-size:11px}
+#codexDeck i{font-size:13px}#codexDeck small,#fees{display:none}
+.catalogTools{gap:7px;font-size:11px}#findCard{width:42%;padding:6px}
+#codexModal .codex-modal{max-height:96dvh}
+#codexFilters button{font-size:11px;padding:4px 6px}
+#score strong{font-size:16px}
+}
 </style>
 </head>
 <body>
@@ -758,7 +783,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
 <header>
   <div class="brand"><i>ϟ</i> 海克斯打工人大乱斗</div>
   <div class="header-right"><button class="btn btn-ghost" id="deskKey" title="F8 或 B 切换工作页">老板键 · B</button>
-    <button class="btn btn-ghost" id="btnOpenCodex" style="padding:5px 12px;font-size:12px;">📖 职场图鉴 (112张)</button>
+    <button class="btn btn-ghost" id="btnOpenCodex" style="padding:5px 12px;font-size:12px;">📖 卡牌图鉴</button>
     <div class="conn-badge">
       <span class="status-dot" id="connDot"></span>
       <span id="connText">准备就绪</span>
@@ -799,7 +824,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     <div class="tabs">
       <button class="tab-btn active" data-mode="host">创建房间</button><button class="tab-btn" data-mode="join">加入 / 观战</button><button class="tab-btn" data-mode="bot">AI 对战</button>
     </div>
-    <div id="modes"><button data-size="1"><b>1v1</b>单挑</button><button data-size="2"><b>2v2</b>双人</button><button data-size="3"><b>3v3</b>三人</button><button data-size="4"><b>4v4</b>四人</button><button data-size="5"><b>5v5</b>五人</button><button data-size="0"><b>乱斗</b>个人战</button><button data-size="6"><b>1v5</b>BOSS 战</button></div><div id="bossSetup" class="hidden"><button id="beBoss">我当 BOSS</button><button id="raidBoss">组队挑战 AI BOSS</button></div>
+    <div id="deckTabs" class="deck-tabs" aria-label="选择卡牌模式"></div><p id="deckRule"></p><div id="modes"><button data-size="1"><b>1v1</b>单挑</button><button data-size="2"><b>2v2</b>双人</button><button data-size="3"><b>3v3</b>三人</button><button data-size="4"><b>4v4</b>四人</button><button data-size="5"><b>5v5</b>五人</button><button data-size="0"><b>乱斗</b>个人战</button><button data-size="6"><b>1v5</b>BOSS 战</button></div><div id="bossSetup" class="hidden"><button id="beBoss">我当 BOSS</button><button id="raidBoss">组队挑战 AI BOSS</button></div>
     <div id="guide"></div><div id="continuity" style="font-size:12px;text-align:center;color:var(--muted);margin:-5px 0 14px">掉线后由 AI 托管 · 在原标签页重连，点击「接回操作」继续出牌</div>
 
 <!-- HOST PANEL -->
@@ -923,7 +948,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     <!-- Hand Cards (Hidden in pure spectator mode) -->
     <div class="hand-area" id="selfHandArea">
       <div class="hand-controls">
-        <span style="font-size:12px;color:var(--muted);font-weight:700;"><b id='money'></b>　每轮 +2 金 · 手牌上限 6</span>
+        <span style="font-size:12px;color:var(--muted);font-weight:700;"><b id='money'></b>　<span id="handTip">每轮 +2 金 · 手牌上限 6</span></span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn btn-ghost" id="shuffle">洗牌 · 2 金</button><button class="btn btn-ghost" id="swap">弃 1 补 1</button><button class="btn btn-ghost" id="btnForgeCard" style="padding:8px 12px;border-color:var(--gold);color:var(--gold);">🔨 升星手牌 (1☕)</button>
           <button class="btn btn-ghost" id="btnMute" style="padding:8px 12px;">🔊 音效</button>
@@ -948,11 +973,13 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
 <div class="modal-backdrop hidden" id="codexModal">
   <div class="codex-modal">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h2 style="font-size:19px;font-weight:900;">📖 海克斯打工人 · 112张全卡牌图鉴</h2>
+      <h2 style="font-size:19px;font-weight:900;"><span id="catalogTitle">卡牌图鉴</span></h2>
       <button class="btn btn-ghost" id="btnCloseCodex" style="flex:0 0 auto;padding:6px 14px;">关闭 ✕</button>
     </div>
+    <div class="deck-tabs" id="codexDeck" aria-label="浏览主题牌组"></div>
+    <div class="catalogTools"><input id="findCard" type="search" placeholder="搜索牌名或效果" aria-label="搜索牌名或效果"><span id="codexRule"></span></div>
     <div class="codex-filters" id="codexFilters">
-      <button class="filter-pill active" data-cat="ALL">全部 (112张)</button>
+      <button class="filter-pill active" data-cat="ALL">全部</button>
       <button class="filter-pill" data-cat="ATK">单体爆发</button>
       <button class="filter-pill" data-cat="AOE">敌方群攻</button>
       <button class="filter-pill" data-cat="TRICK">整活偷抢/换牌</button>
@@ -1213,6 +1240,383 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     const desc=k=>(prism?'随机触发两项：':'随机触发一项：')+options.map(key=>luckEffects[key][0]+luckEffects[key][k]).join(' / ');
     CARD_POOL.push({id:'luck_'+i,cat:prism?'PRISM':'CHAOS',rarity,type:prism?'棱彩':'混沌',art,name,upName:name+'★',cost,options,desc:desc(1),upDesc:desc(2)});
   });
+  // Each entry has its own cost and effects. A pair holds base and upgraded values.
+  const themes={
+    office:{name:'职场乱斗',art:'💼',color:'#cbb0ff',tip:'经典职场牌组，自由搭配角色与海克斯。',cards:CARD_POOL},
+    fit:{name:'养生健身',art:'🏋️',color:'#77ecc3',tag:'蓄力',tip:'出牌前有至少 4 盾，触发「蓄力」牌的额外效果。'},
+    fun:{name:'休闲娱乐',art:'🎮',color:'#ff9dde',tag:'连玩',tip:'本回合从第 2 张牌开始，触发「连玩」牌的额外效果。'},
+    food:{name:'吃喝拉撒',art:'🍜',color:'#ffc376',tag:'光盘',tip:'打出后剩余手牌不超过 2 张，补牌前触发「光盘」效果。'}
+  };
+  const themeEffects={
+    dmg:n=>n+' 伤',pierce:n=>n+' 真伤',shield:n=>'自己 +'+n+' 盾',heal:n=>'单体回 '+n,
+    groupHeal:n=>'己方全体回 '+n,draw:n=>'抽 '+n+' 张',tempMana:n=>'自己 +'+n+' 费',
+    selfHpCost:n=>'自损 '+n,poison:n=>'加班 +'+n,aoePoison:n=>'加班 +'+n,
+    manaLock:n=>'锁 '+n+' 费',aoeManaLock:n=>'锁 '+n+' 费',trap:n=>'反伤陷阱 '+n,
+    steal:n=>'偷 '+n+' 张牌',stealShield:n=>'吸 '+n+' 盾',discardOpp:n=>'敌弃 '+n+' 张',
+    cloneHand:n=>'复制手牌 '+n+' 张',cleanse:()=>'净化自身',swapShield:()=>'互换护盾',
+    shatterShield:()=>'击碎敌盾',mulligan:()=>'整手重抽并补 1 张',detonatePoison:n=>'引爆每层 '+n+' 伤（最多 5）'
+  };
+  function compileDeck(key,rows){
+    const theme=themes[key];
+    theme.cards=rows.map(([art,name,cost,stats,bonus=false],i)=>{
+      const card={art,name,cost,id:key+'_'+(i+1),upName:name+'★',deck:key};
+      if(stats.options){
+        const {rarity,options}=stats,prism=rarity==='prism';
+        const describe=k=>(prism?'随机两项：':'随机一项：')+options.map(o=>luckEffects[o][0]+luckEffects[o][k]).join(' / ');
+        return {...card,rarity,options,cat:rarity.toUpperCase(),type:prism?'棱彩':'混沌',desc:describe(1),upDesc:describe(2)};
+      }
+      card.isAoe=!!stats.isAoe;
+      const cat=card.isAoe?'AOE':stats.steal||stats.swapShield||stats.cloneHand||stats.mulligan||stats.stealShield?'TRICK':
+        stats.manaLock||stats.discardOpp||stats.trap||stats.poison?'CTRL':stats.dmg||stats.pierce?'ATK':'DEF';
+      card.cat=cat;
+      card.type=stats.groupHeal?'群疗':stats.heal?'治疗':({ATK:'单体',AOE:'群攻',DEF:'补给',CTRL:'控制',TRICK:'整活'})[cat];
+      const lines=[[],[]];
+      for(const [field,pair] of Object.entries(stats)){
+        if(field==='isAoe')continue;
+        card[field]=pair[0];card['up'+field[0].toUpperCase()+field.slice(1)]=pair[1];
+        if(field==='multiHit')continue;
+        pair.forEach((n,k)=>lines[k].push(themeEffects[field](n)+(field==='dmg'&&stats.multiHit?' × '+stats.multiHit[k]:'')));
+      }
+      if(bonus){
+        card.bonus=stats.dmg||stats.pierce?'attack':'ward';
+        card.type=theme.tag+'·'+card.type;
+      }
+      [card.desc,card.upDesc]=lines.map(row=>(card.isAoe?'敌全体 ':'')+row.join('，')+
+        (bonus?'。'+theme.tag+(card.bonus==='ward'?' +3 盾':card.isAoe?' 各 +1 伤':' +2 伤'):''));
+      return card;
+    });
+  }
+  compileDeck('fit',[
+    ["🌞","晨光开肩",0,{"shield":[2,4]}],
+    ["🧘","腹式呼吸",0,{"shield":[1,2],"draw":[1,1]}],
+    ["🫖","保温杯泡枸杞",1,{"heal":[3,5],"shield":[2,3]}],
+    ["🦶","踮脚等电梯",1,{"shield":[4,6]},true],
+    ["🧍","靠墙站五分钟",1,{"shield":[5,8]}],
+    ["🍵","薄荷醒脑茶",1,{"draw":[2,3]}],
+    ["🪟","开窗换口气",0,{"cleanse":[true,true],"shield":[1,3]}],
+    ["🧣","护住老寒腿",2,{"shield":[7,10],"cleanse":[true,true]}],
+    ["🌿","艾草足浴桶",2,{"heal":[6,9],"cleanse":[true,true]}],
+    ["🛌","午休二十分钟",2,{"heal":[4,7],"draw":[1,1]},true],
+    ["🥊","左勾拳",1,{"dmg":[4,7]}],
+    ["👟","高抬腿突袭",1,{"dmg":[3,5]},true],
+    ["🦵","弹力带踢腿",1,{"dmg":[2,3],"multiHit":[2,2]}],
+    ["🏋️","杠铃卧推",3,{"dmg":[8,12],"shield":[2,2]}],
+    ["💪","二头弯举",2,{"dmg":[5,8],"shield":[3,4]}],
+    ["🪨","壶铃摆荡",2,{"dmg":[6,9]},true],
+    ["🤸","倒立俯卧撑",3,{"pierce":[7,10],"selfHpCost":[1,1]}],
+    ["🧱","徒手劈砖",3,{"shatterShield":[true,true],"dmg":[5,8]}],
+    ["🏅","硬拉新纪录",5,{"dmg":[15,20],"selfHpCost":[3,3]}],
+    ["💥","爆发推举",4,{"dmg":[10,15]},true],
+    ["🏃","百米抢跑",1,{"pierce":[3,5]}],
+    ["🐸","蛙跳三连",2,{"dmg":[2,3],"multiHit":[3,3]}],
+    ["🚲","动感单车冲刺",3,{"dmg":[3,4],"multiHit":[3,3]}],
+    ["🪜","爬楼不等电梯",2,{"dmg":[4,7],"draw":[1,1]}],
+    ["🏊","自由泳打水",2,{"pierce":[4,6],"shield":[2,4]}],
+    ["🛼","轮滑急停",2,{"dmg":[4,6],"manaLock":[1,1]}],
+    ["🏸","网前扣杀",2,{"dmg":[7,10]}],
+    ["🎾","反手削球",2,{"dmg":[4,6],"trap":[4,6]}],
+    ["⛷️","雪道直冲",4,{"pierce":[9,13]},true],
+    ["🏁","最后一圈加速",3,{"dmg":[7,11],"tempMana":[1,1]}],
+    ["🪢","双摇跳绳",2,{"isAoe":true,"dmg":[2,3],"multiHit":[2,2]}],
+    ["📣","广场舞领队",2,{"isAoe":true,"dmg":[3,5]}],
+    ["🥁","健身操强拍",3,{"isAoe":true,"dmg":[4,6],"shield":[2,4]}],
+    ["🌊","泳池炸水花",2,{"isAoe":true,"dmg":[2,4],"draw":[1,1]}],
+    ["🌀","呼啦圈清场",3,{"isAoe":true,"dmg":[3,5]},true],
+    ["🚣","龙舟齐划桨",4,{"isAoe":true,"dmg":[5,7],"groupHeal":[2,3]}],
+    ["⛰️","全员爬坡",3,{"isAoe":true,"dmg":[3,5],"aoePoison":[1,1]}],
+    ["🎵","深夜蹦操",3,{"isAoe":true,"dmg":[3,4],"aoeManaLock":[1,1]}],
+    ["🛞","巨胎翻滚",4,{"isAoe":true,"dmg":[6,9],"selfHpCost":[2,2]}],
+    ["🏟️","万人马拉松",5,{"isAoe":true,"dmg":[7,10],"draw":[1,1]}],
+    ["🛡️","平板支撑",2,{"shield":[9,13]}],
+    ["🧎","扎稳马步",1,{"shield":[3,5],"trap":[2,4]}],
+    ["🧤","拳击护手",2,{"shield":[5,8],"trap":[4,6]}],
+    ["🥋","太极推手",2,{"swapShield":[true,true],"shield":[2,4]}],
+    ["🐢","龟式伸展",2,{"shield":[6,9],"draw":[1,1]}],
+    ["🧗","攀岩保护绳",3,{"shield":[10,14],"cleanse":[true,true]}],
+    ["🪖","骑行头盔",1,{"shield":[4,7],"cleanse":[true,true]}],
+    ["🧊","冰敷膝盖",1,{"heal":[2,4],"shield":[3,5]}],
+    ["🏕️","森林氧吧",3,{"groupHeal":[3,5],"shield":[3,3]}],
+    ["🛀","热水泡澡",3,{"heal":[8,12],"shield":[3,4]}],
+    ["🥛","训练后牛奶",1,{"heal":[4,7]}],
+    ["🍌","能量香蕉",0,{"heal":[2,3]}],
+    ["🥚","水煮蛋双拼",1,{"heal":[2,4],"draw":[1,1]}],
+    ["🥗","轻食沙拉碗",2,{"heal":[5,8],"draw":[1,1]}],
+    ["🫐","蓝莓酸奶杯",2,{"heal":[4,6],"tempMana":[1,1]}],
+    ["🥣","小米南瓜粥",2,{"groupHeal":[2,4]}],
+    ["🍲","药膳鸡汤",4,{"groupHeal":[5,7],"cleanse":[true,true]}],
+    ["💧","补水站",1,{"groupHeal":[1,2],"draw":[1,1]}],
+    ["🍯","蜂蜜柠檬水",1,{"heal":[3,5],"cleanse":[true,true]}],
+    ["😴","睡到自然醒",4,{"heal":[13,17],"cleanse":[true,true]}],
+    ["🦀","螃蟹横移",1,{"stealShield":[2,4],"dmg":[2,2]}],
+    ["🕰️","手环久坐提醒",1,{"manaLock":[1,1],"dmg":[2,4]}],
+    ["🧲","筋膜枪震击",2,{"pierce":[3,5],"manaLock":[1,1]}],
+    ["🪤","跑步机急停",2,{"trap":[6,9],"manaLock":[1,1]}],
+    ["🧦","防滑袜打滑",1,{"discardOpp":[1,1],"dmg":[1,3]}],
+    ["📏","体测不及格",2,{"poison":[1,2],"dmg":[4,6]}],
+    ["📋","私教加练单",3,{"poison":[2,3],"manaLock":[1,1],"dmg":[4,6]}],
+    ["⌚","心率警报",2,{"pierce":[4,7],"poison":[1,1]}],
+    ["🧮","卡路里清算",3,{"dmg":[4,7],"poison":[1,1],"detonatePoison":[1,2]}],
+    ["📢","清晨五点集合",4,{"isAoe":true,"dmg":[4,6],"aoeManaLock":[1,2]}],
+    ["🎒","交换健身包",2,{"steal":[1,1],"shield":[3,6]}],
+    ["🥤","摇匀蛋白粉",1,{"mulligan":[true,true],"shield":[3,5]}],
+    ["🪞","全身镜模仿",1,{"cloneHand":[1,1],"draw":[1,2]}],
+    ["🩹","肌贴缠绕",1,{"trap":[3,5],"shield":[2,2]},true],
+    ["🪭","四两拨千斤",2,{"stealShield":[5,8],"pierce":[2,4]}],
+    ["🥇","借走金牌",3,{"steal":[1,1],"dmg":[5,8]}],
+    ["🤺","格挡反刺",3,{"pierce":[5,8],"trap":[5,7]}],
+    ["🧹","扫堂腿",2,{"swapShield":[true,true],"dmg":[3,5]}],
+    ["🩴","拖鞋飞击",0,{"dmg":[2,3]}],
+    ["🛎️","下课铃响",0,{"tempMana":[1,1],"shield":[1,2]}],
+    ["🧠","冥想专注",1,{"draw":[1,2],"shield":[3,3]},true],
+    ["🦋","蝶泳破浪",3,{"dmg":[6,9],"stealShield":[4,6]}],
+    ["🐻","熊爬突进",2,{"dmg":[5,7],"shield":[2,2]},true],
+    ["🦅","鹰式平衡",2,{"shield":[5,7],"tempMana":[1,1]}],
+    ["🧘‍♀️","瑜伽轮放松",2,{"cleanse":[true,true],"draw":[2,3]}],
+    ["🥷","闪身绕背",3,{"pierce":[6,9],"draw":[1,1]},true],
+    ["🏹","拉弓满月",4,{"dmg":[9,13],"shatterShield":[true,true]}],
+    ["🪃","飞盘折返",3,{"dmg":[4,6],"multiHit":[2,2]},true],
+    ["🦁","醒狮采青",4,{"isAoe":true,"dmg":[4,6],"shield":[6,8]}],
+    ["🏆","铁人三项",5,{"dmg":[4,6],"multiHit":[3,3],"shield":[5,5]}],
+    ["🌈","七彩拉伸课",2,{"rarity":"prism","options":["ward","draw","squad"]}],
+    ["🌌","星空夜跑",3,{"rarity":"prism","options":["zap","coffee","draw"]}],
+    ["💎","钻石俯卧撑",4,{"rarity":"prism","options":["wave","ward","star"]}],
+    ["☀️","日出登顶",5,{"rarity":"prism","options":["squad","wave","zap"]}],
+    ["🎲","盲抽健身计划",1,{"rarity":"chaos","options":["coffee","ward","draw"]}],
+    ["🎡","筋膜滚轮",2,{"rarity":"chaos","options":["mirror","zap","ward"]}],
+    ["🧪","神秘能量饮",2,{"rarity":"chaos","options":["squad","star","coffee"]}],
+    ["🎯","随机负重",2,{"rarity":"chaos","options":["curse","blast","ward"]}],
+    ["🌀","旋转瑜伽球",3,{"rarity":"chaos","options":["wave","lock","draw"]}],
+    ["🎁","健身房福袋",3,{"rarity":"chaos","options":["star","spark","squad"]}]
+  ]);
+  compileDeck('fun',[
+    ["🎧","耳机一戴",0,{"shield":[2,3]}],
+    ["📺","再看一集",0,{"draw":[1,2]}],
+    ["🛋️","沙发占座",1,{"shield":[4,7]}],
+    ["🍿","爆米花偷吃",1,{"heal":[1,3],"draw":[1,1]},true],
+    ["🎬","片头跳过",0,{"tempMana":[1,1],"shield":[1,3]}],
+    ["🎞️","经典镜头回放",1,{"cloneHand":[1,1],"shield":[1,3]}],
+    ["📽️","午夜放映场",2,{"isAoe":true,"dmg":[2,4],"aoePoison":[1,1]}],
+    ["👻","恐怖片贴脸",2,{"pierce":[5,7]},true],
+    ["🕵️","剧透凶手",3,{"shatterShield":[true,true],"dmg":[6,9]}],
+    ["📼","大结局反转",3,{"swapShield":[true,true],"pierce":[4,7]}],
+    ["🎤","抢麦开嗓",1,{"dmg":[2,5],"stealShield":[1,1]},true],
+    ["🎸","电吉他扫弦",2,{"isAoe":true,"dmg":[3,4]},true],
+    ["🥁","鼓点连击",1,{"dmg":[1,2],"multiHit":[3,3]}],
+    ["🎹","黑白键滑奏",2,{"dmg":[2,3],"multiHit":[3,3]},true],
+    ["🎷","萨克斯独奏",2,{"pierce":[4,7],"draw":[1,1]}],
+    ["🪇","沙锤摇不停",1,{"dmg":[2,4],"draw":[1,1]},true],
+    ["🎻","小提琴走音",2,{"isAoe":true,"dmg":[2,3],"aoeManaLock":[1,1]}],
+    ["🎙️","破音高八度",3,{"isAoe":true,"dmg":[5,7],"selfHpCost":[1,1]}],
+    ["🔊","低音炮震场",4,{"isAoe":true,"dmg":[5,8]},true],
+    ["🎶","全场大合唱",4,{"groupHeal":[4,6],"draw":[1,1]}],
+    ["🕹️","投币续命",1,{"heal":[4,6]},true],
+    ["🎮","一键连招",2,{"dmg":[3,4],"multiHit":[2,2]}],
+    ["👾","像素入侵",2,{"poison":[1,2],"pierce":[3,5]}],
+    ["⚡","满格必杀",5,{"dmg":[14,19]},true],
+    ["🅰️","轻拳起手",0,{"dmg":[1,3]}],
+    ["🛡️","完美格挡",2,{"shield":[4,7],"trap":[5,8]}],
+    ["🌀","翻滚躲招",1,{"shield":[3,5],"draw":[1,1]},true],
+    ["🗡️","背刺暴击",3,{"pierce":[7,10]}],
+    ["🏰","守塔反打",3,{"shield":[7,10],"trap":[6,9]}],
+    ["💾","读取存档",2,{"mulligan":[true,true],"heal":[4,7]}],
+    ["🀄","摸到红中",1,{"draw":[1,2]},true],
+    ["🃏","藏一张王牌",2,{"steal":[1,1],"draw":[1,2]}],
+    ["♟️","将军抽车",3,{"discardOpp":[1,1],"dmg":[7,10]}],
+    ["🎴","截胡上家",2,{"steal":[1,1],"stealShield":[2,4]}],
+    ["🧩","拼好最后一块",2,{"shield":[5,7],"draw":[1,1]},true],
+    ["🎲","多掷一次",1,{"cloneHand":[1,2]}],
+    ["🪙","猜硬币正反",1,{"stealShield":[3,5],"shield":[1,1]}],
+    ["🧱","推倒多米诺",3,{"isAoe":true,"dmg":[3,5],"draw":[1,1]}],
+    ["🔔","抢答成功",1,{"dmg":[3,4],"tempMana":[1,1]}],
+    ["🧮","桌游结算",4,{"pierce":[8,11],"discardOpp":[1,1]}],
+    ["📱","短视频连刷",1,{"draw":[1,2],"tempMana":[1,1]}],
+    ["🐱","云吸猫",1,{"heal":[5,7]}],
+    ["🐶","遛狗散心",2,{"heal":[4,6],"shield":[4,6]}],
+    ["🛁","浴缸听歌",2,{"heal":[5,7],"cleanse":[true,true]},true],
+    ["📚","窝着看小说",2,{"shield":[5,8],"draw":[1,1]}],
+    ["🧶","毛线团解压",1,{"cleanse":[true,true],"shield":[3,5]}],
+    ["🪴","阳台种多肉",2,{"groupHeal":[2,3],"shield":[2,3]}],
+    ["🖌️","涂色疗愈",3,{"groupHeal":[3,5],"cleanse":[true,true]}],
+    ["🧸","抱紧毛绒熊",3,{"shield":[10,14],"heal":[2,3]}],
+    ["🌙","晚安电台",4,{"groupHeal":[5,7]}],
+    ["🎡","摩天轮到顶",3,{"heal":[6,9],"draw":[2,2]}],
+    ["🎢","过山车俯冲",4,{"dmg":[11,16],"selfHpCost":[2,2]}],
+    ["🚗","碰碰车夹击",2,{"dmg":[3,5],"multiHit":[2,2],"selfHpCost":[1,1]}],
+    ["🏹","气球摊十连中",3,{"dmg":[2,3],"multiHit":[4,4]}],
+    ["🎯","套圈套中你",2,{"manaLock":[1,1],"stealShield":[3,5],"dmg":[2,2]}],
+    ["🧟","鬼屋追逐",3,{"isAoe":true,"dmg":[3,4],"aoePoison":[1,2]}],
+    ["🛶","激流勇进",4,{"isAoe":true,"dmg":[6,8],"shield":[2,2]}],
+    ["🎠","旋转木马",1,{"mulligan":[true,true],"shield":[2,4]}],
+    ["🧗","蹦极尖叫",3,{"pierce":[8,11],"selfHpCost":[2,2]}],
+    ["🎆","闭园烟花秀",5,{"isAoe":true,"dmg":[7,10]},true],
+    ["🏕️","露营搭帐篷",2,{"shield":[8,11]},true],
+    ["🎣","钓到大鱼",2,{"steal":[1,1],"heal":[3,5]}],
+    ["🪁","风筝断了线",1,{"manaLock":[1,1],"dmg":[2,3]}],
+    ["📷","闪光灯突袭",3,{"isAoe":true,"dmg":[2,4],"aoeManaLock":[1,1]}],
+    ["🌊","沙滩排球",2,{"dmg":[5,8]},true],
+    ["🏂","滑板飞跃",2,{"pierce":[5,8],"selfHpCost":[1,1]}],
+    ["🔭","山顶看星星",2,{"groupHeal":[2,4],"draw":[1,1]}],
+    ["🚐","说走就走",2,{"mulligan":[true,true],"tempMana":[1,2]}],
+    ["🧺","草坪野餐",3,{"groupHeal":[4,5]},true],
+    ["🌄","追落日",3,{"shield":[6,9],"heal":[6,8]}],
+    ["🎨","泼墨上色",2,{"isAoe":true,"dmg":[2,3],"draw":[1,1]}],
+    ["🖼️","名画掉包",2,{"swapShield":[true,true],"draw":[1,2]}],
+    ["🪄","魔术空空手",3,{"steal":[1,1],"discardOpp":[1,1],"shield":[2,5]}],
+    ["🧵","绊脚的风筝线",1,{"trap":[4,7]}],
+    ["🎭","假面舞会",3,{"isAoe":true,"dmg":[3,5],"shield":[4,6]}],
+    ["🤡","小丑恶作剧",1,{"discardOpp":[1,1],"poison":[1,2]}],
+    ["🪩","舞池滑步",2,{"stealShield":[4,6],"pierce":[3,5]}],
+    ["🩰","足尖旋转",3,{"dmg":[3,4],"multiHit":[3,3]},true],
+    ["🎪","压轴大戏",4,{"dmg":[10,14],"draw":[1,1]},true],
+    ["👏","再来一首",1,{"draw":[1,2],"heal":[2,2]},true],
+    ["📝","密室线索",1,{"draw":[1,2],"shield":[2,2]}],
+    ["🔒","反锁密室",3,{"manaLock":[2,2],"pierce":[4,7]}],
+    ["🕯️","烛光探险",2,{"cleanse":[true,true],"shield":[5,8]},true],
+    ["🧠","脑筋急转弯",2,{"discardOpp":[1,1],"pierce":[3,6]}],
+    ["📢","谐音梗轰炸",2,{"isAoe":true,"dmg":[2,4]},true],
+    ["🫣","朋友的黑历史",2,{"dmg":[4,7],"poison":[1,1]},true],
+    ["🤳","抓拍表情包",2,{"cloneHand":[1,1],"dmg":[4,7]}],
+    ["💬","群聊刷屏",4,{"isAoe":true,"dmg":[4,6],"aoeManaLock":[1,1]},true],
+    ["🤫","禁止剧透",2,{"trap":[5,8],"manaLock":[1,1]}],
+    ["🏆","年度人气王",5,{"pierce":[11,15],"heal":[4,4]}],
+    ["💫","流星音乐节",3,{"rarity":"prism","options":["wave","squad","ward"]}],
+    ["🪐","太空街机厅",3,{"rarity":"prism","options":["zap","star","draw"]}],
+    ["🎟️","终身通票",4,{"rarity":"prism","options":["star","coffee","squad"]}],
+    ["🌈","彩虹谢幕",5,{"rarity":"prism","options":["wave","spark","mirror"]}],
+    ["🎰","扭蛋机",1,{"rarity":"chaos","options":["star","draw","ward"]}],
+    ["📦","拆盲盒",2,{"rarity":"chaos","options":["coffee","blast","mirror"]}],
+    ["🪄","帽子里有什么",2,{"rarity":"chaos","options":["draw","zap","squad"]}],
+    ["🛸","外星人彩蛋",2,{"rarity":"chaos","options":["spark","lock","curse"]}],
+    ["🎳","保龄球全倒",3,{"rarity":"chaos","options":["wave","blast","star"]}],
+    ["🎁","粉丝抽奖",3,{"rarity":"chaos","options":["squad","ward","wave"]}]
+  ]);
+  compileDeck('food',[
+    ["🥟","最后一只煎饺",1,{"dmg":[2,4],"heal":[1,1]},true],
+    ["🥢","筷子夹击",1,{"dmg":[1,2],"multiHit":[2,2],"stealShield":[2,2]}],
+    ["🥚","溏心蛋爆浆",1,{"pierce":[2,4],"heal":[2,2]}],
+    ["🥞","煎饼加俩蛋",2,{"shield":[4,7],"draw":[1,1],"heal":[2,2]}],
+    ["🥛","晨起一杯奶",1,{"heal":[3,5],"draw":[1,1]}],
+    ["🍞","吐司弹射",0,{"dmg":[1,2]},true],
+    ["🥖","法棍当剑",2,{"dmg":[6,9],"shield":[2,2]}],
+    ["🥯","贝果护心",1,{"shield":[5,7]},true],
+    ["🍜","嗦粉不抬头",2,{"heal":[5,8],"shield":[3,3]}],
+    ["🫓","手抓饼换料",1,{"mulligan":[true,true],"heal":[2,4]}],
+    ["🌶️","魔鬼小米辣",2,{"pierce":[5,7],"poison":[1,1]}],
+    ["🍲","火锅底料翻腾",3,{"isAoe":true,"dmg":[4,6],"aoePoison":[1,1]}],
+    ["🥘","麻辣香锅",3,{"dmg":[7,10],"poison":[1,2]}],
+    ["🥩","牛排三分熟",3,{"dmg":[9,13],"selfHpCost":[1,1]}],
+    ["🍗","鸡腿争夺战",2,{"stealShield":[3,5],"dmg":[4,6]}],
+    ["🥓","培根卷一切",2,{"swapShield":[true,true],"dmg":[3,6]}],
+    ["🍖","啃完大棒骨",4,{"shatterShield":[true,true],"dmg":[9,13]}],
+    ["🍕","披萨飞轮",2,{"isAoe":true,"dmg":[2,4],"heal":[2,2]}],
+    ["🍔","双层巨无霸",3,{"shield":[8,11],"heal":[4,6]}],
+    ["🍛","咖喱拌饭",2,{"heal":[3,6],"draw":[1,2]},true],
+    ["🍣","回转寿司",1,{"cloneHand":[1,1],"shield":[2,4]}],
+    ["🍤","天妇罗突刺",2,{"pierce":[4,7]},true],
+    ["🦀","螃蟹钳住",2,{"manaLock":[1,1],"dmg":[4,7]}],
+    ["🦞","龙虾破壳",3,{"shatterShield":[true,true],"pierce":[4,7]}],
+    ["🦑","墨汁喷射",3,{"isAoe":true,"dmg":[3,4],"aoeManaLock":[1,1],"selfHpCost":[1,1]}],
+    ["🐟","咸鱼翻面",2,{"swapShield":[true,true],"heal":[2,5]}],
+    ["🦪","生蚝开盖",1,{"stealShield":[3,6]}],
+    ["🐡","河豚鼓气",2,{"shield":[6,10],"trap":[3,3]}],
+    ["🍙","饭团滚下坡",2,{"dmg":[5,7],"shield":[1,1]},true],
+    ["🍱","便当大交换",2,{"mulligan":[true,true],"draw":[1,2]}],
+    ["🧋","珍珠连发",2,{"dmg":[2,3],"multiHit":[2,2],"draw":[1,1]}],
+    ["☕","浓缩两份",0,{"tempMana":[1,2],"selfHpCost":[2,2]}],
+    ["🥤","汽水开瓶",1,{"dmg":[2,4],"draw":[1,1]}],
+    ["🧃","果汁补给",1,{"heal":[3,4],"tempMana":[1,1]}],
+    ["🍵","刮油乌龙",1,{"cleanse":[true,true],"draw":[1,2]}],
+    ["🧊","冰块敲杯",1,{"pierce":[2,4],"manaLock":[1,1]}],
+    ["🫗","打翻一整壶",3,{"isAoe":true,"dmg":[3,4],"draw":[1,2]}],
+    ["🍋","酸到皱眉",2,{"discardOpp":[1,1],"pierce":[3,5]}],
+    ["🍹","海盐气泡水",2,{"heal":[4,6],"cleanse":[true,true],"draw":[1,1]}],
+    ["🫖","续杯不要钱",1,{"draw":[2,3]},true],
+    ["🍰","奶油糊脸",2,{"dmg":[4,6],"manaLock":[1,1]},true],
+    ["🍩","甜甜圈套头",2,{"shield":[4,7],"trap":[5,5]}],
+    ["🍫","巧克力回血",1,{"heal":[4,6],"shield":[1,1]}],
+    ["🍪","偷拿小饼干",1,{"steal":[1,1],"selfHpCost":[2,1]}],
+    ["🍮","布丁反弹",2,{"trap":[7,11]}],
+    ["🍨","冰淇淋刺脑",2,{"pierce":[6,9],"selfHpCost":[2,2]}],
+    ["🍬","薄荷糖醒神",0,{"cleanse":[true,true],"shield":[1,2]}],
+    ["🍡","糯米团三串",3,{"dmg":[2,3],"multiHit":[3,3],"heal":[3,5]}],
+    ["🥧","苹果派出炉",3,{"groupHeal":[3,4],"shield":[2,5]}],
+    ["🎂","生日蛋糕分一圈",4,{"groupHeal":[5,7]},true],
+    ["🚽","抢到最后一坑",1,{"shield":[4,6],"tempMana":[1,1]}],
+    ["🧻","抽纸只剩一张",0,{"draw":[1,1],"shield":[1,2]}],
+    ["🚪","敲门催一下",1,{"dmg":[2,4],"manaLock":[1,1]},true],
+    ["🪠","皮搋子反击",2,{"dmg":[3,5],"trap":[5,7]}],
+    ["🧼","肥皂打滑",1,{"discardOpp":[1,1],"stealShield":[2,4]}],
+    ["🧴","洗手液清场",2,{"cleanse":[true,true],"groupHeal":[2,4]}],
+    ["🚰","冲水声掩护",2,{"shield":[5,8],"cleanse":[true,true],"trap":[2,2]}],
+    ["💨","无声的偷袭",2,{"isAoe":true,"dmg":[1,3],"aoePoison":[1,1]},true],
+    ["🪟","开窗散味",1,{"cleanse":[true,true],"shield":[2,4],"draw":[1,1]}],
+    ["🪧","维修暂停使用",3,{"isAoe":true,"dmg":[2,3],"aoeManaLock":[1,2]}],
+    ["🏃","憋不住了",1,{"pierce":[3,5]},true],
+    ["🛗","电梯停每一层",3,{"poison":[2,3],"manaLock":[1,1],"dmg":[3,3]}],
+    ["🧻","隔壁借张纸",2,{"steal":[1,1],"shield":[2,5]}],
+    ["📱","蹲坑刷到腿麻",2,{"draw":[3,4],"selfHpCost":[2,2]}],
+    ["🦵","起身眼前一黑",3,{"pierce":[7,11],"selfHpCost":[2,2]}],
+    ["💩","踩中隐藏地雷",2,{"trap":[6,9],"poison":[1,1]}],
+    ["💦","智能马桶误触",3,{"dmg":[2,3],"multiHit":[3,3],"manaLock":[1,1]}],
+    ["🔑","厕所钥匙丢了",2,{"discardOpp":[1,1],"manaLock":[1,1],"shield":[2,4]}],
+    ["🛁","热水解围",3,{"heal":[8,11],"cleanse":[true,true]}],
+    ["🫧","泡泡洗手舞",2,{"groupHeal":[2,3],"draw":[1,1]}],
+    ["🍉","冰镇西瓜",2,{"heal":[5,8],"cleanse":[true,true]},true],
+    ["🥒","拍黄瓜",1,{"dmg":[4,6]}],
+    ["🥜","花生米弹射",1,{"dmg":[1,2],"multiHit":[3,3]},true],
+    ["🧄","蒜蓉暴风",3,{"isAoe":true,"dmg":[4,6]},true],
+    ["🧅","洋葱催泪",2,{"isAoe":true,"dmg":[1,3],"aoeManaLock":[1,1],"shield":[1,1]}],
+    ["🥬","青菜解腻",1,{"heal":[2,5],"cleanse":[true,true]},true],
+    ["🍍","菠萝扎嘴",2,{"pierce":[4,6],"trap":[3,5]}],
+    ["🥥","椰壳头盔",2,{"shield":[8,12],"trap":[2,2]}],
+    ["🍌","香蕉皮埋伏",1,{"trap":[4,6],"manaLock":[1,1]}],
+    ["🍒","双拼果盘",3,{"groupHeal":[3,4],"draw":[1,1]},true],
+    ["🛵","外卖提前到",1,{"tempMana":[1,1],"draw":[1,2]}],
+    ["📦","拿错外卖",2,{"steal":[1,1],"heal":[3,6]}],
+    ["🧾","谁来买单",3,{"stealShield":[5,8],"dmg":[6,8]}],
+    ["🍢","深夜烧烤摊",4,{"isAoe":true,"dmg":[5,8],"shield":[3,3]}],
+    ["🍝","意面缠叉子",2,{"poison":[1,2],"dmg":[4,7]},true],
+    ["🥡","打包带走",2,{"cloneHand":[1,2],"draw":[1,1]}],
+    ["🌮","塔可脆裂",3,{"shatterShield":[true,true],"dmg":[5,8]},true],
+    ["🍚","再来一碗饭",2,{"heal":[6,9]},true],
+    ["🥣","光盘行动",3,{"dmg":[7,11],"draw":[1,1]},true],
+    ["🫕","一锅端走",5,{"isAoe":true,"dmg":[7,10],"groupHeal":[1,2]}],
+    ["🌟","满汉全席",5,{"rarity":"prism","options":["squad","wave","star"]}],
+    ["💎","钻石冰沙",3,{"rarity":"prism","options":["ward","zap","coffee"]}],
+    ["🌈","彩虹千层蛋糕",4,{"rarity":"prism","options":["draw","squad","mirror"]}],
+    ["🚀","宇宙冲水键",4,{"rarity":"prism","options":["wave","spark","ward"]}],
+    ["🥠","幸运签饼",1,{"rarity":"chaos","options":["draw","coffee","star"]}],
+    ["🥫","神秘罐头",2,{"rarity":"chaos","options":["ward","curse","squad"]}],
+    ["🍄","菌子奇遇",2,{"rarity":"chaos","options":["mirror","spark","lock"]}],
+    ["🍿","爆米花炸锅",2,{"rarity":"chaos","options":["blast","wave","draw"]}],
+    ["🎟️","自助餐免单",3,{"rarity":"chaos","options":["star","squad","coffee"]}],
+    ["🚾","随机开一扇门",3,{"rarity":"chaos","options":["wave","lock","zap"]}]
+  ]);
+
+  let deck='office',catalog='office';
+  const validDeck=k=>Object.hasOwn(themes,k)?k:'office';
+  function bonusReady(p,c,played=false){
+    if(!p||!c.bonus)return false;
+    if(c.deck==='fit')return p.shield>=4;
+    if(c.deck==='fun')return p.cardsPlayedThisTurn>0;
+    return p.hand.length<=(played?2:3);
+  }
+  function deckTabs(target,selected,locked=false){
+    const box=document.getElementById(target);
+    box.innerHTML=Object.entries(themes).map(([id,t])=>'<button type="button" style="--tone:'+t.color+'" data-deck="'+id+'" aria-pressed="'+(id===selected)+'" '+(locked?'disabled':'')+'><i>'+t.art+'</i><span>'+t.name+'<small>'+t.cards.length+' 张</small></span></button>').join('');
+  }
+  function showDeck(){
+    const join=netMode==='join';
+    deckTabs('deckTabs',deck,join||!!currentRoomCode);
+    el('deckRule').textContent=join&&!joinHandshakeDone?'加入后同步房主选择的牌组。':themes[deck].tip;
+    el('deckTabs').classList.toggle('hidden',join&&!joinHandshakeDone);
+    el('deckTabs').onclick=e=>{
+      const b=e.target.closest('button');
+      if(!b||netMode==='join'||currentRoomCode)return;
+      deck=validDeck(b.dataset.deck);setMode(size);
+    };
+  }
+
   const roles=[
     ['p_rain','prism','🌈','虹光补给','每回合首张牌额外随机获得 4 盾、抽 1 张牌或回复 1 咖啡因。'],
     ['p_arc','prism','💫','星轨弹射','每回合首张牌额外对随机一名敌人造成 4 点真实伤害。'],
@@ -1232,7 +1636,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
   const odds={silver:82,gold:16,prism:2};
   function drawBase(exclude=[]){
     const roll=Math.random(),tier=roll<.01?'prism':roll<.04?'chaos':undefined;
-    const pool=CARD_POOL.filter(c=>!exclude.includes(c.id));
+    const pool=themes[deck].cards.filter(c=>!exclude.includes(c.id));
     return randomPick(pool.filter(c=>c.rarity===tier))||randomPick(pool.filter(c=>!c.rarity));
   }
   function limitDebuffs(t){
@@ -1287,18 +1691,18 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
 
   // Multiplayer Networking (Max 10 Players + Unlimited Spectators + Public Chat)
   let MAX_PLAYERS = 6, size = 3;
-  const ROOM_PREFIX = 'hexworker-squad-v10-';
+  const ROOM_PREFIX = 'hexworker-squad-v11-';
   const el=id=>document.getElementById(id);
   roles.forEach(r=>el('job').add(new Option(r.icon+' '+r.name,r.id)));
   function jobTip(){const r=roleOf({role:chosenRole()});el('talent').textContent='天赋 · '+r.skill+' · '+r.desc}
   jobTip();el('job').onchange=()=>{jobTip();if(netMode==='join')sendToHost({type:'REQ_JOB',playerId:myId,role:chosenRole()})};
 
   let coop=false;const raid=()=>size===6;
-  const label=()=>raid()?'BOSS 1v5':size?size+'v'+size:'自由乱斗';
+  const label=()=>themes[deck].name+' · '+(raid()?'BOSS 1v5':size?size+'v'+size:'自由乱斗');
   const side=t=>raid()?(t===1?'挑战队':'BOSS'):t===1?'蓝队':'红队';
   const enemy=(a,b)=>a && a.id!==b.id && (!a.team||a.team!==b.team);
   function setMode(n){
-    size=n; MAX_PLAYERS=raid()?(coop?5:6):n*2||10;
+    showDeck();size=n; MAX_PLAYERS=raid()?(coop?5:6):n*2||10;
     el('bossSetup').classList.toggle('hidden',!raid()||netMode==='join');
     el('beBoss').setAttribute('aria-pressed',!coop);el('raidBoss').setAttribute('aria-pressed',coop);
     document.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.size===n));
@@ -1526,6 +1930,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     el('autoPlay').hidden=observing||!!state.winnerId;
     el('autoPlay').textContent=me?.auto?'收回托管':'AI 托管';
     el('autoPlay').classList.toggle('lit',!!me?.auto);
+    el('handTip').textContent=deck==='office'?'每轮 +2 金 · 手牌上限 6':themes[deck].tip;
     el('money').textContent='◈ '+(me?.gold||0)+' 金';
     el('swap').disabled=!myTurn||me.swapped||!me.hand.length;
     el('shuffle').disabled=!myTurn||me.gold<2||!me.hand.length;
@@ -1776,7 +2181,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     });
 
     return {
-      game:myId+'-'+Date.now()+'-'+Math.random(),roundNum: 1,
+      deck,game:myId+'-'+Date.now()+'-'+Math.random(),roundNum: 1,
       activeIdx: 0,
       players,
       lastCard: null,
@@ -1860,11 +2265,12 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     activePlayer.mana -= effCost;
     activePlayer.hand.splice(cardIdx, 1);
 
+    const boosted=bonusReady(activePlayer,card,true);
     const isFirst = activePlayer.cardsPlayedThisTurn === 0;
     activePlayer.cardsPlayedThisTurn++;
 
     const isStar = card.star === 2;
-    const cName = isStar ? card.upName : card.name;
+    const cName = (isStar ? card.upName : card.name)+(boosted?'【'+themes[deck].tag+'】':'');
     let baseDmg = isStar ? (card.upDmg !== undefined ? card.upDmg : (card.dmg || 0)) : (card.dmg || 0);
     const basePierce = isStar ? (card.upPierce || card.pierce || 0) : (card.pierce || 0);
     const baseShield = isStar ? (card.upShield !== undefined ? card.upShield : (card.shield || 0)) : (card.shield || 0);
@@ -1872,6 +2278,8 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     const baseDraw = (isStar ? (card.upDraw !== undefined ? card.upDraw : (card.draw || 0)) : (card.draw || 0)) + (hasAug(activePlayer, 'ppt_storm') && isFirst ? 1 : 0);
     const baseTempMana = isStar ? (card.upTempMana !== undefined ? card.upTempMana : (card.tempMana || 0)) : (card.tempMana || 0);
 
+    const extraHit=boosted&&card.bonus==='attack'?(card.isAoe?1:2):0;
+    if(boosted&&card.bonus==='ward')activePlayer.shield+=3;
     state.lastCard = {...card,paid:effCost};
     state.lastActor = activePlayer.name;
 
@@ -2027,6 +2435,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
     if (basePierce > 0 && targets.length > 0) {
       let pDmg = basePierce + (hasAug(activePlayer, 'ot_king') ? 2 : 0);
       if (hasAug(activePlayer, 'deadline_boom') && card.cost >= 3) pDmg = Math.ceil(pDmg * 1.65);
+      pDmg+=extraHit;
       targets.forEach(t => {
         dealDamageWithTrap(activePlayer, t, pDmg, true);
         totalDmgDone += pDmg;
@@ -2042,7 +2451,7 @@ main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
       const execThreshold = isStar ? (card.upExecHp || card.execHp || 0) : (card.execHp || 0);
       targets.forEach(t => {
         for (let h = 0; h < hits; h++) {
-          let finalDmg = dmg;
+          let finalDmg = dmg+(h===0?extraHit:0);
           if (execThreshold > 0 && t.hp <= execThreshold) finalDmg *= 2;
           dealDamageWithTrap(activePlayer, t, finalDmg, false);
           totalDmgDone += finalDmg;
@@ -2513,6 +2922,10 @@ function runBotStep(botId) {
         const effCost = getEffectiveCost(me, card);
         const canPlay = isMyTurn && me.mana >= effCost;
         const div = buildCardElement(card, canPlay, effCost);
+        if(card.bonus){
+          div.dataset.tip=themes[deck].tip+' '+div.dataset.tip;
+          if(bonusReady(me,card)){div.classList.add('ready');div.querySelector('.card-tag').prepend('✦ ')}
+        }
         div.addEventListener('click', () => {
           if (!canPlay) return;
           Sound.init();
@@ -2550,7 +2963,13 @@ function runBotStep(botId) {
   function renderCodexGrid() {
     const grid = document.getElementById('codexGrid');
     grid.innerHTML = '';
-    const list = codexCategory === 'ALL' ? CARD_POOL : CARD_POOL.filter(c=>codexCategory==='HEAL'?(c.heal||c.upHeal||c.groupHeal):c.cat===codexCategory);
+    const group=themes[catalog],q=el('findCard').value.trim().toLowerCase();
+    deckTabs('codexDeck',catalog);el('codexRule').textContent=group.tip;
+    const list=group.cards.filter(c=>(codexCategory==='ALL'||(codexCategory==='HEAL'?(c.heal||c.upHeal||c.groupHeal):c.cat===codexCategory))&&
+      [c.name,c.upName,c.type,c.desc,c.upDesc].join(' ').toLowerCase().includes(q));
+    el('catalogTitle').textContent=group.name+' · '+list.length+' / '+group.cards.length+' 张';
+    grid.scrollTop=0;
+    if(!list.length)grid.textContent='没有匹配的卡牌';
     list.forEach(c => {
       const div = document.createElement('div');
       div.className = 'card-item';div.dataset.fee=c.cost;if(c.rarity)div.dataset.rare=c.rarity;
@@ -2561,14 +2980,21 @@ function runBotStep(botId) {
         <div class="card-top"><span class="cost-orb">${c.cost}</span><span class="card-tag">${c.type}</span></div>
         <div class="card-art">${c.art}</div>
         <div class="card-name">${c.name}</div>
-        <div class="card-desc">${c.desc}<br><span style="color:var(--gold);font-size:10px;">★ ${c.upName.replace(/★/g,'')}</span></div>
+        <div class="card-desc">${c.desc}<br><span style="color:var(--gold);font-size:10px;">★ ${c.upName.replace(/★/g,'')} · ${c.upDesc}</span></div>
       `;
       grid.appendChild(div);
     });
   }
 
-  function openCodex() {
+  function resetCatalog(id){
+    catalog=validDeck(id);el('findCard').value='';codexCategory='ALL';
+    el('codexFilters').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.cat==='ALL'));
     renderCodexGrid();
+  }
+  el('findCard').oninput=renderCodexGrid;
+  el('codexDeck').onclick=e=>{const b=e.target.closest('button');if(b)resetCatalog(b.dataset.deck)};
+  function openCodex() {
+    resetCatalog(deck);
     document.getElementById('codexModal').classList.remove('hidden');
   }
 
@@ -2596,7 +3022,7 @@ function runBotStep(botId) {
 
   function broadcastRoster() {
     renderRosters();
-    broadcastToGuests({type:'ROSTER',members:lobbyMembers,size,coop,game:state?.game});if(state)updateAudience();
+    broadcastToGuests({type:'ROSTER',members:lobbyMembers,size,coop,deck,game:state?.game});if(state)updateAudience();
   }
 
   document.querySelectorAll('.fold').forEach(btn=>btn.onclick=()=>{
@@ -2606,6 +3032,7 @@ function runBotStep(botId) {
     btn.textContent=list.hidden?'展开 '+list.childElementCount+' 人':'收起';
   });
   function enterArenaView() {
+    deck=validDeck(state.deck);
     document.querySelectorAll('.fold').forEach(btn=>{if(btn.getAttribute('aria-expanded')==='false')btn.click()});
     el('watchInvite').classList.remove('hidden');
     el('watchInvite').textContent='房号 '+currentRoomCode+' · 邀观战';
@@ -2623,7 +3050,7 @@ function runBotStep(botId) {
   }
 
   function sendLive(id,link){
-    const packet={type:'LIVE',_from:myId,targetId:id,members:lobbyMembers,size,coop,state,changedHost};
+    const packet={type:'LIVE',_from:myId,targetId:id,members:lobbyMembers,size,coop,deck,state,changedHost};
     if(link)safeSend(link,packet);
     else bc?.postMessage({...packet,_fromHost:true});
   }
@@ -2748,7 +3175,7 @@ function runBotStep(botId) {
       const mine=msg.members.find(m=>m.id===myId);
       if(!mine||!msg.state)return;
       isSpectator=mine.isSpectator;changedHost=!!msg.changedHost;
-      handleGuestIncoming({type:'ROSTER',members:msg.members,size:msg.size,coop:msg.coop});
+      handleGuestIncoming({type:'ROSTER',members:msg.members,size:msg.size,coop:msg.coop,deck:msg.state.deck});
       handleGuestIncoming({type:state?.game===msg.state.game?'SYNC_STATE':'START_GAME',state:msg.state});
       return;
     }
@@ -2798,7 +3225,7 @@ function runBotStep(botId) {
         showToast(isSpectator ? `已进入房间 ${currentRoomCode} 观战席！` : `成功进入房间 ${currentRoomCode}！`);
       }
       leader=msg.members.find(m=>m.isHost)?.id||leader;
-      lobbyMembers=msg.members;coop=!!msg.coop;setMode(msg.size);el('guide').textContent='房间模式 · '+label();
+      lobbyMembers=msg.members;coop=!!msg.coop;deck=validDeck(msg.deck);setMode(msg.size);el('guide').textContent='房间模式 · '+label();
       renderRosters();if(state)updateAudience();
       if(msg.game&&msg.game!==state?.game)sendToHost({type:'SNAPSHOT'});
     } else if (msg.type === 'CHAT') {
@@ -2835,7 +3262,7 @@ function runBotStep(botId) {
 
     const code = String(Math.floor(1000 + Math.random() * 9000));
     currentRoomCode = code;
-    netMode = ai?'bot':'host';
+    netMode = ai?'bot':'host';showDeck();
     isSpectator = false;
 
     if (typeof BroadcastChannel !== 'undefined') {
