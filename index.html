@@ -551,14 +551,60 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
 @media(min-width:760px) and (max-width:1050px){
 .cards-row{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:8px 1px}.cards-row .card-item{flex:0 0 142px}
 }
+#deskKey{white-space:nowrap;font-size:12px;padding:6px 10px;color:#e0dafa}
+#choiceModal{z-index:45}.choiceBox{background:linear-gradient(155deg,#302848,#191727);border:1px solid #a78afe77;border-radius:22px;padding:20px;width:min(465px,100%);max-height:90dvh;overflow:auto}
+.choiceBox h2{font-size:20px}.choiceBox p{font-size:13px;line-height:1.6;color:#c9bfdc;margin:8px 0 14px}
+#choiceList{display:grid;gap:8px;margin-bottom:10px}
+#choiceList button{padding:12px 14px;background:#161324;border-radius:12px;border:1px solid #574770;display:flex;justify-content:space-between;align-items:center;text-align:left;color:white;cursor:pointer;font-size:14px;gap:8px;line-height:1.5}
+#choiceList button:hover{background:#383054;border-color:var(--accent)}
+#choiceList small{color:#c5bed7}#choiceList b{white-space:nowrap;color:var(--accent)}
+#cancelChoice{width:100%}
+.wing .opp-seat{padding:8px 11px 7px;background:linear-gradient(107deg,#1d3650,#191c2d 80%);border-radius:13px}
+.wing.team2 .opp-seat{background:linear-gradient(252deg,#482536,#251b2a 80%)}
+.wing .opp-seat.mine{border-color:#b6f5ff;box-shadow:inset 4px 0 #79ddff,0 0 12px #4699ff40;background:linear-gradient(105deg,#174566,#21223d)}
+.wing.team2 .opp-seat.mine{background:linear-gradient(105deg,#542742,#271d32);border-color:#ffb6cb;box-shadow:inset -4px 0 #ff86a9,0 0 12px #f3638740}
+.wing .opp-seat.active-turn{outline:2px solid #d6ff50;outline-offset:-1px}
+.wing .seat-name{font-size:13px;color:#fbf8ff;font-weight:800;gap:6px;white-space:normal;overflow-wrap:anywhere}
+.seatNo,.myTag{font-size:11px;padding:2px 6px;background:#0b0a177a;color:var(--t,#d8d0ed);border-radius:5px;white-space:nowrap}
+.myTag{color:#19222c;background:var(--accent)}.wing .seat-top{gap:4px}.wing .seat-top>div:last-child{display:flex;gap:3px;align-items:center}
+.vital{color:#74e9b3;display:flex;gap:8px;align-items:center;margin:3px 0}
+.vital strong{font:bold 17px/20px Arial;white-space:nowrap}
+.vital small{font:500 11px Arial;color:#cecbdc}.vital .meter{flex:1;height:7px;margin:0;background:#0d0b18;border-radius:9px}
+.vital .meter i{height:100%;background:linear-gradient(90deg,#26b489,#84f2b8);border-radius:8px;transition:width .25s}
+.critical .vital{color:#ff7789}.critical .meter i{background:#ff6c81}
+.wing .seat-stats{display:flex;gap:8px;flex-wrap:wrap}.wing .mini-pill{background:#10102070;font-weight:700;font-size:11px;padding:2px 6px}
+.wing .augments-strip{gap:4px}.wing .aug-badge{font-size:10px}.wing .opp-seat.dead{opacity:.54}
+#meName{color:var(--accent);letter-spacing:.3px}
+.card-item.healing .card-tag{color:#8affcc;background:#082822}
+#watchInvite{color:#b5e5ff}.tools{flex-wrap:wrap}.board{gap:6px}
+body.working{overflow:hidden;background:white}
+body.working>*:not(#workScreen){display:none!important}
+#workScreen{position:fixed;z-index:99999;inset:0;background:#f4f6fa;color:#28354a;overflow:auto;font:14px/1.5 -apple-system,"PingFang SC",sans-serif}
+#workScreen nav{height:60px;padding:0 4vw;background:white;border-bottom:1px solid #e5e9f0;display:flex;align-items:center;gap:26px}
+#workScreen nav strong{color:#3267cc;font-size:17px}#workScreen nav span,#workScreen small,#workScreen p{color:#7a8596;font-size:13px}
+#workScreen button{border:0;background:transparent;color:#57667c;cursor:pointer;padding:9px 14px;white-space:nowrap}
+#workScreen #backWork{margin-left:auto;font-size:21px}
+#workScreen article{width:min(1180px,94vw);margin:36px auto}
+#workScreen h1{font-size:24px;margin:20px 0 5px}
+.workFilters{display:flex;margin:24px 0 12px;overflow-x:auto}
+#workScreen .sel{color:#245fc8;border-bottom:2px solid #3267cc;font-weight:bold}
+#workScreen table{border-collapse:collapse;width:100%;white-space:nowrap;background:white;text-align:left;font-size:13px}
+#workScreen th,#workScreen td{border:1px solid #e5e9f0;padding:13px 16px}
+#workScreen th{background:#ecf0f7;font-weight:600}
+#workScreen tr:hover{background:#f5f9ff}#workScreen progress{accent-color:#477ee8;width:92px;height:9px}
+#workScreen td span{background:#e9f3ff;color:#285fc5;padding:4px 9px;border-radius:5px}
+#workScreen .job2{background:#ddf6ec;color:#188158}#workScreen .job1{background:#fff4dd;color:#a16810}
+@media(max-width:960px){.wing .seat-name{font-size:12px;gap:3px}.wing .opp-seat{padding:6px 7px}.wing .seat-stats{gap:3px}.wing .mini-pill{font-size:10px;padding:2px 4px}.tools{gap:5px}.vital strong{font-size:15px}.seatNo,.myTag{font-size:10px;padding:2px 4px}}
+@media(max-width:610px){#workScreen nav span{display:none}.wing .seat-stats{display:flex}.wing .mini-pill{font-size:10px;padding:1px 3px}.wing .seat-top>div:empty{display:none}.wing .seat-name{font-size:11px}.tools button{font-size:10px;padding:6px}.tools{margin-left:0}.header-right{gap:4px}.wing .seat-top>div:last-child:not(:empty){margin-top:3px}.wing .seat-name{flex-wrap:wrap}.vital{gap:4px}.vital strong{font-size:14px}}
+
 </style>
 </head>
 <body>
 
 <header>
   <div class="brand"><i>ϟ</i> 海克斯打工人大乱斗</div>
-  <div class="header-right">
-    <button class="btn btn-ghost" id="btnOpenCodex" style="padding:5px 12px;font-size:12px;">📖 职场图鉴 (50张)</button>
+  <div class="header-right"><button class="btn btn-ghost" id="deskKey" title="F8 或 B 切换工作页">老板键 · B</button>
+    <button class="btn btn-ghost" id="btnOpenCodex" style="padding:5px 12px;font-size:12px;">📖 职场图鉴 (100张)</button>
     <div class="conn-badge">
       <span class="status-dot" id="connDot"></span>
       <span id="connText">准备就绪</span>
@@ -663,7 +709,7 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
 </div>
   <!-- ARENA VIEW -->
   <div class="arena hidden" id="arenaView">
-    <div class="board"><div id="score"></div><div class="tools"><span id="specOnlineTag"></span><button id="chatSwitch" class="btn btn-ghost">💬 公屏</button><button id="quit" class="btn btn-ghost">退出对局</button></div></div><div class="battlefield">
+    <div class="board"><div id="score"></div><div class="tools"><button id="watchInvite" class="btn btn-ghost">邀观战</button><span id="specOnlineTag"></span><button id="chatSwitch" class="btn btn-ghost">💬 公屏</button><button id="quit" class="btn btn-ghost">退出对局</button></div></div><div class="battlefield">
       <section class="wing team1"><h3 id="leftTitle"></h3><div id="leftSeats"></div></section>
       <section class="core">
         <div class="turn-banner" id="turnBanner"></div>
@@ -706,7 +752,7 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
         <div class="avatar" style="background:rgba(88,166,255,0.2);color:#58a6ff;">我</div>
         <div>
           <div style="font-weight:800;font-size:15px;" id="meName">你 (天选打工人)</div>
-          <div style="font-size:12px;color:var(--muted);">第 <span id="turnNum">1</span> 轮 · 每回合可消耗 1 ☕ 升星一张手牌</div>
+          <div style="font-size:12px;color:var(--muted);">第 <span id="turnNum">1</span> 轮 · 自选或随机升星 · 治疗牌可选队友</div>
           <div class="status-strip" id="meStatusStrip"></div>
           <div class="augments-strip" id="meAugmentsStrip"></div>
         </div>
@@ -746,16 +792,16 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
 <div class="modal-backdrop hidden" id="codexModal">
   <div class="codex-modal">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h2 style="font-size:19px;font-weight:900;">📖 海克斯打工人 · 50张全卡牌图鉴</h2>
+      <h2 style="font-size:19px;font-weight:900;">📖 海克斯打工人 · 100张全卡牌图鉴</h2>
       <button class="btn btn-ghost" id="btnCloseCodex" style="flex:0 0 auto;padding:6px 14px;">关闭 ✕</button>
     </div>
     <div class="codex-filters" id="codexFilters">
-      <button class="filter-pill active" data-cat="ALL">全部 (50张)</button>
+      <button class="filter-pill active" data-cat="ALL">全部 (100张)</button>
       <button class="filter-pill" data-cat="ATK">单体爆发</button>
-      <button class="filter-pill" data-cat="AOE">群体AOE</button>
+      <button class="filter-pill" data-cat="AOE">敌方群攻</button>
       <button class="filter-pill" data-cat="TRICK">整活偷抢/换牌</button>
       <button class="filter-pill" data-cat="CTRL">控制/诅咒/陷阱</button>
-      <button class="filter-pill" data-cat="DEF">护盾/回血/续航</button>
+      <button class="filter-pill" data-cat="DEF">护盾/回血/续航</button><button class="filter-pill" data-cat="HEAL">治疗</button>
     </div>
     <div id="fees" aria-label="咖啡因费用配色"><span data-fee="0">0 费</span><span data-fee="1">1 费</span><span data-fee="2">2 费</span><span data-fee="3">3 费</span><span data-fee="4">4 费</span><span data-fee="5">5 费</span></div>
     <div class="codex-grid" id="codexGrid"></div>
@@ -775,6 +821,14 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
   </div>
 </div>
 
+<div class="modal-backdrop hidden" id="choiceModal"><section role="dialog" aria-labelledby="choiceTitle" class="choiceBox"><h2 id="choiceTitle"></h2><p id="choiceHint"></p><div id="choiceList"></div><button class="btn btn-ghost" id="cancelChoice">取消</button></section></div>
+<section id="workScreen" class="hidden" aria-label="项目进度工作台">
+<nav><strong>▦　协作空间</strong><span>项目管理　 /　交付跟踪</span><button id="backWork" aria-label="返回" title="返回 · F8">↩</button></nav>
+<article><small>工作台　/　产品研发　/　本周计划</small>
+<h1>迭代进度跟踪表</h1><p id="workDate"></p>
+<div class="workFilters"><button data-job="全部">全部事项</button><button data-job="进行中">进行中</button><button data-job="待验收">待验收</button><button data-job="已完成">已完成</button></div>
+<div style="overflow:auto"><table><thead><tr><th>任务编号</th><th>工作事项</th><th>责任组</th><th>优先级</th><th>状态</th><th>完成进度</th></tr></thead><tbody id="jobs"></tbody></table></div>
+</article></section>
 <div id="toast" class="hidden"></div>
 
 <script>
@@ -787,7 +841,7 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) this.ctx = new AC();
       }
-      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      if (!this.muted && this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
     },
     play(type) {
       if (this.muted || !this.ctx) return;
@@ -838,12 +892,12 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
     { id: 'blame_reflect',tier: 'gold',   tierName: '黄金海克斯', icon: '🪞', name: '闭环反甲',         desc: '回合结束时若拥有护盾，对所有存活对手造成 3 点群伤。' },
     { id: 'coffee_iv',    tier: 'silver', tierName: '白银海克斯', icon: '💉', name: '冰美式静脉注射',   desc: '立即恢复 10 点心态，之后每次打牌额外恢复 1 点心态。' },
     { id: 'ppt_storm',    tier: 'gold',   tierName: '黄金海克斯', icon: '📊', name: 'PPT 组合拳',       desc: '每回合第 1 张牌费用 -1（最低 0 费），并抽 1 张牌。' },
-    { id: 'auto_star',    tier: 'prism',  tierName: '棱彩海克斯', icon: '🌟', name: '卷王自动升星',     desc: '每回合开始时，随机将手中 1 张普通卡免费升为 ★ 黄金卡！' },
+    { id: 'auto_star',    tier: 'prism',  tierName: '棱彩海克斯', icon: '🌟', name: '卷王升星计划',     desc: '每回合额外免费升星一次，可自选或随机。未使用时交接前自动随机升星。' },
     { id: 'deadline_boom',tier: 'prism',  tierName: '棱彩海克斯', icon: '💣', name: '周五晚六点改需求', desc: '所有 3 费及以上的卡牌伤害额外提升 65%！' },
     { id: 'intern_luck',  tier: 'silver', tierName: '白银海克斯', icon: '🍀', name: '实习生背锅侠',     desc: '回合结束时自动抽 1 张牌并获得 4 点甩锅护盾。' },
     { id: 'salary_thief', tier: 'gold',   tierName: '黄金海克斯', icon: '🏴‍☠️', name: '需求劫掠者',       desc: '每次打出 0~1 费卡牌时，有 50% 概率随机偷取目标 2 点护盾。' },
     { id: 'cleanse_zen',  tier: 'silver', tierName: '白银海克斯', icon: '🧘', name: '精神免疫防线',     desc: '回合开始时自动清除自身 1 层加班诅咒并恢复 3 点心态。' },
-    { id: 'big_pie',      tier: 'prism',  tierName: '棱彩海克斯', icon: '🪐', name: '画饼宇宙中心',     desc: '每回合可免费锻造升星 1 次（无需消耗咖啡因）！' }
+    { id: 'big_pie',      tier: 'prism',  tierName: '棱彩海克斯', icon: '🪐', name: '画饼宇宙中心',     desc: '每回合常规升星免费，可指定一张普通手牌或随机升星。' }
   ];
 
   // Full 50-Card Worker Deck
@@ -903,6 +957,80 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
     { id: 'massage', cat: 'DEF', cost: 2, type: '舒缓续航', art: '💆', name: '工位颈椎按摩仪', desc: '恢复 5 点心态，获得 4 点护盾', upName: '公司报销盲人按摩★', upDesc: '恢复 8 点心态，获得 7 点护盾', heal: 5, shield: 4, upHeal: 8, upShield: 7 },
     { id: 'off_work_bell', cat: 'DEF', cost: 4, type: '终极续航', art: '🏃', name: '18:00 准点打卡冲刺', desc: '恢复 8 心态、获得 8 护盾、抽 2 张牌！', upName: '秒抢第一班地铁座位★', upDesc: '恢复 12 心态、获得 12 护盾、抽 2 牌！', heal: 8, shield: 8, draw: 2, upHeal: 12, upShield: 12, upDraw: 2 }
   ];
+
+  // 新增 50 张，普通与升星文案从实际数值生成
+  const extraCards=[
+    ['ATK','📎','回形针弹射',0,{dmg:[1,3]}],
+    ['ATK','🎤','临时点名',1,{pierce:[2,4]}],
+    ['ATK','📌','重点标红',1,{dmg:[3,5],poison:[1,2]}],
+    ['ATK','🖨️','打印机连击',2,{dmg:[2,3],multiHit:[3,3]}],
+    ['ATK','📉','季度下调',2,{dmg:[5,8],manaLock:[1,2]}],
+    ['ATK','📝','返工第八版',2,{dmg:[4,7],shield:[3,5]}],
+    ['ATK','🛎️','午休叫醒服务',3,{dmg:[7,10],draw:[1,2]}],
+    ['ATK','🔦','工位突击巡查',3,{pierce:[5,8],poison:[1,2]}],
+    ['ATK','🧨','年终绩效面谈',4,{dmg:[9,13],discardOpp:[1,1]}],
+    ['ATK','⏰','凌晨三点上线',5,{dmg:[13,18],selfHpCost:[3,2]}],
+    ['AOE','📢','广播找人',1,{dmg:[1,2],draw:[1,1]}],
+    ['AOE','📨','群发催办函',2,{dmg:[2,4],shield:[2,4]}],
+    ['AOE','🪫','共享插座跳闸',2,{pierce:[2,3]}],
+    ['AOE','🌧️','暴雨出勤',3,{dmg:[3,5],draw:[1,2]}],
+    ['AOE','📋','绩效末位公示',3,{dmg:[2,4],aoePoison:[1,1]}],
+    ['AOE','🥁','晨会喊口号',3,{dmg:[3,4],tempMana:[1,2]}],
+    ['AOE','🛰️','全公司直播',4,{pierce:[4,6],shield:[3,5]}],
+    ['AOE','🧊','中央空调十六度',4,{dmg:[4,6],aoeManaLock:[1,2]}],
+    ['AOE','🌋','预算集体清零',5,{dmg:[6,9],aoePoison:[1,2]}],
+    ['AOE','🗓️','假期临时调休',5,{dmg:[6,8],draw:[2,3]}],
+    ['TRICK','🪄','借用一下模板',1,{cloneHand:[1,2],shield:[1,3]}],
+    ['TRICK','🧲','工位磁吸术',2,{stealShield:[4,7],draw:[1,1]}],
+    ['TRICK','📂','移动到回收站',2,{discardOpp:[1,2],draw:[1,2]}],
+    ['TRICK','🥷','隐身领福利',3,{steal:[1,2],tempMana:[1,1]}],
+    ['TRICK','🎁','尾牙抽盲盒',3,{chaos:[1,2],shield:[4,6]}],
+    ['TRICK','💸','报销截胡',3,{stealShield:[5,9],dmg:[4,6]}],
+    ['TRICK','🧮','财务做减法',4,{steal:[1,1],manaLock:[2,3],pierce:[3,6]}],
+    ['TRICK','🗃️','独占共享盘',5,{steal:[2,2],shield:[7,11]}],
+    ['CTRL','🕸️','流程套娃',1,{poison:[1,2],shield:[2,3]}],
+    ['CTRL','🔇','禁言十分钟',1,{manaLock:[1,2],draw:[1,1]}],
+    ['CTRL','🪤','工位预警器',2,{trap:[5,8],draw:[1,2]}],
+    ['CTRL','🔒','锁定共享表格',2,{manaLock:[1,2],poison:[1,2]}],
+    ['CTRL','🧾','补签申请驳回',3,{discardOpp:[1,1],poison:[2,3]}],
+    ['CTRL','⛓️','审批无限循环',3,{trap:[7,11],manaLock:[1,2]}],
+    ['CTRL','🌙','通宵值班表',4,{poison:[3,4],pierce:[3,5]}],
+    ['CTRL','🚧','封闭式培训',4,{discardOpp:[1,2],manaLock:[2,3],shield:[4,6]}],
+    ['DEF','🫖','热茶续杯',0,{heal:[2,4]}],
+    ['DEF','🍊','同桌分橘子',1,{heal:[4,7]}],
+    ['DEF','🩹','心态创可贴',1,{heal:[3,5],draw:[1,1]}],
+    ['DEF','🥐','早餐代购',2,{heal:[6,9],tempMana:[1,1]}],
+    ['DEF','🛋️','午睡搭子',2,{heal:[8,12]}],
+    ['DEF','🍲','深夜加餐',3,{heal:[9,13],shield:[3,5]}],
+    ['DEF','🧋','同事请奶茶',3,{heal:[7,11],draw:[2,2]}],
+    ['DEF','🛟','紧急换班',4,{heal:[13,18],draw:[1,2]}],
+    ['DEF','🏝️','带薪疗养假',5,{heal:[18,24],shield:[5,8]}],
+    ['DEF','📚','文件夹筑墙',1,{shield:[5,8]}],
+    ['DEF','🪴','绿植遮挡',2,{shield:[6,9],tempMana:[1,1]}],
+    ['DEF','🛡️','同事互保',3,{shield:[8,12],draw:[1,2]}],
+    ['DEF','🏕️','全组露营',4,{groupHeal:[4,6]}],
+    ['DEF','🎂','部门生日会',5,{groupHeal:[5,8],draw:[1,2]}]
+  ];
+  extraCards.forEach(([cat,art,name,cost,stats],i)=>{
+    const c={id:'office_'+i,cat,art,name,cost,isAoe:cat==='AOE',upName:name+'★',
+      type:stats.groupHeal?'团队治疗':stats.heal?'治疗':({ATK:'单体',AOE:'敌方全体',DEF:'防御',TRICK:'整活',CTRL:'控制'})[cat]};
+    const lines=[[],[]];
+    for(const [key,pair] of Object.entries(stats)){
+      c[key]=pair[0];c['up'+key[0].toUpperCase()+key.slice(1)]=pair[1];
+      pair.forEach((v,k)=>{
+        const effect={dmg:v+' 伤'+(stats.multiHit?' × '+stats.multiHit[k]+' 次':''),pierce:v+' 真伤',poison:'加班 +'+v,aoePoison:'加班 +'+v,shield:'自己 +'+v+' 盾',draw:'抽 '+v+' 张',manaLock:'锁 '+v+' 费',aoeManaLock:'锁 '+v+' 费',discardOpp:'弃敌牌 '+v+' 张',tempMana:'自己 +'+v+' 费',selfHpCost:'自损 '+v,cloneHand:'复制手牌 '+v+' 张',steal:'偷牌 '+v+' 张',stealShield:'吸盾 '+v,trap:'反伤陷阱 '+v,chaos:'随机盲盒 × '+v,heal:'单体回血 '+v,groupHeal:'己方全体回血 '+v}[key];
+        if(effect)lines[k].push(effect);
+      });
+    }
+    [c.desc,c.upDesc]=lines.map(a=>(c.isAoe?'敌方全体 ':'')+a.join('，'));
+    CARD_POOL.push(c);
+  });
+  for(const c of CARD_POOL){
+    if(c.isAoe){
+      for(const k of ['desc','upDesc'])c[k]=c[k].replace(/所有对手|全部对手|全员|全场/g,'敌方全体');
+    }
+    if(c.heal||c.upHeal)c.type=c.dmg?'攻击＋治疗':'单体治疗';
+  }
 
   // Multiplayer Networking (Max 10 Players + Unlimited Spectators + Public Chat)
   let MAX_PLAYERS = 6, size = 3;
@@ -1091,6 +1219,11 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
     if(open){unread=0;el('arenaChatMsgs').scrollTop=el('arenaChatMsgs').scrollHeight}
     updateAudience();
   }
+  el('watchInvite').onclick=()=>{
+    if(!currentRoomCode)return;
+    if(location.protocol==='file:')return copyText(currentRoomCode);
+    const addr=new URL(location.href);addr.searchParams.set('watch',currentRoomCode);copyText(addr.href);
+  };
   el('hideChat').onclick=()=>toggleChat(false);
   el('chatSwitch').onclick=()=>toggleChat(!chatOpen);
   let importantOnly=false;
@@ -1226,7 +1359,7 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
   }
 
   function dealDamageWithTrap(attacker, target, rawDmg, ignoreShield = false) {
-    if (!target || target.hp <= 0 || rawDmg <= 0) return 0;
+    if (!target || !enemy(attacker,target) || target.hp <= 0 || rawDmg <= 0) return 0;
     let rem = rawDmg;
     if (!ignoreShield && target.shield > 0) {
       const blk = Math.min(target.shield, rem);
@@ -1250,7 +1383,7 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
     return rawDmg;
   }
 
-  function executeCardPlay(actorId, cardUid, targetId) {
+  function executeCardPlay(actorId, cardUid, targetId, healId) {
     if (!state || state.winnerId) return;
     const activePlayer = state.players[state.activeIdx];
     if (!activePlayer || activePlayer.id !== actorId || activePlayer.hp <= 0) return;
@@ -1261,6 +1394,8 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
     const effCost = getEffectiveCost(activePlayer, card);
     if (activePlayer.mana < effCost) return;
 
+    const recipient=healId==null?activePlayer:state.players.find(p=>p.id===healId);
+    if(!recipient||recipient.hp<=0||enemy(activePlayer,recipient))return;
     const before=state.players.map(p=>({...p}));
     activePlayer.mana -= effCost;
     activePlayer.hand.splice(cardIdx, 1);
@@ -1334,7 +1469,7 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
     }
 
     const cloneCnt = isStar ? (card.upCloneHand || card.cloneHand || 0) : (card.cloneHand || 0);
-    if (cloneCnt > 0 && activePlayer.hand.length > 0 && activePlayer.hand.length < 6) {
+    for(let z=0;z<cloneCnt&&activePlayer.hand.length>0&&activePlayer.hand.length<6;z++) {
       const src = activePlayer.hand[Math.floor(Math.random() * activePlayer.hand.length)];
       const copy = makeCard(src, (isStar && card.upCloneStar) ? 2 : src.star, src.discount || 0);
       activePlayer.hand.push(copy);
@@ -1388,7 +1523,7 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
     const aoeLock = isStar ? (card.upAoeManaLock || card.aoeManaLock || 0) : (card.aoeManaLock || 0);
     if (aoeLock > 0) {
       aliveEnemies.forEach(t => { t.nextManaLoss += aoeLock; });
-      logStr += `，全员下回合咖啡因 -${aoeLock}`;
+      logStr += `，敌方全体下回合咖啡因 -${aoeLock}`;
     }
 
     const poisonAmt = isStar ? (card.upPoison || card.poison || 0) : (card.poison || 0);
@@ -1399,7 +1534,7 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
     const aoePoisonAmt = isStar ? (card.upAoePoison || card.aoePoison || 0) : (card.aoePoison || 0);
     if (aoePoisonAmt > 0) {
       aliveEnemies.forEach(t => { t.poisonStacks += aoePoisonAmt; });
-      logStr += `，全员施加 ${aoePoisonAmt} 层加班`;
+      logStr += `，敌方全体施加 ${aoePoisonAmt} 层加班`;
     }
 
     const detMult = isStar ? (card.upDetonatePoison || card.detonatePoison || 0) : (card.detonatePoison || 0);
@@ -1436,7 +1571,7 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
         dealDamageWithTrap(activePlayer, t, pDmg, true);
         totalDmgDone += pDmg;
       });
-      logStr += card.isAoe ? `，全员穿透 ${pDmg} 伤` : `，对 ${targets[0].name} 穿透 ${pDmg} 伤`;
+      logStr += card.isAoe ? `，敌方全体穿透 ${pDmg} 伤` : `，对 ${targets[0].name} 穿透 ${pDmg} 伤`;
     }
 
     if (baseDmg > 0 && targets.length > 0) {
@@ -1455,7 +1590,7 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
       });
 
       if (card.isAoe) {
-        logStr += `，横扫全场造成 ${dmg} 点群伤`;
+        logStr += `，对敌方全体造成 ${dmg} 点群伤`;
         const vampEach = isStar ? (card.upVampPerTarget || card.vampPerTarget || 0) : (card.vampPerTarget || 0);
         if (vampEach > 0) {
           const totalVamp = vampEach * targets.length;
@@ -1478,7 +1613,7 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
       } else if (roll === 1) {
         aliveEnemies.forEach(t => dealDamageWithTrap(activePlayer, t, 4, false));
         totalDmgDone += 4 * aliveEnemies.length;
-        logStr += ` [盲盒:全场炸4伤!]`;
+        logStr += ` [盲盒:敌方全体4伤!]`;
       } else if (roll === 2) {
         for (let d = 0; d < 3; d++) drawCardIntoHand(activePlayer);
         logStr += ` [盲盒:连抽3牌!]`;
@@ -1493,8 +1628,12 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
       logStr += `，+${baseShield} 甩锅盾`;
     }
     if (baseHeal > 0) {
-      activePlayer.hp = Math.min(activePlayer.maxHp, activePlayer.hp + baseHeal);
+      recipient.hp=Math.min(recipient.maxHp,recipient.hp+baseHeal);
       logStr += `，恢复 ${baseHeal} 心态`;
+    }
+    if(card.groupHeal){
+      const amount=isStar?card.upGroupHeal:card.groupHeal;
+      for(const mate of state.players)if(mate.hp>0&&!enemy(activePlayer,mate))mate.hp=Math.min(mate.maxHp,mate.hp+amount);
     }
     if (baseTempMana > 0) {
       activePlayer.mana += baseTempMana;
@@ -1529,29 +1668,31 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
     renderArena();
   }
 
-  function executeForgeCard(actorId) {
-    if (!state || state.winnerId) return;
-    const p = state.players[state.activeIdx];
-    const freeForge = hasAug(p, 'big_pie');
-    const forgeCost = freeForge ? 0 : 1;
-    if (!p || p.id !== actorId || p.forgedThisTurn || p.mana < forgeCost) return;
-    const upgradable = p.hand.filter(c => c.star === 1);
-    if (upgradable.length === 0) return;
-
-    p.mana -= forgeCost;
-    p.forgedThisTurn = true;
-    const pick = upgradable[Math.floor(Math.random() * upgradable.length)];
-    pick.star = 2;
-    broadcastLog(`🔨 ${p.name} ${freeForge ? '免费' : '消耗 1 咖啡因'}将【${pick.name}】升星为【${pick.upName}】！`);
-    broadcastState();
-    renderArena();
+  function forgePlan(p){
+    if(!p)return null;
+    if(hasAug(p,'auto_star')&&!p.bonusUsed)return {bonus:true,cost:0};
+    if(p.forgedThisTurn)return null;
+    return {bonus:false,cost:hasAug(p,'big_pie')?0:1};
   }
-
+  function executeForgeCard(actorId,uid=null,auto=false){
+    if(!state||state.winnerId)return;
+    const p=state.players[state.activeIdx],plan=forgePlan(p);
+    if(!plan||p.id!==actorId||p.hp<=0||p.mana<plan.cost)return;
+    const pool=p.hand.filter(c=>c.star===1);
+    const pick=uid==null?pool[Math.floor(Math.random()*pool.length)]:pool.find(c=>c.uid===uid);
+    if(!pick)return;
+    p.mana-=plan.cost;
+    if(plan.bonus)p.bonusUsed=true;else p.forgedThisTurn=true;
+    pick.star=2;
+    broadcastLog(p.name+' · '+(plan.cost?'1 费':'免费')+(uid==null?'随机':'指定')+'升星 · '+pick.upName,'aug');
+    if(!auto){broadcastState();renderArena()}
+  }
   function executeEndTurn(actorId) {
     if (!state || state.winnerId) return;
     const current = state.players[state.activeIdx];
     if (!current || current.id !== actorId) return;
     if(current.hp>0){
+    if(forgePlan(current)?.bonus)executeForgeCard(current.id,null,true);
     if (hasAug(current, 'blame_reflect') && current.shield > 0) {
       const reflected=[];
       state.players.forEach(p => {
@@ -1586,7 +1727,7 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
     state.activeIdx = nextIdx;
     const nextPlayer = state.players[nextIdx];
     nextPlayer.cardsPlayedThisTurn = 0;
-    nextPlayer.forgedThisTurn = false;
+    nextPlayer.forgedThisTurn = false;nextPlayer.bonusUsed=false;
     nextPlayer.maxMana = Math.min(10, nextPlayer.maxMana + 1);
 
     const locked = nextPlayer.nextManaLoss || 0;
@@ -1619,15 +1760,6 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
     const drawRes=drawCardIntoHand(nextPlayer);
     if (drawRes && drawRes.merged && nextPlayer.id === myId) {
       showToast(`✨ 两张同名卡自动合成【${drawRes.cardName}】！`);
-    }
-
-    if (hasAug(nextPlayer, 'auto_star')) {
-      const cands = nextPlayer.hand.filter(c => c.star === 1);
-      if (cands.length > 0) {
-        const up = cands[Math.floor(Math.random() * cands.length)];
-        up.star = 2;
-        broadcastLog(`🌟 ${nextPlayer.name} 的【卷王自动升星】将手牌升级为【${up.upName}】！`);
-      }
     }
 
     if (nextPlayer.isBot && state.roundNum === 4 && nextPlayer.augments.length < 2) {
@@ -1669,8 +1801,8 @@ function runBotStep(botId) {
       const bot = state.players[state.activeIdx];
       if (!bot || !bot.isBot || bot.id !== botId || bot.hp <= 0) return;
 
-      const fCost = hasAug(bot, 'big_pie') ? 0 : 1;
-      if (!bot.forgedThisTurn && bot.mana >= fCost + 1 && bot.hand.some(c => c.star === 1) && Math.random() < 0.35) {
+      const fCost=forgePlan(bot)?.cost??Infinity;
+      if (bot.mana >= fCost && bot.hand.some(c => c.star === 1) && (!fCost||Math.random() < 0.35)) {
         executeForgeCard(botId);
         runBotStep(botId);
         return;
@@ -1683,7 +1815,8 @@ function runBotStep(botId) {
         const aliveOpps=state.players.filter(p=>enemy(bot,p)&&p.hp>0);
         aliveOpps.sort((a, b) => a.hp - b.hp);
         const target = aliveOpps[0];
-        executeCardPlay(botId, card.uid, target ? target.id : null);
+        const aid=state.players.filter(p=>p.hp>0&&!enemy(bot,p)).sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0];
+        executeCardPlay(botId,card.uid,target?.id,aid?.id);
         if(!state.winnerId && state.players[state.activeIdx]===bot)runBotStep(botId);
       } else {
         executeEndTurn(botId);
@@ -1783,6 +1916,7 @@ function runBotStep(botId) {
     const div = document.createElement('div');
     div.className = 'card-item' + (isStar ? ' upgraded' : '') + (tagCls === 'trick' ? ' chaotic' : '') + (canPlay ? '' : ' disabled');
     div.dataset.fee=effCost;
+    if(card.heal||card.upHeal||card.groupHeal)div.classList.add('healing');
     div.innerHTML = `
       <div class="card-top">
         <span class="cost-orb">${effCost}</span>${effCost<card.cost?'<s class="was">'+card.cost+'</s>':''}
@@ -1803,13 +1937,14 @@ function runBotStep(botId) {
     const targetObj = ensureValidTarget();
     const live=state.players.filter(p=>p.hp>0);
     el('score').innerHTML='<strong>'+label()+'</strong><span>第 '+state.roundNum+' 轮</span>'+(size?[1,2].map(t=>'<b class="team'+t+'">'+side(t)+(me?.team===t?' · 我方':'')+'　'+live.filter(p=>p.team===t).length+' / '+size+'</b>').join(''):'<b>存活 '+live.length+' / '+state.players.length+'</b>');
+    if(!isMyTurn)closeChoice();
     if(observing)el('hexModal').classList.add('hidden');
     updateAudience();drawPool();
     el('leftTitle').textContent=size?'蓝队'+(me?.team===1?' · 我方':''):'自由乱斗 · 左席';
     el('rightTitle').textContent=size?'红队'+(me?.team===2?' · 我方':''):'自由乱斗 · 右席';
     el('leftSeats').innerHTML=el('rightSeats').innerHTML='';
     state.players.forEach((p, idx) => {
-      const self=p.id===myId&&!observing;
+      const self=p.id===myId&&!isSpectator;
       const isTarget = targetObj && targetObj.id === p.id && p.hp > 0;
       const isActive = state.activeIdx === idx && p.hp > 0;
       const seat = document.createElement('div');
@@ -1817,23 +1952,25 @@ function runBotStep(botId) {
       const ally=!observing&&!enemy(me,p);
       seat.classList.add('team'+p.team);
       if(ally)seat.classList.add('ally');
+      if(self)seat.classList.add('mine');
+      if(p.hp/p.maxHp<0.3)seat.classList.add('critical');
       const augHtml=p.augments.map(a=>`<span class="aug-badge" data-tier="${a.tier}" title="${a.tierName} · ${a.desc}">${a.icon}${a.name}</span>`).join('');
       const stHtml = renderStatusBadges(p);
       const badgeLabel = observing ? '观战中' : '目标';
       seat.innerHTML = `
         <div class="seat-top">
-          <div class="seat-name">${self?'我 · ':p.isBot?'🤖 ':''}${escapeHtml(p.name)}${p.managed?' · AI 托管':''}</div>
+          <div class="seat-name"><span class="seatNo">${slot(p).split(' ').pop()}</span>${self?'<b class="myTag">我</b>':p.isBot?'🤖 ':''}${escapeHtml(p.name)}${p.managed?' · AI 托管':''}</div>
           <div>
             ${isTarget ? `<span class="target-tag">${badgeLabel}</span>` : ''}
             ${isActive ? '<span class="turn-tag">行动中</span>' : ''}
-            ${p.hp <= 0 ? '<span class="card-tag">已下线</span>' : ''}
+            ${p.hp <= 0 ? '<span class="card-tag">已淘汰</span>' : ''}
           </div>
         </div>
-        <div class="meter"><i style="width:${100*p.hp/p.maxHp}%"></i></div><div class="seat-stats">
-          <span class="mini-pill" style="color:var(--green)">🔋 ${p.hp}</span>
-          <span class="mini-pill" style="color:var(--blue)">🧱 ${p.shield}</span>
+        <div class="vital"><strong>♥ ${p.hp}<small> / ${p.maxHp}</small></strong><div class="meter"><i style="width:${100*p.hp/p.maxHp}%"></i></div></div><div class="seat-stats">
+          
+          <span class="mini-pill" style="color:var(--blue)">盾 ${p.shield}</span>
           <span class="mini-pill" style="color:var(--purple)">☕ ${p.mana}/${p.maxMana}</span>
-          <span class="mini-pill">🃏 ${p.hand.length}</span>
+          <span class="mini-pill">手牌 ${p.hand.length}</span>
         </div>
         ${stHtml ? `<div class="status-strip">${stHtml}</div>` : ''}
         <div class="augments-strip">${augHtml}</div>
@@ -1869,7 +2006,7 @@ function runBotStep(botId) {
     }
 
     if (me && !isSpectator) {
-      document.getElementById('meName').textContent = `${me.name} (你)`;
+      document.getElementById('meName').textContent = `${slot(me)} · ${me.name}（我）`;
       document.getElementById('meHp').textContent = me.hp;
       document.getElementById('meShield').textContent = me.shield;
       document.getElementById('meMana').textContent = `${me.mana}/${me.maxMana}`;
@@ -1881,11 +2018,9 @@ function runBotStep(botId) {
       document.getElementById('meBar').classList.toggle('active-turn', isMyTurn);
       document.getElementById('btnEndTurn').disabled = !isMyTurn;
 
-      const forgeCost = hasAug(me, 'big_pie') ? 0 : 1;
-      const forgeBtn = document.getElementById('btnForgeCard');
-      forgeBtn.textContent = forgeCost === 0 ? '🔨 免费升星手牌' : '🔨 升星手牌 (1☕)';
-      const canForge = isMyTurn && !me.forgedThisTurn && me.mana >= forgeCost && me.hand.some(c => c.star === 1);
-      forgeBtn.disabled = !canForge;
+      const plan=forgePlan(me),forgeBtn=el('btnForgeCard');
+      forgeBtn.textContent=!plan?'本回合已升星':plan.cost?'升星 · 1 ☕':'★ 免费升星';
+      forgeBtn.disabled=!isMyTurn||!plan||me.mana<plan.cost||!me.hand.some(c=>c.star===1);
 
       const handRow = document.getElementById('handRow');
       handRow.innerHTML = '';
@@ -1897,11 +2032,9 @@ function runBotStep(botId) {
           if (!canPlay) return;
           Sound.init();
           Sound.play(card.dmg || card.pierce || card.shieldBash ? 'dmg' : 'card');
-          if (netMode === 'join') {
-            sendToHost({ type: 'REQ_PLAY', playerId: myId, cardUid: card.uid, targetId: selectedTargetId });
-          } else {
-            executeCardPlay(myId, card.uid, selectedTargetId);
-          }
+          const heal=card.star===2?(card.upHeal??card.heal):card.heal;
+          if(heal&&state.players.some(p=>p.hp>0&&p.id!==myId&&!enemy(me,p)))chooseAid(card,heal);
+          else playOwn(card.uid,myId);
         });
         handRow.appendChild(div);
       });
@@ -1931,13 +2064,13 @@ function runBotStep(botId) {
   function renderCodexGrid() {
     const grid = document.getElementById('codexGrid');
     grid.innerHTML = '';
-    const list = codexCategory === 'ALL' ? CARD_POOL : CARD_POOL.filter(c => c.cat === codexCategory);
+    const list = codexCategory === 'ALL' ? CARD_POOL : CARD_POOL.filter(c=>codexCategory==='HEAL'?(c.heal||c.upHeal||c.groupHeal):c.cat===codexCategory);
     list.forEach(c => {
       const div = document.createElement('div');
       div.className = 'card-item';div.dataset.fee=c.cost;
       div.style.width = '100%';
 
-      div.style.cursor = 'default';
+      div.style.cursor = 'default';div.title='升星效果 · '+c.upDesc;
       div.innerHTML = `
         <div class="card-top"><span class="cost-orb">${c.cost}</span><span class="card-tag">${c.type}</span></div>
         <div class="card-art">${c.art}</div>
@@ -1961,7 +2094,7 @@ function runBotStep(botId) {
     const html = lobbyMembers.map(m => {
       if (m.isSpectator) return `<span class="player-chip spec">👁️ ${escapeHtml(m.name)} (观战)</span>`;
       const team=state?.players.find(x=>x.id===m.id)?.team||1+combatants.indexOf(m)%2;
-      return '<span class="player-chip team'+(size?team:0)+'">'+(size?side(team)+' · ':'')+(m.isHost?'👑 ':'')+escapeHtml(m.name)+(m.id===myId?' (我)':'')+'</span>';
+      return '<span class="player-chip team'+(size?team:0)+'">'+(size?side(team)+' '+(Math.floor(combatants.indexOf(m)/2)+1)+' 号 · ':'')+(m.isHost?'👑 ':'')+escapeHtml(m.name)+(m.id===myId?' (我)':'')+'</span>';
     }).join('');
 
     document.getElementById('hostRosterList').innerHTML = html;
@@ -1980,6 +2113,8 @@ function runBotStep(botId) {
   }
 
   function enterArenaView() {
+    el('watchInvite').classList.toggle('hidden',netMode==='bot');
+    el('watchInvite').textContent='房号 '+currentRoomCode+' · 邀观战';
     lastHost=now();seen.clear();lobbyMembers.forEach(m=>seen.set(m.id,lastHost));
     document.getElementById('lobbyView').classList.add('hidden');
     document.getElementById('endModal').classList.add('hidden');
@@ -2041,6 +2176,10 @@ function runBotStep(botId) {
         else broadcastRoster();
         return;
       }
+      if(state?.winnerId){
+        const reject={type:'REJECT',reason:'该场对局已结束，请等待下一局',targetId:msg.id};
+        if(incomingConn)safeSend(incomingConn,reject);else bc?.postMessage({...reject,_fromHost:true});return;
+      }
       const wantSpec=!!msg.isSpectator||!!state;
       const combatants = lobbyMembers.filter(m => !m.isSpectator);
 
@@ -2071,9 +2210,9 @@ function runBotStep(botId) {
       appendChatMessage(msg.sender, msg.text, !!msg.isSpec, false);
       broadcastToGuests({ type: 'CHAT', sender: msg.sender, text: msg.text, isSpec: !!msg.isSpec });
     } else if (msg.type === 'REQ_PLAY') {
-      executeCardPlay(msg.playerId, msg.cardUid, msg.targetId);
+      executeCardPlay(msg.playerId,msg.cardUid,msg.targetId,msg.healId);
     } else if (msg.type === 'REQ_FORGE') {
-      executeForgeCard(msg.playerId);
+      executeForgeCard(msg.playerId,msg.uid);
     } else if (msg.type === 'REQ_END') {
       executeEndTurn(msg.playerId);
     } else if (msg.type === 'REQ_AUG') {
@@ -2227,7 +2366,6 @@ function runBotStep(botId) {
   }
 
   function joinMultiplayerRoom(asSpectator = false) {
-    Sound.init();
     const code = document.getElementById('joinCodeInput').value.trim();
     if (!/^\d{4}$/.test(code)) {
       showToast('请输入 4 位数字房间号');
@@ -2336,7 +2474,10 @@ function runBotStep(botId) {
     const combatants = lobbyMembers.filter(m => !m.isSpectator);
     if(combatants.length<(size?MAX_PLAYERS:2)){if(state?.winnerId){showToast('有玩家离开，请返回大厅重新组队');return}state=null;el('endModal').classList.add('hidden');el('arenaView').classList.add('hidden');el('lobbyView').classList.remove('hidden');renderRosters();return;}
     state=buildMatchState(size?combatants:[...combatants].sort(()=>Math.random()-.5));
-    if(size&&Math.random()<.5)state.players.push(state.players.shift());
+    if(size&&Math.random()<.5){
+      const order=state.players.slice();
+      state.players=order.map((p,i)=>order[i^1]);
+    }
     state.players.forEach((p,i)=>p.mana=p.maxMana=i?0:1);
 
 
@@ -2369,7 +2510,7 @@ function runBotStep(botId) {
 
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => showToast(`已复制房号：${text}`)).catch(() => fallbackCopy(text));
+      navigator.clipboard.writeText(text).then(() => showToast(text.length>4?"已复制观战链接":"已复制房号："+text)).catch(() => fallbackCopy(text));
     } else {
       fallbackCopy(text);
     }
@@ -2380,7 +2521,7 @@ function runBotStep(botId) {
     ta.value = text;
     document.body.appendChild(ta);
     ta.select();
-    try { document.execCommand('copy'); showToast(`已复制房号：${text}`); } catch {}
+    try { document.execCommand('copy'); showToast(text.length>4?"已复制观战链接":"已复制房号："+text); } catch {}
     ta.remove();
   }
 
@@ -2427,13 +2568,15 @@ function runBotStep(botId) {
   }
   let roomAlias=null,aliasRetry=0;
   function keepRoomAddress(){
-    if(!changedHost||netMode!=='host'||!playing()||typeof Peer==='undefined'||roomAlias||aliasRetry>=8)return;
+    if(!changedHost||netMode!=='host'||!playing()||typeof Peer==='undefined'||roomAlias)return;
     const alias=roomAlias=new Peer(ROOM_PREFIX+currentRoomCode,{...PEER_ICE_CONFIG,debug:0});
     alias.on('connection',listen);
+    alias.on('open',()=>{aliasRetry=0});
+    alias.on('disconnected',()=>{if(roomAlias===alias&&!alias.destroyed){try{alias.reconnect()}catch{}}});
     alias.on('error',e=>{
       if(roomAlias!==alias||alias.open)return;
       alias.destroy();roomAlias=null;aliasRetry++;
-      setTimeout(keepRoomAddress,4000);
+      setTimeout(keepRoomAddress,Math.min(10000,2000+1000*aliasRetry));
     });
   }
   function becomeHost(){
@@ -2499,7 +2642,7 @@ function runBotStep(botId) {
   function leaveRoom(){
     if(netMode==='join'&&joinHandshakeDone)sendToHost({type:'LEAVE'});
     if(netMode==='host')broadcastToGuests(playing()?{type:'TRANSFER',state}:{type:'CLOSED'});
-    toggleChat(false);cleanupNetwork();state=null;currentRoomCode='';lobbyMembers=[];isSpectator=false;joinHandshakeDone=false;
+    closeChoice();toggleChat(false);cleanupNetwork();state=null;currentRoomCode='';lobbyMembers=[];isSpectator=false;joinHandshakeDone=false;
     for(const id of ['hostRosterBox','guestRosterBox','lobbyChatBox','btnHostStartGame','arenaView','hexModal','endModal'])el(id).classList.add('hidden');
     el('lobbyView').classList.remove('hidden');el('roomCodeText').textContent='----';el('btnCopyRoom').disabled=true;el('btnCreateRoom').textContent='创建房间';
     resetJoinButtons();setConnStatus(false,'准备就绪');setMode(size);
@@ -2587,15 +2730,87 @@ function runBotStep(botId) {
 
   el('btnSpecLeave').onclick=()=>el('quit').click();
 
-document.getElementById('btnForgeCard').addEventListener('click', () => {
-    Sound.init();
-    Sound.play('hex');
-    if (netMode === 'join') {
-      sendToHost({ type: 'REQ_FORGE', playerId: myId });
-    } else {
-      executeForgeCard(myId);
+  let covered=false,normalTitle='',lastMute=false,priorFocus=null;
+  const tasks=[
+    ['巡检列表筛选条件梳理','产品','P1',100],['移动端地图图层交互优化','设计','P1',75],['工单详情状态字段核对','产品','P1',95],['批量导入异常提示补充','前端','P2',60],['统计口径与报表导出核验','数据','P2',40],['设施台账数据去重','数据','P1',100],['新版本回归场景整理','测试','P1',80],['巡检报告打印样式调整','前端','P2',95],['地图定位精度验证','测试','P2',55],['版本发布说明整理','产品','P3',30]
+  ];
+  function drawWork(filter){
+    el('jobs').innerHTML=tasks.map(([name,group,priority,n],i)=>{
+      const status=n===100?'已完成':n>=95?'待验收':'进行中';
+      if(filter!=='全部'&&status!==filter)return '';
+      return '<tr><td>PRJ-'+(2301+i)+'</td><td>'+name+'</td><td>'+group+'</td><td>'+priority+'</td><td><span class="job'+(n===100?2:n>=95?1:0)+'">'+status+'</span></td><td><progress max="100" value="'+n+'"></progress> '+n+'%</td></tr>';
+    }).join('');
+    document.querySelectorAll('[data-job]').forEach(b=>b.classList.toggle('sel',b.dataset.job===filter));
+  }
+  document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>drawWork(b.dataset.job));
+  function switchDesk(){
+    covered=!covered;
+    if(covered){
+      normalTitle=document.title;lastMute=Sound.muted;priorFocus=document.activeElement;
+      Sound.muted=true;Sound.ctx?.suspend?.().catch(()=>{});
+      document.title='迭代进度跟踪表 · 协作空间';
+      el('workDate').textContent=new Date().toLocaleDateString('zh-CN')+'　·　项目周报　·　共 10 项';
+      drawWork('全部');
+    }else{
+      document.title=normalTitle;Sound.muted=lastMute;
+      if(!lastMute)Sound.ctx?.resume?.().catch(()=>{});
     }
-  });
+    document.body.classList.toggle('working',covered);
+    el('workScreen').classList.toggle('hidden',!covered);
+    if(covered)el('backWork').focus();else priorFocus?.focus?.({preventScroll:true});
+  }
+  el('deskKey').onclick=el('backWork').onclick=switchDesk;
+  window.addEventListener('keydown',e=>{
+    if(e.isComposing||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+    if(e.key==='F8'||(e.code==='KeyB'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&!e.target.isContentEditable)){
+      e.preventDefault();e.stopImmediatePropagation();switchDesk();
+    }else if(e.key==='Escape'&&!covered)closeChoice();
+  },true);
+
+  function slot(p){
+    const n=state.players.filter(x=>x.team===p.team).findIndex(x=>x.id===p.id)+1;
+    return (p.team?side(p.team)+' ':'')+n+' 号位';
+  }
+  function playOwn(uid,healId){
+    if(netMode==='join')sendToHost({type:'REQ_PLAY',playerId:myId,cardUid:uid,targetId:selectedTargetId,healId});
+    else executeCardPlay(myId,uid,selectedTargetId,healId);
+  }
+  function closeChoice(){el('choiceModal').classList.add('hidden')}
+  function choose(title,hint,options){
+    el('choiceTitle').textContent=title;el('choiceHint').textContent=hint;
+    const list=el('choiceList');list.innerHTML='';
+    for(const o of options){
+      const btn=document.createElement('button');
+      btn.innerHTML=o.label;btn.disabled=!!o.disabled;
+      btn.onclick=()=>{closeChoice();o.go()};
+      list.appendChild(btn);
+    }
+    el('choiceModal').classList.remove('hidden');
+  }
+  el('cancelChoice').onclick=closeChoice;
+  function chooseAid(card,amount){
+    const me=getMe();
+    const targets=state.players.filter(p=>p.hp>0&&!enemy(me,p));
+    choose('选择治疗对象 · +'+amount+' 心态','只转移回血效果，护盾、抽牌和其他增益仍归出牌者。',targets.map(p=>({
+      label:'<span>'+slot(p)+' · '+escapeHtml(p.name)+(p.id===myId?'（我）':'')+'</span><b>'+p.hp+'/'+p.maxHp+'　+'+Math.min(amount,p.maxHp-p.hp)+'</b>',
+      go:()=>playOwn(card.uid,p.id)
+    })));
+  }
+  el('btnForgeCard').onclick=()=>{
+    const me=getMe(),plan=forgePlan(me);
+    if(!plan||el('btnForgeCard').disabled)return;
+    const forge=uid=>{
+      Sound.play('hex');
+      if(netMode==='join')sendToHost({type:'REQ_FORGE',playerId:myId,uid});
+      else executeForgeCard(myId,uid);
+    };
+    const opts=me.hand.filter(c=>c.star===1).map(c=>({
+      label:'<span>'+c.art+' '+c.name+' <small>'+getEffectiveCost(me,c)+' 费</small><br><small>★ '+c.upDesc+'</small></span><b>升星</b>',
+      go:()=>forge(c.uid)
+    }));
+    opts.push({label:'<b>🎲 随机升星</b><small>从以上 '+opts.length+' 张中随机选择</small>',go:()=>forge(null)});
+    choose(plan.cost?'升星手牌 · 1 ☕':'免费升星','点击一张自己的普通手牌指定升星，或选择随机升星。',opts);
+  };
 
   document.getElementById('btnEndTurn').addEventListener('click', () => {
     Sound.init();
@@ -2625,6 +2840,14 @@ document.getElementById('btnForgeCard').addEventListener('click', () => {
 
   el('btnBackLobby').onclick=leaveRoom;
 
+  if(typeof location!=='undefined'){
+    const link=new URL(location.href),code=link.searchParams.get('watch');
+    if(/^\d{4}$/.test(code||'')){
+      link.searchParams.delete('watch');history.replaceState(null,'',link.href);
+      document.querySelector('[data-mode="join"]').click();el('joinCodeInput').value=code;
+      window.addEventListener('load',()=>{if(!currentRoomCode&&netMode==='join')joinMultiplayerRoom(true)},{once:true});
+    }
+  }
 })();
 </script>
 </body>
