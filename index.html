@@ -597,6 +597,8 @@ body.working>*:not(#workScreen){display:none!important}
 @media(max-width:960px){.wing .seat-name{font-size:12px;gap:3px}.wing .opp-seat{padding:6px 7px}.wing .seat-stats{gap:3px}.wing .mini-pill{font-size:10px;padding:2px 4px}.tools{gap:5px}.vital strong{font-size:15px}.seatNo,.myTag{font-size:10px;padding:2px 4px}}
 @media(max-width:610px){#workScreen nav span{display:none}.wing .seat-stats{display:flex}.wing .mini-pill{font-size:10px;padding:1px 3px}.wing .seat-top>div:empty{display:none}.wing .seat-name{font-size:11px}.tools button{font-size:10px;padding:6px}.tools{margin-left:0}.header-right{gap:4px}.wing .seat-top>div:last-child:not(:empty){margin-top:3px}.wing .seat-name{flex-wrap:wrap}.vital{gap:4px}.vital strong{font-size:14px}}
 
+#btnOpenCodex,.hand-controls .btn,.tools .btn{white-space:nowrap}
+@media(max-width:720px){.hand-controls>div{flex-wrap:wrap}.hand-controls .btn{font-size:11px!important;padding:7px!important}}
 </style>
 </head>
 <body>
@@ -1923,7 +1925,7 @@ function runBotStep(botId) {
         <span class="card-tag ${tagCls}">${card.type}</span>
       </div>
       <div class="card-art">${card.art}</div>
-      <div class="card-name ${isStar ? 'gold-txt' : ''}">${isStar ? card.upName : card.name}</div>
+      <div class="card-name ${isStar ? 'gold-txt' : ''}">${isStar ? card.upName.replace(/★/g,'') : card.name}</div>
       <div class="card-desc">${isStar ? card.upDesc : card.desc}</div>
     `;
     return div;
@@ -1959,7 +1961,7 @@ function runBotStep(botId) {
       const badgeLabel = observing ? '观战中' : '目标';
       seat.innerHTML = `
         <div class="seat-top">
-          <div class="seat-name"><span class="seatNo">${slot(p).split(' ').pop()}</span>${self?'<b class="myTag">我</b>':p.isBot?'🤖 ':''}${escapeHtml(p.name)}${p.managed?' · AI 托管':''}</div>
+          <div class="seat-name"><span class="seatNo">${slot(p).replace(/^(蓝队|红队) /,'').replace(' 号位','号位')}</span>${self?'<b class="myTag">我</b>':p.isBot?'🤖 ':''}${escapeHtml(p.name)}${p.managed?' · AI 托管':''}</div>
           <div>
             ${isTarget ? `<span class="target-tag">${badgeLabel}</span>` : ''}
             ${isActive ? '<span class="turn-tag">行动中</span>' : ''}
@@ -2075,7 +2077,7 @@ function runBotStep(botId) {
         <div class="card-top"><span class="cost-orb">${c.cost}</span><span class="card-tag">${c.type}</span></div>
         <div class="card-art">${c.art}</div>
         <div class="card-name">${c.name}</div>
-        <div class="card-desc">${c.desc}<br><span style="color:var(--gold);font-size:10px;">★ ${c.upName}</span></div>
+        <div class="card-desc">${c.desc}<br><span style="color:var(--gold);font-size:10px;">★ ${c.upName.replace(/★/g,'')}</span></div>
       `;
       grid.appendChild(div);
     });
