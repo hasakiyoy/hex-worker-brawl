@@ -527,7 +527,7 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
 #battleLog.keyOnly :is(.turn,.note,.play){display:none}
 #meBar{padding:7px 12px}#meBar .avatar{width:34px;height:34px}
 #spectatorBar{padding:10px}
-@media(max-width:920px){
+@media(max-width:759px){
 .battlefield{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .core{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;padding:9px}
 .core .log-box{grid-column:2;grid-row:1/6;height:100%;max-height:264px}.core .turn-banner,.poolhead{margin:0}
@@ -539,6 +539,17 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
 #pool button{min-height:31px;font-size:17px}#poolInfo{min-height:0}.core .log-box{height:133px}.wing .seat-name{font-size:11px}
 .wing .aug-badge{font-size:9px}.wing .seat-stats{display:grid;grid-template-columns:1fr 1fr}.wing .seat-top{display:block}.wing .seat-top>div:empty{display:none}
 #battleLog{font-size:11px}.poolhead{margin-bottom:5px}.wing .target-tag,.wing .turn-tag{font-size:9px}
+}
+.tools button{white-space:nowrap;flex-shrink:0}
+@media(min-width:760px) and (max-width:960px){
+.battlefield{grid-template-columns:minmax(0,1fr) minmax(290px,1.43fr) minmax(0,1fr);gap:8px}
+.core{padding:8px}.wing .opp-seat{padding:7px}.wing .seat-stats{gap:2px}.wing .mini-pill{font-size:10px}.wing .seat-name{font-size:11px;white-space:normal;overflow-wrap:anywhere}
+.wing .aug-badge{font-size:9px}.wing .seat-top{gap:3px}.wing .seat-top>div:empty{display:none}
+#pool button{min-height:35px;font-size:18px}#pool{gap:4px}.core .log-box{height:154px}
+#battleLog{font-size:11px}.poolhead small{font-size:10px}
+}
+@media(min-width:760px) and (max-width:1050px){
+.cards-row{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:8px 1px}.cards-row .card-item{flex:0 0 142px}
 }
 </style>
 </head>
@@ -1627,7 +1638,7 @@ main:has(.arena:not(.hidden)){align-items:flex-start}
       broadcastLog(`✨ ${nextPlayer.name} 激活了海克斯：【${aug.name}】`);
     }
 
-    broadcastLog(`--- 第 ${state.roundNum} 轮：轮到 ${nextPlayer.name} 行动 ---`);
+    broadcastLog(`${size?side(nextPlayer.team)+" · ":""}${nextPlayer.name} 开始行动`);
     broadcastState();
     renderArena();
     triggerRoundDraftIfNeeded();
@@ -2331,7 +2342,7 @@ function runBotStep(botId) {
 
     broadcastToGuests({ type: 'START_GAME', state });
     enterArenaView();
-    broadcastLog(`🚀 ${combatants.length} 人大乱斗正式发车！先手：${state.players[0].name}`);
+    broadcastLog(`🚀 ${label()} 开局 · 先手 ${state.players[0].name}`);
   }
 
   function startBotBrawl() {
