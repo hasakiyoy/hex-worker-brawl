@@ -637,6 +637,39 @@ body .card-item[data-fee][data-rare=chaos]{background:linear-gradient(145deg,#70
 @media(max-width:1100px){#pool .band{padding:3px;gap:3px}#pool .band>span{font-size:12px;letter-spacing:0;min-width:27px}.wing .aug-badge{font-size:11px}}
 @media(max-width:759px){#modes{grid-template-columns:repeat(4,1fr)}#modes [data-size="6"]{grid-column:span 2}#pool .band button{width:32px}.wing .opp-seat.chief{padding:8px}.bossArt span{font-size:46px}.bossArt{font-size:16px}.bossRules{font-size:12px}.chief .vital strong{font-size:16px}.core .log-box{max-height:340px}}
 
+
+.fold{background:#ffffff12;border:1px solid #ffffff22;color:inherit;border-radius:7px;padding:3px 9px;font:inherit;cursor:pointer}
+.wing h3{display:flex;align-items:center;justify-content:space-between}
+.team2 h3{flex-direction:row-reverse}
+#leftSeats,#rightSeats,.battlefield .core{overflow:auto;scrollbar-width:thin;scrollbar-color:#746a96 #171626;overscroll-behavior:contain}
+#leftSeats,#rightSeats{padding:1px 4px 4px}
+#returnSeat{box-shadow:0 0 12px #d6ff5022}
+#retryRoom{color:#ffcb91}
+#arenaView .wing>div[hidden]{display:none}
+#arenaView .fold:hover{background:#ffffff24}
+#arenaView .wing:has([hidden]) h3{border-radius:9px}
+#arenaView .wing h3{flex:none}
+#arenaView .wing>div{min-height:0}
+#arenaView .wing .opp-seat{scroll-margin:6px}
+#handRow,#specHandRow{justify-content:center;overflow:visible;gap:7px;flex-wrap:nowrap}
+#handRow .card-item,#specHandRow .card-item{flex:0 1 158px;min-width:0}
+@media(min-width:760px){
+body:not(.working):has(#arenaView:not(.hidden)){display:grid;grid-template-rows:auto minmax(0,1fr);height:100dvh;min-height:650px}
+main:has(#arenaView:not(.hidden)){min-height:0;min-width:0;padding:6px 12px}
+#arenaView{height:100%;gap:6px}
+#arenaView>*{flex:none}
+#arenaView .battlefield{flex:1 1 0;min-height:155px;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+.battlefield .wing{display:flex;flex-direction:column;min-height:0}
+.wing h3{padding-block:4px}
+#handRow{padding:3px 0}
+#selfHandArea{gap:4px}
+}
+@media(max-width:759px){
+#leftSeats,#rightSeats{max-height:32dvh}
+#handRow,#specHandRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#handRow .card-item,#specHandRow .card-item{width:100%;padding:5px;height:auto;min-height:188px;overflow-wrap:anywhere}
+#arenaView .tools{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -685,7 +718,7 @@ body .card-item[data-fee][data-rare=chaos]{background:linear-gradient(145deg,#70
       <button class="tab-btn active" data-mode="host">创建房间</button><button class="tab-btn" data-mode="join">加入 / 观战</button><button class="tab-btn" data-mode="bot">AI 对战</button>
     </div>
     <div id="modes"><button data-size="1"><b>1v1</b>单挑</button><button data-size="2"><b>2v2</b>双人</button><button data-size="3"><b>3v3</b>三人</button><button data-size="4"><b>4v4</b>四人</button><button data-size="5"><b>5v5</b>五人</button><button data-size="0"><b>乱斗</b>个人战</button><button data-size="6"><b>1v5</b>BOSS 战</button></div><div id="bossSetup" class="hidden"><button id="beBoss">我当 BOSS</button><button id="raidBoss">组队挑战 AI BOSS</button></div>
-    <div id="guide"></div><div id="continuity" style="font-size:12px;text-align:center;color:var(--muted);margin:-5px 0 14px">联机中途离线由 AI 接管，房主离开时自动尝试移交</div>
+    <div id="guide"></div><div id="continuity" style="font-size:12px;text-align:center;color:var(--muted);margin:-5px 0 14px">掉线后由 AI 托管 · 在原标签页重连，点击「接回操作」继续出牌</div>
 
 <!-- HOST PANEL -->
     <div id="panelHost" class="room-box">
@@ -727,7 +760,7 @@ body .card-item[data-fee][data-rare=chaos]{background:linear-gradient(145deg,#70
         <button class="count-btn" data-total="8">8 人大乱斗</button>
         <button class="count-btn" data-total="10">10 人满编</button>
 </div></div>
-      <button class="btn btn-primary" id="btnStartBot" style="width:100%;">立即开始多人大乱斗</button>
+      <p style="color:var(--muted);font-size:13px;text-align:center;margin:8px">所有模式均可观战，开局后点击「邀观战」分享房号</p><button class="btn btn-primary" id="btnStartBot" style="width:100%;">立即开始多人大乱斗</button>
     </div>
 
     <!-- LOBBY PUBLIC CHAT -->
@@ -749,8 +782,8 @@ body .card-item[data-fee][data-rare=chaos]{background:linear-gradient(145deg,#70
 </div>
   <!-- ARENA VIEW -->
   <div class="arena hidden" id="arenaView">
-    <div class="board"><div id="score"></div><div class="tools"><button id="watchInvite" class="btn btn-ghost">邀观战</button><span id="specOnlineTag"></span><button id="chatSwitch" class="btn btn-ghost">💬 公屏</button><button id="quit" class="btn btn-ghost">退出对局</button></div></div><div class="battlefield">
-      <section class="wing team1"><h3 id="leftTitle"></h3><div id="leftSeats"></div></section>
+    <div class="board"><div id="score"></div><div class="tools"><button class="btn btn-ghost hidden" id="retryRoom">重新连接</button><button class="btn btn-primary hidden" id="returnSeat">接回操作</button><button id="watchInvite" class="btn btn-ghost">邀观战</button><span id="specOnlineTag"></span><button id="chatSwitch" class="btn btn-ghost">💬 公屏</button><button id="quit" class="btn btn-ghost">退出对局</button></div></div><div class="battlefield">
+      <section class="wing team1"><h3><span id="leftTitle"></span><button class="fold" aria-controls="leftSeats" aria-expanded="true">收起</button></h3><div id="leftSeats"></div></section>
       <section class="core">
         <div class="turn-banner" id="turnBanner"></div>
         <div class="poolhead"><strong>海克斯池</strong><small>悬停看效果 · 点击看持有者</small></div>
@@ -759,7 +792,7 @@ body .card-item[data-fee][data-rare=chaos]{background:linear-gradient(145deg,#70
         <div class="log-box"><div class="log-title">实时战报 <button id="filterLog" aria-pressed="false">只看关键</button></div>
         <div id="battleLog" role="log"></div></div>
       </section>
-      <section class="wing team2"><h3 id="rightTitle"></h3><div id="rightSeats"></div></section>
+      <section class="wing team2"><h3><span id="rightTitle"></span><button class="fold" aria-controls="rightSeats" aria-expanded="true">收起</button></h3><div id="rightSeats"></div></section>
     </div>
     <aside class="chat-card hidden" id="chatDock">
         <div class="chat-header">房间公屏 <button id="hideChat">收起 ×</button></div>
@@ -1281,13 +1314,14 @@ body .card-item[data-fee][data-rare=chaos]{background:linear-gradient(145deg,#70
 
     if (netMode === 'bot') {
       appendChatMessage(nick, text, false, false);
+      broadcastToGuests({type:'CHAT',sender:nick,text});
       // AI occasionally replies in public chat for fun!
       if (state && Math.random() < 0.55) {
         const bots = state.players.filter(p => p.isBot && p.hp > 0);
         if (bots.length > 0) {
           const b = bots[Math.floor(Math.random() * bots.length)];
           const replies = ['收到，正在拉齐颗粒度！', '别急，这个需求排期到下个月了', '先闭环一下你的护盾吧兄弟', '卷不动了，我要准点下班！', '已抄送老板，请知悉👀'];
-          setTimeout(() => appendChatMessage(b.name, replies[Math.floor(Math.random() * replies.length)], false, false), 650);
+          const game=state;setTimeout(()=>{if(game!==state)return;const text=replies[Math.floor(Math.random()*replies.length)];appendChatMessage(b.name,text,false,false);broadcastToGuests({type:'CHAT',sender:b.name,text})},650);
         }
       }
       return;
@@ -1442,6 +1476,7 @@ body .card-item[data-fee][data-rare=chaos]{background:linear-gradient(145deg,#70
     broadcastLog((size?side(actor.team)+' ':'')+actor.name+' · '+cardName+'（'+cost+' 费）',ko?'ko':hit?'hit':gain?'gain':'play',changes.join(' ｜ ')||summary.split('】').slice(1).join('】').replace(/^，/,''));
   }
   function sendToHost(payload) {
+    if(offlineSince)return;
     if(safeSend(guestConn,payload))return;
     if (bc) bc.postMessage({ ...payload, _from: myId, _toHost: true,dest:leader });
   }
@@ -1454,7 +1489,7 @@ body .card-item[data-fee][data-rare=chaos]{background:linear-gradient(145deg,#70
   }
 
   function broadcastState() {
-    if (netMode === 'host') broadcastToGuests({ type: 'SYNC_STATE', state });
+    if (netMode !== 'join') broadcastToGuests({ type: 'SYNC_STATE', state });
   }
 
   function broadcastLog(text,kind,details=''){
@@ -1463,12 +1498,12 @@ body .card-item[data-fee][data-rare=chaos]{background:linear-gradient(145deg,#70
     const round=state.roundNum;
     state.reports=[...(state.reports||[]).slice(-17),{text,kind,round,details}];
     addLog(text,kind,round,details);
-    if(netMode==='host')broadcastToGuests({type:'LOG',text,kind,round,details});
+    if(netMode!=='join')broadcastToGuests({type:'LOG',text,kind,round,details});
   }
   function buildMatchState(participants) {
     const players = participants.map((p, idx) => {
       const obj = {
-        id:p.id, team:raid()?(idx===(coop?5:0)?2:1):size?1+idx%2:0,
+        id:p.id, owner:p.id===myId?publicKey:p.owner||'',generation:0, team:raid()?(idx===(coop?5:0)?2:1):size?1+idx%2:0,
         boss:raid()&&idx===(coop?5:0),
         name: p.name,
         isBot: !!p.isBot,
@@ -1523,6 +1558,8 @@ body .card-item[data-fee][data-rare=chaos]{background:linear-gradient(145deg,#70
 
   function ensureValidTarget() {
     if (!state) return null;
+    const mine=managedMine();
+    if(mine){selectedTargetId=mine.id;return mine}
     const alivePool=state.players.filter(p=>(isObservingMode()||enemy(getMe(),p))&&p.hp>0);
     if (alivePool.length === 0) {
       selectedTargetId = null;
@@ -1982,9 +2019,9 @@ body .card-item[data-fee][data-rare=chaos]{background:linear-gradient(145deg,#70
   }
 
 function runBotStep(botId) {
-    const game=state;
-    setTimeout(()=>{if(game!==state)return;
-      if (!state || state.winnerId) return;
+    const game=state, generation=state.players[state.activeIdx]?.generation;
+    setTimeout(()=>{if(game!==state||state?.players[state.activeIdx]?.generation!==generation)return;
+      if (!state || state.winnerId || netMode==='join') return;
       const bot = state.players[state.activeIdx];
       if (!bot || !bot.isBot || bot.id !== botId || bot.hp <= 0) return;
 
@@ -2014,6 +2051,7 @@ function runBotStep(botId) {
   function triggerRoundDraftIfNeeded() {
     if (isSpectator) return;
     const me = getMe();
+    if(me?.augments.length>=(state.roundNum>=4?2:1))return;
     if (!me || me.isBot || me.hp <= 0 || state.winnerId) return;
     if ((state.roundNum === 1 || state.roundNum === 4) && !draftedRounds[state.roundNum]) {
       draftedRounds[state.roundNum] = true;
@@ -2130,6 +2168,7 @@ function runBotStep(botId) {
     updateAudience();drawPool();
     el('leftTitle').textContent=size?side(1)+(me?.team===1?' · 我方':''):'自由乱斗 · 左席';
     el('rightTitle').textContent=size?side(2)+(me?.team===2?' · 我方':''):'自由乱斗 · 右席';
+    const offsets=['leftSeats','rightSeats'].map(id=>el(id).scrollTop);
     el('leftSeats').innerHTML=el('rightSeats').innerHTML='';
     state.players.forEach((p, idx) => {
       const self=p.id===myId&&!isSpectator;
@@ -2178,6 +2217,11 @@ function runBotStep(botId) {
       el((size?p.team===1:idx%2===0)?'leftSeats':'rightSeats').appendChild(seat);
     });
 
+    ['leftSeats','rightSeats'].forEach((id,i)=>el(id).scrollTop=offsets[i]);
+    const waiting=managedMine();
+    el('returnSeat').classList.toggle('hidden',!waiting);
+    el('retryRoom').classList.toggle('hidden',!recovery||netMode!=='join');
+    if(waiting)el('returnSeat').textContent=slot(waiting)+' · 接回操作';
     // Show/Hide Spectator Inspector vs Player Hand
     document.getElementById('spectatorBar').classList.toggle('hidden', !observing);
     document.getElementById('meBar').classList.toggle('hidden', isSpectator);
@@ -2306,8 +2350,15 @@ function runBotStep(botId) {
     broadcastToGuests({type:'ROSTER',members:lobbyMembers,size,coop,game:state?.game});if(state)updateAudience();
   }
 
+  document.querySelectorAll('.fold').forEach(btn=>btn.onclick=()=>{
+    const list=el(btn.getAttribute('aria-controls'));
+    list.hidden=!list.hidden;
+    btn.setAttribute('aria-expanded',String(!list.hidden));
+    btn.textContent=list.hidden?'展开 '+list.childElementCount+' 人':'收起';
+  });
   function enterArenaView() {
-    el('watchInvite').classList.toggle('hidden',netMode==='bot');
+    document.querySelectorAll('.fold').forEach(btn=>{if(btn.getAttribute('aria-expanded')==='false')btn.click()});
+    el('watchInvite').classList.remove('hidden');
     el('watchInvite').textContent='房号 '+currentRoomCode+' · 邀观战';
     lastHost=now();seen.clear();lobbyMembers.forEach(m=>seen.set(m.id,lastHost));
     document.getElementById('lobbyView').classList.add('hidden');
@@ -2329,14 +2380,15 @@ function runBotStep(botId) {
   function handleHostIncoming(msg, incomingConn = null) {
     if (!msg || typeof msg !== 'object') return;
     const senderId=incomingConn?hostConns.find(x=>x.conn===incomingConn)?.id:msg._from;
+    if(msg.type==='CLAIM'){claimSeat(msg,senderId);return}
     if(msg.type==='RESUME'){
       if(!state||msg.game!==state.game)return;
       if(incomingConn&&incomingConn.peer!==ROOM_PREFIX+currentRoomCode+'-'+msg.id)return;
       if(!incomingConn&&msg._from!==msg.id)return;
       if(!lobbyMembers.some(m=>m.id===msg.id)){
         const former=state.players.find(p=>p.id===msg.id&&(p.managed||p.hp<=0));
-        if(!former)return;
-        lobbyMembers.push({id:msg.id,name:former.name,isSpectator:true,isHost:false});
+        if(!former&&state.players.some(p=>p.id===msg.id))return;
+        lobbyMembers.push({id:msg.id,name:former?.name||'观众',isSpectator:true,isHost:false});
         broadcastRoster();
       }
       seen.set(msg.id,now());
@@ -2348,7 +2400,13 @@ function runBotStep(botId) {
       return;
     }
     if(senderId&&lobbyMembers.some(m=>m.id===senderId))seen.set(senderId,now());
-    if(msg.type==='PULSE')return;
+    if(msg.type==='PULSE'){
+      if(state&&senderId&&!lobbyMembers.some(m=>m.id===senderId)&&state.players.some(p=>p.id===senderId&&p.managed)){
+        handleHostIncoming({...msg,type:'RESUME',id:senderId},incomingConn);
+        sendLive(senderId,incomingConn);
+      }
+      return;
+    }
     if(msg.type==='SNAPSHOT'&&state&&lobbyMembers.some(m=>m.id===senderId)){sendLive(senderId,incomingConn);return}
     if(typeof msg.type!=='string')return;
     if(msg.type.startsWith('REQ_')){
@@ -2360,6 +2418,7 @@ function runBotStep(botId) {
     if(msg.type==='LEAVE'){dropMember(senderId);return;}
     if (msg.type === 'HELLO') {
       if(msg.id===myId||!msg.id)return;
+      if(incomingConn?incomingConn.peer!==ROOM_PREFIX+currentRoomCode+'-'+msg.id:msg._from!==msg.id)return;
       const existing=lobbyMembers.find(m=>m.id===msg.id);
       if(existing){
         if(incomingConn&&incomingConn.peer===ROOM_PREFIX+currentRoomCode+'-'+msg.id){
@@ -2391,7 +2450,7 @@ function runBotStep(botId) {
 
       if (!lobbyMembers.some(m => m.id === msg.id)) {
         if (incomingConn) hostConns.push({ conn: incomingConn, id: msg.id, name: msg.name, isSpectator: wantSpec });
-        lobbyMembers.push({ id: msg.id, name: msg.name, isHost: false, isSpectator: wantSpec });
+        lobbyMembers.push({ id: msg.id, owner:msg.owner||'', name: msg.name, isHost: false, isSpectator: wantSpec });
         const joinText = `${msg.name} ${wantSpec ? '进入观战席 👁️' : '加入了工位房间！'}`;
         showToast(joinText);
         appendChatMessage('系统', joinText, false, true);
@@ -2423,6 +2482,7 @@ function runBotStep(botId) {
   }
 
   function handleGuestIncoming(msg) {
+    if(offlineSince)return;
     if (!msg || typeof msg !== 'object') return;
     if (msg.targetId && msg.targetId !== myId) return;
 
@@ -2439,9 +2499,10 @@ function runBotStep(botId) {
     }
     if(msg.type==='RESTORE'){
       if(!state||state.game!==msg.state.game||!recovery)return;
+      isSpectator=!!msg.members.find(m=>m.id===myId)?.isSpectator;
       if(msg._fromHost){const old=guestConn;guestConn=null;old?.close()}
       recovery=0;lastHost=now();lobbyMembers=msg.members;state=msg.state;
-      if(getMe()?.managed){isSpectator=true;showToast('该工位已由 AI 接管，继续观战')}
+      if(getMe()?.managed){isSpectator=true;showToast('AI 正在托管，点击「接回操作」恢复出牌')}
       setConnStatus(true,'已恢复对局');renderArena();checkBattleEnd();triggerRoundDraftIfNeeded();return;
     }
     if(msg.type==='TRANSFER'&&playing()&&msg.state.game===state.game){state=msg.state;migrate();return}
@@ -2451,7 +2512,7 @@ function runBotStep(botId) {
     if(msg.type==='BEAT'&&recovery&&msg._fromHost)sendToHost({type:'PULSE',game:state.game});
     if(msg.type==='BEAT'||msg.type==='SYNC_STATE'||msg.type==='START_GAME'){
       lastHost=now();
-      if(recovery){recovery=0;setConnStatus(true,'连接已恢复')}
+      if(recovery){recovery=0;el('retryRoom').classList.add('hidden');setConnStatus(true,'连接已恢复')}
       if(msg.type==='BEAT')return;
     }
     if (msg.type === 'REJECT') {
@@ -2511,14 +2572,15 @@ function runBotStep(botId) {
     b2.textContent = '👁️ 观战加入';
   }
 
-  function createMultiplayerRoom() {
+  function createMultiplayerRoom(ai=false) {
+    ai=ai===true;
     Sound.init();
     if(currentRoomCode)leaveRoom();
     cleanupNetwork();
 
     const code = String(Math.floor(1000 + Math.random() * 9000));
     currentRoomCode = code;
-    netMode = 'host';
+    netMode = ai?'bot':'host';
     isSpectator = false;
 
     if (typeof BroadcastChannel !== 'undefined') {
@@ -2553,13 +2615,17 @@ function runBotStep(botId) {
       });
       peer.on('connection',listen);
       peer.on('error', err => {
-        if(err.type==='unavailable-id')createMultiplayerRoom();
+        if(err.type==='unavailable-id'&&currentRoomCode===code){
+          currentRoomCode='';createMultiplayerRoom(ai);
+          el('watchInvite').textContent='房号 '+currentRoomCode+' · 邀观战';
+        }
         else if(!peer?.open){el('hostHint').textContent='联机服务暂不可用，可在同一浏览器另开标签页加入';setConnStatus(false,'本地房间 '+code);}
       });
     }
   }
 
-  function joinMultiplayerRoom(asSpectator = false) {
+  async function joinMultiplayerRoom(asSpectator = false) {
+    await keyReady;
     const code = document.getElementById('joinCodeInput').value.trim();
     if (!/^\d{4}$/.test(code)) {
       showToast('请输入 4 位数字房间号');
@@ -2593,7 +2659,7 @@ function runBotStep(botId) {
 
     const sendHelloOnce = () => {
       if(joinHandshakeDone)return;
-      const hello={type:'HELLO',id:myId,name:getMyNick(),isSpectator:asSpectator};
+      const hello={type:'HELLO',owner:publicKey,id:myId,name:getMyNick(),isSpectator:asSpectator};
       if(guestConn?.open)safeSend(guestConn,hello);
       else if(bc)bc.postMessage({...hello,_from:myId,_toHost:true});
 
@@ -2663,7 +2729,8 @@ function runBotStep(botId) {
     }, 60000);
   }
 
-  function startHostMatch() {
+  async function startHostMatch() {
+    await keyReady;
     if(netMode!=='host'||changedHost)return;
     const combatants = lobbyMembers.filter(m => !m.isSpectator);
     if(combatants.length<(size?MAX_PLAYERS:2)){if(state?.winnerId){showToast('有玩家离开，请返回大厅重新组队');return}state=null;el('endModal').classList.add('hidden');el('arenaView').classList.add('hidden');el('lobbyView').classList.remove('hidden');renderRosters();return;}
@@ -2683,8 +2750,7 @@ function runBotStep(botId) {
 
   function startBotBrawl() {
     Sound.init();
-    cleanupNetwork();
-    netMode = 'bot';
+    if(!currentRoomCode||netMode!=='bot')createMultiplayerRoom(true);
     isSpectator = false;
     document.getElementById('arenaChatMsgs').innerHTML = '';
     const aiNames = [
@@ -2698,6 +2764,7 @@ function runBotStep(botId) {
     }
     if(raid()&&coop)participants[5].name='AI 终审总监';
     state = buildMatchState(participants);
+    broadcastToGuests({type:'START_GAME',state});
     setConnStatus(true,'AI · '+label());
     enterArenaView();
     addLog(label()+' · '+total+' 人开战，点击对手切换目标。');
@@ -2721,9 +2788,82 @@ function runBotStep(botId) {
     ta.remove();
   }
 
+  // Only a public verification key travels with the match. Reloads keep the private key in this tab.
+  let publicKey='', privateKey, offlineSince=0;
+  const algorithm={name:'ECDSA',namedCurve:'P-256'}, signing={name:'ECDSA',hash:'SHA-256'};
+  const keyReady=(async()=>{
+    try{
+      const api=crypto.subtle;
+      let saved;
+      try{saved=JSON.parse(sessionStorage.getItem('hex-seat-v1'))}catch{}
+      if(saved)privateKey=await api.importKey('jwk',saved,algorithm,true,['sign']);
+      else{
+        privateKey=(await api.generateKey(algorithm,true,['sign','verify'])).privateKey;
+        saved=await api.exportKey('jwk',privateKey);
+        try{sessionStorage.setItem('hex-seat-v1',JSON.stringify(saved))}catch{}
+      }
+      publicKey=JSON.stringify({kty:'EC',crv:'P-256',x:saved.x,y:saved.y});
+    }catch{}
+  })();
+  function managedMine(){
+    return playing()&&state.players.find(p=>p.managed&&p.hp>0&&(p.owner?p.owner===publicKey:p.id===myId));
+  }
+  const claimBytes=(p,id)=>new TextEncoder().encode(JSON.stringify([state.game,p.id,id,p.generation]));
+  el('returnSeat').onclick=async()=>{
+    const p=managedMine();
+    if(offlineSince||!p||recovery)return showToast('等待连接恢复后再接回');
+    try{
+      const proof=p.owner?Array.from(new Uint8Array(await crypto.subtle.sign(signing,privateKey,claimBytes(p,myId)))):[];
+      const msg={type:'CLAIM',id:p.id,proof};
+      if(netMode==='join')sendToHost(msg);else await claimSeat(msg,myId);
+    }catch{showToast('身份校验失败，请在原标签页接回')}
+  };
+  async function claimSeat(msg,id){
+    const p=state?.players.find(x=>x.id===msg.id), m=lobbyMembers.find(x=>x.id===id);
+    if(!playing()||!m||!p?.managed||p.hp<=0||state.players.some(x=>x!==p&&x.id===id))return;
+    const data=claimBytes(p,id),generation=p.generation;
+    try{
+      if(p.owner){
+        const key=await crypto.subtle.importKey('jwk',JSON.parse(p.owner),algorithm,false,['verify']);
+        if(!await crypto.subtle.verify(signing,key,new Uint8Array(msg.proof),data))return;
+      }else if(id!==p.id)return;
+    }catch{return}
+    if(!playing()||!state.players.includes(p)||!lobbyMembers.includes(m)||!p.managed||p.hp<=0||generation!==p.generation)return;
+    p.id=id;p.isBot=p.managed=false;p.generation++;
+    m.name=p.name;m.owner=p.owner;m.isSpectator=false;
+    if(id===myId)isSpectator=false;
+    broadcastRoster();broadcastLog(p.name+' 已接回操作，AI 托管结束','net');broadcastState();renderArena();
+  }
+  el('retryRoom').onclick=()=>{
+    if(offlineSince)return showToast('网络尚未恢复');
+    if(playing()&&netMode==='join'){recovery=now();retryAt=0;reconnect()}
+  };
+  window.addEventListener('offline',()=>{
+    offlineSince=Date.now();
+    if(playing()&&netMode==='join'){
+      recovery=now();setConnStatus(false,'已断网 · 等待重连');
+      el('retryRoom').classList.remove('hidden');closeChoice();
+    }
+  });
+  window.addEventListener('online',()=>{
+    const elapsed=offlineSince?Date.now()-offlineSince:0;
+    offlineSince=0;
+    if(!playing())return;
+    if(netMode==='host'&&elapsed>21500&&lobbyMembers.some(m=>m.id!==myId&&!m.isSpectator)){
+      const code=currentRoomCode;
+      cleanupNetwork();state=null;currentRoomCode='';lobbyMembers=[];
+      closeChoice();toggleChat(false);
+      for(const id of ['arenaView','hexModal','endModal'])el(id).classList.add('hidden');
+      el('lobbyView').classList.remove('hidden');
+      document.querySelector('[data-mode="join"]').click();
+      el('joinCodeInput').value=code;
+      joinMultiplayerRoom(true);return;
+    }
+    if(netMode==='join'){recovery=now();retryAt=0;reconnect()}
+  });
   let lastHost=0, leader='', recovery=0, retryAt=0, dialing=null, changedHost=false;
   const seen=new Map(), now=()=>Date.now();
-  const playing=()=>state&&!state.winnerId&&netMode!=='bot';
+  const playing=()=>state&&!state.winnerId;
   function safeSend(link,msg){try{if(link?.open){link.send(msg);return true}}catch{}return false}
   function takeOver(id){
     const p=state?.players.find(x=>x.id===id);
@@ -2734,7 +2874,7 @@ function runBotStep(botId) {
       const aug=rollSingleAugment(p.augments.map(a=>a.id));
       p.augments.push(aug);applyInstantAugBonus(p,aug);
     }
-    broadcastLog(p.name+' 离线，AI 接管本局');
+    broadcastLog(p.name+' 离线，AI 暂时代管，重连后可接回');
     broadcastState();renderArena();
     if(state.players[state.activeIdx]===p)runBotStep(id);
   }
@@ -2752,7 +2892,7 @@ function runBotStep(botId) {
     };
   }
   function listen(link){
-    link.on('data',d=>{if(netMode==='host'&&currentRoomCode)handleHostIncoming(d,link)});
+    link.on('data',d=>{if(netMode!=='join'&&currentRoomCode)handleHostIncoming(d,link)});
     const gone=()=>{
       const prev=hostConns.find(x=>x.conn===link);
       if(!prev)return;
@@ -2802,7 +2942,10 @@ function runBotStep(botId) {
     retryAt=now()+4500;
     const msg={type:'RESUME',id:myId,game,dest};
     if(bc)bc.postMessage({...msg,_from:myId,_toHost:true});
-    if(!peer?.open)return;
+    if(!peer?.open){
+      if(peer?.disconnected&&!peer.destroyed){try{peer.reconnect()}catch{}}
+      return;
+    }
     const addr=ROOM_PREFIX+currentRoomCode+(changedHost?'-'+dest:'');
     try{
       const link=peer.connect(addr,{reliable:true,serialization:'binary'});
@@ -2818,8 +2961,8 @@ function runBotStep(botId) {
     }catch{}
   }
   function pulse(){
-    if(!playing())return;
-    if(netMode==='host'){
+    if(offlineSince||!playing())return;
+    if(netMode!=='join'){
       for(const m of [...lobbyMembers]){
         if(m.id===myId)continue;
         if(!seen.has(m.id))seen.set(m.id,now());
@@ -2829,6 +2972,8 @@ function runBotStep(botId) {
     }else if(joinHandshakeDone){
       if(!recovery&&now()-lastHost>10000){recovery=now();retryAt=0;setConnStatus(false,'正在恢复连接')}
       if(recovery){
+        el('retryRoom').classList.remove('hidden');
+        if(peer&&!peer.open){if(now()>=retryAt)reconnect();return}
         if(now()-recovery>10500)migrate();
         else if(now()>=retryAt)reconnect();
       }else sendToHost({type:'PULSE',game:state.game});
@@ -2837,6 +2982,7 @@ function runBotStep(botId) {
   setInterval(pulse,2000);
   function leaveRoom(){
     if(netMode==='join'&&joinHandshakeDone)sendToHost({type:'LEAVE'});
+    if(netMode==='bot')broadcastToGuests({type:'CLOSED'});
     if(netMode==='host')broadcastToGuests(playing()?{type:'TRANSFER',state}:{type:'CLOSED'});
     closeChoice();toggleChat(false);cleanupNetwork();state=null;currentRoomCode='';lobbyMembers=[];isSpectator=false;joinHandshakeDone=false;
     for(const id of ['hostRosterBox','guestRosterBox','lobbyChatBox','btnHostStartGame','arenaView','hexModal','endModal'])el(id).classList.add('hidden');
