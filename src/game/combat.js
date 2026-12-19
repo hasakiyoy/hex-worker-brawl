@@ -235,7 +235,9 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
     const src = activePlayer.hand[Math.floor(Math.random() * activePlayer.hand.length)];
     const copy = makeCard(src, isStar && card.upCloneStar ? 2 : src.star, src.discount || 0);
     activePlayer.hand.push(copy);
-    logStr += `，复制了【${copy.star === 2 ? copy.upName : copy.name}】`;
+    logStr += game.privateHands
+      ? '，复制了 1 张手牌'
+      : `，复制了【${copy.star === 2 ? copy.upName : copy.name}】`;
   }
 
   if (card.shatterShield && primaryTarget) {
@@ -259,7 +261,9 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
       const stolen = primaryTarget.hand.splice(rIdx, 1)[0];
       if (isStar && card.upStealDiscount) stolen.discount = (stolen.discount || 0) + 1;
       activePlayer.hand.push(stolen);
-      logStr += `，从 ${primaryTarget.name} 顺走了【${stolen.star === 2 ? stolen.upName : stolen.name}】`;
+      logStr += game.privateHands
+        ? '，顺走了 1 张手牌'
+        : `，从 ${primaryTarget.name} 顺走了【${stolen.star === 2 ? stolen.upName : stolen.name}】`;
     } else {
       drawCardIntoHand(activePlayer);
       logStr += `，对手空手转而摸 1 张牌`;

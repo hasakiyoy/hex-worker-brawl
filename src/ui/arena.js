@@ -173,7 +173,7 @@ function renderArena(restoreAudio = false) {
 
           <span class="mini-pill" style="color:var(--blue)">盾 ${p.shield}</span>
           <span class="mini-pill" style="color:var(--purple)">☕ ${p.mana}/${p.maxMana}</span>
-          <span class="mini-pill">手牌 ${p.hand.length}</span>
+          <span class="mini-pill">手牌 ${p.handCount ?? p.hand.length}</span>
         </div>
         ${stHtml ? `<div class="status-strip">${stHtml}</div>` : ''}
         <div class="augments-strip">${augHtml}</div>
@@ -214,7 +214,8 @@ function renderArena(restoreAudio = false) {
     specHandRow.innerHTML = '';
     if (targetObj) {
       document.getElementById('specTargetTitle').textContent =
-        `正在观战【${targetObj.name}】的手牌 (${targetObj.hand.length}张)`;
+        `正在观战【${targetObj.name}】的手牌 (${targetObj.handCount ?? targetObj.hand.length}张)`;
+      if (net.cloudSend) specHandRow.textContent = '手牌仅本人可见';
       targetObj.hand.forEach((c) => {
         const el = buildCardElement(c, true, getEffectiveCost(targetObj, c));
         el.style.cursor = 'default';
@@ -311,7 +312,9 @@ function renderArena(restoreAudio = false) {
       ' 费 → ' +
       (game.match.fx?.route || '')
     : observing
-      ? '点击任意存活玩家查看手牌'
+      ? net.cloudSend
+        ? '点击存活玩家查看状态 · 手牌仅本人可见'
+        : '点击任意存活玩家查看手牌'
       : '点击对手切换集火目标';
   if (game.match.fx?.sweep)
     stage.textContent = `♛ ${game.match.lastActor} · ${c.name} → 全体打工人 · 群伤 ${game.match.fx.amount}`;
@@ -330,7 +333,7 @@ function renderArena(restoreAudio = false) {
   syncMobile();
 }
 
-function enterArenaView() {
+function enterArenaView(restoring = false) {
   game.deck = validDeck(getMe()?.deck ?? game.match.deck);
   showDeck();
   document.querySelectorAll('.fold').forEach((btn) => {
@@ -353,7 +356,7 @@ function enterArenaView() {
   ui.draftedRounds = {};
   game.selectedTargetId = null;
   el('hexModal').classList.add('hidden');
-  renderArena();
+  renderArena(restoring);
   triggerRoundDraftIfNeeded();
 }
 

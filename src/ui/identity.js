@@ -42,7 +42,7 @@ export function initIdentities() {
 }
 
 function request(type, fields) {
-  if (net.mode === 'join') {
+  if (net.cloudSend || net.mode === 'join') {
     if (net.joinHandshakeDone) sendToHost({ type, ...fields });
     return;
   }

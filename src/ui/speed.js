@@ -1,3 +1,4 @@
+import { net } from '../session.js';
 import { battleSpeed, canSetSpeed, setBattleSpeed, speeds } from '../game/speed.js';
 import { broadcastState } from '../network/transport.js';
 
@@ -13,6 +14,7 @@ export function initSpeed() {
   for (const select of document.querySelectorAll('.battleSpeed')) {
     for (const speed of speeds) select.add(new Option('倍速 ' + speed + '×', speed));
     select.onchange = () => {
+      if (net.cloudSend) return net.cloudSend({ type: 'speed', value: Number(select.value) });
       if (setBattleSpeed(Number(select.value))) broadcastState();
       renderSpeed();
     };

@@ -30,6 +30,16 @@ function saveReport(row) {
   }
 }
 
+export function replaceReport(match) {
+  const entry = archive.find((x) => x.id === match.game);
+  if (!entry) return;
+  entry.rows = match.reports.slice();
+  try {
+    localStorage.setItem(historyKey, JSON.stringify(archive));
+  } catch {
+    storageError = true;
+  }
+}
 function listRows() {
   const rows = archive[+el('games').value]?.rows || [],
     q = el('queryLog').value.trim();

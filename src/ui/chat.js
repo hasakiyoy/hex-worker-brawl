@@ -276,7 +276,7 @@ function botReply() {
       ];
       const scheduledMatch = game.match;
       setTimeout(() => {
-        if (scheduledMatch !== game.match) return;
+        if (scheduledMatch.game !== game.match?.game) return;
         const text = replies[Math.floor(Math.random() * replies.length)];
         appendChatMessage(b.name, text, false, false);
         broadcastToGuests({ type: 'CHAT', sender: b.name, text });

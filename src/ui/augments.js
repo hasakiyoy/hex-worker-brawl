@@ -117,6 +117,27 @@ function drawPool() {
 }
 
 function triggerRoundDraftIfNeeded() {
+  if (net.cloudSend) {
+    const d = net.cloudDraft;
+    const modal = el('hexModal');
+    if (!d) {
+      modal.classList.add('hidden');
+      return;
+    }
+    if (
+      !modal.classList.contains('hidden') &&
+      d.choices.every((a, i) => ui.currentHexChoices[i]?.id === a.id)
+    )
+      return;
+    if (modal.classList.contains('hidden')) Sound.play('hex');
+    ui.currentHexChoices = d.choices;
+    ui.hexRefreshed = d.used;
+    el('hexModalTitle').textContent =
+      '✨ 海克斯强化 · ' + (d.level ? '第 4 轮进阶海克斯' : '开局海克斯三选一');
+    renderHexGrid();
+    modal.classList.remove('hidden');
+    return;
+  }
   if (game.match?.training) return;
   if (net.isSpectator) return;
   const me = getMe();
@@ -170,7 +191,7 @@ function renderHexGrid() {
     card.querySelector(`[data-pick="${idx}"]`).addEventListener('click', () => {
       Sound.play('hex');
       document.getElementById('hexModal').classList.add('hidden');
-      if (net.mode === 'join') {
+      if (net.cloudSend || net.mode === 'join') {
         sendToHost({ type: 'REQ_AUG', playerId: net.myId, aug });
       } else {
         const self = getMe();
@@ -184,6 +205,7 @@ function renderHexGrid() {
     const rerollBtn = card.querySelector(`[data-reroll="${idx}"]`);
     if (!ui.hexRefreshed[idx]) {
       rerollBtn.addEventListener('click', () => {
+        if (net.cloudSend) return net.cloudSend({ type: 'reroll', i: idx });
         ui.hexRefreshed[idx] = true;
         const exclude = [
           ...(me ? me.augments.map((a) => a.id) : []),

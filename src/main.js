@@ -1,3 +1,4 @@
+import { cloudEnabled, initCloud } from './network/cloud.js';
 import { initSound } from './ui/sound.js';
 import { initScenes } from './ui/scenes.js';
 import { initLobby } from './ui/lobby.js';
@@ -51,10 +52,11 @@ initChoices();
 initHistory();
 initTooltips();
 initIdentity();
-initRecovery();
+if (cloudEnabled) initCloud();
+else initRecovery();
 initWorkspace();
 window.addEventListener('pagehide', () => {
-  if (net.currentRoomCode) leaveRoom();
+  if (!net.cloudSend && net.currentRoomCode) leaveRoom();
 });
 
 el('quickHire').onclick = startTrainingMatch;
@@ -91,6 +93,7 @@ document.getElementById('btnStartBot').addEventListener('click', startBotBrawl);
 el('btnSpecLeave').onclick = () => el('quit').click();
 
 document.getElementById('btnRematch').addEventListener('click', () => {
+  if (net.cloudSend && net.mode !== 'join') return net.cloudSend({ type: 'rematch' });
   if (net.mode === 'bot') {
     if (game.match?.training) startTrainingMatch();
     else startBotBrawl();

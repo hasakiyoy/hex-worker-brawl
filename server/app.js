@@ -1,0 +1,397 @@
+import http from 'node:http';
+import { randomBytes, randomInt } from 'node:crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { readFile } from 'node:fs/promises';
+import { DatabaseSync } from './storage.js';
+import { WebSocketServer } from 'ws';
+import { bindSessions } from '../src/session.js';
+import { validDeck } from '../src/data/decks.js';
+import { roleOf } from '../src/data/roles.js';
+import { identityChoices } from '../src/data/identities.js';
+import { shiftKeys } from '../src/data/day.js';
+import { chatLimit } from '../src/data/chatRules.js';
+import { validPublicKey } from '../src/network/teamChat.js';
+import { relay } from './chat.js';
+import { setBattleSpeed } from '../src/game/speed.js';
+import { on } from '../src/game/events.js';
+import { buildMatchState, enemy } from '../src/game/match.js';
+import { runBotStep } from '../src/game/bots.js';
+import { deskAction } from '../src/game/hand.js';
+import { executeCardPlay } from '../src/game/combat.js';
+import { executeEndTurn } from '../src/game/turns.js';
+import { executeForgeCard } from '../src/game/actions.js';
+import { applyInstantAugBonus, rollSingleAugment } from '../src/game/cards.js';
+import { broadcastLog } from '../src/game/reports.js';
+const scope = new AsyncLocalStorage();
+// Callbacks scheduled by the shared combat engine inherit the originating room.
+const context = bindSessions(() => scope.getStore());
+process.umask(0o077);
+const db = new DatabaseSync(process.env.HEX_DB || 'matches.sqlite');
+db.exec('CREATE TABLE IF NOT EXISTS matches(id TEXT PRIMARY KEY, updated INTEGER, snapshot TEXT)');
+const save = db.prepare('INSERT OR REPLACE INTO matches VALUES(?,?,?)');
+const disconnectTimers = new WeakMap();
+const rooms = new Map(),
+  token = () => randomBytes(24).toString('hex');
+const clean = (s, n = 12) =>
+  typeof s === 'string'
+    ? s
+        .replace(/[<>\x00-\x1F]/g, '')
+        .trim()
+        .slice(0, n)
+    : '';
+const send = (ws, data) => {
+  if (ws?.readyState === 1) ws.send(JSON.stringify(data));
+};
+const fail = (ws, text) => send(ws, { type: 'error', text });
+const active = (r) => r.members.filter((m) => !m.isSpectator);
+function draft(r, p) {
+  const g = r.game.match;
+  if (!p || p.auto || p.hp <= 0 || g.winnerId || p.augments.length >= (g.roundNum >= 4 ? 2 : 1))
+    return null;
+  let d = r.drafts[p.id];
+  if (!d || d.level !== p.augments.length) {
+    d = r.drafts[p.id] = { level: p.augments.length, choices: [], used: [false, false, false] };
+    for (let i = 0; i < 3; i++)
+      d.choices.push(rollSingleAugment([...p.augments, ...d.choices].map((x) => x.id)));
+  }
+  return d;
+}
+// Keep hidden cards out of the wire format and SQLite. Never serialize sockets,
+// recovery credentials, private offers, or team chat with the public roster.
+function project(g, id) {
+  return {
+    ...g,
+    players: g.players.map((p) =>
+      p.id === id && p.hp > 0 ? p : { ...p, handCount: p.hand.length, hand: [] },
+    ),
+  };
+}
+function sync(r) {
+  const { match: g, size, coop, capacity } = r.game;
+  if (g?.winnerId && !active(r).some((x) => x.isHost && x.ws)) {
+    const next = active(r).find((x) => x.ws);
+    if (next) for (const member of r.members) member.isHost = member === next;
+  }
+  if (g) save.run(g.game, Date.now(), JSON.stringify({ ...project(g), size, coop, code: r.code }));
+  const members = r.members.map(({ key, ws, ...publicInfo }) => ({ ...publicInfo, online: !!ws }));
+  for (const m of r.members) {
+    if (!m.ws) continue;
+    const p = g?.players.find((x) => x.id === m.id);
+    send(m.ws, {
+      type: 'state',
+      quick: r.quick,
+      code: r.code,
+      key: m.key,
+      id: m.id,
+      members,
+      size,
+      coop,
+      capacity,
+      match: g && project(g, m.id),
+      draft: draft(r, p),
+    });
+  }
+}
+on('bot', runBotStep);
+on('change', () => sync(scope.getStore()));
+function start(r) {
+  const { size, coop } = r.game;
+  const list = active(r).map(({ id, name, role, identity, shift, deck }) => ({
+    id,
+    name,
+    role,
+    identity,
+    shift,
+    deck,
+  }));
+  r.game.deck = list[0].deck;
+  const count = size === 6 ? 6 : size ? 2 * size : Math.max(r.total, list.length);
+  while (list.length < count)
+    list.push({
+      id: 'bot' + list.length,
+      name: coop && list.length === 5 ? 'AI 终审总监' : 'AI 同事' + (list.length + 1),
+      isBot: true,
+    });
+  const g = (r.game.match = buildMatchState(
+    size || r.quick ? list : list.sort(() => Math.random() - 0.5),
+  ));
+  if (!r.quick && size && size !== 6 && Math.random() < 0.5)
+    g.players = g.players.map((_, i, all) => all[i ^ 1]);
+  if (size !== 6) g.players.forEach((p, i) => (p.mana = p.maxMana = i ? 0 : 1));
+  const first = g.players[0];
+  broadcastLog('云端对局开始，轮到 ' + first.name + ' 出牌', 'turn');
+  sync(r);
+  if (first.isBot) runBotStep(first.id);
+}
+function bind(ws, r, m, msg) {
+  clearTimeout(disconnectTimers.get(m));
+  const old = m.ws;
+  m.chatKey = validPublicKey(msg.chatKey) ? msg.chatKey : null;
+  ws.r = r;
+  ws.m = m;
+  m.ws = ws;
+  old?.close(4001);
+  scope.run(r, () => sync(r));
+}
+function enter(ws, msg) {
+  let r = rooms.get(msg.code);
+  if (msg.type === 'resume') {
+    const m = r?.members.find((x) => x.key === msg.key);
+    if (!m || !m.key) return send(ws, { type: 'expired' });
+    return bind(ws, r, m, msg);
+  }
+  const host = msg.type === 'create';
+  if (host) {
+    if (rooms.size >= 16) return fail(ws, '测试房间已满');
+    let code;
+    do {
+      code = String(randomInt(1000, 10000));
+    } while (rooms.has(code));
+    const size = Number.isInteger(msg.size) && msg.size >= 0 && msg.size <= 6 ? msg.size : 3;
+    const coop = size === 6 && msg.coop === true;
+    r = {
+      ...context(),
+      quick: msg.quick === true,
+      limit: chatLimit(),
+      members: [],
+      code,
+      drafts: {},
+      total: Number.isInteger(msg.total) ? Math.min(10, Math.max(2, msg.total)) : 2,
+    };
+    r.net.myId = 'server';
+    Object.assign(r.game, {
+      privateHands: true,
+      size,
+      coop,
+      capacity: size === 6 ? (coop ? 5 : 6) : size * 2 || 10,
+      deck: validDeck(clean(msg.deck)),
+    });
+    rooms.set(code, r);
+  } else if (msg.type !== 'join' || !r) return fail(ws, '房号不存在');
+  const isSpectator = !host && (!!msg.watch || !!r.game.match);
+  if (r.members.length >= 24 || (!isSpectator && active(r).length >= r.game.capacity))
+    return fail(ws, '席位已满');
+  const m = {
+    id: token().slice(0, 16),
+    key: token(),
+    isHost: host,
+    isSpectator,
+    name: clean(msg.name) || '打工人',
+    ready: false,
+    identity: identityChoices.includes(msg.identity) ? msg.identity : 'random',
+    shift: shiftKeys.includes(msg.shift) ? msg.shift : 'free',
+    deck: validDeck(clean(msg.deck)),
+    role: roleOf({ role: clean(msg.role) }).id,
+  };
+  r.members.push(m);
+  bind(ws, r, m, msg);
+  if (host && r.quick) startQuick(r, m);
+}
+function startQuick(r, m) {
+  m.ready = true;
+  scope.run(r, () => start(r));
+}
+function lobby(r, m, a) {
+  if (m.isSpectator) return;
+  if (a.type === 'start' && m.isHost) {
+    if (active(r).some((x) => !x.ready || !x.ws)) return fail(m.ws, '请等待全部玩家准备');
+    return start(r);
+  }
+  if (a.type === 'REQ_NICK') m.name = clean(a.name) || m.name;
+  else if (a.type === 'REQ_READY') m.ready = a.ready === true;
+  else if (a.type === 'REQ_JOB') {
+    m.role = roleOf({ role: clean(a.role) }).id;
+    m.ready = false;
+  } else if (a.type === 'REQ_SELECT') {
+    const { field, value } = a;
+    if (
+      typeof value !== 'string' ||
+      !(
+        (field === 'identity' && identityChoices.includes(value)) ||
+        (field === 'deck' && validDeck(value) === value) ||
+        (field === 'shift' && (value === 'free' || shiftKeys.includes(value)))
+      )
+    )
+      return;
+    if (m[field] !== value) {
+      m[field] = value;
+      m.ready = false;
+    }
+  } else return;
+  sync(r);
+}
+function act(ws, a) {
+  const { r, m } = ws,
+    g = r.game.match;
+  if (m.ws !== ws || rooms.get(r.code) !== r) return;
+  if (a.type === 'LEAVE') {
+    disconnect(ws, true);
+    ws.close();
+    return;
+  }
+  if (['REQ_CHAT', 'REQ_TEAM_CHAT'].includes(a.type)) return relay(r, m, a, send);
+  if (!g) return lobby(r, m, a);
+  if (m.isSpectator || a.game !== g.game) return;
+  if (a.type === 'rematch' && m.isHost && g.winnerId) {
+    r.game.match = null;
+    r.drafts = {};
+    r.members = r.members.filter((x) => x.ws);
+    if (r.quick) return startQuick(r, m);
+    for (const x of r.members) x.ready = false;
+    return sync(r);
+  }
+  if (a.type === 'speed' && m.isHost && setBattleSpeed(a.value)) return sync(r);
+  const p = g.players.find((x) => x.id === m.id);
+  if (!p || p.hp <= 0 || g.winnerId || a.gen !== p.generation) return;
+  const d = draft(r, p);
+  if (a.type === 'reroll' && d && [0, 1, 2].includes(a.i) && !d.used[a.i]) {
+    d.used[a.i] = true;
+    d.choices[a.i] = rollSingleAugment([...p.augments, ...d.choices].map((x) => x.id));
+    return sync(r);
+  }
+  if (a.type === 'REQ_AUG' && d) {
+    const aug = d.choices.find((x) => x.id === a.aug?.id);
+    if (aug) {
+      p.augments.push(aug);
+      applyInstantAugBonus(p, aug);
+      broadcastLog(p.name + ' 激活了【' + aug.name + '】');
+    }
+    return sync(r);
+  }
+  if (a.type === 'REQ_DESK' && a.action === 'auto') return deskAction({ ...a, playerId: p.id });
+  if (d || p.auto || p !== g.players[g.activeIdx] || a.turn !== g.roundNum) return;
+  if (a.type === 'REQ_DESK') deskAction({ ...a, playerId: p.id });
+  if (a.type === 'REQ_PLAY' && g.players.some((x) => x.id === a.targetId && x.hp > 0 && enemy(p, x)))
+    executeCardPlay(p.id, a.cardUid, a.targetId, a.healId);
+  if (a.type === 'REQ_END') executeEndTurn(p.id);
+  if (a.type === 'REQ_FORGE') executeForgeCard(p.id, a.uid);
+}
+function disconnect(ws, leaving = false) {
+  const { m, r } = ws;
+  if (!m || m.ws !== ws) return;
+  m.ws = null;
+  if (!r.members.some((x) => x.ws)) r.empty = Date.now();
+  if (leaving) m.key = null;
+  function expire() {
+    if (m.ws || rooms.get(r.code) !== r || !r.members.includes(m)) return;
+    const g = r.game.match;
+    if (!g || m.isSpectator || leaving || g.winnerId) {
+      const next = active(r).find((x) => x.ws);
+      if (m.isHost && next) {
+        m.isHost = false;
+        next.isHost = true;
+      }
+      if (!g || m.isSpectator || leaving || next) r.members = r.members.filter((x) => x !== m);
+      if (!active(r).length) {
+        rooms.delete(r.code);
+        clearTimeout(r.net.pending?.timer);
+        r.game.match = null;
+        for (const x of r.members) send(x.ws, { type: 'expired' });
+        return;
+      }
+    }
+    const p = g?.players.find((x) => x.id === m.id);
+    if (p && p.hp > 0 && !p.auto && !g.winnerId)
+      return deskAction({ playerId: m.id, action: 'auto', gen: p.generation, game: g.game });
+    sync(r);
+  }
+  scope.run(r, () => {
+    if (leaving) return expire();
+    sync(r);
+    disconnectTimers.set(m, setTimeout(expire, 5000).unref());
+  });
+}
+const local = (h) => /^(127\.0\.0\.1|localhost)(:\d+)?$/.test(h);
+// No forwarded-host guessing. An HTTPS reverse proxy must pass the configured Host.
+const external = process.env.HEX_ORIGIN ? new URL(process.env.HEX_ORIGIN) : null;
+if (external && external.protocol !== 'https:') throw new Error('HEX_ORIGIN requires HTTPS');
+const allowedHost = (h) => local(h) || (!!external && h === external.host);
+const server = http.createServer(async (req, res) => {
+  if (!allowedHost(req.headers.host)) return res.writeHead(403).end();
+  const path = req.url.split('?')[0];
+  if (path === '/health')
+    return res.writeHead(200, { 'Content-Type': 'application/json' }).end(
+      JSON.stringify({
+        ok: true,
+        version: 'cloud-1',
+        rooms: rooms.size,
+        sqlite: db.prepare('SELECT count(*) AS n FROM matches').get().n,
+      }),
+    );
+  const file = path === '/' ? '/index.html' : path;
+  if (file !== '/index.html' && !/^\/assets\/[\w.-]+\.(css|js|webp|png|svg)$/.test(file))
+    return res.writeHead(404).end();
+  try {
+    let body = await readFile(new URL('../dist' + file, import.meta.url));
+    if (file === '/index.html') {
+      body = body
+        .toString()
+        .replace(/<script [^>]*peerjs[^>]*><\/script>/, '')
+        .replace('<head>', '<head><meta name="hex-cloud" content="/ws">');
+      res.setHeader('Cache-Control', 'no-store');
+    }
+    res
+      .writeHead(200, {
+        'Content-Type':
+          {
+            webp: 'image/webp',
+            png: 'image/png',
+            svg: 'image/svg+xml',
+            css: 'text/css',
+            js: 'text/javascript',
+            html: 'text/html',
+          }[file.split('.').pop()] + '; charset=utf-8',
+      })
+      .end(body);
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+const wss = new WebSocketServer({
+  server,
+  path: '/ws',
+  maxPayload: 8192,
+  verifyClient: ({ origin, req }) =>
+    (local(req.headers.host) && origin === 'http://' + req.headers.host) ||
+    (!!external && req.headers.host === external.host && origin === external.origin),
+});
+wss.on('connection', (ws) => {
+  ws.alive = true;
+  ws.on('pong', () => (ws.alive = true));
+  ws.on('error', () => ws.terminate());
+  ws.on('close', () => disconnect(ws));
+  let t = 0,
+    n = 0;
+  ws.on('message', (buf) => {
+    if (Date.now() - t > 1000) {
+      t = Date.now();
+      n = 0;
+    }
+    if (++n > 32) return ws.close();
+    try {
+      const a = JSON.parse(buf);
+      if (!ws.r) enter(ws, a);
+      else scope.run(ws.r, () => act(ws, a));
+    } catch (e) {
+      console.error(e.message);
+      fail(ws, '操作失败');
+    }
+  });
+});
+setInterval(() => {
+  for (const ws of wss.clients) {
+    if (!ws.alive) ws.terminate();
+    else {
+      ws.alive = false;
+      ws.ping();
+    }
+  }
+  for (const r of rooms.values())
+    if (!r.members.some((x) => x.ws) && Date.now() - r.empty > 600000) {
+      r.game.match = null;
+      rooms.delete(r.code);
+    }
+}, 15000).unref();
+server.listen(Number(process.env.HEX_PORT || 3000), '127.0.0.1', () =>
+  console.log('READY', server.address().port),
+);

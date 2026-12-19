@@ -1,3 +1,4 @@
+import { cloudEnabled, openCloud, closeCloud } from './cloud.js';
 import { chatReady } from './teamChat.js';
 import { openChatInbox } from './chat.js';
 import { startTraining } from '../game/training.js';
@@ -36,6 +37,10 @@ function resetJoinButtons() {
 
 function createMultiplayerRoom(ai = false) {
   ai = ai === true;
+  if (cloudEnabled && !ai) {
+    if (net.currentRoomCode) leaveRoom();
+    return openCloud('create');
+  }
   Sound.init();
   if (net.currentRoomCode) leaveRoom();
   cleanupNetwork();
@@ -126,6 +131,7 @@ async function joinMultiplayerRoom(asSpectator = false) {
     return;
   }
 
+  if (cloudEnabled) return openCloud('join', code, asSpectator);
   cleanupNetwork();
   resetChat();
   net.currentRoomCode = code;
@@ -271,6 +277,7 @@ async function joinMultiplayerRoom(asSpectator = false) {
 }
 
 async function startHostMatch() {
+  if (net.cloudSend) return net.cloudSend({ type: 'start' });
   await keyReady;
   if (net.mode !== 'host' || net.changedHost || game.match) return;
   const combatants = net.lobbyMembers.filter((m) => !m.isSpectator);
@@ -334,6 +341,7 @@ export function continueWithDeck() {
 }
 
 function startBotBrawl() {
+  if (cloudEnabled) return openCloud('create', undefined, false, true);
   Sound.init();
   if (!net.currentRoomCode || net.mode !== 'bot') createMultiplayerRoom(true);
   else resetChat();
@@ -391,6 +399,7 @@ export function prepareRematch() {
   broadcastRoster();
 }
 function leaveRoom() {
+  if (net.cloudSend) closeCloud();
   if (net.mode === 'join' && net.joinHandshakeDone) sendToHost({ type: 'LEAVE' });
   if (net.mode === 'bot') broadcastToGuests({ type: 'CLOSED' });
   if (net.mode === 'host')

@@ -311,13 +311,13 @@ function drawHand(s) {
         return `<button data-hand="${i}" aria-pressed="${x === c}" class="moCard ${kind} ${can ? 'playable' : ''} ${star ? 'star' : ''}">
     <b>${getEffectiveCost(pov, x)}</b><em>${can ? '可出' : star ? '★' : ''}</em><i>${x.art}</i><strong>${bonusReady(pov, x) || linked(pov, x) ? '✦ ' : ''}${esc(cardTitle(x))}</strong></button>`;
       })
-      .join('') || '<span>暂无手牌</span>';
+      .join('') || (pov?.handCount != null ? '<span>手牌仅本人可见</span>' : '<span>暂无手牌</span>');
   row.scrollLeft = offset;
   const count = hand.filter(playable).length;
   el('moDetails').textContent = c
     ? cardTitle(c) + ' · ' + dayText(pov, c) + (c.bonus ? ' ' + themes[c.deck ?? game.deck].tip : '')
     : '手牌 ' +
-      hand.length +
+      (pov?.handCount ?? hand.length) +
       (s.pov?.boss ? '/9' : '') +
       ' 张' +
       (turn ? '　·　可出 ' + count + ' 张' : '') +

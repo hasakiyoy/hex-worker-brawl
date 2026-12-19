@@ -53,7 +53,7 @@ function showDeck() {
 
 const chosenRole = () => el('job').value;
 
-function jobTip() {
+export function jobTip() {
   const r = roleOf({ role: chosenRole() });
   el('talent').textContent = '天赋 · ' + r.skill + ' · ' + r.desc;
 }
@@ -86,7 +86,11 @@ function setMode(n) {
     el('hostHint').textContent =
       label() +
       '  ·  ' +
-      (game.size ? game.capacity + ' 人满员开战' : '2–10 人即可开战') +
+      (document.querySelector('meta[name=hex-cloud]')
+        ? '准备后自动补 AI'
+        : game.size
+          ? game.capacity + ' 人满员开战'
+          : '2–10 人即可开战') +
       '，观战不限席位';
 }
 
@@ -94,6 +98,7 @@ const nickBox = el('nickInput');
 
 function syncName() {
   if (!net.currentRoomCode || game.match) return;
+  if (net.cloudSend) return net.cloudSend({ type: 'REQ_NICK', name: getMyNick() });
   if (net.mode === 'host') {
     const self = net.lobbyMembers.find((m) => m.id === net.myId);
     if (self) {
@@ -164,6 +169,18 @@ function renderRosters() {
   el('btnHostStartGame').textContent =
     missing > 0 ? '还差 ' + missing + ' 人' : pending ? '等待准备 · ' + pending + ' 人' : '开始对局';
 
+  if (net.cloudSend) {
+    const offline = combatants.some((m) => !m.online);
+    const fill = missing + (raid() && game.coop ? 1 : 0);
+    el('btnHostStartGame').disabled = offline || pending > 0;
+    el('btnHostStartGame').textContent = offline
+      ? '等待重连'
+      : pending
+        ? '等待准备 · ' + pending + ' 人'
+        : fill > 0
+          ? '开始对局 · 补 ' + fill + ' 位 AI'
+          : '开始对局';
+  }
   document.getElementById('guestRosterList').innerHTML = html;
   document.getElementById('guestCountLabel').textContent =
     `参战 ${combatants.length}/${game.capacity} 人` + (specs.length ? ` · 观战 ${specs.length} 人` : '');
@@ -183,7 +200,8 @@ function initLobby() {
   jobTip();
   el('job').onchange = () => {
     jobTip();
-    if (net.mode === 'join') sendToHost({ type: 'REQ_JOB', playerId: net.myId, role: chosenRole() });
+    if (net.cloudSend || net.mode === 'join')
+      sendToHost({ type: 'REQ_JOB', playerId: net.myId, role: chosenRole() });
   };
   el('shuffleNick').onclick = () => {
     const alternatives = DEFAULT_NICKS.filter((n) => n !== getMyNick());
@@ -206,7 +224,7 @@ function initLobby() {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
-      if (net.mode !== btn.dataset.mode && net.currentRoomCode) leaveRoom();
+      if (net.mode !== btn.dataset.mode && (net.currentRoomCode || net.cloudSend)) leaveRoom();
       net.mode = btn.dataset.mode;
       el('continuity').classList.toggle('hidden', net.mode === 'bot');
       el('modes').classList.toggle('hidden', net.mode === 'join');

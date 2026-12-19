@@ -19,12 +19,12 @@ function requestDesk(action, uid) {
     game: game.match.game,
     gen: getMe().generation,
   };
-  if (net.mode === 'join') sendToHost(m);
+  if (net.cloudSend || net.mode === 'join') sendToHost(m);
   else deskAction(m);
 }
 
 function playOwn(uid, healId) {
-  if (net.mode === 'join')
+  if (net.cloudSend || net.mode === 'join')
     sendToHost({
       type: 'REQ_PLAY',
       playerId: net.myId,
@@ -110,7 +110,8 @@ function initChoices() {
     if (!plan || el('btnForgeCard').disabled) return;
     const forge = (uid) => {
       Sound.play('hex');
-      if (net.mode === 'join') sendToHost({ type: 'REQ_FORGE', playerId: net.myId, uid });
+      if (net.cloudSend || net.mode === 'join')
+        sendToHost({ type: 'REQ_FORGE', playerId: net.myId, uid });
       else executeForgeCard(net.myId, uid);
     };
     const opts = me.hand
@@ -139,7 +140,7 @@ function initChoices() {
     );
   };
   document.getElementById('btnEndTurn').addEventListener('click', () => {
-    if (net.mode === 'join') {
+    if (net.cloudSend || net.mode === 'join') {
       sendToHost({ type: 'REQ_END', playerId: net.myId });
     } else {
       executeEndTurn(net.myId);

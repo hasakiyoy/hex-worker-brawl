@@ -1,0 +1,154 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { setTimeout as delay } from 'node:timers/promises';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { WebSocket } from 'ws';
+import { DatabaseSync } from './storage.js';
+
+test('房主与参战者权限、补位、隔离、托管计时及持久化', { timeout: 30000 }, async (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'hex-protocol-'));
+  const file = join(dir, 'game.sqlite');
+  const child = spawn(process.execPath, ['server/app.js'], {
+    env: { ...process.env, HEX_PORT: '0', HEX_DB: file },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  t.after(async () => {
+    if (child.exitCode === null && !child.signalCode && child.kill()) await once(child, 'exit');
+    rmSync(dir, { recursive: true, force: true });
+  });
+  const addr =
+    '127.0.0.1:' +
+    String((await once(child.stdout, 'data'))[0])
+      .trim()
+      .split(' ')[1];
+  const origin = 'http://' + addr;
+  const html = await (await fetch(origin)).text();
+  assert.match(html, /name="hex-cloud"/);
+  assert.equal((await fetch(origin + '/matches.sqlite')).status, 404);
+  async function client(packet) {
+    const w = new WebSocket('ws://' + addr + '/ws', { origin });
+    w.messages = [];
+    w.on('message', (data) => {
+      const msg = JSON.parse(data);
+      w.messages.push(msg);
+      if (msg.type === 'state') w.s = msg;
+    });
+    w.tx = (type, props = {}) => {
+      const g = w.s?.match;
+      w.send(
+        JSON.stringify({
+          type,
+          game: g?.game,
+          turn: g?.roundNum,
+          round: g?.roundNum,
+          gen: g?.players.find((x) => x.id === w.s.id)?.generation,
+          ...props,
+        }),
+      );
+    };
+    w.until = async (fn) => {
+      for (let i = 0; i < 400; i++) {
+        if (fn(w.s)) return;
+        await delay(20);
+      }
+      assert.fail(String(fn));
+    };
+    await once(w, 'open');
+    w.tx(packet.type, packet);
+    await w.until(() => w.messages.length > 0);
+    return w;
+  }
+  const a = await client({ type: 'create', size: 6, shift: 'fire', name: '总监' });
+  const code = a.s.code;
+  const b = await client({ type: 'join', code, deck: 'fit', name: '挑战者' });
+  const bad = await client({ type: 'resume', code, key: 'invalid' });
+  assert.equal(bad.messages[0].type, 'expired');
+  a.tx('REQ_READY', { ready: true });
+  a.tx('start');
+  await a.until(() => a.messages.some((msg) => msg.type === 'error'));
+  assert.equal(a.s.match, null);
+  b.tx('REQ_READY', { ready: true });
+  await a.until((s) => s.members.every((x) => x.ready));
+  a.tx('start');
+  await b.until((s) => s.match);
+  const v = await client({ type: 'join', code });
+  const me = (w) => w.s.match.players.find((p) => p.id === w.s.id);
+  assert.equal(a.s.match.players.filter((x) => x.isBot).length, 4);
+  assert.equal(me(b).deck, 'fit');
+  assert(!v.s.draft);
+  assert(v.s.match.players.every((x) => !x.hand.length));
+  const card = me(a).hand.find((c) => c.id === 'day_task');
+  for (const w of [v, b]) {
+    assert(!JSON.stringify(w.s).includes(card.uid));
+    assert(!JSON.stringify(w.s).includes(a.s.key));
+  }
+  a.tx('REQ_AUG', { aug: { id: 'invalid' } });
+  a.tx('REQ_PLAY', { cardUid: card.uid, targetId: b.s.id });
+  a.tx('REQ_AUG', { aug: { ...a.s.draft.choices[0], name: 'fake' } });
+  await a.until((s) => !s.draft);
+  assert.notEqual(me(a).augments[0].name, 'fake');
+  assert.equal(me(a).cardsPlayedThisTurn, 0);
+  b.tx('REQ_AUG', { aug: b.s.draft.choices[0] });
+  await b.until((s) => !s.draft);
+  for (const w of [b, v]) {
+    w.tx('REQ_END', { playerId: a.s.id, gen: 0 });
+    w.tx('speed', { value: 3 });
+    w.tx('REQ_PLAY', { playerId: a.s.id, cardUid: card.uid, targetId: b.s.id, gen: 0 });
+    w.tx('REQ_CHAT', { channel: 'all', text: 'check-' + w.s.id });
+    await w.until(() => w.messages.some((m) => m.type === 'CHAT' && m.senderId === w.s.id));
+  }
+  a.tx('REQ_PLAY', { cardUid: card.uid, targetId: a.s.id });
+  a.tx('REQ_PLAY', { cardUid: card.uid, targetId: b.s.id, turn: 99 });
+  a.tx('REQ_PLAY', { cardUid: card.uid, targetId: b.s.id, game: 'old' });
+  a.tx('REQ_DESK', { action: 'swap', uid: me(a).hand[0].uid });
+  await a.until(() => me(a).swapped);
+  assert.equal(a.s.match.speed, 1);
+  assert.equal(a.s.match.activeIdx, 0);
+  assert.equal(me(a).cardsPlayedThisTurn, 0);
+  for (let i = 0; i < 2; i++) a.tx('REQ_PLAY', { cardUid: card.uid, targetId: b.s.id });
+  const gold = me(a).gold;
+  a.tx('REQ_DESK', { action: 'shuffle' });
+  await a.until(() => me(a).gold === gold - 2);
+  assert.equal(me(a).cardsPlayedThisTurn, 1);
+  const games = [];
+  for (const [size, coop, n] of [
+    [5, false, 10],
+    [6, true, 6],
+    [0, false, 4],
+  ]) {
+    const c = await client({ type: 'create', quick: true, size, coop, total: 4 });
+    await c.until((s) => s.match);
+    assert.equal(c.s.match.players.length, n);
+    if (coop) {
+      const chief = c.s.match.players[5];
+      assert.equal(chief.maxHp, 215 + (chief.augments.some((a) => a.id === 'health') ? 6 : 0));
+    }
+    c.tx('REQ_AUG', { aug: c.s.draft.choices[0] });
+    await c.until((s) => !s.draft);
+    c.tx('speed', { value: 3 });
+    c.tx('REQ_END');
+    games.push(c);
+  }
+  await Promise.all(games.map((c) => c.until((s) => s.match.activeIdx >= 2)));
+  assert.equal(a.s.match.activeIdx, 0);
+  assert.equal(a.s.match.roundNum, 1);
+  const id = a.s.match.game;
+  const rows = a.s.match.reports;
+  const exit = once(child, 'exit');
+  child.kill();
+  await exit;
+  const db = new DatabaseSync(file);
+  try {
+    assert.equal(db.prepare('select count(*) n from matches').get().n, 4);
+    const entry = JSON.parse(db.prepare('select snapshot from matches where id=?').get(id).snapshot);
+    assert.deepEqual(entry.reports, rows);
+    assert(entry.players.every((p) => !p.hand.length));
+    assert(!JSON.stringify(entry).includes(a.s.key));
+  } finally {
+    db.close();
+  }
+});

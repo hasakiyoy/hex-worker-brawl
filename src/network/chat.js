@@ -157,7 +157,8 @@ export async function postChat(raw, channel, mention) {
       return '小队加密失败，消息未发送';
     }
   }
-  if (net.mode !== 'join') routeChat(msg, net.myId);
+  if (net.cloudSend) net.cloudSend(msg);
+  else if (net.mode !== 'join') routeChat(msg, net.myId);
   else if (!team) sendToHost(msg);
   else if (!direct(net.leader, msg)) return '小队连接中断，消息未发送';
   return '';

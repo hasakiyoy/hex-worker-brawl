@@ -52,7 +52,7 @@ function executeForgeCard(actorId, uid = null, auto = false) {
       (plan.cost ? '1 费' : '免费') +
       (uid == null ? '随机' : '指定') +
       '升星 · ' +
-      pick.upName,
+      (game.privateHands ? '一张手牌' : pick.upName),
     'aug',
   );
   if (!auto) {

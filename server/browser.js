@@ -1,0 +1,242 @@
+// Start the production bundle and observe actual WebSocket frames. No injected game state.
+import { chromium, firefox, expect } from '@playwright/test';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from './storage.js';
+import assert from 'node:assert/strict';
+const dir = mkdtempSync(join(tmpdir(), 'hex-'));
+const file = join(dir, 'test.sqlite');
+const server = spawn(process.execPath, ['server/app.js'], {
+  env: { ...process.env, HEX_DB: file, HEX_PORT: '0' },
+  stdio: ['ignore', 'pipe', 'inherit'],
+});
+const browsers = [],
+  errors = [],
+  pages = [];
+try {
+  const url =
+    'http://127.0.0.1:' +
+    String((await once(server.stdout, 'data'))[0])
+      .trim()
+      .split(' ')[1] +
+    '/';
+  for (const engine of [chromium, firefox]) {
+    const b = await engine.launch(
+      engine === chromium && process.env.CHROMIUM_PATH
+        ? { executablePath: process.env.CHROMIUM_PATH }
+        : {},
+    );
+    browsers.push(b);
+    console.log(engine.name(), b.version());
+  }
+  const make = async (i, phone, name) => {
+    const p = await browsers[i].newPage({
+      viewport: phone ? { width: 390, height: 844 } : { width: 1366, height: 850 },
+      hasTouch: phone,
+    });
+    pages.push(p);
+    p.setDefaultTimeout(8000);
+    p.on('pageerror', (e) => {
+      errors.push(e.message);
+      console.error(e);
+    });
+    p.team = 0;
+    p.public = [];
+    p.on('websocket', (socket) =>
+      socket.on('framereceived', ({ payload }) => {
+        // Playwright Firefox can expose text frames as Latin-1 byte strings.
+        const msg = JSON.parse(
+          i === 1 && typeof payload === 'string' && !/[^\x00-\xff]/u.test(payload)
+            ? Buffer.from(payload, 'latin1').toString()
+            : payload,
+        );
+        if (msg.type === 'TEAM_CHAT') p.team++;
+        if (msg.type === 'CHAT') p.public.push(msg.text);
+        if (msg.type === 'error') console.log(name, msg.text);
+        if (msg.type !== 'state') return;
+        p.state = msg;
+        if (msg.match) {
+          for (const x of msg.match.players)
+            if ((x.id !== msg.id || x.hp <= 0) && x.hand.length) errors.push('hand leak');
+          if (!msg.match.players.some((x) => x.id === msg.id) && msg.draft) errors.push('draft leak');
+        }
+      }),
+    );
+    await p.goto(url);
+    await p.fill('#nickInput', name);
+    return p;
+  };
+  const until = (fn, timeout = 8000) =>
+    expect.poll(fn, { timeout, intervals: [60, 120, 250] }).toBeTruthy();
+  const host = await make(0, true, '总监甲');
+  await host.click('[data-size="6"]');
+  await host.click('#beBoss');
+  await host.click('[data-shift=fire]');
+  await host.click('#btnCreateRoom');
+  await until(() => host.state?.code);
+  let code = host.state.code;
+  console.log('room', code);
+  const joinRoom = async (p, spec = false) => {
+    await p.click('[data-mode=join]');
+    await p.fill('#joinCodeInput', code);
+    await p.click(spec ? '#btnSpecRoom' : '#btnJoinRoom');
+    await until(() => p.state?.id);
+  };
+  const guest = await make(1, false, '挑战乙'),
+    ally = await make(0, true, '挑战丙'),
+    viewer = await make(1, true, '观战丁');
+  await joinRoom(guest);
+  await joinRoom(ally);
+  await guest.click('#ready');
+  await expect(guest.locator('#ready')).toHaveText('取消准备');
+  await guest.click('[data-identity=ppt]');
+  await expect(guest.locator('#ready')).toHaveText('准备');
+  await ally.click('[data-identity=ppt]');
+  await Promise.all([host, guest, ally].map((p) => p.click('#ready')));
+  await expect(host.locator('#btnHostStartGame')).toContainText('补 3 位 AI');
+  await host.click('#btnHostStartGame');
+  await until(() => host.state.match);
+  assert.equal(host.state.match.players[0].maxHp, 180);
+  await host.click('[data-reroll="0"]');
+  await expect(host.locator('[data-reroll="0"]')).toBeDisabled();
+  await Promise.all([host, guest, ally].map((p) => p.click('[data-pick="0"]')));
+  await joinRoom(viewer, true);
+  const g = (p) => p.state.match;
+  const me = (p) => g(p).players.find((x) => x.id === p.state.id);
+  await until(() =>
+    pages.every(
+      (p) =>
+        g(p)?.players.filter((x) => x.isBot).length === 3 &&
+        g(p).players.every((x) => x.identity !== 'random' && x.augments.length),
+    ),
+  );
+  await expect(viewer.locator('#moCards')).toContainText('仅本人可见');
+  assert.equal(me(ally).identity, me(guest).identity);
+  for (const p of [host, guest, ally]) assert(me(p).hand.length > 0);
+  console.log('PASS BOSS, selections, reroll, AI fill, spectator');
+  await host.selectOption('#moPace', '3');
+  await expect(guest.locator('#pace')).toHaveValue('3');
+  await expect(guest.locator('#pace')).toBeDisabled();
+  await ally.click('#mobileChat');
+  await ally.click('#chatDock [data-channel=team]');
+  await ally.fill('#arenaChatInput', '@挑战乙 帮我顶一下');
+  await ally.click('#btnArenaChatSend');
+  await until(() => guest.team === 1);
+  if (!(await guest.isVisible('#chatDock'))) await guest.click('#chatSwitch');
+  await guest.click('#chatDock [data-channel=team]');
+  await expect(guest.locator('#arenaChatMsgs .mentioned')).toContainText('帮我顶一下');
+  assert.equal(viewer.team + host.team, 0);
+  await ally.click('#chatDock [data-channel=all]');
+  await ally.fill('#arenaChatInput', '开会啦');
+  await ally.click('#btnArenaChatSend');
+  await until(() => pages.every((p) => p.public.includes('开会啦')));
+  await expect(viewer.locator('#mobileChat b')).toHaveText('1');
+  await viewer.click('#mobileChat');
+  await expect(viewer.locator('#arenaChatMsgs')).toContainText('开会啦');
+  console.log('PASS private @ + public + unread');
+  await host.locator('.moCard').filter({ hasText: '拆分需求' }).first().click();
+  await host.locator('.moDesk.legal').first().click();
+  await host.click('#moPlay');
+  await until(() => pages.every((p) => g(p).lastCard?.id === 'day_task'));
+  for (const p of pages)
+    assert.deepEqual(
+      g(p).players.map((x) => x.hp),
+      g(host).players.map((x) => x.hp),
+    );
+  await host.click('#moEnd');
+  await until(() => pages.every((p) => g(p).activeIdx === 1 && g(p).fx.sweep));
+  console.log('PASS mobile target, play, sweep, same hp');
+  const oldId = host.state.id;
+  const hostOnline = () => guest.state.members.find((m) => m.id === oldId)?.online;
+  await host.context().setOffline(true);
+  await until(() => !hostOnline());
+  await host.context().setOffline(false);
+  await until(hostOnline);
+  await expect(host.locator('#connText')).toContainText('云端 · 房间');
+  assert.equal(host.state.id, oldId);
+  assert(!me(host).auto);
+  console.log('PASS brief network loss, automatic host reconnect');
+  const id = guest.state.id;
+  await guest.goto('about:blank');
+  await until(() => g(host).players[1].auto, 12000);
+  await until(() => g(host).activeIdx === 2, 15000);
+  await guest.goto(url);
+  await expect(guest.locator('#autoPlay')).toHaveText('收回托管');
+  await guest.click('#autoPlay');
+  await until(() => !g(host).players[1].auto);
+  assert.equal(guest.state.id, id);
+  await guest.reload();
+  await expect(guest.locator('#arenaView')).toBeVisible();
+  assert.equal(guest.state.id, id);
+  const db = new DatabaseSync(file);
+  const saved = () =>
+    JSON.parse(db.prepare('select snapshot from matches where id=?').get(g(host).game).snapshot);
+  assert.deepEqual(saved().reports, g(host).reports);
+  assert(saved().players.every((p) => !p.hand.length));
+  console.log('PASS 5s disconnect, AI plays, seat reclaim, reload, SQLite', saved().reports.length);
+  // A separate table plays to its real verdict while the BOSS room remains open.
+  const x = await make(0, true, '夜班甲'),
+    y = await make(1, false, '夜班乙');
+  await x.click('[data-size="1"]');
+  await x.click('[data-shift=fire]');
+  await x.click('#btnCreateRoom');
+  await until(() => x.state?.code);
+  code = x.state.code;
+  await joinRoom(y);
+  for (const p of [x, y]) await p.click('#ready');
+  await x.click('#btnHostStartGame');
+  for (const p of [x, y]) await p.click('[data-pick="0"]');
+  await x.selectOption('#moPace', '3');
+  await x.click('#moMore');
+  await x.click('#moMenu [data-action=autoPlay]');
+  await until(() => me(x).auto);
+  // One player uses auto, the other explicitly passes. No injected damage or fake clocks.
+  console.log('1v1 running', code);
+  for (let turn = 0; turn < 60 && !g(y).winnerId; turn++) {
+    await until(() => g(y).winnerId || g(y).players[g(y).activeIdx].id === y.state.id, 20000);
+    if (g(y).winnerId) break;
+    if (y.state.draft) await y.click('[data-pick="0"]');
+    const round = g(y).roundNum;
+    await y.click('#btnEndTurn');
+    await until(
+      () => g(y).winnerId || g(y).roundNum !== round || g(y).players[g(y).activeIdx].id !== y.state.id,
+    );
+  }
+  await until(() => g(x).winnerId && g(y).winnerId);
+  await expect(x.locator('#endTitle')).toBeVisible();
+  await expect(y.locator('#endTitle')).toHaveText(await x.innerText('#endTitle'));
+  assert.equal(g(x).winnerId, g(y).winnerId);
+  assert.deepEqual(g(x).reports, g(y).reports);
+  assert.equal(g(host).activeIdx, 2);
+  const final = JSON.parse(
+    db.prepare('select snapshot from matches where id=?').get(g(x).game).snapshot,
+  );
+  assert.equal(final.winnerId, g(x).winnerId);
+  assert.deepEqual(final.reports, g(y).reports);
+  console.log('PASS two live rooms, matching winner + SQLite', final.roundNum, final.reports.length);
+  await x.click('#btnRematch');
+  await expect(y.locator('#ready')).toHaveText('准备');
+  await y.click('[data-identity=clock]');
+  await until(() => x.state.members.find((m) => m.id === y.state.id).identity === 'clock');
+  console.log('PASS rematch + change identity');
+  const solo = await make(1, false, '联合演练');
+  await solo.click('[data-mode=bot]');
+  await solo.click('[data-size="6"]');
+  await solo.click('#raidBoss');
+  await solo.click('#btnStartBot');
+  await solo.click('[data-pick="0"]');
+  await until(() => g(solo)?.players[5].boss);
+  assert(g(solo).players[5].isBot);
+  assert.equal(g(solo).players[5].team, 2);
+  console.log('PASS cloud quick AI boss');
+  db.close();
+  assert.deepEqual(errors, []);
+} finally {
+  await Promise.all(browsers.map((b) => b.close()));
+  server.kill();
+  await once(server, 'exit');
+  rmSync(dir, { recursive: true, force: true });
+}

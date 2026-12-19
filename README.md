@@ -2,6 +2,8 @@
 
 [在线游戏](https://hasakiyoy.github.io/hex-worker-brawl/) · 四套基础牌组，共 412 张牌。支持 AI 对战、多人房间、观战、托管和本机复盘。
 
+[云端联机本地验收说明](server/README.md) · 运行 Node 服务以使用统一结算、补位、断线接回与 SQLite 战报。
+
 ## 本地开发
 
 使用 Node.js 22.12 或更高版本。克隆仓库后在项目根目录运行以下命令。
