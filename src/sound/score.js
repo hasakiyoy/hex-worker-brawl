@@ -161,6 +161,38 @@ export function effect(id) {
       note(0, 83, 0.32, 0.105);
       [67, 71, 76].forEach((pitch, i) => note(0.19 + 0.142 * i, pitch, 0.31, 0.38));
       break;
+    case 'rage':
+      click(0, 152, 0.4);
+      [51, 46, 39].forEach((n, i) => note(0.025 + i * 0.115, n, 0.33, 0.28));
+      break;
+    case 'sweep':
+      mix(out, 0, noise(0.32, 93, 0.84), 0.28);
+      [0.04, 0.12, 0.2].forEach((at, i) => click(at, 300 - 60 * i, 0.34));
+      note(0.24, 47, 0.25);
+      break;
+    case 'ko':
+      click(0, 195, 0.29);
+      note(0.05, 53, 0.25);
+      note(0.17, 41, 0.25);
+      break;
+    case 'curse':
+      [67, 64, 60].forEach((n, i) => note(i * 0.08, n, 0.21, 0.105));
+      break;
+    case 'heal':
+      note(0, 65, 0.2);
+      note(0.13, 72, 0.2, 0.25);
+      break;
+    case 'guard':
+      click(0, 320, 0.26);
+      note(0.04, 57, 0.21);
+      note(0.04, 64, 0.17);
+      break;
+    case 'win':
+    case 'lose':
+      (id === 'win' ? [60, 64, 67, 72] : [64, 60, 57, 53]).forEach((n, i) =>
+        note(i * 0.095, n, 0.23, 0.258),
+      );
+      break;
     case 'finish':
       note(0, 60, 0.26, 0.34);
       note(0.08, 67, 0.21, 0.32);

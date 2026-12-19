@@ -2,11 +2,14 @@ import { Sound } from '../audio.js';
 import { tracks } from '../sound/score.js';
 import { cueTracker } from '../sound/events.js';
 import { ui } from '../session.js';
-import { el } from './dom.js';
+import { el, showToast } from './dom.js';
 
 const cues = cueTracker();
 export function playChanges(g, me, turn, restore) {
-  for (const cue of cues(g, me, turn, restore)) Sound.play(cue);
+  for (const cue of cues(g, me, turn, restore)) {
+    if (cue === 'rage') showToast('🔥 终审狂暴 · 永久增伤 30% · 减伤 20%', 'rage');
+    Sound.play(cue);
+  }
 }
 export function initSound() {
   const modal = el('soundDialog');

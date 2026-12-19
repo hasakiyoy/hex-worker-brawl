@@ -1,3 +1,4 @@
+import { battleTime } from '../game/speed.js';
 import { renderFlow } from './flow.js';
 import { linked, statusOf, shiftOf, dayText } from '../data/day.js';
 import { game, ui } from '../session.js';
@@ -146,15 +147,15 @@ function desk(p, s) {
                   : '';
   const status = [
     ...statusOf(p),
-    p.boss && p.hp <= p.maxHp / 2 ? '狂暴' : '',
+    p.rage ? '增伤 30% · 减伤 20%' : '',
     p.poisonStacks ? '加班 ' + p.poisonStacks : '',
     p.nextManaLoss ? '蓝屏 ' + p.nextManaLoss : '',
     p.trapDmg ? '陷阱' : '',
   ].filter(Boolean);
-  return `<button ${p.boss ? 'data-chief' : ''} data-desk="${idx}" class="moDesk ${active ? 'onTurn' : ''} ${marked ? 'marked' : ''} ${legal ? 'legal' : ''} ${alive ? '' : 'out'}" ${legal || (s.watching && alive) ? '' : 'disabled'}>
+  return `<button ${p.boss ? 'data-chief' : ''} data-desk="${idx}" class="moDesk ${p.rage ? 'rage' : ''} ${active ? 'onTurn' : ''} ${marked ? 'marked' : ''} ${legal ? 'legal' : ''} ${alive ? '' : 'out'}" ${legal || (s.watching && alive) ? '' : 'disabled'}>
  <span class="moName">${mine ? '我 · ' : ''}${esc(p.name)}</span>
  <span class="moScene"><span class="moAvatar">${portrait(p)}</span><i></i><b>${badge}</b></span>
- <span class="moId">${p.boss ? '♛ ' : ''}${identityLabel(p.identity)}</span>
+ <span class="moId">${p.rage ? '🔥 狂暴 · ' : p.boss ? '♛ ' : ''}${identityLabel(p.identity)}</span>
  <span class="moStats"><strong>♥ ${p.hp}</strong><small>${emblems[1]}${p.shield}</small></span>
  <span class="moBar"><i style="width:${(100 * p.hp) / p.maxHp}%"></i></span>
  ${status.length ? '<small class="moStatus">' + status.join(' · ') + '</small>' : ''}</button>`;
@@ -190,7 +191,11 @@ function drawFloor(s) {
       ? esc(g.lastActor) + ' · 下班去健身 · 额外 +3 护盾'
       : last;
   const banner =
-    '<div class="moLast' + (linkedGym ? ' linkedGym' : '') + '"><span>' + focus + '</span></div>';
+    '<div class="moLast' +
+    (linkedGym ? ' linkedGym' : !choosing && g.fx?.sweep ? ' sweep' : '') +
+    '"><span>' +
+    focus +
+    '</span></div>';
   const field = el('moFloor');
   field.innerHTML = game.size
     ? [3 - own, own]
@@ -216,8 +221,22 @@ function drawFloor(s) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   f.to.forEach((i) => {
     const node = field.querySelector('[data-desk="' + i + '"]');
+    if (f.sweep && node) {
+      const stamp = document.createElement('i');
+      stamp.className = 'sweepStamp';
+      stamp.textContent = '♛';
+      node.append(stamp);
+      stamp.animate(
+        [
+          { transform: 'translateY(-14px) scale(1.6)', opacity: 0 },
+          { transform: 'scale(1)', opacity: 1, offset: 0.28 },
+          { transform: 'scale(0.8)', opacity: 0 },
+        ],
+        { duration: battleTime(920) },
+      ).onfinish = () => stamp.remove();
+    }
     node?.animate([{ filter: 'brightness(2)' }, { filter: 'brightness(1)' }], {
-      duration: 670,
+      duration: battleTime(670),
     });
     if (!node || !f.delta[i]) return;
     const delta = document.createElement('strong');
@@ -225,7 +244,7 @@ function drawFloor(s) {
     delta.textContent = (f.delta[i] > 0 ? '+' : '') + f.delta[i];
     node.append(delta);
     delta.animate([{ transform: 'translateY(8px)' }, { transform: 'translateY(-16px)', opacity: 0 }], {
-      duration: 1100,
+      duration: battleTime(f.sweep ? 1550 : 1100),
     }).onfinish = () => delta.remove();
   });
 }
@@ -299,6 +318,7 @@ function drawHand(s) {
     ? cardTitle(c) + ' · ' + dayText(pov, c) + (c.bonus ? ' ' + themes[c.deck ?? game.deck].tip : '')
     : '手牌 ' +
       hand.length +
+      (s.pov?.boss ? '/9' : '') +
       ' 张' +
       (turn ? '　·　可出 ' + count + ' 张' : '') +
       (row.scrollWidth > row.clientWidth + 7 ? '　·　左右滑动查看' : '');
@@ -391,7 +411,10 @@ function interact(e) {
   } else if (btn.id === 'moPlay' && s.c && s.playable(s.c) && !s.need) {
     if (s.victim) game.selectedTargetId = s.victim.id;
     reset();
+    const previousFx = s.g.fx;
     playOwn(s.c.uid, s.recipient?.id ?? s.me.id);
+    // Local play renders synchronously. A second repaint would remove the new hit animation.
+    if (s.g.fx !== previousFx) return;
   }
   syncMobile();
   if (btn.dataset.hand != null && selected != null)
@@ -405,7 +428,7 @@ export function initMobile() {
   arena.insertAdjacentHTML(
     'beforeend',
     `<div id="openOffice">
- <div class="moTop"><strong>${monitor}<span id="moSceneTitle">开放工位</span></strong><button data-action="effects">状态</button><button id="mobileChat" aria-controls="chatDock">${chatIcon}公屏<b></b></button><button id="moMore">更多</button></div>
+ <div class="moTop"><strong>${monitor}<span id="moSceneTitle">开放工位</span></strong><select class="battleSpeed" id="moPace" aria-label="战斗倍速"></select><button data-action="effects">状态</button><button id="mobileChat" aria-controls="chatDock">${chatIcon}公屏<b></b></button><button id="moMore">更多</button></div>
  <div class="flowHead"><div id="moTurn"><small id="moRound"></small><b id="moActor" aria-live="polite"></b><span id="moMode"></span></div><div id="mobileFlow" hidden></div></div>
  <div id="moSpace"><div id="moFloor"></div><div id="moMenu" hidden></div></div>
  <div id="moDock"><div class="moTools"><span id="moWallet"></span><div id="moActions"></div></div>

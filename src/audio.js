@@ -152,6 +152,10 @@ export const Sound = {
     const node = ctx.createBufferSource();
     node.buffer = bank.get(id) ?? buffer(id, effect(id));
     node.connect(buses.effects);
-    node.start(now + ({ hit: 0.073, link: 0.105, merge: 0.08, finish: 0.21 }[id] || 0));
+    node.start(
+      now +
+        ({ hit: 0.073, link: 0.105, merge: 0.08, finish: 0.21, win: 0.27, lose: 0.27, rage: 0.13 }[id] ||
+          0),
+    );
   },
 };

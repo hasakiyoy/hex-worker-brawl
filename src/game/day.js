@@ -1,3 +1,4 @@
+import { enrage } from './chief.js';
 import { game } from '../session.js';
 import { broadcastLog } from './reports.js';
 
@@ -100,6 +101,7 @@ function lose(p, n) {
   p.shield -= shield;
   p.hp = Math.max(0, p.hp - (n - shield));
 
+  enrage(p);
   if (!p.shield && p.sources) delete p.sources.shield;
 }
 // One living teammate may intercept a normal hit. No recursion, duplicate traps or double mitigation.
@@ -157,6 +159,10 @@ export function endDay(p) {
 }
 
 export function lock(p, n) {
+  if (p.boss) {
+    note(p, '总监特权免疫蓝屏');
+    return false;
+  }
   if (p.quiet && n > 0) {
     p.quiet = false;
     note(p, '免打扰拦下蓝屏 ' + n + ' 费');

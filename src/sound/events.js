@@ -13,6 +13,15 @@ export function cueTracker() {
       turn,
       done: !!g.winnerId,
       round: g.roundNum,
+      raid: g.players.some((p) => p.boss)
+        ? g.players.map((p) => ({
+            hp: p.hp,
+            shield: p.shield,
+            poison: p.poisonStacks,
+            lock: p.nextManaLoss,
+            rage: p.rage,
+          }))
+        : null,
     };
     const old = previous;
     if (old?.game === g.game && old.id === state.id && (state.seq < old.seq || state.round < old.round))
@@ -22,7 +31,7 @@ export function cueTracker() {
     if (!old || old.game !== state.game || state.id !== old.id)
       return turn && !state.seq && state.round === 1 ? ['turn'] : [];
     const cues = [];
-    if (state.seq > old.seq) cues.push('card');
+    if (state.seq > old.seq) cues.push(g.fx.sweep ? 'sweep' : 'card');
     if (state.hp < old.hp) cues.push('hit');
     if (state.merges > old.merges) cues.push('merge');
     if (
@@ -32,8 +41,21 @@ export function cueTracker() {
       g.lastCard?.gymLink
     )
       cues.push('link');
+    if (state.raid && old.raid) {
+      const changed = (fn) => state.raid.some((p, i) => fn(p, old.raid[i]));
+      if (changed((p, q) => p.rage && !q.rage)) cues.push('rage');
+      else if (!state.done && !cues.includes('sweep') && !cues.includes('link')) {
+        if (changed((p, q) => !p.hp && q.hp)) cues.push('ko');
+        else if (changed((p, q) => p.lock > q.lock || p.poison > q.poison)) cues.push('curse');
+        else if (changed((p, q) => p.hp > q.hp)) cues.push('heal');
+        else if (changed((p, q) => p.shield > q.shield)) cues.push('guard');
+      }
+    }
     if (turn && !old.turn) cues.push('turn');
-    if (!old.done && state.done && !cues.includes('link')) cues.push('finish');
+    if (!old.done && state.done && !cues.includes('link')) {
+      const winner = g.players.find((p) => p.id === g.winnerId);
+      cues.push(!state.raid || !me || !winner ? 'finish' : winner.team === me.team ? 'win' : 'lose');
+    }
     return cues;
   };
 }

@@ -1,3 +1,4 @@
+import { handLimit } from './chief.js';
 import { themes } from '../data/decks.js';
 import { game } from '../session.js';
 import { HEX_AUGMENTS, odds } from '../data/augments.js';
@@ -13,7 +14,7 @@ function drawBase(exclude = [], deck = game.deck) {
 
 function limitDebuffs(t) {
   t.poisonStacks = Math.max(0, Math.min(3, Math.round(t.poisonStacks * 10) / 10));
-  t.nextManaLoss = Math.min(2, t.nextManaLoss);
+  t.nextManaLoss = t.boss ? 0 : Math.min(2, t.nextManaLoss);
 }
 
 function makeCard(base, star = 1, discount = 0) {
@@ -21,7 +22,7 @@ function makeCard(base, star = 1, discount = 0) {
 }
 
 function drawCardIntoHand(playerObj, fixedCard) {
-  if (playerObj.hand.length >= 6) return;
+  if (playerObj.hand.length >= handLimit(playerObj)) return;
   const base = fixedCard ?? drawBase([], playerObj.deck);
   const existingIdx = playerObj.hand.findIndex((c) => c.id === base.id && c.star === 1);
   if (existingIdx !== -1) {
@@ -48,7 +49,10 @@ function getEffectiveCost(p, card) {
 
 function applyInstantAugBonus(p, aug) {
   if (aug.id === 'reserve') p.gold += 4;
-  if (aug.id === 'vest') p.shield += 9;
+  if (aug.id === 'vest') {
+    p.shield += 9;
+    (p.sources ??= {}).shield = aug.name;
+  }
   if (aug.id === 'stock') {
     drawCardIntoHand(p);
     drawCardIntoHand(p);

@@ -1,13 +1,14 @@
+import { waitForBot } from './speed.js';
 import { game, net } from '../session.js';
 import { forgePlan, getEffectiveCost } from './cards.js';
 import { enemy } from './match.js';
 import { executeCardPlay } from './combat.js';
 import { executeForgeCard } from './actions.js';
 import { executeEndTurn } from './turns.js';
-export function runBotStep(botId) {
+export function runBotStep(botId, first = true) {
   const scheduledMatch = game.match,
     generation = game.match.players[game.match.activeIdx]?.generation;
-  setTimeout(
+  waitForBot(
     () => {
       if (
         scheduledMatch !== game.match ||
@@ -26,7 +27,7 @@ export function runBotStep(botId) {
         (!fCost || Math.random() < 0.35)
       ) {
         executeForgeCard(botId);
-        runBotStep(botId);
+        runBotStep(botId, false);
         return;
       }
 
@@ -41,11 +42,12 @@ export function runBotStep(botId) {
           .filter((p) => p.hp > 0 && !enemy(bot, p))
           .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
         executeCardPlay(botId, card.uid, target?.id, aid?.id);
-        if (!game.match.winnerId && game.match.players[game.match.activeIdx] === bot) runBotStep(botId);
+        if (!game.match.winnerId && game.match.players[game.match.activeIdx] === bot)
+          runBotStep(botId, false);
       } else {
         executeEndTurn(botId);
       }
     },
-    scheduledMatch.training ? 800 : 1400,
+    scheduledMatch.training ? 800 : game.size === 6 ? (first ? 3000 : 2100) : 1400,
   );
 }

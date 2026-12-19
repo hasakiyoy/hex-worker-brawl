@@ -1,3 +1,5 @@
+import { bossRules, sweepDamage } from '../game/chief.js';
+import { initSpeed, renderSpeed } from './speed.js';
 import { initMobile, syncMobile } from './mobile.js';
 import { renderFlow } from './flow.js';
 import { initStatus, renderStatus } from './status.js';
@@ -78,6 +80,7 @@ function buildCardElement(card, canPlay, effCost) {
 
 function renderArena(restoreAudio = false) {
   if (!game.match) return;
+  renderSpeed();
   hideTip();
   const me = getMe();
   const observing = isObservingMode();
@@ -176,15 +179,16 @@ function renderArena(restoreAudio = false) {
         <div class="augments-strip">${augHtml}</div>
       `;
     if (p.boss) {
-      const enraged = p.hp <= 80;
+      const enraged = p.rage;
+      seat.classList.toggle('rage', !!enraged);
       seat.innerHTML =
         '<div class="bossArt"><span>♛</span><strong>' +
         (enraged ? '狂暴 · 终审总监' : '终审总监') +
         '</strong></div>' +
         seat.innerHTML +
         '<div class="bossRules"><b>全员述职</b>　交接时对所有敌人造成 ' +
-        (enraged ? 5 : 3) +
-        ' 点伤害<br><b>预算追加</b>　回合开始抽 2 张牌，获得 4 盾<br><b>狂暴</b>　心态 ≤ 80 时群伤提高至 5</div>';
+        sweepDamage(game.coop, p, game.match.roundNum) +
+        ` 点伤害<br><b>总监特权</b>　免疫蓝屏与强制弃牌，每回合抽 3 张、+${bossRules(game.coop).budget} 盾<br><b>${enraged ? '已狂暴' : '半血狂暴'}</b>　永久增伤 30% · 减伤 20%</div>`;
     }
     if (p.hp > 0 && !ally) {
       seat.addEventListener('click', () => {
@@ -309,6 +313,9 @@ function renderArena(restoreAudio = false) {
     : observing
       ? '点击任意存活玩家查看手牌'
       : '点击对手切换集火目标';
+  if (game.match.fx?.sweep)
+    stage.textContent = `♛ ${game.match.lastActor} · ${c.name} → 全体打工人 · 群伤 ${game.match.fx.amount}`;
+  stage.classList.toggle('sweep', !!game.match.fx?.sweep);
   if (c?.gymLink) stage.textContent += ' · 额外 +3 护盾';
   stage.classList.toggle('linkedGym', !!c?.gymLink);
   renderFlow(el('deskFlow'), {
@@ -352,6 +359,7 @@ function enterArenaView() {
 
 function initArena() {
   initMobile();
+  initSpeed();
   initStatus();
   document.querySelectorAll('.fold').forEach(
     (btn) =>

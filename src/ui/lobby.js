@@ -1,3 +1,4 @@
+import { bossRules } from '../game/chief.js';
 import { renderShifts } from './workday.js';
 import { shiftOf } from '../data/day.js';
 import { initIdentities, paintIdentities, select } from './identity.js';
@@ -79,7 +80,7 @@ function setMode(n) {
   if (raid() && net.mode !== 'join')
     el('guide').textContent =
       (game.coop ? '五人一队，挑战 AI 总监' : '你是总监，独自迎战五人') +
-      ' · BOSS 160 心态，每回合抽 2 张，交接时群攻，半血狂暴';
+      ` · ${bossRules(game.coop).hp} 心态 · 4 费起步 · 每轮抽 3 张 · 免疫蓝屏和强制弃牌 · 半血永久狂暴`;
   el('btnStartBot').textContent = '开始 ' + label() + '   →';
   if (!net.currentRoomCode)
     el('hostHint').textContent =
