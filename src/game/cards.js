@@ -26,6 +26,7 @@ function drawCardIntoHand(playerObj, fixedCard) {
   const existingIdx = playerObj.hand.findIndex((c) => c.id === base.id && c.star === 1);
   if (existingIdx !== -1) {
     playerObj.hand[existingIdx].star = 2;
+    if (playerObj.shiftNotes) playerObj.shiftNotes.merges++;
     return { merged: true, cardName: base.upName };
   } else {
     playerObj.hand.push(makeCard(base, 1));

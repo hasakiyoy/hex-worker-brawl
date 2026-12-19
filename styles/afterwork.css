@@ -1,0 +1,222 @@
+.sceneHeading #showScene {
+  margin-left: 0;
+}
+#soundSettings svg {
+  color: var(--accent);
+}
+#soundDialog {
+  position: fixed;
+  margin: auto;
+  inset: 0;
+  width: min(calc(100% - 28px), 380px);
+  max-height: calc(100dvh - 34px);
+  overflow: auto;
+  color: #f9f8ff;
+  background: #1f1e34;
+  border-radius: 20px;
+  padding: 22px;
+  border: 1px solid #545275;
+  box-shadow: 0 24px 80px #08061cbf;
+}
+#soundDialog::backdrop {
+  background: #08071ac7;
+  backdrop-filter: blur(6px);
+}
+.soundHead,
+.chatFrom {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.soundHead h2 {
+  font-size: 20px;
+}
+#soundDialog button:not(.btn) {
+  border-radius: 10px;
+  background: #32304b;
+  border: 1px solid #514d6d;
+  color: #e6e5fb;
+  cursor: pointer;
+  min-height: 36px;
+  font-size: 13px;
+  font-weight: 700;
+}
+#soundDialog #closeSound {
+  font-size: 21px;
+  margin-left: auto;
+  width: 36px;
+}
+#trackName {
+  color: #9beada;
+  font-size: 13px;
+  margin: 2px 0 15px;
+}
+.soundRow {
+  display: grid;
+  grid-template-columns: auto 1fr 80px;
+  align-items: center;
+  gap: 6px 10px;
+  border-top: 1px solid #413e60;
+  padding: 14px 0;
+}
+.soundRow output {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: #bfbbdf;
+}
+.soundRow label {
+  font-size: 15px;
+  font-weight: 700;
+}
+.soundRow input {
+  grid-column: 1/-1;
+  width: 100%;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  height: 30px;
+}
+.soundRow:has([aria-pressed='true']) input {
+  opacity: 0.52;
+}
+#soundDialog .soundRow button[aria-pressed='true'] {
+  color: #ffde91;
+  background: #493846;
+}
+#soundDialog .btn {
+  width: 48%;
+  min-height: 42px;
+}
+#doneSound {
+  float: right;
+}
+#endModal .modal-box {
+  padding: 22px;
+  max-height: calc(100dvh - 36px);
+  overflow: auto;
+  max-width: 412px;
+  background: #201f35;
+  border-color: #504e6c;
+}
+#endIcon {
+  line-height: 1.2;
+  font-size: 38px;
+}
+#endTitle {
+  font-size: 23px;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.5px;
+  line-height: 1.32;
+}
+#afterChat {
+  text-align: left;
+  margin: 16px 0;
+  padding: 14px;
+  background: #17172b;
+  border-radius: 14px;
+}
+.chatFrom {
+  font-weight: 700;
+  color: #dddaf4;
+  font-size: 13px;
+}
+.chatFrom svg {
+  width: 26px;
+  height: 26px;
+}
+.chatFrom small {
+  font-weight: 500;
+  margin-left: auto;
+  color: #aca8c7;
+  font-size: 11px;
+}
+#endLine {
+  background: #e8e6ff;
+  color: #211f36;
+  font-size: 16px;
+  font-weight: 750;
+  width: fit-content;
+  line-height: 1.55;
+  margin: 10px 0 0 12px;
+  padding: 9px 12px;
+  border-radius: 3px 14px 14px 14px;
+  text-wrap: pretty;
+}
+#endModal[data-linked='true'] #endLine {
+  background: #a4f3ce;
+}
+#endFacts:not(:empty) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0 12px;
+}
+#endFacts span {
+  font-size: 12px;
+  color: #e3defe;
+  border: 1px solid #514d70;
+  background: #292742;
+  padding: 4px 7px;
+  border-radius: 8px;
+}
+#endModal #endDesc {
+  line-height: 1.58;
+  font-size: 13px;
+  margin: 0 0 16px;
+  color: #c6c4de;
+  overflow-wrap: anywhere;
+}
+#endModal .btn-row button {
+  padding: 9px 4px;
+  min-height: 43px;
+}
+#arenaView #lastPlayedWrap.linkedGym,
+#moFloor .moLast.linkedGym span {
+  color: #152728;
+  background: #a4f3ce;
+  box-shadow: 0 0 0 3px #a4f3ce;
+  font-weight: 800;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #afterChat {
+    animation: dropIn 0.28s ease-out;
+  }
+  #endLine {
+    animation: dropIn 0.32s 0.075s ease-out backwards;
+  }
+  @keyframes dropIn {
+    from {
+      opacity: 0.25;
+      transform: translateY(7px);
+    }
+  }
+}
+@media (max-width: 430px) {
+  .sceneSelect .sceneHeading small {
+    display: none;
+  }
+  #endModal .modal-box {
+    padding: 16px;
+  }
+  #afterChat {
+    margin: 12px 0;
+    padding: 12px;
+  }
+  #endLine {
+    font-size: 15px;
+  }
+}
+@media (max-width: 355px) {
+  .sceneHeading button {
+    padding: 7px;
+  }
+  #endModal {
+    padding: 10px;
+  }
+  #endModal .btn-row {
+    gap: 4px;
+  }
+  #endModal .btn-row button {
+    font-size: 12px;
+  }
+}

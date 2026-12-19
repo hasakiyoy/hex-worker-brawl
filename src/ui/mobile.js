@@ -9,7 +9,6 @@ import { el, escapeHtml as esc } from './dom.js';
 import { portrait } from './board.js';
 import { playOwn } from './choices.js';
 import { toggleChat } from './chat.js';
-import { Sound } from '../audio.js';
 
 const phone = matchMedia(
   '(max-width:760px), (pointer:coarse) and (max-width:960px) and (max-height:500px)',
@@ -183,8 +182,15 @@ function drawFloor(s) {
       : actor === me
         ? '轮到你行动'
         : esc(actor.name) + ' 行动中';
-  const focus = s.c && s.playable(s.c) ? esc(cardTitle(s.c)) + '　→　' + esc(describe(s)) : last;
-  const banner = '<div class="moLast"><span>' + focus + '</span></div>';
+  const choosing = s.c && s.playable(s.c);
+  const linkedGym = !choosing && g.lastCard?.gymLink;
+  const focus = choosing
+    ? esc(cardTitle(s.c)) + '　→　' + esc(describe(s))
+    : linkedGym
+      ? esc(g.lastActor) + ' · 下班去健身 · 额外 +3 护盾'
+      : last;
+  const banner =
+    '<div class="moLast' + (linkedGym ? ' linkedGym' : '') + '"><span>' + focus + '</span></div>';
   const field = el('moFloor');
   field.innerHTML = game.size
     ? [3 - own, own]
@@ -381,7 +387,6 @@ function interact(e) {
     } else if (s.legal(p)) {
       if (enemy(s.me, p)) attack = p.id;
       else aid = p.id;
-      Sound.play('card');
     }
   } else if (btn.id === 'moPlay' && s.c && s.playable(s.c) && !s.need) {
     if (s.victim) game.selectedTargetId = s.victim.id;

@@ -1,4 +1,5 @@
 // A view preference only. Never dispatch room messages or write match state here.
+import { Sound } from '../audio.js';
 const options = {
   day: ['开放工位', '09:00', '晨光穿过落地窗，绿植环绕着明亮的开放办公桌。'],
   night: ['午夜加班', '00:00', '蓝紫色的城市夜景，两盏暖黄台灯照亮深夜的工位。'],
@@ -28,6 +29,7 @@ export function initScenes() {
   const markDraft = choices('previewChoices', 'previewChoice', preview);
   function use(key) {
     root.dataset.scene = key;
+    Sound.setScene(key);
     byId('moSceneTitle').textContent = options[key][0];
     byId('sceneTime').textContent = options[key][1] + '　 /　 ' + options[key][0];
     mark(key);

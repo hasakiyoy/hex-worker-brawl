@@ -125,6 +125,7 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
   const cName =
     (isStar ? card.upName : card.name) +
     (boosted ? '【' + themes[card.deck ?? activePlayer.deck ?? game.deck].tag + '】' : '');
+  const priorLinks = activePlayer.shiftNotes?.links;
   const day = applyDay(activePlayer, card);
   let baseDmg = isStar ? (card.upDmg !== undefined ? card.upDmg : card.dmg || 0) : card.dmg || 0;
   baseDmg += day.damage;
@@ -148,6 +149,7 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
   const extraHit = boosted && card.bonus === 'attack' ? (card.isAoe ? 1 : 2) : 0;
   if (boosted && card.bonus === 'ward') activePlayer.shield += 3;
   game.match.lastCard = { ...card, paid: effCost };
+  if (activePlayer.shiftNotes?.links > priorLinks) game.match.lastCard.gymLink = true;
   game.match.lastActor = activePlayer.name;
 
   let totalDmgDone = 0;

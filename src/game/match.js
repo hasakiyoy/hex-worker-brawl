@@ -1,3 +1,4 @@
+import { freshNotes } from './recap.js';
 import { shiftOf } from '../data/day.js';
 import { resolveIdentity } from '../data/identities.js';
 import { game, net } from '../session.js';
@@ -70,6 +71,7 @@ function buildMatchState(participants, localRole, publicKey = '') {
       obj.augments.push(aug);
       applyInstantAugBonus(obj, aug);
     }
+    obj.shiftNotes = freshNotes();
     return obj;
   });
 

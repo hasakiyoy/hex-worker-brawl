@@ -40,6 +40,7 @@ export function applyDay(p, c) {
     case 'day_fire':
       damage = 2 * (p.todo || 0);
       if (damage) note(p, '集中救火 · 清空 ' + p.todo + ' 件待办，额外伤害 +' + damage);
+      if (p.shiftNotes) p.shiftNotes.cleared += p.todo || 0;
       p.todo = 0;
       break;
     case 'day_cover':
@@ -55,6 +56,7 @@ export function applyDay(p, c) {
       grant(team, 3 + star);
       p.shared = true;
       if (p.covered) {
+        if (p.shiftNotes) p.shiftNotes.assists++;
         draw = 1;
         note(p, '顶班协作 · 额外抽 1 张（手牌上限内）');
       }
@@ -71,6 +73,7 @@ export function applyDay(p, c) {
     case 'day_off':
       p.shield += 1 + star;
       p.quiet = true;
+      if (p.shiftNotes) p.shiftNotes.off++;
       p.offDuty = true;
       break;
     case 'day_push':
@@ -82,6 +85,7 @@ export function applyDay(p, c) {
       break;
     case 'fit_1':
       if (p.offDuty) {
+        if (p.shiftNotes) p.shiftNotes.links++;
         if (game.match.training && !p.isBot) game.match.training.linked = true;
         p.shield += 3;
         note(p, '准点下班 → 去健身 · 额外 +3 盾');
