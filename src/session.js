@@ -23,6 +23,7 @@ export const ui = {
 export const net = {
   peer: null,
   bc: null,
+  chatInbox: null,
   hostConns: [],
   guestConn: null,
   myId: 'p-' + Math.random().toString(36).slice(2, 8),

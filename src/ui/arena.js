@@ -340,7 +340,6 @@ function enterArenaView() {
   document.getElementById('battleLog').innerHTML = '';
   ui.restoring = archive.some((g) => g.id === game.match.game);
   ui.focusedAug = '';
-  ui.unread = 0;
   toggleChat(false);
   for (const r of game.match.reports || []) addLog(r.text, r.kind, r.round, r.details);
   ui.restoring = false;

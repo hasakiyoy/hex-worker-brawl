@@ -1,3 +1,5 @@
+import { routeChat, receiveTeam, receivePublic } from './chat.js';
+import { validPublicKey } from './teamChat.js';
 import { shiftKeys } from '../data/day.js';
 import { identityChoices } from '../data/identities.js';
 import { renderRosters, setMode } from '../ui/lobby.js';
@@ -30,7 +32,6 @@ import { getMe, label } from '../game/match.js';
 import { triggerRoundDraftIfNeeded } from '../ui/augments.js';
 import { leaveRoom, returnToSetup } from './rooms.js';
 import { validDeck } from '../data/decks.js';
-import { Sound } from '../audio.js';
 
 const validShift = (value) => value === 'free' || shiftKeys.includes(value);
 
@@ -44,7 +45,7 @@ function broadcastRoster() {
     deck: game.deck,
     game: game.match?.game,
   });
-  if (game.match) updateAudience();
+  updateAudience();
 }
 
 function sendLive(id, link) {
@@ -80,6 +81,7 @@ function handleHostIncoming(msg, incomingConn = null) {
       net.lobbyMembers.push({
         id: msg.id,
         name: former?.name || '观众',
+        chatKey: validPublicKey(msg.chatKey) ? msg.chatKey : null,
         isSpectator: true,
         isHost: false,
       });
@@ -162,10 +164,8 @@ function handleHostIncoming(msg, incomingConn = null) {
       broadcastRoster();
       return;
     }
-    if (msg.type === 'REQ_CHAT') {
-      msg.sender = member.name;
-      msg.isSpec = member.isSpectator;
-    } else if (member.isSpectator || msg.playerId !== senderId) return;
+    if (msg.type === 'REQ_CHAT' || msg.type === 'REQ_TEAM_CHAT') return routeChat(msg, senderId);
+    if (member.isSpectator || msg.playerId !== senderId) return;
   }
   if (msg.type === 'LEAVE') {
     dropMember(senderId);
@@ -223,6 +223,7 @@ function handleHostIncoming(msg, incomingConn = null) {
         shift: validShift(msg.shift) ? msg.shift : 'free',
         ready: false,
         owner: msg.owner || '',
+        chatKey: validPublicKey(msg.chatKey) ? msg.chatKey : null,
         name: msg.name,
         isHost: false,
         isSpectator: wantSpec,
@@ -235,9 +236,6 @@ function handleHostIncoming(msg, incomingConn = null) {
     seen.set(msg.id, now());
     if (game.match) sendLive(msg.id, incomingConn);
     broadcastRoster();
-  } else if (msg.type === 'REQ_CHAT') {
-    appendChatMessage(msg.sender, msg.text, !!msg.isSpec, false);
-    broadcastToGuests({ type: 'CHAT', sender: msg.sender, text: msg.text, isSpec: !!msg.isSpec });
   } else if (msg.type === 'REQ_PLAY') {
     executeCardPlay(msg.playerId, msg.cardUid, msg.targetId, msg.healId);
   } else if (msg.type === 'REQ_FORGE') {
@@ -390,11 +388,14 @@ function handleGuestIncoming(msg) {
     setMode(msg.size);
     el('guide').textContent = '房间模式 · ' + label().split(' · ').at(-1);
     renderRosters();
-    if (game.match) updateAudience();
+    updateAudience();
     if (msg.game && msg.game !== game.match?.game) sendToHost({ type: 'SNAPSHOT' });
   } else if (msg.type === 'CHAT') {
-    Sound.play('chat');
-    appendChatMessage(msg.sender, msg.text, !!msg.isSpec, !!msg.isSys);
+    receivePublic(msg);
+  } else if (msg.type === 'TEAM_CHAT') {
+    receiveTeam(msg);
+  } else if (msg.type === 'CHAT_ERROR') {
+    showToast(msg.reason);
   } else if (msg.type === 'START_GAME') {
     game.match = msg.state;
     enterArenaView();

@@ -1,3 +1,4 @@
+import { chatKey } from './teamChat.js';
 import { game, net } from '../session.js';
 import {
   PEER_ICE_CONFIG,
@@ -155,7 +156,7 @@ function reconnect() {
   const dest = net.leader,
     matchId = game.match.game;
   net.retryAt = now() + 4500;
-  const msg = { type: 'RESUME', id: net.myId, game: matchId, dest };
+  const msg = { type: 'RESUME', chatKey, id: net.myId, game: matchId, dest };
   if (net.bc) net.bc.postMessage({ ...msg, _from: net.myId, _toHost: true });
   if (!net.peer?.open) {
     if (net.peer?.disconnected && !net.peer.destroyed) {
@@ -210,7 +211,7 @@ function pulse() {
       }
       if (now() - net.recovery > 10500) migrate();
       else if (now() >= net.retryAt) reconnect();
-    } else sendToHost({ type: 'PULSE', game: game.match.game });
+    } else sendToHost({ type: 'PULSE', chatKey, game: game.match.game });
   }
 }
 
