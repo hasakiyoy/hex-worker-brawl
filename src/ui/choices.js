@@ -139,18 +139,11 @@ function initChoices() {
     );
   };
   document.getElementById('btnEndTurn').addEventListener('click', () => {
-    Sound.init();
-    Sound.play('card');
     if (net.mode === 'join') {
       sendToHost({ type: 'REQ_END', playerId: net.myId });
     } else {
       executeEndTurn(net.myId);
     }
-  });
-  document.getElementById('btnMute').addEventListener('click', () => {
-    Sound.init();
-    Sound.muted = !Sound.muted;
-    document.getElementById('btnMute').textContent = Sound.muted ? '🔇 静音' : '🔊 音效';
   });
 }
 export { chooseAid, closeChoice, initChoices, playOwn };

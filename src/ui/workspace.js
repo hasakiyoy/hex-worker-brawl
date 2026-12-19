@@ -5,7 +5,6 @@ import { Sound } from '../audio.js';
 import { closeChoice } from './choices.js';
 
 let normalTitle = '',
-  lastMute = false,
   priorFocus = null;
 
 const tasks = [
@@ -57,17 +56,15 @@ function switchDesk() {
   ui.covered = !ui.covered;
   if (ui.covered) {
     normalTitle = document.title;
-    lastMute = Sound.muted;
+    el('soundDialog').close();
     priorFocus = document.activeElement;
-    Sound.muted = true;
-    Sound.ctx?.suspend?.().catch(() => {});
+    Sound.pause(true);
     document.title = '迭代进度跟踪表 · 协作空间';
     el('workDate').textContent = new Date().toLocaleDateString('zh-CN') + '　·　项目周报　·　共 10 项';
     drawWork('全部');
   } else {
     document.title = normalTitle;
-    Sound.muted = lastMute;
-    if (!lastMute) Sound.ctx?.resume?.().catch(() => {});
+    Sound.pause(document.hidden);
   }
   document.body.classList.toggle('working', ui.covered);
   el('workScreen').classList.toggle('hidden', !ui.covered);

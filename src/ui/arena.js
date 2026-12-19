@@ -20,7 +20,7 @@ import { el, escapeHtml } from './dom.js';
 import { chooseAid, closeChoice, playOwn } from './choices.js';
 import { toggleChat, updateAudience } from './chat.js';
 import { drawPool, triggerRoundDraftIfNeeded } from './augments.js';
-import { Sound } from '../audio.js';
+import { playChanges } from './sound.js';
 import { managedMine } from '../network/identity.js';
 import { forgePlan, getEffectiveCost } from '../game/cards.js';
 import { bonusReady, themes, validDeck } from '../data/decks.js';
@@ -76,7 +76,7 @@ function buildCardElement(card, canPlay, effCost) {
   return div;
 }
 
-function renderArena() {
+function renderArena(restoreAudio = false) {
   if (!game.match) return;
   hideTip();
   const me = getMe();
@@ -86,6 +86,7 @@ function renderArena() {
     !observing &&
     game.match.players[game.match.activeIdx]?.id === net.myId &&
     !game.match.winnerId;
+  playChanges(game.match, net.isSpectator ? null : me, isMyTurn, restoreAudio === true);
   let hasPlayable = false;
   const targetObj = ensureValidTarget(managedMine());
   const live = game.match.players.filter((p) => p.hp > 0);
@@ -188,7 +189,6 @@ function renderArena() {
     if (p.hp > 0 && !ally) {
       seat.addEventListener('click', () => {
         game.selectedTargetId = p.id;
-        Sound.play('card');
         renderArena();
       });
     }
@@ -267,8 +267,6 @@ function renderArena() {
       }
       div.addEventListener('click', () => {
         if (!canPlay) return;
-        Sound.init();
-        Sound.play(card.dmg || card.pierce || card.shieldBash ? 'dmg' : 'card');
         const heal = card.star === 2 ? (card.upHeal ?? card.heal) : card.heal;
         if (heal && game.match.players.some((p) => p.hp > 0 && p.id !== net.myId && !enemy(me, p)))
           chooseAid(card, heal);
@@ -311,6 +309,8 @@ function renderArena() {
     : observing
       ? '点击任意存活玩家查看手牌'
       : '点击对手切换集火目标';
+  if (c?.gymLink) stage.textContent += ' · 额外 +3 护盾';
+  stage.classList.toggle('linkedGym', !!c?.gymLink);
   renderFlow(el('deskFlow'), {
     g: game.match,
     me,

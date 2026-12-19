@@ -184,7 +184,6 @@ function renderHexGrid() {
     const rerollBtn = card.querySelector(`[data-reroll="${idx}"]`);
     if (!ui.hexRefreshed[idx]) {
       rerollBtn.addEventListener('click', () => {
-        Sound.play('card');
         ui.hexRefreshed[idx] = true;
         const exclude = [
           ...(me ? me.augments.map((a) => a.id) : []),

@@ -190,7 +190,7 @@ test.describe('触摸屏', () => {
     await expect(page.locator('#moFloor')).toContainText('免打扰');
     await expect(page.locator('#mobileFlow button')).toHaveText('展开提示');
     await page.tap('#moEnd');
-    const go = page.getByRole('button', { name: '带着这套牌再打一局' });
+    const go = page.getByRole('button', { name: '用这套牌挑战 AI' });
     await expect(go).toBeInViewport();
     await go.tap();
     // Check the fresh deal before any ordinary augment can change HP, mana or hand.

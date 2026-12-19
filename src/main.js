@@ -1,3 +1,4 @@
+import { initSound } from './ui/sound.js';
 import { initScenes } from './ui/scenes.js';
 import { initLobby } from './ui/lobby.js';
 import { initCatalog } from './ui/catalog.js';
@@ -45,6 +46,7 @@ initCatalog();
 initChat();
 initArena();
 initScenes();
+initSound();
 initChoices();
 initHistory();
 initTooltips();

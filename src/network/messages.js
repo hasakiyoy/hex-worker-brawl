@@ -262,7 +262,7 @@ function handleHostIncoming(msg, incomingConn = null) {
   }
 }
 
-function handleGuestIncoming(msg) {
+function handleGuestIncoming(msg, snapshot = false) {
   if (net.offlineSince) return;
   if (!msg || typeof msg !== 'object') return;
   if (msg.targetId && msg.targetId !== net.myId) return;
@@ -285,10 +285,13 @@ function handleGuestIncoming(msg) {
       coop: msg.coop,
       deck: msg.state.deck,
     });
-    handleGuestIncoming({
-      type: game.match?.game === msg.state.game ? 'SYNC_STATE' : 'START_GAME',
-      state: msg.state,
-    });
+    handleGuestIncoming(
+      {
+        type: game.match?.game === msg.state.game ? 'SYNC_STATE' : 'START_GAME',
+        state: msg.state,
+      },
+      true,
+    );
     return;
   }
   if (msg.type === 'RESTORE') {
@@ -308,7 +311,7 @@ function handleGuestIncoming(msg) {
       showToast('AI 正在托管，点击「接回操作」恢复出牌');
     }
     setConnStatus(true, '已恢复对局');
-    renderArena();
+    renderArena(true);
     checkBattleEnd();
     triggerRoundDraftIfNeeded();
     return;
@@ -324,6 +327,7 @@ function handleGuestIncoming(msg) {
   }
   if (msg.type === 'BEAT' && net.recovery && msg._fromHost)
     sendToHost({ type: 'PULSE', game: game.match.game });
+  const restoring = snapshot === true || !!net.recovery;
   if (msg.type === 'BEAT' || msg.type === 'SYNC_STATE' || msg.type === 'START_GAME') {
     net.lastHost = now();
     if (net.recovery) {
@@ -410,7 +414,7 @@ function handleGuestIncoming(msg) {
     }
     game.match = msg.state;
     checkBattleEnd();
-    renderArena();
+    renderArena(restoring);
     triggerRoundDraftIfNeeded();
   } else if (msg.type === 'LOG') {
     addLog(msg.text, msg.kind, msg.round, msg.details);
