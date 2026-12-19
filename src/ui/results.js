@@ -1,5 +1,6 @@
 import { game, net } from '../session.js';
 import { enemy, getMe, label, side } from '../game/match.js';
+import { recap } from '../game/recap.js';
 import { el } from './dom.js';
 export function showResults(alive) {
   const champ = alive[0],
@@ -7,15 +8,58 @@ export function showResults(alive) {
   el('hexModal').classList.add('hidden');
   el('endIcon').textContent = !champ ? '🤝' : won ? '🏆' : net.isSpectator ? '👁️' : '💼';
   el('endTitle').textContent = !champ
-    ? '全员加班 · 平局'
+    ? '本局平局'
     : (game.size ? side(champ.team) : champ.name) + '获胜！';
   el('endDesc').textContent =
     label() +
     ' · 第 ' +
     game.match.roundNum +
     ' 轮' +
-    (champ ? ' · ' + (won ? '准点下班！' : '') + '存活成员 ' + alive.map((p) => p.name).join('、') : '');
+    (champ ? ' · 存活成员 ' + alive.map((p) => p.name).join('、') : '');
+  const training = !!game.match.training;
+  el('continueWithDeck').classList.toggle('hidden', !training);
+  el('btnRematch').classList.toggle('btn-primary', !training);
+  el('btnRematch').classList.toggle('btn-ghost', training);
+  if (training) {
+    const [you, bot] = game.match.players;
+    el('endTitle').textContent = champ
+      ? net.isSpectator
+        ? champ.name + '获胜'
+        : won
+          ? '入职成功！'
+          : '下次再战！'
+      : '入职短局 · 平局';
+    el('endDesc').textContent =
+      '第 ' + game.match.roundNum + ' 轮结束 · 剩余心态 ' + you.hp + ' 比 ' + bot.hp + '（陪练）';
+    if (game.match.roundNum === 3)
+      el('endDesc').textContent += game.match.training.linked
+        ? '。联动成功！同一回合先准点下班，再去健身，额外 +3 护盾。'
+        : '。试试同一回合先「准点下班」再「去健身」，可额外 +3 护盾。';
+  }
   el('btnRematch').classList.toggle('hidden', net.changedHost);
-  el('btnRematch').textContent = net.mode === 'join' ? '等待房主再开' : '再来一局';
-  el('endModal').classList.remove('hidden');
+  el('btnRematch').textContent = training
+    ? '重玩教学'
+    : net.mode === 'join'
+      ? '等待房主再开'
+      : net.mode === 'host'
+        ? '下一局 · 重新选择'
+        : '再来一局';
+  const { line, facts } = recap(
+    net.isSpectator ? null : getMe()?.shiftNotes,
+    !champ ? 'draw' : won ? 'win' : 'loss',
+  );
+  el('endLine').textContent = line;
+  el('endFacts').replaceChildren(
+    ...facts.map((text) => {
+      const tag = document.createElement('span');
+      tag.textContent = text;
+      return tag;
+    }),
+  );
+  const modal = el('endModal');
+  modal.dataset.linked = String(!net.isSpectator && !!getMe()?.shiftNotes?.links);
+  modal.classList.remove('hidden');
+  modal.onpointerdown = modal.onkeydown = () => {
+    for (const animation of modal.getAnimations({ subtree: true })) animation.finish();
+  };
 }

@@ -1,3 +1,7 @@
+import { cloudEnabled, openCloud, closeCloud } from './cloud.js';
+import { chatReady } from './teamChat.js';
+import { openChatInbox } from './chat.js';
+import { startTraining } from '../game/training.js';
 import { Sound } from '../audio.js';
 import { game, net } from '../session.js';
 import {
@@ -13,8 +17,8 @@ import {
 import { chosenRole, getMyNick, renderRosters, setMode, showDeck } from '../ui/lobby.js';
 import { hostChannel, listen } from './recovery.js';
 import { el, setConnStatus, showToast } from '../ui/dom.js';
-import { broadcastRoster, handleGuestIncoming } from './messages.js';
-import { appendChatMessage, toggleChat } from '../ui/chat.js';
+import { broadcastRoster, handleGuestIncoming, handleHostIncoming } from './messages.js';
+import { appendChatMessage, toggleChat, resetChat } from '../ui/chat.js';
 import { buildMatchState, label, raid } from '../game/match.js';
 import { keyReady, publicKey } from './identity.js';
 import { enterArenaView } from '../ui/arena.js';
@@ -33,10 +37,15 @@ function resetJoinButtons() {
 
 function createMultiplayerRoom(ai = false) {
   ai = ai === true;
+  if (cloudEnabled && !ai) {
+    if (net.currentRoomCode) leaveRoom();
+    return openCloud('create');
+  }
   Sound.init();
   if (net.currentRoomCode) leaveRoom();
   cleanupNetwork();
 
+  resetChat();
   const code = String(Math.floor(1000 + Math.random() * 9000));
   net.currentRoomCode = code;
   net.mode = ai ? 'bot' : 'host';
@@ -46,6 +55,7 @@ function createMultiplayerRoom(ai = false) {
   if (typeof BroadcastChannel !== 'undefined') {
     net.bc = new BroadcastChannel(ROOM_PREFIX + code);
     hostChannel();
+    openChatInbox(handleHostIncoming, handleGuestIncoming);
   }
 
   document.getElementById('roomCodeText').textContent = code;
@@ -59,7 +69,25 @@ function createMultiplayerRoom(ai = false) {
   document.getElementById('lobbyChatMsgs').innerHTML = '';
   document.getElementById('arenaChatMsgs').innerHTML = '';
 
-  net.lobbyMembers = [{ id: net.myId, name: getMyNick(), isHost: true, isSpectator: false }];
+  net.lobbyMembers = [
+    {
+      id: net.myId,
+      name: getMyNick(),
+      identity: game.identity,
+      shift: game.shift,
+      deck: game.deck,
+      ready: false,
+      isHost: true,
+      isSpectator: false,
+    },
+  ];
+  chatReady.then((key) => {
+    const host = net.lobbyMembers.find((m) => m.id === net.myId && m.isHost);
+    if (host && net.currentRoomCode === code && key) {
+      host.chatKey = key;
+      broadcastRoster();
+    }
+  });
   broadcastRoster();
   appendChatMessage('系统', '已创建 ' + label() + ' 房间，房号 ' + code, false, true);
   setConnStatus(false, `房间 ${code} · 正在上线...`);
@@ -96,17 +124,21 @@ function createMultiplayerRoom(ai = false) {
 
 async function joinMultiplayerRoom(asSpectator = false) {
   await keyReady;
+  const chatKey = await chatReady;
   const code = document.getElementById('joinCodeInput').value.trim();
   if (!/^\d{4}$/.test(code)) {
     showToast('请输入 4 位数字房间号');
     return;
   }
 
+  if (cloudEnabled) return openCloud('join', code, asSpectator);
   cleanupNetwork();
+  resetChat();
   net.currentRoomCode = code;
   net.mode = 'join';
   net.isSpectator = asSpectator;
   net.joinHandshakeDone = false;
+  showDeck();
   document.getElementById('lobbyChatMsgs').innerHTML = '';
   document.getElementById('arenaChatMsgs').innerHTML = '';
 
@@ -135,7 +167,11 @@ async function joinMultiplayerRoom(asSpectator = false) {
     if (net.joinHandshakeDone) return;
     const hello = {
       type: 'HELLO',
+      chatKey,
       role: chosenRole(),
+      identity: game.identity,
+      shift: game.shift,
+      deck: game.deck,
       owner: publicKey,
       id: net.myId,
       name: getMyNick(),
@@ -189,6 +225,7 @@ async function joinMultiplayerRoom(asSpectator = false) {
 
   if (typeof BroadcastChannel !== 'undefined') {
     net.bc = new BroadcastChannel(ROOM_PREFIX + code);
+    openChatInbox(handleHostIncoming, handleGuestIncoming);
     net.bc.onmessage = (e) => {
       if (e.data?._fromHost) {
         if (
@@ -240,21 +277,15 @@ async function joinMultiplayerRoom(asSpectator = false) {
 }
 
 async function startHostMatch() {
+  if (net.cloudSend) return net.cloudSend({ type: 'start' });
   await keyReady;
-  if (net.mode !== 'host' || net.changedHost) return;
+  if (net.mode !== 'host' || net.changedHost || game.match) return;
   const combatants = net.lobbyMembers.filter((m) => !m.isSpectator);
   if (combatants.length < (game.size ? game.capacity : 2)) {
-    if (game.match?.winnerId) {
-      showToast('有玩家离开，请返回大厅重新组队');
-      return;
-    }
-    game.match = null;
-    el('endModal').classList.add('hidden');
-    el('arenaView').classList.add('hidden');
-    el('lobbyView').classList.remove('hidden');
     renderRosters();
     return;
   }
+  if (combatants.some((m) => !m.ready)) return showToast('请等待全部玩家准备');
   if (raid() && game.coop) combatants.push({ id: 'raid-chief', name: 'AI 终审总监', isBot: true });
   game.match = buildMatchState(
     game.size ? combatants : [...combatants].sort(() => Math.random() - 0.5),
@@ -272,9 +303,48 @@ async function startHostMatch() {
   broadcastLog(`🚀 ${label()} 开局 · 先手 ${game.match.players[0].name}`);
 }
 
+let trainingReturn;
+export function startTrainingMatch() {
+  if (net.currentRoomCode || (game.match && !game.match.training)) return;
+  Sound.init();
+  trainingReturn ??= {
+    mode: net.mode,
+    size: game.size,
+    coop: game.coop,
+    deck: game.deck,
+    shift: game.shift,
+  };
+  resetChat();
+  net.mode = 'bot';
+  game.size = 1;
+  game.coop = false;
+  game.deck = 'office';
+  el('arenaChatMsgs').replaceChildren();
+  game.match = buildMatchState(
+    [
+      { id: net.myId, name: getMyNick(), identity: game.identity },
+      { id: 'bot-training', name: '陪练小周', isBot: true },
+    ],
+    'c_storm',
+  );
+  startTraining(game.match);
+  enterArenaView();
+}
+export function continueWithDeck() {
+  if (net.mode !== 'bot' || !game.match?.training || !game.match.winnerId) return;
+  // Keep only the deck selection. The training deal and its upgrades belong to the old match.
+  const [player] = game.match.players;
+  game.deck = player.deck;
+  game.shift = player.shift;
+  game.match = null;
+  startBotBrawl();
+}
+
 function startBotBrawl() {
+  if (cloudEnabled) return openCloud('create', undefined, false, true);
   Sound.init();
   if (!net.currentRoomCode || net.mode !== 'bot') createMultiplayerRoom(true);
+  else resetChat();
   net.isSpectator = false;
   document.getElementById('arenaChatMsgs').innerHTML = '';
   const aiNames = [
@@ -288,7 +358,16 @@ function startBotBrawl() {
     'AI 绩效考评官',
     'AI 钉钉狂魔',
   ];
-  const participants = [{ id: net.myId, name: getMyNick(), isBot: false }];
+  const participants = [
+    {
+      id: net.myId,
+      name: getMyNick(),
+      identity: game.identity,
+      shift: game.shift,
+      deck: game.deck,
+      isBot: false,
+    },
+  ];
   const total = raid() ? 6 : game.size * 2 || net.botTotalPlayers;
   for (let i = 0; i < total - 1; i++) {
     participants.push({ id: 'bot-' + i, name: aiNames[i % aiNames.length], isBot: true });
@@ -302,7 +381,25 @@ function startBotBrawl() {
   appendChatMessage('系统', '已开启 AI 公屏互动，发消息试试看！', false, true);
 }
 
+export function returnToSetup() {
+  game.match = null;
+  for (const id of ['arenaView', 'endModal', 'hexModal']) el(id).classList.add('hidden');
+  el('lobbyView').classList.remove('hidden');
+  toggleChat(false);
+  closeChoice();
+  setMode(game.size);
+  renderRosters();
+}
+export function prepareRematch() {
+  if (net.mode !== 'host' || !game.match?.winnerId || net.changedHost) return;
+  const previous = game.match.game;
+  for (const m of net.lobbyMembers) m.ready = false;
+  returnToSetup();
+  broadcastToGuests({ type: 'PREPARE', previous, members: net.lobbyMembers });
+  broadcastRoster();
+}
 function leaveRoom() {
+  if (net.cloudSend) closeCloud();
   if (net.mode === 'join' && net.joinHandshakeDone) sendToHost({ type: 'LEAVE' });
   if (net.mode === 'bot') broadcastToGuests({ type: 'CLOSED' });
   if (net.mode === 'host')
@@ -310,6 +407,13 @@ function leaveRoom() {
   closeChoice();
   toggleChat(false);
   cleanupNetwork();
+  resetChat();
+  if (trainingReturn) {
+    const { mode, ...saved } = trainingReturn;
+    net.mode = mode;
+    Object.assign(game, saved);
+    trainingReturn = null;
+  }
   game.match = null;
   net.currentRoomCode = '';
   net.lobbyMembers = [];

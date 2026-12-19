@@ -1,11 +1,14 @@
+import { damage, enrage } from './chief.js';
+import { intercept } from './day.js';
 import { game } from '../session.js';
 import { forgePlan } from './cards.js';
 import { emit } from './events.js';
 import { enemy } from './match.js';
 import { broadcastLog } from './reports.js';
-function dealDamageWithTrap(attacker, target, rawDmg, ignoreShield = false) {
+function dealDamageWithTrap(attacker, target, rawDmg, ignoreShield = false, rage = attacker?.rage) {
   if (!target || !enemy(attacker, target) || target.hp <= 0 || rawDmg <= 0) return 0;
-  let rem = rawDmg;
+  rawDmg = damage({ rage }, target, rawDmg);
+  let rem = ignoreShield ? rawDmg : intercept(target, rawDmg);
   if (!ignoreShield && target.shield > 0) {
     const blk = Math.min(target.shield, rem);
     target.shield -= blk;
@@ -13,8 +16,9 @@ function dealDamageWithTrap(attacker, target, rawDmg, ignoreShield = false) {
   }
   target.hp = Math.max(0, target.hp - rem);
 
+  enrage(target);
   if (target.trapDmg > 0 && attacker && attacker.id !== target.id && attacker.hp > 0) {
-    const counter = target.trapDmg;
+    const counter = damage(target, attacker, target.trapDmg);
     target.trapDmg = 0;
     let cRem = counter;
     if (attacker.shield > 0) {
@@ -23,6 +27,7 @@ function dealDamageWithTrap(attacker, target, rawDmg, ignoreShield = false) {
       cRem -= blk;
     }
     attacker.hp = Math.max(0, attacker.hp - cRem);
+    enrage(attacker);
     broadcastLog(`🙈 触发【已读不回陷阱】！${target.name} 反震了 ${attacker.name} ${counter} 点伤害！`);
   }
   return rawDmg;
@@ -47,7 +52,7 @@ function executeForgeCard(actorId, uid = null, auto = false) {
       (plan.cost ? '1 费' : '免费') +
       (uid == null ? '随机' : '指定') +
       '升星 · ' +
-      pick.upName,
+      (game.privateHands ? '一张手牌' : pick.upName),
     'aug',
   );
   if (!auto) {

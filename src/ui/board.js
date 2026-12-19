@@ -1,3 +1,5 @@
+import { battleTime } from '../game/speed.js';
+import { identityLabel } from '../data/identities.js';
 import { roleOf, roles } from '../data/roles.js';
 import { el, escapeHtml } from './dom.js';
 import { game } from '../session.js';
@@ -45,7 +47,11 @@ function drawField(me, myTurn, observing, target) {
   el('autoPlay').hidden = observing || !!game.match.winnerId;
   el('autoPlay').textContent = me?.auto ? '收回托管' : 'AI 托管';
   el('autoPlay').classList.toggle('lit', !!me?.auto);
-  el('handTip').textContent = game.deck === 'office' ? '每轮 +2 金 · 手牌上限 6' : themes[game.deck].tip;
+  el('handTip').textContent = me?.boss
+    ? '总监特权 · 手牌 ' + me.hand.length + '/9'
+    : game.deck === 'office'
+      ? '每轮 +2 金 · 手牌上限 6'
+      : themes[game.deck].tip;
   el('money').textContent = '◈ ' + (me?.gold || 0) + ' 金';
   el('swap').disabled = !myTurn || me.swapped || !me.hand.length;
   el('shuffle').disabled = !myTurn || me.gold < 2 || !me.hand.length;
@@ -66,7 +72,18 @@ function drawField(me, myTurn, observing, target) {
         (p.hp <= 0 ? ' out' : '') +
         (p === target ? ' aim' : '') +
         (i === game.match.activeIdx ? ' lit' : '');
-      b.dataset.tip = r.name + ' · ' + r.skill + '｜' + r.desc;
+      if (p.rage) b.classList.add('rage');
+      if (p.boss) b.setAttribute('data-chief', '');
+      b.dataset.tip =
+        identityLabel(p.identity) +
+        ' · ' +
+        themes[p.deck ?? game.match.deck].name +
+        ' · ' +
+        r.name +
+        ' · ' +
+        r.skill +
+        '｜' +
+        r.desc;
       b.innerHTML =
         '<small>' +
         (p === me ? '我 · ' : '') +
@@ -82,7 +99,9 @@ function drawField(me, myTurn, observing, target) {
         '"></meter><i>' +
         portrait(p) +
         '</i><span>' +
-        (p.hp <= 0 ? '淘汰' : r.name) +
+        (p.hp <= 0 ? '淘汰' : p.rage ? '🔥 狂暴' : identityLabel(p.identity)) +
+        (p.nextManaLoss ? ' 🧊' + p.nextManaLoss : '') +
+        (p.trapDmg ? ' ↩' + p.trapDmg : '') +
         (p.poisonStacks ? ' 🌙' + p.poisonStacks : '') +
         '</span>';
       b.onclick = () => document.querySelector('.opp-seat[data-pos="' + i + '"]').click();
@@ -103,12 +122,14 @@ function drawField(me, myTurn, observing, target) {
   if (!f || seenPlay === game.match.game + f.seq) return;
   seenPlay = game.match.game + f.seq;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const raid = game.size === 6;
   const rect = (i) => nodes[i].querySelector('i').getBoundingClientRect(),
     a = rect(f.from),
     base = field.getBoundingClientRect();
   f.to.forEach((i) => {
     const b = rect(i),
       tile = document.createElement('em');
+    if (f.sweep) tile.className = 'sweep';
     tile.textContent = game.match.lastCard.art;
     field.append(tile);
     tile.style.left = a.left + a.width / 2 - base.left - 17 + 'px';
@@ -119,11 +140,11 @@ function drawField(me, myTurn, observing, target) {
         { transform: 'translate(' + (b.left - a.left) + 'px,' + (b.top - a.top) + 'px) scale(1.3)' },
         { transform: 'translate(' + (b.left - a.left) + 'px,' + (b.top - a.top) + 'px)', opacity: 0 },
       ],
-      { duration: 760, easing: 'ease-in-out' },
+      { duration: battleTime(raid ? 980 : 760), easing: 'ease-in-out' },
     ).onfinish = () => tile.remove();
     nodes[i].animate([{ filter: 'brightness(2.8)' }, { filter: 'brightness(1)' }], {
-      delay: 360,
-      duration: 500,
+      delay: battleTime(raid ? 400 : 360),
+      duration: battleTime(raid ? 650 : 500),
     });
   });
   f.delta.forEach((n, i) => {
@@ -133,9 +154,9 @@ function drawField(me, myTurn, observing, target) {
       d.style.color = n > 0 ? '#65ffca' : '#ff838b';
       nodes[i].append(d);
       d.animate([{ transform: 'translateY(12px)' }, { transform: 'translateY(-32px)', opacity: 0 }], {
-        duration: 1150,
+        duration: battleTime(raid ? 1550 : 1150),
       }).onfinish = () => d.remove();
     }
   });
 }
-export { drawField };
+export { drawField, portrait };

@@ -1,5 +1,7 @@
-export const game = {
+export let game = {
   deck: 'office',
+  identity: 'random',
+  shift: 'free',
   capacity: 6,
   size: 3,
   coop: false,
@@ -18,9 +20,10 @@ export const ui = {
   chatOpen: false,
   covered: false,
 };
-export const net = {
+export let net = {
   peer: null,
   bc: null,
+  chatInbox: null,
   hostConns: [],
   guestConn: null,
   myId: 'p-' + Math.random().toString(36).slice(2, 8),
@@ -43,3 +46,24 @@ export const net = {
   roomAlias: null,
   aliasRetry: 0,
 };
+
+// The Node entry point supplies room-local bindings before the first match.
+// Browser builds use the single tab's plain objects above.
+export function bindSessions(current) {
+  const defaults = { game, net };
+  function local(key) {
+    return new Proxy(
+      {},
+      {
+        get: (_, field) => current()[key][field],
+        set: (_, field, value) => {
+          current()[key][field] = value;
+          return true;
+        },
+      },
+    );
+  }
+  game = local('game');
+  net = local('net');
+  return () => structuredClone(defaults);
+}

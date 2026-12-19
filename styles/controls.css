@@ -359,3 +359,21 @@ body.working > *:not(#workScreen) {
     font-size: 14px;
   }
 }
+
+#arenaView .battleSpeed {
+  color-scheme: dark;
+  background-color: #292940;
+  color: #d6ff76;
+  border: 1px solid #899c59;
+  border-radius: 9px;
+  font: 700 13px system-ui, sans-serif;
+  padding: 0 4px;
+  min-height: 34px;
+  cursor: pointer;
+}
+#arenaView .battleSpeed:disabled {
+  color: #d4d5e6;
+  border-color: #636382;
+  cursor: default;
+  opacity: 1;
+}

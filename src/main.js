@@ -1,3 +1,6 @@
+import { cloudEnabled, initCloud } from './network/cloud.js';
+import { initSound } from './ui/sound.js';
+import { initScenes } from './ui/scenes.js';
 import { initLobby } from './ui/lobby.js';
 import { initCatalog } from './ui/catalog.js';
 import { initChat } from './ui/chat.js';
@@ -8,13 +11,16 @@ import { initTooltips } from './ui/tooltips.js';
 import { initIdentity } from './network/identity.js';
 import { initRecovery } from './network/recovery.js';
 import { initWorkspace } from './ui/workspace.js';
-import { net } from './session.js';
+import { net, game } from './session.js';
 import {
   createMultiplayerRoom,
   joinMultiplayerRoom,
   leaveRoom,
   startBotBrawl,
+  startTrainingMatch,
+  continueWithDeck,
   startHostMatch,
+  prepareRematch,
 } from './network/rooms.js';
 import { copyText, el, showToast } from './ui/dom.js';
 
@@ -40,16 +46,24 @@ initLobby();
 initCatalog();
 initChat();
 initArena();
+initScenes();
+initSound();
 initChoices();
 initHistory();
 initTooltips();
 initIdentity();
-initRecovery();
+if (cloudEnabled) initCloud();
+else initRecovery();
 initWorkspace();
 window.addEventListener('pagehide', () => {
-  if (net.currentRoomCode) leaveRoom();
+  if (!net.cloudSend && net.currentRoomCode) leaveRoom();
 });
 
+el('quickHire').onclick = startTrainingMatch;
+el('friends').onclick = () => {
+  if (net.mode === 'bot') document.querySelector('[data-mode="host"]').click();
+  document.querySelector('.tabs').scrollIntoView({ block: 'center' });
+};
 el('quit').onclick = () => {
   if (
     net.mode === 'bot' ||
@@ -79,15 +93,18 @@ document.getElementById('btnStartBot').addEventListener('click', startBotBrawl);
 el('btnSpecLeave').onclick = () => el('quit').click();
 
 document.getElementById('btnRematch').addEventListener('click', () => {
+  if (net.cloudSend && net.mode !== 'join') return net.cloudSend({ type: 'rematch' });
   if (net.mode === 'bot') {
-    startBotBrawl();
+    if (game.match?.training) startTrainingMatch();
+    else startBotBrawl();
   } else if (net.mode === 'host') {
-    startHostMatch();
+    prepareRematch();
   } else {
     showToast('等待房主点击再来一局...');
   }
 });
 
+el('continueWithDeck').onclick = continueWithDeck;
 el('btnBackLobby').onclick = leaveRoom;
 
 if (typeof location !== 'undefined') {

@@ -20,6 +20,11 @@ function logCard(before, actor, cardName, cost, summary, card, recipient, primar
       );
     diff('shield', '盾');
     diff('poisonStacks', '加班');
+    diff('todo', '待办');
+    diff('cover', '顶班');
+    diff('defer', '可延后');
+    diff('debt', '压力');
+    if (p.quiet !== old.quiet) effects.push(p.quiet ? '开启免打扰' : '免打扰消耗');
     diff('nextManaLoss', '锁费');
     if (old.handCount !== p.hand.length) effects.push('手牌 ' + old.handCount + '→' + p.hand.length);
     if (p.hp < old.hp || p.shield < old.shield) hit = true;
@@ -33,8 +38,17 @@ function logCard(before, actor, cardName, cost, summary, card, recipient, primar
   });
   const affected = game.match.players.filter(
     (p, i) =>
-      ['hp', 'shield', 'poisonStacks', 'nextManaLoss', 'trapDmg'].some((k) => p[k] !== before[i][k]) &&
-      p !== actor,
+      [
+        'hp',
+        'shield',
+        'poisonStacks',
+        'nextManaLoss',
+        'trapDmg',
+        'debt',
+        'defer',
+        'quiet',
+        'cover',
+      ].some((k) => p[k] !== before[i][k]) && p !== actor,
   );
   if (
     primary &&

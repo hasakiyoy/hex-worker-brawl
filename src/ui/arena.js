@@ -1,3 +1,10 @@
+import { bossRules, sweepDamage } from '../game/chief.js';
+import { initSpeed, renderSpeed } from './speed.js';
+import { initMobile, syncMobile } from './mobile.js';
+import { renderFlow } from './flow.js';
+import { initStatus, renderStatus } from './status.js';
+import { linked, statusOf, dayText } from '../data/day.js';
+import { showDeck } from './lobby.js';
 import { roleOf } from '../data/roles.js';
 import { game, net, ui } from '../session.js';
 import { hideTip } from './tooltips.js';
@@ -15,7 +22,7 @@ import { el, escapeHtml } from './dom.js';
 import { chooseAid, closeChoice, playOwn } from './choices.js';
 import { toggleChat, updateAudience } from './chat.js';
 import { drawPool, triggerRoundDraftIfNeeded } from './augments.js';
-import { Sound } from '../audio.js';
+import { playChanges } from './sound.js';
 import { managedMine } from '../network/identity.js';
 import { forgePlan, getEffectiveCost } from '../game/cards.js';
 import { bonusReady, themes, validDeck } from '../data/decks.js';
@@ -39,6 +46,7 @@ function renderStatusBadges(p) {
   if (p.trapDmg > 0) html += `<span class="buff-badge">🙈 反击陷阱(${p.trapDmg})</span>`;
   if (p.poisonStacks > 0) html += `<span class="debuff-badge">🌙 加班x${p.poisonStacks}</span>`;
   if (p.nextManaLoss > 0) html += `<span class="debuff-badge">🧊 蓝屏-${p.nextManaLoss}费</span>`;
+  for (const text of statusOf(p)) html += '<span class="buff-badge">' + text + '</span>';
   return html;
 }
 
@@ -70,8 +78,9 @@ function buildCardElement(card, canPlay, effCost) {
   return div;
 }
 
-function renderArena() {
+function renderArena(restoreAudio = false) {
   if (!game.match) return;
+  renderSpeed();
   hideTip();
   const me = getMe();
   const observing = isObservingMode();
@@ -80,6 +89,8 @@ function renderArena() {
     !observing &&
     game.match.players[game.match.activeIdx]?.id === net.myId &&
     !game.match.winnerId;
+  playChanges(game.match, net.isSpectator ? null : me, isMyTurn, restoreAudio === true);
+  let hasPlayable = false;
   const targetObj = ensureValidTarget(managedMine());
   const live = game.match.players.filter((p) => p.hp > 0);
   el('score').innerHTML =
@@ -162,26 +173,26 @@ function renderArena() {
 
           <span class="mini-pill" style="color:var(--blue)">盾 ${p.shield}</span>
           <span class="mini-pill" style="color:var(--purple)">☕ ${p.mana}/${p.maxMana}</span>
-          <span class="mini-pill">手牌 ${p.hand.length}</span>
+          <span class="mini-pill">手牌 ${p.handCount ?? p.hand.length}</span>
         </div>
         ${stHtml ? `<div class="status-strip">${stHtml}</div>` : ''}
         <div class="augments-strip">${augHtml}</div>
       `;
     if (p.boss) {
-      const enraged = p.hp <= 80;
+      const enraged = p.rage;
+      seat.classList.toggle('rage', !!enraged);
       seat.innerHTML =
         '<div class="bossArt"><span>♛</span><strong>' +
         (enraged ? '狂暴 · 终审总监' : '终审总监') +
         '</strong></div>' +
         seat.innerHTML +
         '<div class="bossRules"><b>全员述职</b>　交接时对所有敌人造成 ' +
-        (enraged ? 5 : 3) +
-        ' 点伤害<br><b>预算追加</b>　回合开始抽 2 张牌，获得 4 盾<br><b>狂暴</b>　心态 ≤ 80 时群伤提高至 5</div>';
+        sweepDamage(game.coop, p, game.match.roundNum) +
+        ` 点伤害<br><b>总监特权</b>　免疫蓝屏与强制弃牌，每回合抽 3 张、+${bossRules(game.coop).budget} 盾<br><b>${enraged ? '已狂暴' : '半血狂暴'}</b>　永久增伤 30% · 减伤 20%</div>`;
     }
     if (p.hp > 0 && !ally) {
       seat.addEventListener('click', () => {
         game.selectedTargetId = p.id;
-        Sound.play('card');
         renderArena();
       });
     }
@@ -203,7 +214,8 @@ function renderArena() {
     specHandRow.innerHTML = '';
     if (targetObj) {
       document.getElementById('specTargetTitle').textContent =
-        `正在观战【${targetObj.name}】的手牌 (${targetObj.hand.length}张)`;
+        `正在观战【${targetObj.name}】的手牌 (${targetObj.handCount ?? targetObj.hand.length}张)`;
+      if (net.cloudSend) specHandRow.textContent = '手牌仅本人可见';
       targetObj.hand.forEach((c) => {
         const el = buildCardElement(c, true, getEffectiveCost(targetObj, c));
         el.style.cursor = 'default';
@@ -243,9 +255,16 @@ function renderArena() {
     me.hand.forEach((card) => {
       const effCost = getEffectiveCost(me, card);
       const canPlay = isMyTurn && me.mana >= effCost;
+      hasPlayable ||= canPlay;
       const div = buildCardElement(card, canPlay, effCost);
+      if (linked(me, card)) {
+        div.classList.add('ready');
+        div.dataset.tip = dayText(me, card);
+        div.querySelector('.card-desc').textContent = dayText(me, card);
+        div.querySelector('.card-tag').prepend('联动 ');
+      }
       if (card.bonus) {
-        div.dataset.tip = themes[game.deck].tip + ' ' + div.dataset.tip;
+        div.dataset.tip = themes[card.deck ?? game.deck].tip + ' ' + div.dataset.tip;
         if (bonusReady(me, card)) {
           div.classList.add('ready');
           div.querySelector('.card-tag').prepend('✦ ');
@@ -253,8 +272,6 @@ function renderArena() {
       }
       div.addEventListener('click', () => {
         if (!canPlay) return;
-        Sound.init();
-        Sound.play(card.dmg || card.pierce || card.shieldBash ? 'dmg' : 'card');
         const heal = card.star === 2 ? (card.upHeal ?? card.heal) : card.heal;
         if (heal && game.match.players.some((p) => p.hp > 0 && p.id !== net.myId && !enemy(me, p)))
           chooseAid(card, heal);
@@ -295,16 +312,34 @@ function renderArena() {
       ' 费 → ' +
       (game.match.fx?.route || '')
     : observing
-      ? '点击任意存活玩家查看手牌'
+      ? net.cloudSend
+        ? '点击存活玩家查看状态 · 手牌仅本人可见'
+        : '点击任意存活玩家查看手牌'
       : '点击对手切换集火目标';
+  if (game.match.fx?.sweep)
+    stage.textContent = `♛ ${game.match.lastActor} · ${c.name} → 全体打工人 · 群伤 ${game.match.fx.amount}`;
+  stage.classList.toggle('sweep', !!game.match.fx?.sweep);
+  if (c?.gymLink) stage.textContent += ' · 额外 +3 护盾';
+  stage.classList.toggle('linkedGym', !!c?.gymLink);
+  renderFlow(el('deskFlow'), {
+    g: game.match,
+    me,
+    watching: observing,
+    targetObj,
+    turn: isMyTurn,
+    hasPlayable,
+  });
+  renderStatus();
+  syncMobile();
 }
 
-function enterArenaView() {
-  game.deck = validDeck(game.match.deck);
+function enterArenaView(restoring = false) {
+  game.deck = validDeck(getMe()?.deck ?? game.match.deck);
+  showDeck();
   document.querySelectorAll('.fold').forEach((btn) => {
     if (btn.getAttribute('aria-expanded') === 'false') btn.click();
   });
-  el('watchInvite').classList.remove('hidden');
+  el('watchInvite').classList.toggle('hidden', !!game.match.training);
   el('watchInvite').textContent = '房号 ' + net.currentRoomCode + ' · 邀观战';
   net.lastHost = now();
   seen.clear();
@@ -315,18 +350,20 @@ function enterArenaView() {
   document.getElementById('battleLog').innerHTML = '';
   ui.restoring = archive.some((g) => g.id === game.match.game);
   ui.focusedAug = '';
-  ui.unread = 0;
   toggleChat(false);
   for (const r of game.match.reports || []) addLog(r.text, r.kind, r.round, r.details);
   ui.restoring = false;
   ui.draftedRounds = {};
   game.selectedTargetId = null;
   el('hexModal').classList.add('hidden');
-  renderArena();
+  renderArena(restoring);
   triggerRoundDraftIfNeeded();
 }
 
 function initArena() {
+  initMobile();
+  initSpeed();
+  initStatus();
   document.querySelectorAll('.fold').forEach(
     (btn) =>
       (btn.onclick = () => {

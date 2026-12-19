@@ -43,11 +43,14 @@ test('房主、玩家及观战页同步牌组和手牌操作', async ({ page: ho
     const tab = await context.newPage();
     await tab.goto('./');
     await tab.click('[data-mode=join]');
+    await tab.click('#deckTabs [data-deck=food]');
     await tab.fill('#joinCodeInput', code);
     await tab.click(button);
     return tab;
   }
   const guest = await join('#btnJoinRoom');
+  await host.click('#ready');
+  await guest.click('#ready');
   await host.click('#btnHostStartGame');
   for (const tab of [host, guest]) await tab.click('[data-pick="0"]');
   const viewer = await join('#btnSpecRoom');
@@ -67,4 +70,256 @@ test('房主、玩家及观战页同步牌组和手牌操作', async ({ page: ho
   await guest.evaluate(() => window.dispatchEvent(new Event('online')));
   await expect(guest.locator('#retryRoom')).toBeHidden();
   await expect(guest.locator('#score')).toContainText('吃喝拉撒');
+});
+
+test.describe('触摸屏', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test('手机多人棋盘和总监主位可选目标，底部操作留在视口', async ({ page }) => {
+    for (const [scene, size, n] of [
+      ['day', 5, 10],
+      ['review', 6, 6],
+    ]) {
+      await page.tap('[data-scene-choice=' + scene + ']');
+      await page.tap('[data-mode=bot]');
+      await page.tap('[data-size="' + size + '"]');
+      await page.tap('[data-shift=fire]');
+      await page.tap('#btnStartBot');
+      await page.tap('[data-pick="0"]');
+      await expect(page.locator('.moDesk')).toHaveCount(n);
+      if (size === 6) await expect(page.locator('.moDesk[data-chief]')).toHaveCount(1);
+      await page.locator('.moCard.playable', { hasText: '拆分需求' }).tap();
+      await expect(page.locator('.moDesk.legal')).toHaveCount(5);
+      await page.locator('.moDesk.legal').first().tap();
+      for (const id of ['#moPlay', '#moEnd', '#moCards'])
+        await expect(page.locator(id)).toBeInViewport({ ratio: 0.95 });
+      await page.tap('#moPlay');
+      await expect(page.locator('#moFloor')).toContainText('待办 1/4');
+      await page.tap('#moEnd');
+      await expect(page.locator('#moEnd')).toBeDisabled();
+      await page.tap('#moMore');
+      await page.tap('#moMenu [data-action=quit]');
+    }
+  });
+  test('手机一键入职：打牌、合成、下班健身，退出恢复原选择', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.tap('#deckTabs [data-deck=fit]');
+    await page.tap('#showScene');
+    await page.tap('[data-preview-choice=night]');
+    await page.tap('#useScene');
+    await expect(page.locator('html')).toHaveAttribute('data-scene', 'night');
+    await page.tap('#quickHire');
+    const hint = page.locator('#mobileFlow');
+    await expect(hint).toContainText('打出第一张牌');
+    await expect(hint).not.toContainText('合成');
+    await expect(page.locator('#chatDock')).toBeHidden();
+    await page.tap('#mobileChat');
+    await expect(page.locator('#chatDock')).toBeVisible();
+    await page.tap('#mobileChat');
+    for (let i = 1; i <= 2; i++) {
+      if (i === 2) await expect(hint).toContainText('自动合成');
+      await page.locator('.moCard.playable', { hasText: '拆分需求' }).tap();
+      await expect(page.locator('#moPlay')).toBeDisabled();
+      await page.tap('.moDesk.legal');
+      await page.tap('#moPlay');
+      await expect(page.locator('[data-desk="1"] .moStats strong')).toContainText(i === 1 ? '39' : '34');
+      await page.tap('#moEnd');
+    }
+    for (const name of ['准点下班', '去健身']) {
+      await page.locator('.moCard.playable', { hasText: name }).tap();
+      await page.tap('#moPlay');
+    }
+    await expect(hint).toContainText('联动成功');
+    await expect(page.locator('[data-desk="0"] .moStats small')).toContainText('6');
+    await page.tap('#moEnd');
+    await expect(page.locator('#endDesc')).toContainText('36 比 34');
+    await page.tap('#btnRematch');
+    await expect(hint).toContainText('打出第一张牌');
+    await page.tap('#moMore');
+    await page.tap('#moMenu [data-action=quit]');
+    await expect(page.locator('#deckTabs [data-deck=fit]')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('教学出牌后按可出手牌提示，手动交接后才轮到陪练', async ({ page }) => {
+    await page.tap('#quickHire');
+    const body = page.locator('#mobileFlow .coachBody');
+    const end = page.locator('#moEnd');
+    await expect(end).toHaveText('下班交接');
+    const noCard = (mana) => `还剩 ${mana} 点咖啡因，当前没有可出的牌。点『下班交接』让对手行动。`;
+    for (const remaining of [0, 1]) {
+      await page.tap('.moCard.playable');
+      await page.tap('.moDesk.legal');
+      await page.tap('#moPlay');
+      await expect(body).toContainText(noCard(remaining));
+      await expect(end).toBeEnabled();
+      await end.tap();
+      await expect(body).toContainText('陪练行动中');
+      await expect(end).toBeDisabled();
+    }
+    await page.locator('.moCard.playable', { hasText: '准点下班' }).tap();
+    await page.tap('#moPlay');
+    await expect(body).toContainText('还剩 3 点咖啡因，可以再出一张。想结束就点『下班交接』。');
+    await expect(body).toContainText('去健身');
+    await expect(page.locator('.moCard.playable')).toHaveCount(1);
+    await page.tap('.moCard.playable');
+    await page.tap('#moPlay');
+    await expect(body).toContainText('联动成功 · 额外 +3 护盾');
+    await expect(body).toContainText(noCard(3));
+    await expect(page.locator('#moActor')).toHaveText('你的回合');
+    await end.tap();
+    await expect(body).toContainText('陪练行动中');
+    await expect(page.locator('#endDesc')).toContainText('36 比 34');
+    await page.tap('#btnBackLobby');
+    await expect(page.locator('#quickHire')).toBeVisible();
+  });
+
+  test('折叠教学不自动展开，保留升星手牌结束后仅带牌组进入普通 1v1', async ({ page }) => {
+    // Deliberately pick a different lobby deck to distinguish it from the tutorial deck.
+    await page.tap('#deckTabs [data-deck=fun]');
+    await page.tap('#quickHire');
+    await page.tap('#mobileFlow button');
+    await page.tap('.moCard.playable');
+    await page.tap('.moDesk.legal');
+    await page.tap('#moPlay');
+    await expect(page.locator('#mobileFlow .coachBody')).toHaveCount(0);
+    await page.tap('#moEnd');
+    await expect(page.locator('.moCard.star.playable')).toHaveCount(1);
+    await page.tap('#moEnd');
+    await page.locator('.moCard.playable', { hasText: '准点下班' }).tap();
+    await page.tap('#moPlay');
+    await expect(page.locator('.moCard.star')).toHaveCount(1);
+    await expect(page.locator('#moFloor')).toContainText('免打扰');
+    await expect(page.locator('#mobileFlow button')).toHaveText('展开提示');
+    await page.tap('#moEnd');
+    const go = page.getByRole('button', { name: '用这套牌挑战 AI' });
+    await expect(go).toBeInViewport();
+    await go.tap();
+    // Check the fresh deal before any ordinary augment can change HP, mana or hand.
+    await expect(page.locator('#hexModal')).toBeVisible();
+    await expect(page.locator('#moRound')).toHaveText('第 1 轮');
+    await expect(page.locator('#moMode')).toHaveText('职场乱斗');
+    await expect(page.locator('.moDesk')).toHaveCount(2);
+    await expect(page.locator('[data-desk="0"] .moStats strong')).toContainText('42');
+    await expect(page.locator('[data-desk="0"] .moStats small')).toHaveText('0');
+    await expect(page.locator('[data-desk="0"] .moStatus')).toHaveCount(0);
+    await expect(page.locator('#moWallet')).toContainText('1/1');
+    await expect(page.locator('#moWallet')).toContainText('3 金');
+    await expect(page.locator('#moCards')).not.toContainText(/拆分需求|去健身|准点下班/);
+    await expect(page.locator('.guideBox')).toHaveCount(0);
+    await page.tap('[data-pick="0"]');
+    await expect(page.locator('#moEnd')).toHaveText('结束回合');
+    await expect(page.locator('#mobileFlow')).toBeHidden();
+    await expect(page.locator('#moFloor')).not.toContainText('陪练小周');
+    await page.tap('#moEnd');
+    await expect(page.locator('#moEnd')).toBeEnabled({ timeout: 15000 });
+    await expect(page.locator('#moRound')).toHaveText('第 2 轮');
+    await expect(page.locator('.guideBox')).toHaveCount(0);
+    await page.tap('#moMore');
+    await page.tap('#moMenu [data-action=quit]');
+    await expect(page.locator('#deckTabs [data-deck=fun]')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('手机好友开黑：独立牌组、准备、随机身份、行动顺序、公屏与旁观', async ({
+    page: host,
+    context,
+  }) => {
+    async function seat(name, btn) {
+      const tab = btn ? await context.newPage() : host;
+      if (btn) await tab.goto('./');
+      await tab.setViewportSize({ width: 390, height: 844 });
+      await tab.fill('#nickInput', name);
+      await tab.tap('#friends');
+      if (btn) await tab.tap('[data-mode=join]');
+      await tab.tap('[data-identity=clock]');
+      if (btn) {
+        await tab.fill('#joinCodeInput', await host.innerText('#roomCodeText'));
+        await tab.tap(btn);
+      } else {
+        await tab.tap('[data-size="1"]');
+        await tab.tap('#btnCreateRoom');
+      }
+      return tab;
+    }
+    await seat('房主甲');
+    const guest = await seat('队员乙', '#btnJoinRoom');
+    const start = host.locator('#btnHostStartGame');
+    await host.tap('#ready');
+    await guest.tap('#ready');
+    await expect(start).toBeEnabled();
+    await expect(host.locator('#hostRosterList .player-chip', { hasText: '准点下班侠' })).toHaveCount(2);
+    await guest.tap('#deckTabs [data-deck=fit]');
+    await expect(start).toBeDisabled();
+    await expect(host.locator('#hostRosterList')).toContainText('养生健身');
+    await guest.tap('#ready');
+    await expect(start).toBeEnabled();
+    await guest.tap('[data-identity=random]');
+    await expect(start).toBeDisabled();
+    await expect(guest.locator('#deckTabs [data-deck=fit]')).toHaveAttribute('aria-pressed', 'true');
+    await host.tap('[data-shift=fire]');
+    await expect(host.locator('#ready')).toHaveAttribute('aria-pressed', 'false');
+    await host.tap('#ready');
+    await guest.tap('#ready');
+    await start.tap();
+    for (const tab of [host, guest]) {
+      await expect(tab.locator('.dayTip')).toHaveCount(3);
+      await tab.tap('[data-pick="0"]');
+    }
+    const viewer = await seat('旁观丙', '#btnSpecRoom');
+    for (const tab of [host, guest, viewer]) {
+      await expect(tab.locator('#mobileFlow li')).toHaveCount(2);
+      await expect(tab.locator('.moId')).toHaveCount(2);
+      await expect(tab.locator('#moFloor')).not.toContainText('随机身份');
+      for (const name of ['房主甲', '队员乙']) {
+        const identity = (p) => p.locator('.moDesk', { hasText: name }).locator('.moId');
+        await expect(identity(tab)).toHaveText(
+          name === '房主甲' ? '准点下班侠' : await identity(host).innerText(),
+        );
+      }
+      await tab.tap('#openOffice [data-action=effects]');
+      await expect(tab.locator('#statusList article', { hasText: '队员乙' })).toContainText('养生健身');
+      await expect(tab.locator('#statusList article', { hasText: '房主甲' })).toContainText('职场乱斗');
+      await tab.tap('#statusDialog button');
+    }
+    await expect(viewer.locator('.moCard.playable,.moDesk.legal')).toHaveCount(0);
+    await expect(viewer.locator('#moPlay')).toBeHidden();
+    await viewer.tap('#mobileChat');
+    await viewer.fill('#arenaChatInput', '看见工位了');
+    await viewer.tap('#btnArenaChatSend');
+    await expect(host.locator('#mobileChat b')).not.toBeEmpty();
+    await host.tap('#mobileChat');
+    await expect(host.locator('#arenaChatMsgs')).toContainText('看见工位了');
+    await host.tap('#hideChat');
+    if (await guest.isEnabled('#moEnd')) await guest.tap('#moEnd');
+    await expect(host.locator('#moActor')).toContainText('轮到你了');
+    await host.locator('.moCard.playable', { hasText: '拆分需求' }).tap();
+    await host.tap('.moDesk.legal');
+    await host.tap('#moPlay');
+    for (const tab of [host, guest, viewer])
+      await expect(tab.locator('#moFloor')).toContainText('待办 1/4');
+    await host.tap('#moEnd');
+    await expect(guest.locator('#moActor')).toContainText('轮到你了');
+    await expect(viewer.locator('#moActor')).not.toContainText('轮到你了');
+  });
+});
+
+test('桌面端三种棋盘保留目标、手牌与交接操作，含 5v5 和总监战', async ({ page }) => {
+  for (const [scene, size, n] of [
+    ['day', 1, 2],
+    ['night', 5, 10],
+    ['review', 6, 6],
+  ]) {
+    await page.click('[data-scene-choice=' + scene + ']');
+    await page.click('[data-mode=bot]');
+    await page.click('[data-size="' + size + '"]');
+    await page.click('[data-shift=fire]');
+    await page.click('#btnStartBot');
+    await page.click('[data-pick="0"]');
+    await expect(page.locator('.pawn')).toHaveCount(n);
+    if (size === 6) await expect(page.locator('.pawn[data-chief]')).toHaveCount(1);
+    await page.locator('.pawn.aim').click();
+    await page.locator('#handRow .card-item', { hasText: '拆分需求' }).click();
+    await expect(page.locator('#meStatusStrip')).toContainText('待办 1/4');
+    await page.click('#btnEndTurn');
+    await expect(page.locator('#btnEndTurn')).toBeDisabled();
+    await page.click('#quit');
+  }
 });

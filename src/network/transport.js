@@ -36,6 +36,8 @@ function cleanupNetwork() {
     clearInterval(net.joinCountdownTimer);
     net.joinCountdownTimer = null;
   }
+  net.chatInbox?.close();
+  net.chatInbox = null;
   if (net.bc) {
     try {
       net.bc.close();
@@ -63,6 +65,7 @@ function cleanupNetwork() {
 }
 
 function sendToHost(payload) {
+  if (net.cloudSend) return net.cloudSend(payload);
   if (net.offlineSince) return;
   if (safeSend(net.guestConn, payload)) return;
   if (net.bc) net.bc.postMessage({ ...payload, _from: net.myId, _toHost: true, dest: net.leader });

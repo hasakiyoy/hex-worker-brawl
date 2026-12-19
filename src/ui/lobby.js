@@ -1,3 +1,8 @@
+import { bossRules } from '../game/chief.js';
+import { renderShifts } from './workday.js';
+import { shiftOf } from '../data/day.js';
+import { initIdentities, paintIdentities, select } from './identity.js';
+import { identityLabel } from '../data/identities.js';
 import { game, net } from '../session.js';
 import { deckTabs } from './catalog.js';
 import { el, escapeHtml, showToast } from './dom.js';
@@ -32,22 +37,23 @@ const DEFAULT_NICKS = [
 ];
 
 function showDeck() {
-  const join = net.mode === 'join';
-  deckTabs('deckTabs', game.deck, join || !!net.currentRoomCode);
-  el('deckRule').textContent =
-    join && !net.joinHandshakeDone ? '加入后同步房主选择的牌组。' : themes[game.deck].tip;
-  el('deckTabs').classList.toggle('hidden', join && !net.joinHandshakeDone);
+  el('entryActions').hidden = !!net.currentRoomCode;
+  renderShifts((value) => select('shift', value));
+  paintIdentities();
+  deckTabs('deckTabs', game.deck, !!game.match || net.isSpectator);
+  el('deckRule').textContent = themes[game.deck].tip;
   el('deckTabs').onclick = (e) => {
-    const b = e.target.closest('button');
-    if (!b || net.mode === 'join' || net.currentRoomCode) return;
-    game.deck = validDeck(b.dataset.deck);
-    setMode(game.size);
+    const btn = e.target.closest('button');
+    if (btn) {
+      select('deck', validDeck(btn.dataset.deck));
+      if (!net.currentRoomCode) setMode(game.size);
+    }
   };
 }
 
 const chosenRole = () => el('job').value;
 
-function jobTip() {
+export function jobTip() {
   const r = roleOf({ role: chosenRole() });
   el('talent').textContent = '天赋 · ' + r.skill + ' · ' + r.desc;
 }
@@ -74,13 +80,17 @@ function setMode(n) {
   if (raid() && net.mode !== 'join')
     el('guide').textContent =
       (game.coop ? '五人一队，挑战 AI 总监' : '你是总监，独自迎战五人') +
-      ' · BOSS 160 心态，每回合抽 2 张，交接时群攻，半血狂暴';
+      ` · ${bossRules(game.coop).hp} 心态 · 4 费起步 · 每轮抽 3 张 · 免疫蓝屏和强制弃牌 · 半血永久狂暴`;
   el('btnStartBot').textContent = '开始 ' + label() + '   →';
   if (!net.currentRoomCode)
     el('hostHint').textContent =
       label() +
       '  ·  ' +
-      (game.size ? game.capacity + ' 人满员开战' : '2–10 人即可开战') +
+      (document.querySelector('meta[name=hex-cloud]')
+        ? '准备后自动补 AI'
+        : game.size
+          ? game.capacity + ' 人满员开战'
+          : '2–10 人即可开战') +
       '，观战不限席位';
 }
 
@@ -88,6 +98,7 @@ const nickBox = el('nickInput');
 
 function syncName() {
   if (!net.currentRoomCode || game.match) return;
+  if (net.cloudSend) return net.cloudSend({ type: 'REQ_NICK', name: getMyNick() });
   if (net.mode === 'host') {
     const self = net.lobbyMembers.find((m) => m.id === net.myId);
     if (self) {
@@ -102,6 +113,17 @@ function getMyNick() {
 }
 
 function renderRosters() {
+  showDeck();
+  const badge = (m) =>
+    ' · ' +
+    identityLabel(m.identity) +
+    ' · ' +
+    (shiftOf(m)?.title ?? themes[validDeck(m.deck)].name) +
+    ' <b class="' +
+    (m.ready ? 'done' : '') +
+    '">' +
+    (m.ready ? '已准备' : '未准备') +
+    '</b>';
   const combatants = net.lobbyMembers.filter((m) => !m.isSpectator);
   const specs = net.lobbyMembers.filter((m) => m.isSpectator);
 
@@ -119,6 +141,7 @@ function renderRosters() {
           ' · ' +
           escapeHtml(m.name) +
           (m.id === net.myId ? ' (我)' : '') +
+          badge(m) +
           '</span>'
         );
       const team =
@@ -131,6 +154,7 @@ function renderRosters() {
         (m.isHost ? '👑 ' : '') +
         escapeHtml(m.name) +
         (m.id === net.myId ? ' (我)' : '') +
+        badge(m) +
         '</span>'
       );
     })
@@ -140,9 +164,23 @@ function renderRosters() {
   document.getElementById('hostCountLabel').textContent =
     `参战 ${combatants.length}/${game.capacity} 人` + (specs.length ? ` · 观战 ${specs.length} 人` : '');
   const missing = (game.size ? game.capacity : 2) - combatants.length;
-  el('btnHostStartGame').disabled = missing > 0;
-  el('btnHostStartGame').textContent = missing > 0 ? '还差 ' + missing + ' 人' : '开始 ' + label();
+  const pending = combatants.filter((m) => !m.ready).length;
+  el('btnHostStartGame').disabled = missing > 0 || pending > 0;
+  el('btnHostStartGame').textContent =
+    missing > 0 ? '还差 ' + missing + ' 人' : pending ? '等待准备 · ' + pending + ' 人' : '开始对局';
 
+  if (net.cloudSend) {
+    const offline = combatants.some((m) => !m.online);
+    const fill = missing + (raid() && game.coop ? 1 : 0);
+    el('btnHostStartGame').disabled = offline || pending > 0;
+    el('btnHostStartGame').textContent = offline
+      ? '等待重连'
+      : pending
+        ? '等待准备 · ' + pending + ' 人'
+        : fill > 0
+          ? '开始对局 · 补 ' + fill + ' 位 AI'
+          : '开始对局';
+  }
   document.getElementById('guestRosterList').innerHTML = html;
   document.getElementById('guestCountLabel').textContent =
     `参战 ${combatants.length}/${game.capacity} 人` + (specs.length ? ` · 观战 ${specs.length} 人` : '');
@@ -155,13 +193,15 @@ function bossRole(v) {
 }
 
 function initLobby() {
+  initIdentities();
   document.getElementById('nickInput').value =
     DEFAULT_NICKS[Math.floor(Math.random() * DEFAULT_NICKS.length)];
   roles.forEach((r) => el('job').add(new Option(r.icon + ' ' + r.name, r.id)));
   jobTip();
   el('job').onchange = () => {
     jobTip();
-    if (net.mode === 'join') sendToHost({ type: 'REQ_JOB', playerId: net.myId, role: chosenRole() });
+    if (net.cloudSend || net.mode === 'join')
+      sendToHost({ type: 'REQ_JOB', playerId: net.myId, role: chosenRole() });
   };
   el('shuffleNick').onclick = () => {
     const alternatives = DEFAULT_NICKS.filter((n) => n !== getMyNick());
@@ -184,7 +224,7 @@ function initLobby() {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
-      if (net.mode !== btn.dataset.mode && net.currentRoomCode) leaveRoom();
+      if (net.mode !== btn.dataset.mode && (net.currentRoomCode || net.cloudSend)) leaveRoom();
       net.mode = btn.dataset.mode;
       el('continuity').classList.toggle('hidden', net.mode === 'bot');
       el('modes').classList.toggle('hidden', net.mode === 'join');

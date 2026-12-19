@@ -1,3 +1,7 @@
+import { routeChat, receiveTeam, receivePublic } from './chat.js';
+import { validPublicKey } from './teamChat.js';
+import { shiftKeys } from '../data/day.js';
+import { identityChoices } from '../data/identities.js';
 import { renderRosters, setMode } from '../ui/lobby.js';
 import {
   ROOM_PREFIX,
@@ -26,9 +30,10 @@ import { enterArenaView, renderArena } from '../ui/arena.js';
 import { addLog, archive } from '../ui/history.js';
 import { getMe, label } from '../game/match.js';
 import { triggerRoundDraftIfNeeded } from '../ui/augments.js';
-import { leaveRoom } from './rooms.js';
+import { leaveRoom, returnToSetup } from './rooms.js';
 import { validDeck } from '../data/decks.js';
-import { Sound } from '../audio.js';
+
+const validShift = (value) => value === 'free' || shiftKeys.includes(value);
 
 function broadcastRoster() {
   renderRosters();
@@ -40,7 +45,7 @@ function broadcastRoster() {
     deck: game.deck,
     game: game.match?.game,
   });
-  if (game.match) updateAudience();
+  updateAudience();
 }
 
 function sendLive(id, link) {
@@ -76,6 +81,7 @@ function handleHostIncoming(msg, incomingConn = null) {
       net.lobbyMembers.push({
         id: msg.id,
         name: former?.name || '观众',
+        chatKey: validPublicKey(msg.chatKey) ? msg.chatKey : null,
         isSpectator: true,
         isHost: false,
       });
@@ -116,6 +122,27 @@ function handleHostIncoming(msg, incomingConn = null) {
   if (msg.type.startsWith('REQ_')) {
     const member = net.lobbyMembers.find((m) => m.id === senderId);
     if (!member) return;
+    if (msg.type === 'REQ_SELECT' || msg.type === 'REQ_READY') {
+      if (game.match || member.isSpectator) return;
+      if (msg.type === 'REQ_READY') member.ready = msg.ready === true;
+      else {
+        const { field, value } = msg;
+        if (
+          !(
+            (field === 'shift' && validShift(value)) ||
+            (field === 'identity' && identityChoices.includes(value)) ||
+            (field === 'deck' && typeof value === 'string' && validDeck(value) === value)
+          )
+        )
+          return;
+        if (member[field] !== value) {
+          member[field] = value;
+          member.ready = false;
+        }
+      }
+      broadcastRoster();
+      return;
+    }
     if (msg.type === 'REQ_JOB' && !game.match) {
       member.role = roleOf(msg).id;
       return;
@@ -137,10 +164,8 @@ function handleHostIncoming(msg, incomingConn = null) {
       broadcastRoster();
       return;
     }
-    if (msg.type === 'REQ_CHAT') {
-      msg.sender = member.name;
-      msg.isSpec = member.isSpectator;
-    } else if (member.isSpectator || msg.playerId !== senderId) return;
+    if (msg.type === 'REQ_CHAT' || msg.type === 'REQ_TEAM_CHAT') return routeChat(msg, senderId);
+    if (member.isSpectator || msg.playerId !== senderId) return;
   }
   if (msg.type === 'LEAVE') {
     dropMember(senderId);
@@ -193,7 +218,12 @@ function handleHostIncoming(msg, incomingConn = null) {
       net.lobbyMembers.push({
         id: msg.id,
         role: roleOf(msg).id,
+        identity: identityChoices.includes(msg.identity) ? msg.identity : 'random',
+        deck: validDeck(msg.deck),
+        shift: validShift(msg.shift) ? msg.shift : 'free',
+        ready: false,
         owner: msg.owner || '',
+        chatKey: validPublicKey(msg.chatKey) ? msg.chatKey : null,
         name: msg.name,
         isHost: false,
         isSpectator: wantSpec,
@@ -206,9 +236,6 @@ function handleHostIncoming(msg, incomingConn = null) {
     seen.set(msg.id, now());
     if (game.match) sendLive(msg.id, incomingConn);
     broadcastRoster();
-  } else if (msg.type === 'REQ_CHAT') {
-    appendChatMessage(msg.sender, msg.text, !!msg.isSpec, false);
-    broadcastToGuests({ type: 'CHAT', sender: msg.sender, text: msg.text, isSpec: !!msg.isSpec });
   } else if (msg.type === 'REQ_PLAY') {
     executeCardPlay(msg.playerId, msg.cardUid, msg.targetId, msg.healId);
   } else if (msg.type === 'REQ_FORGE') {
@@ -235,7 +262,7 @@ function handleHostIncoming(msg, incomingConn = null) {
   }
 }
 
-function handleGuestIncoming(msg) {
+function handleGuestIncoming(msg, snapshot = false) {
   if (net.offlineSince) return;
   if (!msg || typeof msg !== 'object') return;
   if (msg.targetId && msg.targetId !== net.myId) return;
@@ -258,10 +285,13 @@ function handleGuestIncoming(msg) {
       coop: msg.coop,
       deck: msg.state.deck,
     });
-    handleGuestIncoming({
-      type: game.match?.game === msg.state.game ? 'SYNC_STATE' : 'START_GAME',
-      state: msg.state,
-    });
+    handleGuestIncoming(
+      {
+        type: game.match?.game === msg.state.game ? 'SYNC_STATE' : 'START_GAME',
+        state: msg.state,
+      },
+      true,
+    );
     return;
   }
   if (msg.type === 'RESTORE') {
@@ -281,7 +311,7 @@ function handleGuestIncoming(msg) {
       showToast('AI 正在托管，点击「接回操作」恢复出牌');
     }
     setConnStatus(true, '已恢复对局');
-    renderArena();
+    renderArena(true);
     checkBattleEnd();
     triggerRoundDraftIfNeeded();
     return;
@@ -297,6 +327,7 @@ function handleGuestIncoming(msg) {
   }
   if (msg.type === 'BEAT' && net.recovery && msg._fromHost)
     sendToHost({ type: 'PULSE', game: game.match.game });
+  const restoring = snapshot === true || !!net.recovery;
   if (msg.type === 'BEAT' || msg.type === 'SYNC_STATE' || msg.type === 'START_GAME') {
     net.lastHost = now();
     if (net.recovery) {
@@ -317,6 +348,11 @@ function handleGuestIncoming(msg) {
     return;
   }
   if (msg.type === 'ROSTER' && !msg.members.some((m) => m.id === net.myId)) return;
+  if (msg.type === 'PREPARE' && game.match?.game === msg.previous) {
+    net.lobbyMembers = msg.members;
+    returnToSetup();
+    return;
+  }
   if (msg.type === 'CLOSED') {
     leaveRoom();
     showToast('房主已解散房间');
@@ -349,15 +385,21 @@ function handleGuestIncoming(msg) {
     net.leader = msg.members.find((m) => m.isHost)?.id || net.leader;
     net.lobbyMembers = msg.members;
     game.coop = !!msg.coop;
-    game.deck = validDeck(msg.deck);
+    const self = msg.members.find((m) => m.id === net.myId);
+    game.deck = validDeck(self.deck ?? msg.deck);
+    game.shift = self.shift ?? 'free';
+    game.identity = self.identity ?? 'random';
     setMode(msg.size);
-    el('guide').textContent = '房间模式 · ' + label();
+    el('guide').textContent = '房间模式 · ' + label().split(' · ').at(-1);
     renderRosters();
-    if (game.match) updateAudience();
+    updateAudience();
     if (msg.game && msg.game !== game.match?.game) sendToHost({ type: 'SNAPSHOT' });
   } else if (msg.type === 'CHAT') {
-    Sound.play('chat');
-    appendChatMessage(msg.sender, msg.text, !!msg.isSpec, !!msg.isSys);
+    receivePublic(msg);
+  } else if (msg.type === 'TEAM_CHAT') {
+    receiveTeam(msg);
+  } else if (msg.type === 'CHAT_ERROR') {
+    showToast(msg.reason);
   } else if (msg.type === 'START_GAME') {
     game.match = msg.state;
     enterArenaView();
@@ -372,7 +414,7 @@ function handleGuestIncoming(msg) {
     }
     game.match = msg.state;
     checkBattleEnd();
-    renderArena();
+    renderArena(restoring);
     triggerRoundDraftIfNeeded();
   } else if (msg.type === 'LOG') {
     addLog(msg.text, msg.kind, msg.round, msg.details);

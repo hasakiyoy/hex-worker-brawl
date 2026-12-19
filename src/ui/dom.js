@@ -1,8 +1,9 @@
 const el = (id) => document.getElementById(id);
 
-function showToast(msg) {
+function showToast(msg, kind = '') {
   const el = document.getElementById('toast');
   el.textContent = msg;
+  el.classList.toggle('rageNotice', kind === 'rage');
   el.classList.remove('hidden');
   clearTimeout(el._timer);
   el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
