@@ -139,6 +139,85 @@ test.describe('触摸屏', () => {
     await expect(page.locator('#deckTabs [data-deck=fit]')).toHaveAttribute('aria-pressed', 'true');
   });
 
+  test('教学出牌后按可出手牌提示，手动交接后才轮到陪练', async ({ page }) => {
+    await page.tap('#quickHire');
+    const body = page.locator('#mobileFlow .coachBody');
+    const end = page.locator('#moEnd');
+    await expect(end).toHaveText('下班交接');
+    const noCard = (mana) => `还剩 ${mana} 点咖啡因，当前没有可出的牌。点『下班交接』让对手行动。`;
+    for (const remaining of [0, 1]) {
+      await page.tap('.moCard.playable');
+      await page.tap('.moDesk.legal');
+      await page.tap('#moPlay');
+      await expect(body).toContainText(noCard(remaining));
+      await expect(end).toBeEnabled();
+      await end.tap();
+      await expect(body).toContainText('陪练行动中');
+      await expect(end).toBeDisabled();
+    }
+    await page.locator('.moCard.playable', { hasText: '准点下班' }).tap();
+    await page.tap('#moPlay');
+    await expect(body).toContainText('还剩 3 点咖啡因，可以再出一张。想结束就点『下班交接』。');
+    await expect(body).toContainText('去健身');
+    await expect(page.locator('.moCard.playable')).toHaveCount(1);
+    await page.tap('.moCard.playable');
+    await page.tap('#moPlay');
+    await expect(body).toContainText('联动成功 · 额外 +3 护盾');
+    await expect(body).toContainText(noCard(3));
+    await expect(page.locator('#moActor')).toHaveText('你的回合');
+    await end.tap();
+    await expect(body).toContainText('陪练行动中');
+    await expect(page.locator('#endDesc')).toContainText('36 比 34');
+    await page.tap('#btnBackLobby');
+    await expect(page.locator('#quickHire')).toBeVisible();
+  });
+
+  test('折叠教学不自动展开，保留升星手牌结束后仅带牌组进入普通 1v1', async ({ page }) => {
+    // Deliberately pick a different lobby deck to distinguish it from the tutorial deck.
+    await page.tap('#deckTabs [data-deck=fun]');
+    await page.tap('#quickHire');
+    await page.tap('#mobileFlow button');
+    await page.tap('.moCard.playable');
+    await page.tap('.moDesk.legal');
+    await page.tap('#moPlay');
+    await expect(page.locator('#mobileFlow .coachBody')).toHaveCount(0);
+    await page.tap('#moEnd');
+    await expect(page.locator('.moCard.star.playable')).toHaveCount(1);
+    await page.tap('#moEnd');
+    await page.locator('.moCard.playable', { hasText: '准点下班' }).tap();
+    await page.tap('#moPlay');
+    await expect(page.locator('.moCard.star')).toHaveCount(1);
+    await expect(page.locator('#moFloor')).toContainText('免打扰');
+    await expect(page.locator('#mobileFlow button')).toHaveText('展开提示');
+    await page.tap('#moEnd');
+    const go = page.getByRole('button', { name: '带着这套牌再打一局' });
+    await expect(go).toBeInViewport();
+    await go.tap();
+    // Check the fresh deal before any ordinary augment can change HP, mana or hand.
+    await expect(page.locator('#hexModal')).toBeVisible();
+    await expect(page.locator('#moRound')).toHaveText('第 1 轮');
+    await expect(page.locator('#moMode')).toHaveText('职场乱斗');
+    await expect(page.locator('.moDesk')).toHaveCount(2);
+    await expect(page.locator('[data-desk="0"] .moStats strong')).toContainText('42');
+    await expect(page.locator('[data-desk="0"] .moStats small')).toHaveText('0');
+    await expect(page.locator('[data-desk="0"] .moStatus')).toHaveCount(0);
+    await expect(page.locator('#moWallet')).toContainText('1/1');
+    await expect(page.locator('#moWallet')).toContainText('3 金');
+    await expect(page.locator('#moCards')).not.toContainText(/拆分需求|去健身|准点下班/);
+    await expect(page.locator('.guideBox')).toHaveCount(0);
+    await page.tap('[data-pick="0"]');
+    await expect(page.locator('#moEnd')).toHaveText('结束回合');
+    await expect(page.locator('#mobileFlow')).toBeHidden();
+    await expect(page.locator('#moFloor')).not.toContainText('陪练小周');
+    await page.tap('#moEnd');
+    await expect(page.locator('#moEnd')).toBeEnabled({ timeout: 15000 });
+    await expect(page.locator('#moRound')).toHaveText('第 2 轮');
+    await expect(page.locator('.guideBox')).toHaveCount(0);
+    await page.tap('#moMore');
+    await page.tap('#moMenu [data-action=quit]');
+    await expect(page.locator('#deckTabs [data-deck=fun]')).toHaveAttribute('aria-pressed', 'true');
+  });
+
   test('手机好友开黑：独立牌组、准备、随机身份、行动顺序、公屏与旁观', async ({
     page: host,
     context,

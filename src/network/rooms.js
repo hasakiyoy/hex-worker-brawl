@@ -285,7 +285,13 @@ let trainingReturn;
 export function startTrainingMatch() {
   if (net.currentRoomCode || (game.match && !game.match.training)) return;
   Sound.init();
-  trainingReturn ??= { mode: net.mode, size: game.size, coop: game.coop, deck: game.deck };
+  trainingReturn ??= {
+    mode: net.mode,
+    size: game.size,
+    coop: game.coop,
+    deck: game.deck,
+    shift: game.shift,
+  };
   net.mode = 'bot';
   game.size = 1;
   game.coop = false;
@@ -301,6 +307,16 @@ export function startTrainingMatch() {
   startTraining(game.match);
   enterArenaView();
 }
+export function continueWithDeck() {
+  if (net.mode !== 'bot' || !game.match?.training || !game.match.winnerId) return;
+  // Keep only the deck selection. The training deal and its upgrades belong to the old match.
+  const [player] = game.match.players;
+  game.deck = player.deck;
+  game.shift = player.shift;
+  game.match = null;
+  startBotBrawl();
+}
+
 function startBotBrawl() {
   Sound.init();
   if (!net.currentRoomCode || net.mode !== 'bot') createMultiplayerRoom(true);

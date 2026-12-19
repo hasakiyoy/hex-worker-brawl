@@ -16,6 +16,7 @@ import {
   leaveRoom,
   startBotBrawl,
   startTrainingMatch,
+  continueWithDeck,
   startHostMatch,
   prepareRematch,
 } from './network/rooms.js';
@@ -98,6 +99,7 @@ document.getElementById('btnRematch').addEventListener('click', () => {
   }
 });
 
+el('continueWithDeck').onclick = continueWithDeck;
 el('btnBackLobby').onclick = leaveRoom;
 
 if (typeof location !== 'undefined') {

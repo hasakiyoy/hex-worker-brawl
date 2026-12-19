@@ -300,6 +300,7 @@ function drawHand(s) {
   el('moHint').textContent = describe(s);
   el('moPlay').hidden = el('moEnd').hidden = watching;
   el('moPlay').disabled = !c || !playable(c) || !!s.need;
+  el('moEnd').textContent = s.g.training ? '下班交接' : '结束回合';
   el('moEnd').disabled = !turn;
 }
 function drawMenu(s) {
