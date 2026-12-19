@@ -86,6 +86,7 @@ function renderArena() {
     !observing &&
     game.match.players[game.match.activeIdx]?.id === net.myId &&
     !game.match.winnerId;
+  let hasPlayable = false;
   const targetObj = ensureValidTarget(managedMine());
   const live = game.match.players.filter((p) => p.hp > 0);
   el('score').innerHTML =
@@ -249,6 +250,7 @@ function renderArena() {
     me.hand.forEach((card) => {
       const effCost = getEffectiveCost(me, card);
       const canPlay = isMyTurn && me.mana >= effCost;
+      hasPlayable ||= canPlay;
       const div = buildCardElement(card, canPlay, effCost);
       if (linked(me, card)) {
         div.classList.add('ready');
@@ -309,7 +311,14 @@ function renderArena() {
     : observing
       ? '点击任意存活玩家查看手牌'
       : '点击对手切换集火目标';
-  renderFlow(el('deskFlow'), { g: game.match, me, watching: observing, targetObj, turn: isMyTurn });
+  renderFlow(el('deskFlow'), {
+    g: game.match,
+    me,
+    watching: observing,
+    targetObj,
+    turn: isMyTurn,
+    hasPlayable,
+  });
   renderStatus();
   syncMobile();
 }

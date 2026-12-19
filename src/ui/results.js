@@ -15,7 +15,11 @@ export function showResults(alive) {
     game.match.roundNum +
     ' 轮' +
     (champ ? ' · ' + (won ? '准点下班！' : '') + '存活成员 ' + alive.map((p) => p.name).join('、') : '');
-  if (game.match.training) {
+  const training = !!game.match.training;
+  el('continueWithDeck').classList.toggle('hidden', !training);
+  el('btnRematch').classList.toggle('btn-primary', !training);
+  el('btnRematch').classList.toggle('btn-ghost', training);
+  if (training) {
     const [you, bot] = game.match.players;
     el('endTitle').textContent = champ
       ? net.isSpectator
@@ -28,11 +32,11 @@ export function showResults(alive) {
       '第 ' + game.match.roundNum + ' 轮结束 · 剩余心态 ' + you.hp + ' 比 ' + bot.hp + '（陪练）';
     if (game.match.roundNum === 3)
       el('endDesc').textContent += game.match.training.linked
-        ? '。联动成功！同一回合先准点下班，再去健身，额外 +3 盾。'
-        : '。试试同一回合先「准点下班」再「去健身」，可额外 +3 盾。';
+        ? '。联动成功！同一回合先准点下班，再去健身，额外 +3 护盾。'
+        : '。试试同一回合先「准点下班」再「去健身」，可额外 +3 护盾。';
   }
   el('btnRematch').classList.toggle('hidden', net.changedHost);
-  el('btnRematch').textContent = game.match.training
+  el('btnRematch').textContent = training
     ? '再练一次'
     : net.mode === 'join'
       ? '等待房主再开'

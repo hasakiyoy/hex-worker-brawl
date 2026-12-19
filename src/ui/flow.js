@@ -3,12 +3,10 @@ import { el, escapeHtml as esc } from './dom.js';
 
 let folded = false,
   currentGame;
-function advice({ g, me, turn, c, need, playable }, mobile) {
+function advice({ g, me, turn, c, need, playable }, mobile, ready) {
   const r = g.roundNum,
     lesson = g.training;
-  const end = mobile ? '结束回合' : '下班交接';
   const find = (id) => me.hand.find((x) => x.id === id);
-  const ready = me.hand.some((x) => (mobile ? playable(x) : me.mana >= x.cost - (x.discount || 0)));
   if (me.auto) return ['托管中', '随时收回托管，继续亲自出牌。'];
   if (!turn)
     return [
@@ -22,27 +20,34 @@ function advice({ g, me, turn, c, need, playable }, mobile) {
         need === 'foe' ? '点上方带虚线框的对手，再点「出牌」。' : '点亮起的治疗对象，再点「出牌」。',
       ];
     if (c.id === 'fit_1' && !me.offDuty && find('day_off'))
-      return ['先后顺序', '先出「准点下班」再出这张，才能额外 +3 盾。'];
+      return ['先后顺序', '先出「准点下班」再出这张，才能额外 +3 护盾。'];
     return [
       '确认出牌',
       c.id === 'fit_1' && me.offDuty
-        ? '联动已就绪，点「出牌」额外 +3 盾。'
+        ? '联动已就绪，点「出牌」额外 +3 护盾。'
         : '点右下方「出牌」打出这张牌。',
     ];
   }
-  if (r === 3) {
-    const off = find('day_off'),
-      gym = find('fit_1');
-    if (lesson.linked)
-      return ['联动成功 · 额外 +3 盾', '同一回合先下班、再健身，触发额外护盾。点「' + end + '」。'];
-    if (me.offDuty && gym)
-      return ['再打生活牌', '现在出「去健身」，同回合接在「准点下班」后，额外 +3 盾。'];
-    if (off && gym)
-      return ['职场 × 生活', '先出「准点下班」，再出「去健身」。同一回合按顺序出，额外 +3 盾。'];
-    return ['联动条件', '同回合先下班再健身，额外 +3 盾。这次未触发，可继续出牌或点「' + end + '」。'];
+  if (me.cardsPlayedThisTurn || !ready) {
+    let title = ready ? '可以继续出牌' : '可以交接了';
+    if (r === 3) {
+      if (lesson.linked) title = '联动成功 · 额外 +3 护盾';
+      else if (me.offDuty && find('fit_1')) title = '接「去健身」可额外 +3 护盾';
+      else if (find('day_off') && find('fit_1')) title = '先「准点下班」，再「去健身」';
+      else title = '同回合先下班再健身，才能额外 +3 护盾';
+    }
+    return [
+      title,
+      ready
+        ? `还剩 ${me.mana} 点咖啡因，可以再出一张。想结束就点『下班交接』。`
+        : `还剩 ${me.mana} 点咖啡因，当前没有可出的牌。点『下班交接』让对手行动。`,
+    ];
   }
-  if (!ready)
-    return [me.cardsPlayedThisTurn ? '出牌完成' : '没有可出的牌', '点击「' + end + '」让对手行动。'];
+  if (r === 3) {
+    if (find('day_off') && find('fit_1'))
+      return ['职场 × 生活', '先出「准点下班」，再出「去健身」。同一回合按顺序出，额外 +3 护盾。'];
+    return ['联动条件', '同回合先下班再健身，额外 +3 护盾。手牌已变，可继续出牌或点「下班交接」。'];
+  }
   if (r === 2 && lesson.merged && me.hand.some((x) => x.id === 'day_task' && x.star === 2))
     return ['同名牌自动合成', '两张「拆分需求」合成一张★，伤害从 3 升到 5。点这张牌试试。'];
   if (r === 1 && find('day_task'))
@@ -55,14 +60,16 @@ function advice({ g, me, turn, c, need, playable }, mobile) {
   return [
     r === 2 ? '自动合成' : '自由出牌',
     r === 2
-      ? '摸到同名的一星牌会自动合成。你可以继续出牌或结束回合。'
-      : '点亮起的手牌即可出牌，也可以直接结束回合。',
+      ? '摸到同名的一星牌会自动合成。你可以继续出牌或点「下班交接」。'
+      : '点亮起的手牌即可出牌，也可以点「下班交接」。',
   ];
 }
 function guide(node, s, mobile) {
   const { g, me, turn } = s;
   const r = g.roundNum;
-  const [title, msg] = advice(s, mobile);
+  // Use the same decision as the active hand, including discounts and turn restrictions.
+  const ready = mobile ? me.hand.some(s.playable) : s.hasPlayable;
+  const [title, msg] = advice(s, mobile, ready);
   const step = ['出牌', '合成', '联动'][r - 1];
   const icon = r === 1 ? '📋' : r === 2 ? '★' : '✦';
   const idx = me.hand.findIndex((c) =>
@@ -81,7 +88,7 @@ function guide(node, s, mobile) {
     );
   }
   const finish = mobile ? 'moEnd' : 'btnEndTurn';
-  el(finish).classList.toggle('coachPick', !folded && turn && !me.hand.length);
+  el(finish).classList.toggle('coachPick', !folded && turn && !ready);
   if (mobile) el('moMode').textContent = '入职短局 · 3 轮';
   const art = ['📋　→　−3 心态', '📋 ＋ 📋　→　📋★', '🔕 下班　→　🌞 健身'][r - 1];
   node.innerHTML =

@@ -321,3 +321,17 @@
     display: none;
   }
 }
+
+#endDesc:has(+ #continueWithDeck:not(.hidden)) {
+  text-wrap: balance;
+  line-height: 1.55;
+}
+#continueWithDeck {
+  width: 100%;
+  min-height: 46px;
+  font-size: 16px;
+}
+#continueWithDeck:not(.hidden) + .btn-row .btn {
+  min-height: 44px;
+  padding-inline: 4px;
+}
