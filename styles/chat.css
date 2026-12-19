@@ -1,0 +1,139 @@
+#lobbyChatBox {
+  position: relative;
+}
+#chatDock {
+  width: min(350px, 100%);
+  height: min(370px, calc(100dvh - 95px));
+}
+.chat-card [hidden] {
+  display: none !important;
+}
+.chat-card .chat-header {
+  gap: 6px;
+}
+.chatTabs {
+  display: flex;
+  background: #121126;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 2px;
+}
+:is(#chatDock, #lobbyChatBox) :is(.chatTabs button, .chatAt, .chatTag, .chatPicker button) {
+  border: 0;
+  color: #d2d1ee;
+  background: transparent;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 6px 10px;
+  min-height: 32px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: 13px;
+}
+:is(#chatDock, #lobbyChatBox) .chatTabs button[aria-pressed='true'] {
+  color: #16182b;
+  background: #f5df7a;
+}
+:is(#chatDock, #lobbyChatBox) .chatTabs [data-channel='team'][aria-pressed='true'] {
+  background: #71e8d0;
+}
+.chatTabs b:not(:empty) {
+  display: inline-block;
+  border-radius: 9px;
+  background: #fe799c;
+  color: #210f27;
+  margin-left: 4px;
+  font-size: 11px;
+  padding: 1px 5px;
+}
+.chat-card .chat-input {
+  width: 0;
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+}
+.chat-card .chat-input::placeholder {
+  color: #b1adc8;
+  opacity: 1;
+}
+.chat-card .chat-input-row {
+  gap: 6px;
+}
+:is(#chatDock, #lobbyChatBox) button:is(.chatAt, .chatTag) {
+  background: #413865;
+  color: #e3dbff;
+}
+:is(#chatDock, #lobbyChatBox) button.chatAt {
+  font-size: 18px;
+  min-width: 36px;
+}
+.chat-card .chatTag {
+  align-self: flex-start;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  margin-bottom: 3px;
+}
+.chatPicker {
+  position: absolute;
+  z-index: 2;
+  inset: auto 10px 56px;
+  max-height: calc(100% - 65px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  font-size: 13px;
+  color: #ded9ff;
+  border-radius: 12px;
+  background: #201d36;
+  box-shadow: 0 5px 20px #0009;
+  border: 1px solid #7969ae;
+}
+.chatPicker button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.chatPicker small {
+  color: #b8b4d5;
+}
+:is(#chatDock, #lobbyChatBox) .chatPicker button:is(:hover, :focus-visible),
+:is(#chatDock, #lobbyChatBox) button.chatAt:hover {
+  background: #514788;
+}
+#lobbyChatMsgs {
+  height: 136px;
+}
+.chat-card .chat-messages {
+  overscroll-behavior: contain;
+  font-size: 13px;
+}
+.chat-msg {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  flex-shrink: 0;
+}
+.chat-msg mark {
+  color: #93ffe6;
+  background: transparent;
+  font-weight: 700;
+}
+.chat-msg.mentioned {
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: #21434b;
+  border-left: 3px solid #71e8d0;
+}
+@media (max-width: 410px) {
+  .chat-card .chat-header > button,
+  #moSpace #chatDock .chatTabs button,
+  #lobbyChatBox .chatTabs button {
+    font-size: 12px;
+    padding: 4px 6px;
+  }
+  .chat-header > button {
+    white-space: nowrap;
+  }
+}

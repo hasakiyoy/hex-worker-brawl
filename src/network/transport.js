@@ -36,6 +36,8 @@ function cleanupNetwork() {
     clearInterval(net.joinCountdownTimer);
     net.joinCountdownTimer = null;
   }
+  net.chatInbox?.close();
+  net.chatInbox = null;
   if (net.bc) {
     try {
       net.bc.close();

@@ -1,3 +1,5 @@
+import { chatReady } from './teamChat.js';
+import { openChatInbox } from './chat.js';
 import { startTraining } from '../game/training.js';
 import { Sound } from '../audio.js';
 import { game, net } from '../session.js';
@@ -14,8 +16,8 @@ import {
 import { chosenRole, getMyNick, renderRosters, setMode, showDeck } from '../ui/lobby.js';
 import { hostChannel, listen } from './recovery.js';
 import { el, setConnStatus, showToast } from '../ui/dom.js';
-import { broadcastRoster, handleGuestIncoming } from './messages.js';
-import { appendChatMessage, toggleChat } from '../ui/chat.js';
+import { broadcastRoster, handleGuestIncoming, handleHostIncoming } from './messages.js';
+import { appendChatMessage, toggleChat, resetChat } from '../ui/chat.js';
 import { buildMatchState, label, raid } from '../game/match.js';
 import { keyReady, publicKey } from './identity.js';
 import { enterArenaView } from '../ui/arena.js';
@@ -38,6 +40,7 @@ function createMultiplayerRoom(ai = false) {
   if (net.currentRoomCode) leaveRoom();
   cleanupNetwork();
 
+  resetChat();
   const code = String(Math.floor(1000 + Math.random() * 9000));
   net.currentRoomCode = code;
   net.mode = ai ? 'bot' : 'host';
@@ -47,6 +50,7 @@ function createMultiplayerRoom(ai = false) {
   if (typeof BroadcastChannel !== 'undefined') {
     net.bc = new BroadcastChannel(ROOM_PREFIX + code);
     hostChannel();
+    openChatInbox(handleHostIncoming, handleGuestIncoming);
   }
 
   document.getElementById('roomCodeText').textContent = code;
@@ -72,6 +76,13 @@ function createMultiplayerRoom(ai = false) {
       isSpectator: false,
     },
   ];
+  chatReady.then((key) => {
+    const host = net.lobbyMembers.find((m) => m.id === net.myId && m.isHost);
+    if (host && net.currentRoomCode === code && key) {
+      host.chatKey = key;
+      broadcastRoster();
+    }
+  });
   broadcastRoster();
   appendChatMessage('系统', '已创建 ' + label() + ' 房间，房号 ' + code, false, true);
   setConnStatus(false, `房间 ${code} · 正在上线...`);
@@ -108,6 +119,7 @@ function createMultiplayerRoom(ai = false) {
 
 async function joinMultiplayerRoom(asSpectator = false) {
   await keyReady;
+  const chatKey = await chatReady;
   const code = document.getElementById('joinCodeInput').value.trim();
   if (!/^\d{4}$/.test(code)) {
     showToast('请输入 4 位数字房间号');
@@ -115,6 +127,7 @@ async function joinMultiplayerRoom(asSpectator = false) {
   }
 
   cleanupNetwork();
+  resetChat();
   net.currentRoomCode = code;
   net.mode = 'join';
   net.isSpectator = asSpectator;
@@ -148,6 +161,7 @@ async function joinMultiplayerRoom(asSpectator = false) {
     if (net.joinHandshakeDone) return;
     const hello = {
       type: 'HELLO',
+      chatKey,
       role: chosenRole(),
       identity: game.identity,
       shift: game.shift,
@@ -205,6 +219,7 @@ async function joinMultiplayerRoom(asSpectator = false) {
 
   if (typeof BroadcastChannel !== 'undefined') {
     net.bc = new BroadcastChannel(ROOM_PREFIX + code);
+    openChatInbox(handleHostIncoming, handleGuestIncoming);
     net.bc.onmessage = (e) => {
       if (e.data?._fromHost) {
         if (
@@ -292,6 +307,7 @@ export function startTrainingMatch() {
     deck: game.deck,
     shift: game.shift,
   };
+  resetChat();
   net.mode = 'bot';
   game.size = 1;
   game.coop = false;
@@ -320,6 +336,7 @@ export function continueWithDeck() {
 function startBotBrawl() {
   Sound.init();
   if (!net.currentRoomCode || net.mode !== 'bot') createMultiplayerRoom(true);
+  else resetChat();
   net.isSpectator = false;
   document.getElementById('arenaChatMsgs').innerHTML = '';
   const aiNames = [
@@ -381,6 +398,7 @@ function leaveRoom() {
   closeChoice();
   toggleChat(false);
   cleanupNetwork();
+  resetChat();
   if (trainingReturn) {
     const { mode, ...saved } = trainingReturn;
     net.mode = mode;

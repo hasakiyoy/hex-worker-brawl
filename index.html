@@ -22,6 +22,7 @@
     <link rel="stylesheet" href="./styles/mobile.css" />
     <link rel="stylesheet" href="./styles/scenes.css" />
     <link rel="stylesheet" href="./styles/onboard.css" />
+    <link rel="stylesheet" href="./styles/chat.css" />
   </head>
   <body>
     <header>
@@ -197,7 +198,7 @@
           <!-- LOBBY PUBLIC CHAT -->
           <div class="chat-card hidden" id="lobbyChatBox">
             <div class="chat-header">
-              房间公屏<button id="exitRoom" class="btn btn-ghost">退出房间</button>
+              <button id="exitRoom" class="btn btn-ghost">退出房间</button>
             </div>
             <div class="chat-messages" id="lobbyChatMsgs"></div>
             <div class="quick-emotes">
@@ -275,7 +276,7 @@
           </aside>
         </div>
         <aside class="chat-card hidden" id="chatDock">
-          <div class="chat-header">房间公屏 <button id="hideChat">收起 ×</button></div>
+          <div class="chat-header"><button id="hideChat">收起 ×</button></div>
           <div class="chat-messages" id="arenaChatMsgs"></div>
           <div class="quick-emotes">
             <button class="emote-btn" data-msg="别打我！去打血最多的！🎯">别打我</button>
