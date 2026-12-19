@@ -1,6 +1,14 @@
+import { shiftOf } from '../data/day.js';
+import { resolveIdentity } from '../data/identities.js';
 import { game, net } from '../session.js';
-import { themes } from '../data/decks.js';
-import { applyInstantAugBonus, drawCardIntoHand, randomPick, rollSingleAugment } from './cards.js';
+import { themes, validDeck } from '../data/decks.js';
+import {
+  makeCard,
+  applyInstantAugBonus,
+  drawCardIntoHand,
+  randomPick,
+  rollSingleAugment,
+} from './cards.js';
 import { roleOf, roles } from '../data/roles.js';
 
 const raid = () => game.size === 6;
@@ -23,6 +31,15 @@ function buildMatchState(participants, localRole, publicKey = '') {
       team: raid() ? (idx === (game.coop ? 5 : 0) ? 2 : 1) : game.size ? 1 + (idx % 2) : 0,
       boss: raid() && idx === (game.coop ? 5 : 0),
       name: p.name,
+      shift: p.shift ?? 'free',
+      todo: 0,
+      cover: 0,
+      quiet: false,
+      defer: 0,
+      debt: 0,
+      due: 0,
+      identity: resolveIdentity(p.identity),
+      deck: validDeck(p.deck ?? game.deck),
       isBot: !!p.isBot,
       auto: false,
       gold: 3,
@@ -45,7 +62,9 @@ function buildMatchState(participants, localRole, publicKey = '') {
       obj.shield = 8;
       obj.mana = obj.maxMana = idx === 0 ? 3 : 2;
     }
-    for (let i = 0; i < (obj.boss ? 6 : 4); i++) drawCardIntoHand(obj);
+    const plan = shiftOf(obj);
+    if (plan) obj.hand = plan.cards.map((c) => makeCard(c));
+    for (let i = obj.hand.length; i < (obj.boss ? 6 : 4); i++) drawCardIntoHand(obj);
     if (obj.isBot) {
       const aug = rollSingleAugment([]);
       obj.augments.push(aug);

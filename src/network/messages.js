@@ -1,3 +1,5 @@
+import { shiftKeys } from '../data/day.js';
+import { identityChoices } from '../data/identities.js';
 import { renderRosters, setMode } from '../ui/lobby.js';
 import {
   ROOM_PREFIX,
@@ -26,9 +28,11 @@ import { enterArenaView, renderArena } from '../ui/arena.js';
 import { addLog, archive } from '../ui/history.js';
 import { getMe, label } from '../game/match.js';
 import { triggerRoundDraftIfNeeded } from '../ui/augments.js';
-import { leaveRoom } from './rooms.js';
+import { leaveRoom, returnToSetup } from './rooms.js';
 import { validDeck } from '../data/decks.js';
 import { Sound } from '../audio.js';
+
+const validShift = (value) => value === 'free' || shiftKeys.includes(value);
 
 function broadcastRoster() {
   renderRosters();
@@ -116,6 +120,27 @@ function handleHostIncoming(msg, incomingConn = null) {
   if (msg.type.startsWith('REQ_')) {
     const member = net.lobbyMembers.find((m) => m.id === senderId);
     if (!member) return;
+    if (msg.type === 'REQ_SELECT' || msg.type === 'REQ_READY') {
+      if (game.match || member.isSpectator) return;
+      if (msg.type === 'REQ_READY') member.ready = msg.ready === true;
+      else {
+        const { field, value } = msg;
+        if (
+          !(
+            (field === 'shift' && validShift(value)) ||
+            (field === 'identity' && identityChoices.includes(value)) ||
+            (field === 'deck' && typeof value === 'string' && validDeck(value) === value)
+          )
+        )
+          return;
+        if (member[field] !== value) {
+          member[field] = value;
+          member.ready = false;
+        }
+      }
+      broadcastRoster();
+      return;
+    }
     if (msg.type === 'REQ_JOB' && !game.match) {
       member.role = roleOf(msg).id;
       return;
@@ -193,6 +218,10 @@ function handleHostIncoming(msg, incomingConn = null) {
       net.lobbyMembers.push({
         id: msg.id,
         role: roleOf(msg).id,
+        identity: identityChoices.includes(msg.identity) ? msg.identity : 'random',
+        deck: validDeck(msg.deck),
+        shift: validShift(msg.shift) ? msg.shift : 'free',
+        ready: false,
         owner: msg.owner || '',
         name: msg.name,
         isHost: false,
@@ -317,6 +346,11 @@ function handleGuestIncoming(msg) {
     return;
   }
   if (msg.type === 'ROSTER' && !msg.members.some((m) => m.id === net.myId)) return;
+  if (msg.type === 'PREPARE' && game.match?.game === msg.previous) {
+    net.lobbyMembers = msg.members;
+    returnToSetup();
+    return;
+  }
   if (msg.type === 'CLOSED') {
     leaveRoom();
     showToast('房主已解散房间');
@@ -349,9 +383,12 @@ function handleGuestIncoming(msg) {
     net.leader = msg.members.find((m) => m.isHost)?.id || net.leader;
     net.lobbyMembers = msg.members;
     game.coop = !!msg.coop;
-    game.deck = validDeck(msg.deck);
+    const self = msg.members.find((m) => m.id === net.myId);
+    game.deck = validDeck(self.deck ?? msg.deck);
+    game.shift = self.shift ?? 'free';
+    game.identity = self.identity ?? 'random';
     setMode(msg.size);
-    el('guide').textContent = '房间模式 · ' + label();
+    el('guide').textContent = '房间模式 · ' + label().split(' · ').at(-1);
     renderRosters();
     if (game.match) updateAudience();
     if (msg.game && msg.game !== game.match?.game) sendToHost({ type: 'SNAPSHOT' });

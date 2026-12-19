@@ -1,3 +1,4 @@
+import { startTraining } from '../game/training.js';
 import { Sound } from '../audio.js';
 import { game, net } from '../session.js';
 import {
@@ -59,7 +60,18 @@ function createMultiplayerRoom(ai = false) {
   document.getElementById('lobbyChatMsgs').innerHTML = '';
   document.getElementById('arenaChatMsgs').innerHTML = '';
 
-  net.lobbyMembers = [{ id: net.myId, name: getMyNick(), isHost: true, isSpectator: false }];
+  net.lobbyMembers = [
+    {
+      id: net.myId,
+      name: getMyNick(),
+      identity: game.identity,
+      shift: game.shift,
+      deck: game.deck,
+      ready: false,
+      isHost: true,
+      isSpectator: false,
+    },
+  ];
   broadcastRoster();
   appendChatMessage('系统', '已创建 ' + label() + ' 房间，房号 ' + code, false, true);
   setConnStatus(false, `房间 ${code} · 正在上线...`);
@@ -107,6 +119,7 @@ async function joinMultiplayerRoom(asSpectator = false) {
   net.mode = 'join';
   net.isSpectator = asSpectator;
   net.joinHandshakeDone = false;
+  showDeck();
   document.getElementById('lobbyChatMsgs').innerHTML = '';
   document.getElementById('arenaChatMsgs').innerHTML = '';
 
@@ -136,6 +149,9 @@ async function joinMultiplayerRoom(asSpectator = false) {
     const hello = {
       type: 'HELLO',
       role: chosenRole(),
+      identity: game.identity,
+      shift: game.shift,
+      deck: game.deck,
       owner: publicKey,
       id: net.myId,
       name: getMyNick(),
@@ -241,20 +257,13 @@ async function joinMultiplayerRoom(asSpectator = false) {
 
 async function startHostMatch() {
   await keyReady;
-  if (net.mode !== 'host' || net.changedHost) return;
+  if (net.mode !== 'host' || net.changedHost || game.match) return;
   const combatants = net.lobbyMembers.filter((m) => !m.isSpectator);
   if (combatants.length < (game.size ? game.capacity : 2)) {
-    if (game.match?.winnerId) {
-      showToast('有玩家离开，请返回大厅重新组队');
-      return;
-    }
-    game.match = null;
-    el('endModal').classList.add('hidden');
-    el('arenaView').classList.add('hidden');
-    el('lobbyView').classList.remove('hidden');
     renderRosters();
     return;
   }
+  if (combatants.some((m) => !m.ready)) return showToast('请等待全部玩家准备');
   if (raid() && game.coop) combatants.push({ id: 'raid-chief', name: 'AI 终审总监', isBot: true });
   game.match = buildMatchState(
     game.size ? combatants : [...combatants].sort(() => Math.random() - 0.5),
@@ -272,6 +281,26 @@ async function startHostMatch() {
   broadcastLog(`🚀 ${label()} 开局 · 先手 ${game.match.players[0].name}`);
 }
 
+let trainingReturn;
+export function startTrainingMatch() {
+  if (net.currentRoomCode || (game.match && !game.match.training)) return;
+  Sound.init();
+  trainingReturn ??= { mode: net.mode, size: game.size, coop: game.coop, deck: game.deck };
+  net.mode = 'bot';
+  game.size = 1;
+  game.coop = false;
+  game.deck = 'office';
+  el('arenaChatMsgs').replaceChildren();
+  game.match = buildMatchState(
+    [
+      { id: net.myId, name: getMyNick(), identity: game.identity },
+      { id: 'bot-training', name: '陪练小周', isBot: true },
+    ],
+    'c_storm',
+  );
+  startTraining(game.match);
+  enterArenaView();
+}
 function startBotBrawl() {
   Sound.init();
   if (!net.currentRoomCode || net.mode !== 'bot') createMultiplayerRoom(true);
@@ -288,7 +317,16 @@ function startBotBrawl() {
     'AI 绩效考评官',
     'AI 钉钉狂魔',
   ];
-  const participants = [{ id: net.myId, name: getMyNick(), isBot: false }];
+  const participants = [
+    {
+      id: net.myId,
+      name: getMyNick(),
+      identity: game.identity,
+      shift: game.shift,
+      deck: game.deck,
+      isBot: false,
+    },
+  ];
   const total = raid() ? 6 : game.size * 2 || net.botTotalPlayers;
   for (let i = 0; i < total - 1; i++) {
     participants.push({ id: 'bot-' + i, name: aiNames[i % aiNames.length], isBot: true });
@@ -302,6 +340,23 @@ function startBotBrawl() {
   appendChatMessage('系统', '已开启 AI 公屏互动，发消息试试看！', false, true);
 }
 
+export function returnToSetup() {
+  game.match = null;
+  for (const id of ['arenaView', 'endModal', 'hexModal']) el(id).classList.add('hidden');
+  el('lobbyView').classList.remove('hidden');
+  toggleChat(false);
+  closeChoice();
+  setMode(game.size);
+  renderRosters();
+}
+export function prepareRematch() {
+  if (net.mode !== 'host' || !game.match?.winnerId || net.changedHost) return;
+  const previous = game.match.game;
+  for (const m of net.lobbyMembers) m.ready = false;
+  returnToSetup();
+  broadcastToGuests({ type: 'PREPARE', previous, members: net.lobbyMembers });
+  broadcastRoster();
+}
 function leaveRoom() {
   if (net.mode === 'join' && net.joinHandshakeDone) sendToHost({ type: 'LEAVE' });
   if (net.mode === 'bot') broadcastToGuests({ type: 'CLOSED' });
@@ -310,6 +365,12 @@ function leaveRoom() {
   closeChoice();
   toggleChat(false);
   cleanupNetwork();
+  if (trainingReturn) {
+    const { mode, ...saved } = trainingReturn;
+    net.mode = mode;
+    Object.assign(game, saved);
+    trainingReturn = null;
+  }
   game.match = null;
   net.currentRoomCode = '';
   net.lobbyMembers = [];

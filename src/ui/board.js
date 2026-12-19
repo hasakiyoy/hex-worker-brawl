@@ -1,3 +1,4 @@
+import { identityLabel } from '../data/identities.js';
 import { roleOf, roles } from '../data/roles.js';
 import { el, escapeHtml } from './dom.js';
 import { game } from '../session.js';
@@ -66,7 +67,17 @@ function drawField(me, myTurn, observing, target) {
         (p.hp <= 0 ? ' out' : '') +
         (p === target ? ' aim' : '') +
         (i === game.match.activeIdx ? ' lit' : '');
-      b.dataset.tip = r.name + ' · ' + r.skill + '｜' + r.desc;
+      if (p.boss) b.setAttribute('data-chief', '');
+      b.dataset.tip =
+        identityLabel(p.identity) +
+        ' · ' +
+        themes[p.deck ?? game.match.deck].name +
+        ' · ' +
+        r.name +
+        ' · ' +
+        r.skill +
+        '｜' +
+        r.desc;
       b.innerHTML =
         '<small>' +
         (p === me ? '我 · ' : '') +
@@ -82,7 +93,7 @@ function drawField(me, myTurn, observing, target) {
         '"></meter><i>' +
         portrait(p) +
         '</i><span>' +
-        (p.hp <= 0 ? '淘汰' : r.name) +
+        (p.hp <= 0 ? '淘汰' : identityLabel(p.identity)) +
         (p.poisonStacks ? ' 🌙' + p.poisonStacks : '') +
         '</span>';
       b.onclick = () => document.querySelector('.opp-seat[data-pos="' + i + '"]').click();
@@ -138,4 +149,4 @@ function drawField(me, myTurn, observing, target) {
     }
   });
 }
-export { drawField };
+export { drawField, portrait };

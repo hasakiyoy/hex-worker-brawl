@@ -4,10 +4,10 @@ import { HEX_AUGMENTS, odds } from '../data/augments.js';
 
 const randomPick = (a) => a[Math.floor(Math.random() * a.length)];
 
-function drawBase(exclude = []) {
+function drawBase(exclude = [], deck = game.deck) {
   const roll = Math.random(),
     tier = roll < 0.01 ? 'prism' : roll < 0.04 ? 'chaos' : undefined;
-  const pool = themes[game.deck].cards.filter((c) => !exclude.includes(c.id));
+  const pool = themes[deck].cards.filter((c) => !exclude.includes(c.id));
   return randomPick(pool.filter((c) => c.rarity === tier)) || randomPick(pool.filter((c) => !c.rarity));
 }
 
@@ -20,9 +20,9 @@ function makeCard(base, star = 1, discount = 0) {
   return { ...base, uid: Math.random().toString(36).slice(2, 9), star, discount };
 }
 
-function drawCardIntoHand(playerObj) {
+function drawCardIntoHand(playerObj, fixedCard) {
   if (playerObj.hand.length >= 6) return;
-  const base = drawBase();
+  const base = fixedCard ?? drawBase([], playerObj.deck);
   const existingIdx = playerObj.hand.findIndex((c) => c.id === base.id && c.star === 1);
   if (existingIdx !== -1) {
     playerObj.hand[existingIdx].star = 2;

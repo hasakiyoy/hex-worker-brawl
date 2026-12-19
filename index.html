@@ -2,7 +2,7 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>海克斯打工人大乱斗 · 组队对战</title>
     <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <link rel="stylesheet" href="./styles/base.css" />
@@ -17,6 +17,11 @@
     <link rel="stylesheet" href="./styles/table.css" />
     <link rel="stylesheet" href="./styles/decks.css" />
     <link rel="stylesheet" href="./styles/elements.css" />
+    <link rel="stylesheet" href="./styles/identity.css" />
+    <link rel="stylesheet" href="./styles/day.css" />
+    <link rel="stylesheet" href="./styles/mobile.css" />
+    <link rel="stylesheet" href="./styles/scenes.css" />
+    <link rel="stylesheet" href="./styles/onboard.css" />
   </head>
   <body>
     <header>
@@ -35,41 +40,45 @@
       <!-- LOBBY VIEW -->
       <div class="lobby-card" id="lobbyView">
         <section class="hero">
-          <svg viewBox="0 0 330 180" aria-hidden="true">
-            <defs>
-              <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse">
-                <circle cx="3" cy="3" r="2" fill="#18142b" opacity=".26" />
-              </pattern>
-            </defs>
-            <path fill="url(#dots)" d="M90 0H330V180H0Z" />
-            <path
-              fill="#d6ff50"
-              d="M256 0h49l-55 71 75-32-62 73 67-1v45l-102-5-115 29H19l94-60-92-25 82-5-42-58 89 39z"
-            />
-            <g stroke="#161327" stroke-width="5" stroke-linejoin="round" transform="rotate(9 175 90)">
-              <path fill="#f4edff" d="M115 135l48-20 63 16 45 70H75z" />
-              <path fill="#ff586c" d="M161 135h30l-9 14 13 33-16 18-19-17 12-33z" />
-              <rect x="102" y="23" width="150" height="112" rx="19" fill="#9185cb" />
-              <rect x="94" y="23" width="143" height="112" rx="19" fill="#faf6ff" />
-              <rect x="105" y="34" width="121" height="78" rx="14" fill="#221c39" />
-              <path
-                stroke="#d6ff50"
-                stroke-width="8"
-                d="M121 57l28 13-26 9m86-22-28 13 26 9m-56 17 8-6 9 5 8-6 7 5"
-              />
-              <path d="M188 123h23M116 123h6" />
-              <path fill="#fff" d="M69 173l-11-48h39l-7 48z" />
-              <path fill="#ae88ff" d="M55 117h45v11H55zM63 143h30v15H65z" />
-              <path fill="none" stroke="#fff" d="M73 107q-10-10 0-18t-2-17" />
-            </g>
-            <path
-              fill="#fff"
-              d="M36 18l4 13 13 4-13 4-4 13-4-13-13-4 13-4zm252 112 4 11 11 4-11 4-4 11-4-11-11-4 11-4z"
-            />
-          </svg>
-          <small>OFFICE BRAWL　 /　 CARD BATTLE</small>
-          <h1>海克斯<span>打工人大乱斗</span></h1>
-          <p>摸鱼蓄力，甩锅反击。今天谁先下班？</p>
+          <small id="sceneTime"></small>
+          <h1>打工人的<span>一整天</span></h1>
+          <p>早上救火，午后搭把手，傍晚准点走。</p>
+          <div id="entryActions">
+            <button id="quickHire" type="button">
+              <svg aria-hidden="true" viewBox="0 0 32 32">
+                <rect x="3" y="7" width="26" height="22" rx="4" />
+                <path d="M12 9V4h8v5zM19 16h6m-6 5h4M7 24c0-5 9-5 9 0" />
+                <circle cx="11.5" cy="16" r="2.5" />
+              </svg>
+              <span>一键入职<small>1v1 AI · 3 轮短局</small></span
+              ><b aria-hidden="true">→</b>
+            </button>
+            <button id="friends" type="button">
+              <svg aria-hidden="true" viewBox="0 0 32 32">
+                <circle cx="12" cy="11" r="5" />
+                <path d="M3 26v-2a9 7 0 0 1 18 0v2M21 6a5 5 0 0 1 0 10m3 3q5 1 5 7" /></svg
+              >好友开黑
+            </button>
+          </div>
+        </section>
+        <section class="sceneSelect" aria-label="选择牌桌场景">
+          <div class="sceneHeading">
+            <h2>牌桌场景</h2>
+            <small>仅自己可见</small>
+            <button type="button" id="showScene">
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                stroke="currentColor"
+                fill="none"
+                stroke-width="2"
+              >
+                <path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6" /></svg
+              >放大预览
+            </button>
+          </div>
+          <div class="sceneChoices" id="sceneChoices"></div>
         </section>
         <div class="setup">
           <div class="nick-row">
@@ -111,8 +120,14 @@
             ><button class="tab-btn" data-mode="join">加入 / 观战</button
             ><button class="tab-btn" data-mode="bot">AI 对战</button>
           </div>
-          <div id="deckTabs" class="deck-tabs" aria-label="选择卡牌模式"></div>
+          <section id="identityBox">
+            <div class="pickTitle">我的身份<small id="identityHint"></small></div>
+            <div id="identityChoices" role="group" aria-label="选择身份"></div>
+            <div class="pickTitle">我的牌组<small>只决定自己的抽牌池</small></div>
+          </section>
+          <div id="deckTabs" class="deck-tabs" aria-label="选择我的牌组"></div>
           <p id="deckRule"></p>
+          <div id="shiftBox"></div>
           <div id="modes">
             <button data-size="1"><b>1v1</b>单挑</button><button data-size="2"><b>2v2</b>双人</button
             ><button data-size="3"><b>3v3</b>三人</button><button data-size="4"><b>4v4</b>四人</button
@@ -126,6 +141,9 @@
           <div id="continuity">掉线后由 AI 托管 · 在原标签页重连，点击「接回操作」继续出牌</div>
 
           <!-- HOST PANEL -->
+          <div class="hidden" id="preparation">
+            <button id="ready" class="btn">准备</button><span id="readyNote" aria-live="polite"></span>
+          </div>
           <div id="panelHost" class="room-box">
             <div id="hostHint">点击创建房间，邀请好友一起参战</div>
             <div class="room-code-display" id="roomCodeText">----</div>
@@ -206,6 +224,7 @@
         <div class="board">
           <div id="score"></div>
           <div class="tools">
+            <button class="btn btn-ghost" id="effects">状态</button>
             <button class="btn btn-ghost hidden" id="retryRoom">重新连接</button
             ><button class="btn btn-primary hidden" id="returnSeat">接回操作</button
             ><button id="autoPlay"></button><button id="records">对局历史</button
@@ -218,6 +237,7 @@
         <div class="battlefield">
           <section class="core">
             <div class="perks">
+              <div id="deskFlow" hidden></div>
               <div class="poolhead">
                 <strong>海克斯池 · 单次概率</strong><small>悬停看效果 · 点击看持有者</small>
               </div>
@@ -226,7 +246,7 @@
               <small>加班上限 3 层，每回合每整层扣 1 心态，再减 1 层。蓝屏上限 2 费，生效后清除。</small>
             </div>
             <div class="tableau">
-              <div class="turn-banner" id="turnBanner"></div>
+              <div class="turn-banner" id="turnBanner" aria-live="polite"></div>
               <div id="field"></div>
               <div class="last-played-wrap" id="lastPlayedWrap"></div>
             </div>
@@ -439,5 +459,21 @@
     <div id="toast" class="hidden"></div>
 
     <script type="module" src="./src/main.js"></script>
+    <dialog id="sceneDialog" aria-labelledby="sceneTitle">
+      <div class="sceneHeading">
+        <h2 id="sceneTitle"></h2>
+        <small id="previewTime"></small
+        ><button type="button" id="closeScene" aria-label="关闭预览">×</button>
+      </div>
+      <div id="scenePanorama" role="img"></div>
+      <div class="sceneChoices" id="previewChoices"></div>
+      <div class="sceneHeading">
+        <small>只改变你的牌桌背景</small><button id="useScene" type="button">使用这个场景</button>
+      </div>
+    </dialog>
+    <dialog id="statusDialog">
+      <form method="dialog"><button class="btn btn-ghost">关闭</button> 工位状态</form>
+      <div id="statusList"></div>
+    </dialog>
   </body>
 </html>

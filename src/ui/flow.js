@@ -1,0 +1,175 @@
+import { net } from '../session.js';
+import { el, escapeHtml as esc } from './dom.js';
+
+let folded = false,
+  currentGame;
+function advice({ g, me, turn, c, need, playable }, mobile) {
+  const r = g.roundNum,
+    lesson = g.training;
+  const end = mobile ? '结束回合' : '下班交接';
+  const find = (id) => me.hand.find((x) => x.id === id);
+  const ready = me.hand.some((x) => (mobile ? playable(x) : me.mana >= x.cost - (x.discount || 0)));
+  if (me.auto) return ['托管中', '随时收回托管，继续亲自出牌。'];
+  if (!turn)
+    return [
+      '陪练行动中',
+      r === 3 ? '本轮结束后，剩余心态更高的一方获胜。' : '等对手出完牌，就会轮到你。',
+    ];
+  if (mobile && c && playable(c)) {
+    if (need)
+      return [
+        '选择目标',
+        need === 'foe' ? '点上方带虚线框的对手，再点「出牌」。' : '点亮起的治疗对象，再点「出牌」。',
+      ];
+    if (c.id === 'fit_1' && !me.offDuty && find('day_off'))
+      return ['先后顺序', '先出「准点下班」再出这张，才能额外 +3 盾。'];
+    return [
+      '确认出牌',
+      c.id === 'fit_1' && me.offDuty
+        ? '联动已就绪，点「出牌」额外 +3 盾。'
+        : '点右下方「出牌」打出这张牌。',
+    ];
+  }
+  if (r === 3) {
+    const off = find('day_off'),
+      gym = find('fit_1');
+    if (lesson.linked)
+      return ['联动成功 · 额外 +3 盾', '同一回合先下班、再健身，触发额外护盾。点「' + end + '」。'];
+    if (me.offDuty && gym)
+      return ['再打生活牌', '现在出「去健身」，同回合接在「准点下班」后，额外 +3 盾。'];
+    if (off && gym)
+      return ['职场 × 生活', '先出「准点下班」，再出「去健身」。同一回合按顺序出，额外 +3 盾。'];
+    return ['联动条件', '同回合先下班再健身，额外 +3 盾。这次未触发，可继续出牌或点「' + end + '」。'];
+  }
+  if (!ready)
+    return [me.cardsPlayedThisTurn ? '出牌完成' : '没有可出的牌', '点击「' + end + '」让对手行动。'];
+  if (r === 2 && lesson.merged && me.hand.some((x) => x.id === 'day_task' && x.star === 2))
+    return ['同名牌自动合成', '两张「拆分需求」合成一张★，伤害从 3 升到 5。点这张牌试试。'];
+  if (r === 1 && find('day_task'))
+    return [
+      '打出第一张牌',
+      mobile
+        ? '点下方「拆分需求」，选对手，再点「出牌」。'
+        : '已锁定对手。点击底部「拆分需求」，打出 3 点伤害。',
+    ];
+  return [
+    r === 2 ? '自动合成' : '自由出牌',
+    r === 2
+      ? '摸到同名的一星牌会自动合成。你可以继续出牌或结束回合。'
+      : '点亮起的手牌即可出牌，也可以直接结束回合。',
+  ];
+}
+function guide(node, s, mobile) {
+  const { g, me, turn } = s;
+  const r = g.roundNum;
+  const [title, msg] = advice(s, mobile);
+  const step = ['出牌', '合成', '联动'][r - 1];
+  const icon = r === 1 ? '📋' : r === 2 ? '★' : '✦';
+  const idx = me.hand.findIndex((c) =>
+    r === 3 ? c.id === (me.offDuty ? 'fit_1' : 'day_off') : c.id === 'day_task',
+  );
+  const cards = el(mobile ? 'moCards' : 'handRow');
+  for (const [i, card] of Array.from(cards.children).entries()) {
+    card.classList.toggle(
+      'coachPick',
+      !folded &&
+        turn &&
+        i === idx &&
+        !s.c &&
+        !card.classList.contains('disabled') &&
+        (!mobile || card.classList.contains('playable')),
+    );
+  }
+  const finish = mobile ? 'moEnd' : 'btnEndTurn';
+  el(finish).classList.toggle('coachPick', !folded && turn && !me.hand.length);
+  if (mobile) el('moMode').textContent = '入职短局 · 3 轮';
+  const art = ['📋　→　−3 心态', '📋 ＋ 📋　→　📋★', '🔕 下班　→　🌞 健身'][r - 1];
+  node.innerHTML =
+    '<section class="guideBox"><div class="coachLine"><strong>' +
+    icon +
+    '　' +
+    r +
+    ' / 3　' +
+    step +
+    '</strong><button type="button" aria-expanded="' +
+    !folded +
+    '">' +
+    (folded ? '展开提示' : '收起提示') +
+    '</button></div>' +
+    (folded
+      ? ''
+      : '<div class="coachBody" aria-live="polite">' +
+        (!mobile ? '<div class="coachArt">' + art + '</div>' : '') +
+        '<b>' +
+        title +
+        '</b> <span>' +
+        msg +
+        '</span></div>') +
+    '</section>';
+  node.querySelector('button').onclick = () => {
+    folded = !folded;
+    guide(node, s, mobile);
+  };
+}
+export function renderFlow(node, s) {
+  const { g, watching, turn } = s,
+    mobile = node.id === 'mobileFlow';
+  if (currentGame !== g.game) {
+    folded = false;
+    currentGame = g.game;
+  }
+  const guideOn = g.training && !watching && !g.winnerId;
+  if (!mobile) el('arenaView').toggleAttribute('data-training', !!g.training);
+  node.hidden = !(guideOn || (net.mode !== 'bot' && !g.winnerId));
+  if (!guideOn) el(mobile ? 'moEnd' : 'btnEndTurn').classList.remove('coachPick');
+  if (node.hidden) {
+    node.replaceChildren();
+    return;
+  }
+  if (guideOn) {
+    guide(node, s, mobile);
+    return;
+  }
+  const banner = el(mobile ? 'moActor' : 'turnBanner');
+  if (turn) {
+    banner.textContent = mobile
+      ? '轮到你了'
+      : '⚡ 轮到你了 · 当前锁定【' + (s.targetObj?.name || '无') + '】';
+    const id = g.game + '/' + g.roundNum + '/' + g.activeIdx;
+    if (banner.dataset.lastCue !== id) {
+      banner.dataset.lastCue = id;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        banner.animate([{ filter: 'brightness(1.8)' }, { filter: 'brightness(1)' }], {
+          duration: 800,
+          iterations: 2,
+        });
+    }
+  }
+  const queue = [...g.players.slice(g.activeIdx), ...g.players.slice(0, g.activeIdx)].filter(
+    (p) => p.hp > 0,
+  );
+  const key = JSON.stringify(queue.map((p) => [p.id, p.name, p.auto]));
+  if (node.dataset.order === key && node.querySelector('ol')) return;
+  node.dataset.order = key;
+  const order = queue
+    .map(
+      (p, i) =>
+        '<li data-team="' +
+        p.team +
+        '" ' +
+        (i === 0 ? 'aria-current="step"' : '') +
+        '><b>' +
+        (i === 0 ? '▶' : i + 1) +
+        '</b><span>' +
+        esc(p.name) +
+        '</span>' +
+        (p.id === net.myId ? '<em>我</em>' : '') +
+        (p.auto ? '<em>托管</em>' : '') +
+        '</li>',
+    )
+    .join('');
+  node.innerHTML =
+    '<section class="orderBox"><strong>行动顺序</strong><ol tabindex="0" aria-label="从当前玩家开始的行动顺序">' +
+    order +
+    '</ol></section>';
+}

@@ -1,3 +1,4 @@
+import { applyDay, lock } from './day.js';
 import { dealDamageWithTrap } from './actions.js';
 import { emit } from './events.js';
 import { game } from '../session.js';
@@ -44,7 +45,7 @@ function resolveLuck(p, card, first, target) {
         choices.splice(Math.floor(Math.random() * choices.length), 1)[0].star = 2;
     } else if (!foes.length) return;
     else if (key === 'wave') foes.forEach((t) => dealDamageWithTrap(p, t, n));
-    else if (key === 'lock') foes.forEach((t) => (t.nextManaLoss += n));
+    else if (key === 'lock') foes.forEach((t) => lock(t, n));
     else if (key === 'curse') {
       aim.poisonStacks += n;
       detail = aim.name;
@@ -122,8 +123,11 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
 
   const isStar = card.star === 2;
   const cName =
-    (isStar ? card.upName : card.name) + (boosted ? '【' + themes[game.deck].tag + '】' : '');
+    (isStar ? card.upName : card.name) +
+    (boosted ? '【' + themes[card.deck ?? activePlayer.deck ?? game.deck].tag + '】' : '');
+  const day = applyDay(activePlayer, card);
   let baseDmg = isStar ? (card.upDmg !== undefined ? card.upDmg : card.dmg || 0) : card.dmg || 0;
+  baseDmg += day.damage;
   const basePierce = isStar ? card.upPierce || card.pierce || 0 : card.pierce || 0;
   const baseShield = isStar
     ? card.upShield !== undefined
@@ -132,6 +136,7 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
     : card.shield || 0;
   const baseHeal = isStar ? (card.upHeal !== undefined ? card.upHeal : card.heal || 0) : card.heal || 0;
   const baseDraw =
+    day.draw +
     (isStar ? (card.upDraw !== undefined ? card.upDraw : card.draw || 0) : card.draw || 0) +
     (hasAug(activePlayer, 'ppt_storm') && isFirst ? 1 : 0);
   const baseTempMana = isStar
@@ -251,13 +256,13 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
 
   const lockAmt = isStar ? card.upManaLock || card.manaLock || 0 : card.manaLock || 0;
   if (lockAmt > 0 && primaryTarget) {
-    primaryTarget.nextManaLoss += lockAmt;
-    logStr += `，锁定 ${primaryTarget.name} 下回合 ${lockAmt} 点咖啡因`;
+    if (lock(primaryTarget, lockAmt))
+      logStr += `，锁定 ${primaryTarget.name} 下回合 ${lockAmt} 点咖啡因`;
   }
   const aoeLock = isStar ? card.upAoeManaLock || card.aoeManaLock || 0 : card.aoeManaLock || 0;
   if (aoeLock > 0) {
     aliveEnemies.forEach((t) => {
-      t.nextManaLoss += aoeLock;
+      lock(t, aoeLock);
     });
     logStr += `，敌方全体下回合咖啡因 -${aoeLock}`;
   }

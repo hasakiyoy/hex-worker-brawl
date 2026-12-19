@@ -1,0 +1,323 @@
+#entryActions:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 19px;
+}
+#entryActions button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: white;
+  cursor: pointer;
+  border: 1px solid #e5edff88;
+  background: #142137dc;
+  box-shadow: 0 4px 0 #070e20a6;
+  font: 700 15px/1.3 system-ui;
+  padding: 0 17px;
+  height: 60px;
+  border-radius: 13px;
+}
+#entryActions svg {
+  width: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#entryActions #quickHire {
+  background: linear-gradient(112deg, #edff8b, #c8fd3a);
+  border-color: #eeffae;
+  color: #122015;
+  box-shadow:
+    0 4px #587c2a,
+    0 8px 24px #0b1627a3;
+}
+#quickHire span {
+  color: inherit;
+  text-align: left;
+  font-size: 18px;
+}
+#quickHire b {
+  font-size: 24px;
+  margin-left: 16px;
+}
+#quickHire small {
+  display: block;
+  letter-spacing: 0.2px;
+  font: 650 12px/1.5 system-ui;
+  color: #365020;
+}
+#entryActions button:hover {
+  filter: brightness(1.11);
+  transform: translateY(-1px);
+}
+#entryActions button:active {
+  transform: translateY(2px);
+}
+#entryActions button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+@media (max-width: 600px) {
+  #entryActions:not([hidden]) {
+    gap: 9px;
+    margin-top: 14px;
+  }
+  #entryActions button {
+    font-size: 14px;
+    height: 54px;
+    gap: 6px;
+    padding-inline: 12px;
+  }
+  #entryActions svg {
+    width: 21px;
+  }
+  #entryActions #quickHire {
+    flex: 1;
+    justify-content: center;
+  }
+  #quickHire b {
+    margin-left: 3px;
+    font-size: 19px;
+  }
+  #quickHire span {
+    font-size: 16px;
+  }
+  #quickHire small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 358px) {
+  #entryActions button {
+    padding-inline: 8px;
+  }
+  #quickHire b {
+    display: none;
+  }
+}
+#deskFlow[hidden],
+#mobileFlow[hidden] {
+  display: none !important;
+}
+#arenaView[data-training] .perks:has(.guideBox) > :not(#deskFlow),
+#arenaView[data-training] .turn-instruction {
+  display: none;
+}
+#arenaView[data-training] .perks:has(.guideBox) {
+  background: radial-gradient(ellipse at 0% 0%, #29454e, transparent 70%), #101826;
+  border-color: #3e666f;
+}
+#arenaView .coachLine,
+#arenaView .orderBox {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#arenaView .coachLine {
+  justify-content: space-between;
+  color: #d9ff65;
+  font: 750 14px/1.25 system-ui;
+}
+#arenaView .coachLine button {
+  color: #dae2f2;
+  background: #161d30;
+  border: 1px solid #5a6b87;
+  border-radius: 9px;
+  font: 600 12px/1.2 system-ui;
+  padding: 8px;
+  cursor: pointer;
+}
+#arenaView .coachBody {
+  color: #ecf5ff;
+  font: 500 15px/1.72 system-ui;
+}
+.coachArt {
+  background: #09192b9c;
+  border-radius: 12px;
+  border: 1px solid #779b9f66;
+  padding: 24px 2px;
+  text-align: center;
+  font: 800 clamp(15px, 1.15vw, 20px) / 1.4 system-ui;
+  color: #ffdc93;
+  margin: 18px auto;
+}
+#deskFlow .coachBody b {
+  display: block;
+  color: #abf2ee;
+  font-size: 19px;
+  margin: 10px 0 3px;
+}
+#arenaView .coachPick {
+  outline: 2px solid #edffa4;
+  outline-offset: -3px;
+  box-shadow: 0 0 14px #ceff4866;
+}
+#handRow .lessonStar .card-name:after {
+  content: ' ★';
+  color: #ffde85;
+}
+#mobileFlow .guideBox {
+  background: linear-gradient(115deg, #213552, #16192b);
+  padding: 3px var(--gap) 7px;
+  border-bottom: 1px solid #5b6284;
+}
+#mobileFlow .coachBody {
+  font-size: 13px;
+  line-height: 1.46;
+  margin-top: 2px;
+}
+#mobileFlow .coachBody b {
+  color: #96f7df;
+  margin-right: 3px;
+}
+#mobileFlow .coachLine button {
+  padding: 6px 10px;
+}
+#arenaView .orderBox {
+  font: 650 13px/1.3 system-ui;
+  color: #eceefa;
+  min-width: 0;
+}
+#arenaView .orderBox strong {
+  white-space: nowrap;
+}
+#arenaView .orderBox ol {
+  display: flex;
+  list-style: none;
+  gap: 5px;
+  scrollbar-width: thin;
+  min-width: 0;
+}
+#arenaView .orderBox li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #222c40;
+  padding: 5px 8px;
+  border-radius: 6px;
+  min-width: 0;
+}
+#arenaView .orderBox li b {
+  color: #c5b2ff;
+}
+#arenaView .orderBox [data-team='1'] b {
+  color: #7edaff;
+}
+#arenaView .orderBox [data-team='2'] b {
+  color: #ffab98;
+}
+#arenaView .orderBox li[aria-current] {
+  background: #d9ff68;
+  color: #14152b;
+}
+#arenaView .orderBox li[aria-current] b {
+  color: inherit;
+}
+#arenaView .orderBox span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#arenaView .orderBox em {
+  font: 700 11px system-ui;
+  border: 1px solid;
+  border-radius: 4px;
+  padding-inline: 3px;
+  white-space: nowrap;
+}
+#deskFlow .orderBox {
+  align-items: stretch;
+  flex-direction: column;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #46536a;
+}
+#deskFlow .orderBox ol {
+  flex-direction: column;
+}
+#mobileFlow .orderBox {
+  padding: 4px var(--gap);
+  font-size: 12px;
+  background: var(--ink);
+}
+#mobileFlow .orderBox ol {
+  overflow: auto;
+}
+#mobileFlow .orderBox li {
+  flex: none;
+  max-width: 190px;
+}
+.flowHead {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  #arenaView .perks:has(#deskFlow:not([hidden])) {
+    order: -3;
+    flex: none;
+  }
+  #deskFlow .coachArt {
+    display: none;
+  }
+  #deskFlow .coachBody b {
+    display: inline;
+    font-size: 15px;
+  }
+  #deskFlow .orderBox ol {
+    flex-direction: row;
+    overflow: auto;
+  }
+  #deskFlow .orderBox li {
+    flex: none;
+  }
+}
+@media (max-height: 800px) {
+  #arenaView[data-training] #moFloor .moDesk:only-child .moScene {
+    height: clamp(24px, 5dvh, 40px);
+  }
+  #mobileFlow .coachBody {
+    font-size: 12px;
+  }
+}
+@media (max-height: 685px) {
+  #arenaView[data-training] #moFloor .moDesk:only-child .moScene {
+    height: 21px;
+  }
+  #arenaView[data-training] #moFloor .moDesk:only-child {
+    padding-block: 2px;
+  }
+  #arenaView[data-training] #moFloor .moId {
+    display: none;
+  }
+}
+#entryActions svg {
+  position: static;
+  height: auto;
+  flex: none;
+  z-index: auto;
+}
+#arenaView[data-training] #moFloor .moDesk:only-child .moScene {
+  height: clamp(25px, calc(50cqh - 150px), 85px);
+}
+#arenaView[data-training] #moFloor .moDesk {
+  gap: 0;
+}
+@container office (max-height:355px) {
+  #arenaView[data-training] #moFloor .moDesk:only-child .moScene {
+    height: 27px;
+  }
+  #arenaView[data-training] #moFloor .moDesk:only-child {
+    padding-block: 2px;
+  }
+}
+@container office (max-height:295px) {
+  #arenaView[data-training] #moFloor .moId {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  #entryActions #friends svg {
+    display: none;
+  }
+}

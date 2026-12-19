@@ -1,3 +1,7 @@
+import { renderShifts } from './workday.js';
+import { shiftOf } from '../data/day.js';
+import { initIdentities, paintIdentities, select } from './identity.js';
+import { identityLabel } from '../data/identities.js';
 import { game, net } from '../session.js';
 import { deckTabs } from './catalog.js';
 import { el, escapeHtml, showToast } from './dom.js';
@@ -32,16 +36,17 @@ const DEFAULT_NICKS = [
 ];
 
 function showDeck() {
-  const join = net.mode === 'join';
-  deckTabs('deckTabs', game.deck, join || !!net.currentRoomCode);
-  el('deckRule').textContent =
-    join && !net.joinHandshakeDone ? '加入后同步房主选择的牌组。' : themes[game.deck].tip;
-  el('deckTabs').classList.toggle('hidden', join && !net.joinHandshakeDone);
+  el('entryActions').hidden = !!net.currentRoomCode;
+  renderShifts((value) => select('shift', value));
+  paintIdentities();
+  deckTabs('deckTabs', game.deck, !!game.match || net.isSpectator);
+  el('deckRule').textContent = themes[game.deck].tip;
   el('deckTabs').onclick = (e) => {
-    const b = e.target.closest('button');
-    if (!b || net.mode === 'join' || net.currentRoomCode) return;
-    game.deck = validDeck(b.dataset.deck);
-    setMode(game.size);
+    const btn = e.target.closest('button');
+    if (btn) {
+      select('deck', validDeck(btn.dataset.deck));
+      if (!net.currentRoomCode) setMode(game.size);
+    }
   };
 }
 
@@ -102,6 +107,17 @@ function getMyNick() {
 }
 
 function renderRosters() {
+  showDeck();
+  const badge = (m) =>
+    ' · ' +
+    identityLabel(m.identity) +
+    ' · ' +
+    (shiftOf(m)?.title ?? themes[validDeck(m.deck)].name) +
+    ' <b class="' +
+    (m.ready ? 'done' : '') +
+    '">' +
+    (m.ready ? '已准备' : '未准备') +
+    '</b>';
   const combatants = net.lobbyMembers.filter((m) => !m.isSpectator);
   const specs = net.lobbyMembers.filter((m) => m.isSpectator);
 
@@ -119,6 +135,7 @@ function renderRosters() {
           ' · ' +
           escapeHtml(m.name) +
           (m.id === net.myId ? ' (我)' : '') +
+          badge(m) +
           '</span>'
         );
       const team =
@@ -131,6 +148,7 @@ function renderRosters() {
         (m.isHost ? '👑 ' : '') +
         escapeHtml(m.name) +
         (m.id === net.myId ? ' (我)' : '') +
+        badge(m) +
         '</span>'
       );
     })
@@ -140,8 +158,10 @@ function renderRosters() {
   document.getElementById('hostCountLabel').textContent =
     `参战 ${combatants.length}/${game.capacity} 人` + (specs.length ? ` · 观战 ${specs.length} 人` : '');
   const missing = (game.size ? game.capacity : 2) - combatants.length;
-  el('btnHostStartGame').disabled = missing > 0;
-  el('btnHostStartGame').textContent = missing > 0 ? '还差 ' + missing + ' 人' : '开始 ' + label();
+  const pending = combatants.filter((m) => !m.ready).length;
+  el('btnHostStartGame').disabled = missing > 0 || pending > 0;
+  el('btnHostStartGame').textContent =
+    missing > 0 ? '还差 ' + missing + ' 人' : pending ? '等待准备 · ' + pending + ' 人' : '开始对局';
 
   document.getElementById('guestRosterList').innerHTML = html;
   document.getElementById('guestCountLabel').textContent =
@@ -155,6 +175,7 @@ function bossRole(v) {
 }
 
 function initLobby() {
+  initIdentities();
   document.getElementById('nickInput').value =
     DEFAULT_NICKS[Math.floor(Math.random() * DEFAULT_NICKS.length)];
   roles.forEach((r) => el('job').add(new Option(r.icon + ' ' + r.name, r.id)));

@@ -1,3 +1,4 @@
+import { suggest } from './workday.js';
 import { el, escapeHtml } from './dom.js';
 import { HEX_AUGMENTS, odds } from '../data/augments.js';
 import { game, net, ui } from '../session.js';
@@ -116,6 +117,7 @@ function drawPool() {
 }
 
 function triggerRoundDraftIfNeeded() {
+  if (game.match?.training) return;
   if (net.isSpectator) return;
   const me = getMe();
   if (me?.augments.length >= (game.match.roundNum >= 4 ? 2 : 1)) return;
@@ -157,6 +159,7 @@ function renderHexGrid() {
         <div class="hex-icon">${aug.icon}</div>
         <div class="hex-name">${aug.name}</div>
         <div class="hex-desc">${aug.desc}</div>
+        <div class="dayTip">${suggest(aug, me)}</div>
         <div class="hex-actions">
           <button class="btn btn-primary" data-pick="${idx}">选择此海克斯</button>
           <button class="btn btn-ghost" data-reroll="${idx}" ${ui.hexRefreshed[idx] ? 'disabled' : ''}>

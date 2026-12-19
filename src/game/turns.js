@@ -1,3 +1,6 @@
+import { finishTraining, trainingDraw } from './training.js';
+import { startDay, endDay } from './day.js';
+import { shiftOf } from '../data/day.js';
 import { emit } from './events.js';
 import { game, net } from '../session.js';
 import {
@@ -15,6 +18,7 @@ function executeEndTurn(actorId) {
   if (!game.match || game.match.winnerId) return;
   const current = game.match.players[game.match.activeIdx];
   if (!current || current.id !== actorId) return;
+  endDay(current);
   if (current.hp > 0) {
     if (forgePlan(current)?.bonus) executeForgeCard(current.id, null, true);
     if (current.boss) {
@@ -62,6 +66,10 @@ function executeEndTurn(actorId) {
     return;
   }
 
+  if (finishTraining(game.match, current)) {
+    emit('change');
+    return;
+  }
   const n = game.match.players.length;
   let nextIdx = game.match.activeIdx;
   for (let step = 1; step <= n; step++) {
@@ -75,6 +83,7 @@ function executeEndTurn(actorId) {
 
   game.match.activeIdx = nextIdx;
   const nextPlayer = game.match.players[nextIdx];
+  startDay(nextPlayer);
   nextPlayer.cardsPlayedThisTurn = 0;
   nextPlayer.swapped = false;
   nextPlayer.gold += game.match.roundNum > 1 ? 2 : 0;
@@ -119,7 +128,12 @@ function executeEndTurn(actorId) {
   }
 
   if (nextPlayer.hp <= 0) return executeEndTurn(nextPlayer.id);
-  const drawRes = drawCardIntoHand(nextPlayer);
+  const plan = shiftOf(nextPlayer);
+  const round = game.match.roundNum;
+  const featured = plan && round % 2 === 0 ? plan.cards[(round / 2 - 1) % plan.cards.length] : undefined;
+  const drawRes = game.match.training
+    ? trainingDraw(game.match, nextPlayer)
+    : drawCardIntoHand(nextPlayer, featured);
   if (nextPlayer.boss) {
     drawCardIntoHand(nextPlayer);
     nextPlayer.shield += 4;

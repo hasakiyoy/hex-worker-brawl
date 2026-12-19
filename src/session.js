@@ -1,5 +1,7 @@
 export const game = {
   deck: 'office',
+  identity: 'random',
+  shift: 'free',
   capacity: 6,
   size: 3,
   coop: false,

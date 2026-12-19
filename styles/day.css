@@ -1,0 +1,129 @@
+#shiftBox[hidden] {
+  display: none;
+}
+#shiftBox {
+  margin: 6px 0 14px;
+}
+.dayOptions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin: 7px 0;
+}
+.dayOptions button {
+  font: 750 14px/1.5 system-ui;
+  color: #cdc7dc;
+  cursor: pointer;
+  position: relative;
+  border: 1px solid #504862;
+  border-radius: 12px;
+  padding: 9px 3px;
+  background: #241f35;
+  transition: background 0.16s;
+}
+.dayOptions small {
+  display: block;
+  letter-spacing: 1px;
+  font-size: 11px;
+  color: var(--tone);
+}
+.dayOptions button span {
+  margin-right: 4px;
+}
+.dayOptions button[aria-pressed='true'],
+.dayOptions button:hover {
+  color: var(--tone);
+  border-color: var(--tone);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tone) 17%, #211b31), #252036);
+}
+#shiftBox details {
+  border: 1px solid #4a425f;
+  border-radius: 10px;
+  padding: 9px 12px;
+  background: #151322;
+  font: 13px/1.65 system-ui;
+  color: #dbd6ea;
+}
+#shiftBox summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  cursor: pointer;
+}
+#shiftBox summary::-webkit-details-marker {
+  display: none;
+}
+#shiftBox b,
+#shiftBox strong {
+  color: var(--tone);
+}
+#shiftBox summary b {
+  white-space: nowrap;
+}
+#shiftBox summary b:after {
+  content: ' ＋';
+}
+#shiftBox details[open] summary b:after {
+  content: ' −';
+}
+#shiftBox p {
+  font: 12px/1.7 system-ui;
+  color: #bfb7d7;
+  margin: 6px 0;
+}
+#shiftBox details div {
+  border-top: 1px solid #383149;
+  padding: 5px 0;
+}
+#hexModal .dayTip {
+  border-radius: 9px;
+  padding: 7px 9px;
+  background: #0d0c1d9e;
+  font: 12px/1.5 system-ui;
+  color: #e7e4fa;
+  width: 100%;
+  text-align: left;
+}
+.dayTip b {
+  display: block;
+  color: #d7fa82;
+}
+#hexModal .hex-modal {
+  max-height: 93dvh;
+  overflow: auto;
+}
+#hexModal .hex-card {
+  min-width: 0;
+}
+#moFloor .moStatus {
+  white-space: normal;
+}
+@media (max-width: 640px) {
+  .dayOptions {
+    gap: 4px;
+  }
+  .dayOptions button {
+    font-size: 12px;
+    padding: 6px 0;
+  }
+  .dayOptions button span {
+    display: block;
+    font-size: 20px;
+    margin: 0;
+  }
+  #shiftBox .pickTitle small {
+    font-size: 11px;
+  }
+  #shiftBox summary {
+    font-size: 12px;
+  }
+  #hexModal .dayTip {
+    grid-column: 1/-1;
+    padding: 5px 8px;
+  }
+  .dayTip b {
+    display: inline;
+    margin-right: 5px;
+  }
+}

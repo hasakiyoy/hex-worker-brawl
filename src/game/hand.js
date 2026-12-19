@@ -13,7 +13,7 @@ function deskAction(m) {
     p.auto = !p.auto;
     p.generation++;
     broadcastLog(p.name + (p.auto ? ' 开启 AI 托管' : ' 收回操作'), 'net');
-    if (p.auto && p.augments.length < (game.match.roundNum >= 4 ? 2 : 1)) {
+    if (p.auto && !game.match.training && p.augments.length < (game.match.roundNum >= 4 ? 2 : 1)) {
       const a = rollSingleAugment(p.augments.map((x) => x.id));
       p.augments.push(a);
       applyInstantAugBonus(p, a);
@@ -26,7 +26,7 @@ function deskAction(m) {
     if (m.action === 'shuffle' && p.gold >= 2) {
       p.gold -= 2;
       p.hand = p.hand.map(() => {
-        const c = drawBase(ids);
+        const c = drawBase(ids, p.deck);
         ids.push(c.id);
         return makeCard(c);
       });
@@ -36,7 +36,7 @@ function deskAction(m) {
       if (i < 0) return;
       p.swapped = true;
       broadcastLog(p.name + ' 弃掉 ' + p.hand[i].name + '，随机补 1 张');
-      p.hand[i] = makeCard(drawBase(ids));
+      p.hand[i] = makeCard(drawBase(ids, p.deck));
     } else return;
   }
   emit('change');

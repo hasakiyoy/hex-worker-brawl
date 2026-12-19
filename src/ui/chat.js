@@ -69,6 +69,11 @@ function sendPublicChat(rawText) {
 }
 
 function updateAudience() {
+  const chat = el('mobileChat');
+  if (chat) {
+    chat.setAttribute('aria-expanded', String(ui.chatOpen));
+    chat.querySelector('b').textContent = ui.unread ? Math.min(ui.unread, 99) : '';
+  }
   el('specOnlineTag').textContent = net.lobbyMembers.filter((m) => m.isSpectator).length + ' 人观战';
   el('chatSwitch').textContent = '💬 公屏' + (ui.unread ? ' · ' + Math.min(ui.unread, 99) : '');
 }

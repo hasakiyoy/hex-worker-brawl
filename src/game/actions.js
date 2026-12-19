@@ -1,3 +1,4 @@
+import { intercept } from './day.js';
 import { game } from '../session.js';
 import { forgePlan } from './cards.js';
 import { emit } from './events.js';
@@ -5,7 +6,7 @@ import { enemy } from './match.js';
 import { broadcastLog } from './reports.js';
 function dealDamageWithTrap(attacker, target, rawDmg, ignoreShield = false) {
   if (!target || !enemy(attacker, target) || target.hp <= 0 || rawDmg <= 0) return 0;
-  let rem = rawDmg;
+  let rem = ignoreShield ? rawDmg : intercept(target, rawDmg);
   if (!ignoreShield && target.shield > 0) {
     const blk = Math.min(target.shield, rem);
     target.shield -= blk;

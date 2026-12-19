@@ -1,0 +1,904 @@
+#openOffice {
+  display: none;
+}
+body:not(.working):has(#arenaView[data-phone]:not(.hidden)) {
+  overflow: hidden;
+  min-height: 0;
+  height: 100dvh;
+}
+body:has(#arenaView[data-phone]:not(.hidden)) > header,
+#arenaView[data-phone] > :not(#openOffice) {
+  display: none !important;
+}
+#arenaView[data-phone]:not(.hidden) {
+  position: fixed;
+  inset: 0;
+  display: block;
+  z-index: 10;
+  min-height: 0;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  background: #121223;
+}
+#arenaView[data-phone] #openOffice {
+  --lime: #d6ff58;
+  --pale: #c4c4df;
+  --line: #3b3b57;
+  --gap: clamp(8px, 3vw, 16px);
+  background:
+    radial-gradient(ellipse at center, #29264488, transparent 75%),
+    radial-gradient(#ffffff0c 1px, transparent 1px) 0 0 / 15px 15px,
+    #131323;
+  margin: auto;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100%;
+  min-height: 0;
+  max-width: 960px;
+  width: auto;
+  overflow: hidden;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
+  font-size: 14px;
+  color: #faf9ff;
+  line-height: 1.35;
+}
+#openOffice [hidden] {
+  display: none !important;
+}
+#openOffice button {
+  appearance: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  border-radius: 10px;
+  background: #292940;
+  border: 1px solid #41405a;
+  min-width: 0;
+  padding: 0;
+}
+#openOffice button:disabled {
+  cursor: default;
+  opacity: 0.48;
+}
+#openOffice button:enabled:active {
+  filter: brightness(1.3);
+}
+#openOffice
+  :is(
+    .moTop,
+    .moTop strong,
+    #mobileChat,
+    #moTurn,
+    .moTeamTitle,
+    .moStats,
+    .moStats small,
+    .moTools,
+    #moWallet,
+    #moActions,
+    .moCommands
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#openOffice .moTop {
+  padding: 6px var(--gap);
+  background: #19192d;
+}
+#openOffice .moTop strong {
+  margin-right: auto;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+#openOffice .moTop strong svg {
+  color: var(--lime);
+  width: 23px;
+  height: 23px;
+}
+#openOffice .moTop button {
+  height: 39px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+#mobileChat b:empty {
+  display: none;
+}
+#mobileChat b {
+  border-radius: 10px;
+  padding: 1px 5px;
+  background: #ff6578;
+  color: #170e21;
+  font-size: 12px;
+}
+#openOffice #mobileChat[aria-expanded='true'] {
+  background: var(--lime);
+  color: #14151f;
+}
+#openOffice #moTurn {
+  padding: 8px var(--gap);
+  background: #292841;
+  border-block: 1px solid #444461;
+  gap: 10px;
+}
+#moRound {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #10112160;
+}
+#moActor {
+  font-size: 17px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#moActor:before {
+  content: '▶';
+  font-size: 12px;
+  vertical-align: 2px;
+  margin-right: 6px;
+  color: var(--lime);
+}
+#moMode {
+  margin-left: auto;
+  color: #dbdaef;
+  font-size: 12px;
+}
+#moRound,
+#moMode {
+  flex: none;
+}
+#moTurn.myMove {
+  background: linear-gradient(105deg, #464c2a, #212433 80%) !important;
+  color: var(--lime);
+  border-color: #bfea5340 !important;
+}
+#moSpace {
+  min-height: 0;
+  position: relative;
+  min-width: 0;
+}
+#moFloor {
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  height: 100%;
+  padding: 8px var(--gap) 14px;
+  scrollbar-width: thin;
+}
+#moFloor .moTeam {
+  --team: #c2a0ff;
+  --tone: #332b54;
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  margin: auto 0;
+}
+#moFloor .team-1 {
+  --team: #6fcaff;
+  --tone: #1e3755;
+}
+#moFloor .team-2 {
+  --team: #ff9285;
+  --tone: #472b41;
+}
+#moFloor .moTeamTitle {
+  color: var(--team);
+  font-weight: 800;
+  font-size: 14px;
+}
+.moTeamTitle i {
+  height: 1px;
+  flex: 1;
+  background: var(--team);
+  opacity: 0.25;
+}
+.moTeamTitle small {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.moDesks {
+  display: grid;
+  grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+  gap: 8px;
+}
+#moFloor .moDesk {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto auto;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  opacity: 1;
+  position: relative;
+  padding: 7px 8px 9px;
+  border-radius: 14px;
+  background: linear-gradient(160deg, var(--tone), #1c1d34 85%);
+  border: 1px solid color-mix(in srgb, var(--team) 42%, #232438);
+  box-shadow: 0 3px #0f0e1c;
+}
+#moFloor .moDesk.out {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.moName,
+.moId,
+.moStats,
+.moStatus {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  min-width: 0;
+}
+.moName {
+  font-size: 14px;
+  font-weight: 800;
+}
+.moScene {
+  height: clamp(46px, 8dvh, 82px);
+  width: 100%;
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  position: relative;
+  isolation: isolate;
+}
+.moScene:before {
+  content: '';
+  position: absolute;
+  bottom: 4%;
+  height: 28%;
+  width: min(100%, 145px);
+  background: linear-gradient(#fff2, #fff1), var(--tone);
+  box-shadow: 0 4px 0 #12142b;
+  border-bottom: 2px solid var(--team);
+  transform: perspective(50px) rotateX(22deg);
+  border-radius: 5px;
+  z-index: -1;
+}
+.moAvatar {
+  display: flex;
+  height: 100%;
+  filter: drop-shadow(0 2px 1px #110c24);
+}
+.moAvatar svg {
+  width: auto;
+  height: 100%;
+}
+.moScene i {
+  position: absolute;
+  bottom: 8%;
+  width: 32px;
+  height: 17px;
+  border-radius: 3px;
+  background: linear-gradient(120deg, #706f92, #424667);
+  border: 1px solid #9c9cbe;
+  box-shadow: 0 2px #b9bcdd;
+  transform: perspective(40px) rotateX(-15deg);
+}
+.moScene i:after {
+  content: '◆';
+  font-style: normal;
+  color: var(--team);
+  font-size: 9px;
+  line-height: 16px;
+  vertical-align: top;
+}
+.moScene b:not(:empty) {
+  background: #191729;
+  color: var(--team);
+  position: absolute;
+  right: -5px;
+  bottom: 0;
+  padding: 3px 5px;
+  font-size: 11px;
+  border-radius: 6px;
+}
+#moFloor .onTurn {
+  border-color: var(--lime);
+  box-shadow:
+    0 0 0 1px var(--lime),
+    0 0 20px #ccff4f26;
+}
+#moFloor .onTurn .moName {
+  color: var(--lime);
+}
+#moFloor :is(.onTurn, .legal, .marked) .moScene b {
+  background: var(--lime);
+  color: #151817;
+}
+#moFloor .legal {
+  border: 2px dashed var(--lime);
+  padding: 6px 7px 8px;
+}
+#moFloor .marked {
+  border: 2px solid var(--lime);
+  padding: 6px 7px 8px;
+  box-shadow:
+    0 0 0 2px #d6ff5866,
+    inset 0 0 26px #dcff5833;
+}
+#moFloor .marked .moScene b {
+  background: #fff;
+}
+.moId {
+  color: var(--pale);
+  font-weight: 500;
+  font-size: 12px;
+}
+#moFloor .moStats {
+  justify-content: space-between;
+  font-size: 13px;
+  color: #8df3cd;
+  font-variant-numeric: tabular-nums;
+}
+#moFloor .moStats small {
+  font-size: 12px;
+  gap: 2px;
+  color: #a9d5ff;
+}
+.moStats svg {
+  width: 13px;
+  height: 13px;
+}
+.moBar {
+  height: 5px;
+  background: #090c1d;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.moBar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #40cda5, #8ff4cd);
+}
+.moStatus {
+  color: #ffd190;
+  font-size: 11px;
+}
+.moDelta {
+  position: absolute;
+  inset: 32% 0 auto;
+  color: white;
+  text-shadow: 0 2px 5px #160923;
+  font-size: 24px;
+}
+.moLast {
+  color: #c3c1da;
+  font-size: 12px;
+  text-align: center;
+  margin: auto 0;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+#moFloor:not(.busy) .moTeam:has(.moDesk:only-child) .moScene {
+  height: clamp(55px, 10dvh, 104px);
+}
+#moFloor.busy .moScene {
+  height: 40px;
+}
+#moFloor.busy .moDesk {
+  gap: 0;
+}
+#moDock {
+  min-width: 0;
+  background: #1b1b31;
+  border-top: 1px solid #504a6b;
+  box-shadow: 0 -6px 25px #100f2055;
+  padding: 6px 0 calc(8px + env(safe-area-inset-bottom, 0px));
+}
+#openOffice .moTools {
+  justify-content: space-between;
+  padding: 0 var(--gap);
+}
+#moWallet {
+  font-size: 13px;
+  color: #e1d4ff;
+  font-variant-numeric: tabular-nums;
+}
+#moWallet b + b {
+  color: #ffdb80;
+}
+#moActions {
+  font-size: 12px;
+  color: var(--pale);
+}
+#moActions button {
+  padding: 0 6px;
+  height: 34px;
+  font-size: 12px;
+  border-radius: 7px;
+}
+#moCards {
+  display: flex;
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  gap: 7px;
+  padding: 10px var(--gap) 7px;
+  align-items: center;
+  min-height: 62px;
+  color: #c6c4db;
+  scroll-padding: var(--gap);
+  scroll-snap-type: x proximity;
+}
+#moCards .moCard {
+  --art: #cda7ff;
+  --base: #473967;
+  flex: none;
+  width: clamp(76px, 22.2vw, 116px);
+  height: clamp(82px, 12dvh, 115px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  background: radial-gradient(ellipse at 50% 40%, var(--base), #222038 90%);
+  position: relative;
+  border-color: #595571;
+  box-shadow: 0 3px #131322;
+  scroll-snap-align: start;
+}
+#moCards .hit {
+  --art: #ffa097;
+  --base: #6e3946;
+}
+#moCards .heal {
+  --art: #79eabf;
+  --base: #25544b;
+}
+#moCards .guard {
+  --art: #85ceff;
+  --base: #274b76;
+}
+#moCards .star {
+  --art: #ffd965;
+}
+#moCards .playable {
+  color: #fff;
+  border-color: var(--lime);
+  box-shadow: 0 0 0 1px #cbfc4f55;
+}
+#moCards .moCard[aria-pressed='true'] {
+  transform: translateY(-5px);
+  border-color: white;
+  box-shadow: 0 0 0 2px white;
+}
+.moCard b,
+.moCard em {
+  position: absolute;
+  top: 3px;
+  font-size: 11px;
+  line-height: 19px;
+}
+.moCard b {
+  left: 3px;
+  min-width: 19px;
+  color: #191827;
+  background: var(--art);
+  font-size: 13px;
+  border-radius: 50%;
+}
+.moCard em:not(:empty) {
+  right: 3px;
+  background: var(--lime);
+  color: #171722;
+  padding: 0 4px;
+  font-style: normal;
+  border-radius: 5px;
+}
+.moCard i {
+  font-style: normal;
+  font-size: clamp(23px, 4dvh, 36px);
+  line-height: 1.05;
+  margin: auto 0;
+  position: relative;
+  top: 10px;
+  filter: drop-shadow(0 3px 3px #0e0e1f66);
+}
+.moCard strong {
+  font-size: 12px;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 2px;
+  background: #08091f69;
+  border-radius: 0 0 10px 10px;
+}
+#moDetails:not(:empty) {
+  color: #e2e2f9;
+  padding: 2px var(--gap) 0;
+  font-size: 13px;
+  line-height: 18px;
+  max-height: 56px;
+  overflow: auto;
+}
+#openOffice .moCommands {
+  padding: 6px var(--gap) 0;
+  gap: 8px;
+  min-height: 42px;
+}
+#moHint {
+  flex: 1;
+  color: #e5e3ff;
+  font-size: 14px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+  max-height: 40px;
+  overflow: auto;
+}
+#openOffice .moCommands button {
+  height: 46px;
+  font-size: 15px;
+  flex: none;
+  padding: 0 15px;
+}
+#openOffice #moPlay:enabled {
+  color: #191823;
+  background: var(--lime);
+  border-color: #eaffae;
+}
+#openOffice #moEnd:enabled {
+  color: #fff;
+  background: #6853ca;
+  border-color: #a491ff;
+}
+#moSpace #chatDock:not(.hidden),
+#moMenu {
+  display: flex;
+  position: absolute;
+  inset: 4px 8px auto auto;
+  z-index: 5;
+  width: min(380px, calc(100% - 16px));
+  height: min(340px, calc(100% - 8px));
+  max-height: calc(100% - 8px);
+  min-height: 0;
+  overflow: auto;
+  padding: 10px;
+  border: 1px solid #7165a1;
+  border-radius: 14px;
+  background: #25243c;
+  box-shadow: 0 10px 22px #0c0b1b99;
+}
+#moSpace #chatDock {
+  flex-direction: column;
+}
+#moSpace #chatDock button {
+  padding: 4px 9px;
+  min-height: 32px;
+}
+#moSpace #arenaChatInput {
+  min-width: 0;
+  font-size: 16px;
+  user-select: text;
+}
+#moSpace #arenaChatMsgs {
+  min-height: 44px;
+  overflow: auto;
+}
+#moSpace #btnArenaChatSend {
+  background: #7756db;
+  flex: none;
+}
+#moSpace #moMenu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  height: auto;
+}
+#moMenu button,
+#moMenu label {
+  padding: 10px 4px;
+  text-align: center;
+}
+#moMenu select {
+  color: white;
+  background: #15142a;
+  padding: 6px;
+}
+@media (max-width: 365px) {
+  #openOffice .moTop button {
+    padding: 0 6px;
+  }
+  #moActions button {
+    font-size: 11px;
+    padding: 0 3px;
+  }
+  #openOffice .moTools,
+  #moWallet,
+  #moActions {
+    gap: 3px;
+    font-size: 11px;
+  }
+  #openOffice .moCommands button {
+    padding: 0 10px;
+  }
+  #moHint {
+    font-size: 12px;
+  }
+}
+@media (max-height: 760px) {
+  #moFloor .moScene,
+  #moFloor:not(.busy) .moTeam:has(.moDesk:only-child) .moScene {
+    height: 42px;
+  }
+  #moFloor .moDesk {
+    gap: 0;
+  }
+  #moFloor {
+    gap: 4px;
+    padding-block: 4px 8px;
+  }
+  #moFloor .moTeam {
+    gap: 4px;
+  }
+  #openOffice #moTurn {
+    padding-block: 5px;
+  }
+  #moCards .moCard {
+    height: 82px;
+  }
+  .moCard i {
+    font-size: 24px;
+  }
+}
+@media (max-height: 500px) and (min-width: 530px) {
+  #arenaView[data-phone] #openOffice {
+    grid-template-columns: minmax(0, 1fr) minmax(290px, 42%);
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  #openOffice .moTop {
+    grid-column: 1/-1;
+  }
+  #moSpace {
+    grid-area: 3/1;
+  }
+  #moDock {
+    grid-area: 2/2/4/3;
+    align-self: end;
+    max-height: 100%;
+    overflow: auto;
+  }
+  #moCards .moCard {
+    width: 78px;
+  }
+  #moActions button {
+    font-size: 11px;
+    padding: 0 3px;
+  }
+  #moWallet {
+    font-size: 11px;
+  }
+  #openOffice .moCommands button {
+    padding: 0 10px;
+  }
+}
+#openOffice #moFloor .moDesk:disabled:not(.out) {
+  opacity: 1;
+}
+#moSpace {
+  container: office / size;
+}
+#moFloor .moScene b:not(:empty) {
+  bottom: 0;
+  right: -4px;
+  line-height: 14px;
+}
+#moFloor .moDesk.onTurn .moName:before {
+  content: '▶ ';
+  color: var(--lime);
+  font-size: 11px;
+}
+#moFloor .moScene:has(b:not(:empty)) :is(.moAvatar, i) {
+  translate: -12% 0;
+}
+#moFloor .moScene:has(b:not(:empty)) i {
+  translate: -22% 0;
+}
+#moFloor .moLast {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 600;
+  color: #d5d3e9;
+}
+#moFloor .moLast span {
+  min-width: 0;
+}
+#moFloor .moLast:before,
+#moFloor .moLast:after {
+  content: '';
+  height: 5px;
+  width: 5px;
+  flex: none;
+  transform: rotate(45deg);
+  background: #757398;
+}
+#moDetails:not(:empty) {
+  min-height: 38px;
+  height: 38px;
+}
+#moCards .moCard:not(.playable) em {
+  color: var(--art);
+  background: transparent;
+}
+#moCards .moCard[aria-pressed='true'].playable {
+  box-shadow:
+    0 0 0 2px var(--lime),
+    0 0 12px #d6ff583b;
+}
+@container office (max-height:430px) {
+  #moFloor .moScene i {
+    width: 24px;
+    height: 12px;
+  }
+  #moFloor .moScene i:after {
+    line-height: 10px;
+    font-size: 7px;
+  }
+  #moFloor .moScene:has(b:not(:empty)) .moAvatar {
+    translate: -36% 0;
+  }
+  #moFloor .moScene:has(b:not(:empty)) i {
+    translate: -60% 0;
+  }
+  #moFloor .moScene b:not(:empty) {
+    font-size: 10px;
+    padding: 2px 4px;
+    bottom: 1px;
+  }
+  #moFloor .moDesk {
+    gap: 0;
+  }
+  #moFloor .moScene {
+    height: 45px;
+  }
+}
+@container office (max-height:345px) {
+  #moFloor {
+    gap: 3px;
+    padding-block: 3px 5px;
+  }
+  #moFloor .moTeam {
+    gap: 3px;
+  }
+  #moFloor .moDesk {
+    padding: 3px 5px 5px;
+    border-radius: 10px;
+  }
+  #moFloor .moDesk:is(.marked, .legal) {
+    padding: 2px 4px 4px;
+  }
+  #moFloor .moScene {
+    height: 32px;
+  }
+  #moFloor .moScene i {
+    display: none;
+  }
+  #moFloor .moScene:has(b:not(:empty)) .moAvatar {
+    translate: -65% 0;
+  }
+  .moId,
+  .moStats small {
+    font-size: 11px;
+  }
+  .moName {
+    font-size: 13px;
+  }
+  #moFloor .moLast {
+    font-size: 11px;
+  }
+  #moSpace #chatDock .quick-emotes {
+    display: none;
+  }
+}
+@media (max-height: 605px) and (max-width: 529px) {
+  #moDetails:not(:empty) {
+    height: 22px;
+    min-height: 22px;
+  }
+  #openOffice .moTop {
+    padding-block: 3px;
+  }
+  #moCards {
+    padding-block: 8px 4px;
+  }
+  #openOffice .moCommands {
+    padding-top: 3px;
+  }
+  #moDock {
+    padding-top: 3px;
+  }
+}
+/* Fit large teams into two rows while keeping each seat tappable. */
+#moFloor .moDesks:has(> :nth-child(4)) {
+  gap: 6px;
+  .moDesk {
+    grid-template-columns: 32% minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    border-radius: 10px;
+    padding: 5px;
+    column-gap: 2px;
+    row-gap: 1px;
+  }
+  .moDesk:is(.marked, .legal) {
+    padding: 4px;
+  }
+  .moScene {
+    grid-area: 1/1/3/2;
+    height: 35px;
+    align-self: center;
+    justify-self: center;
+  }
+  .moScene .moAvatar {
+    translate: 0 0;
+    max-width: 100%;
+  }
+  .moAvatar svg {
+    width: 100%;
+    max-width: 39px;
+  }
+  .moScene i,
+  .moScene:before,
+  .onTurn .moName:before {
+    display: none;
+  }
+  .moScene b:not(:empty) {
+    position: absolute;
+    bottom: -1px;
+    right: 50%;
+    transform: translateX(50%);
+    font-size: 9px;
+    padding: 1px 2px;
+    line-height: 11px;
+    white-space: nowrap;
+  }
+  .moStats,
+  .moBar,
+  .moStatus {
+    grid-column: 1/-1;
+  }
+  .moName {
+    font-size: 12px;
+  }
+  .moId {
+    font-size: 11px;
+    letter-spacing: -0.4px;
+  }
+}
+@container office (min-height:346px) {
+  #moFloor:not(.busy) .moDesk:only-child .moScene {
+    height: clamp(60px, 19cqh, 110px);
+  }
+}
+
+#statusDialog {
+  width: min(94vw, 540px);
+  max-height: 80dvh;
+  background: #211d39;
+  color: white;
+  border: 2px solid #8975ca;
+  border-radius: 16px;
+}
+#statusDialog::backdrop {
+  background: #171428ab;
+}
+#statusList article {
+  padding: 12px 0;
+  line-height: 1.65;
+  font-size: 14px;
+  border-bottom: 1px solid #504969;
+}
+#statusList strong {
+  color: #f8d280;
+}

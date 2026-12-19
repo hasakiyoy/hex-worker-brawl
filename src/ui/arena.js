@@ -1,3 +1,8 @@
+import { initMobile, syncMobile } from './mobile.js';
+import { renderFlow } from './flow.js';
+import { initStatus, renderStatus } from './status.js';
+import { linked, statusOf, dayText } from '../data/day.js';
+import { showDeck } from './lobby.js';
 import { roleOf } from '../data/roles.js';
 import { game, net, ui } from '../session.js';
 import { hideTip } from './tooltips.js';
@@ -39,6 +44,7 @@ function renderStatusBadges(p) {
   if (p.trapDmg > 0) html += `<span class="buff-badge">🙈 反击陷阱(${p.trapDmg})</span>`;
   if (p.poisonStacks > 0) html += `<span class="debuff-badge">🌙 加班x${p.poisonStacks}</span>`;
   if (p.nextManaLoss > 0) html += `<span class="debuff-badge">🧊 蓝屏-${p.nextManaLoss}费</span>`;
+  for (const text of statusOf(p)) html += '<span class="buff-badge">' + text + '</span>';
   return html;
 }
 
@@ -244,8 +250,14 @@ function renderArena() {
       const effCost = getEffectiveCost(me, card);
       const canPlay = isMyTurn && me.mana >= effCost;
       const div = buildCardElement(card, canPlay, effCost);
+      if (linked(me, card)) {
+        div.classList.add('ready');
+        div.dataset.tip = dayText(me, card);
+        div.querySelector('.card-desc').textContent = dayText(me, card);
+        div.querySelector('.card-tag').prepend('联动 ');
+      }
       if (card.bonus) {
-        div.dataset.tip = themes[game.deck].tip + ' ' + div.dataset.tip;
+        div.dataset.tip = themes[card.deck ?? game.deck].tip + ' ' + div.dataset.tip;
         if (bonusReady(me, card)) {
           div.classList.add('ready');
           div.querySelector('.card-tag').prepend('✦ ');
@@ -297,14 +309,18 @@ function renderArena() {
     : observing
       ? '点击任意存活玩家查看手牌'
       : '点击对手切换集火目标';
+  renderFlow(el('deskFlow'), { g: game.match, me, watching: observing, targetObj, turn: isMyTurn });
+  renderStatus();
+  syncMobile();
 }
 
 function enterArenaView() {
-  game.deck = validDeck(game.match.deck);
+  game.deck = validDeck(getMe()?.deck ?? game.match.deck);
+  showDeck();
   document.querySelectorAll('.fold').forEach((btn) => {
     if (btn.getAttribute('aria-expanded') === 'false') btn.click();
   });
-  el('watchInvite').classList.remove('hidden');
+  el('watchInvite').classList.toggle('hidden', !!game.match.training);
   el('watchInvite').textContent = '房号 ' + net.currentRoomCode + ' · 邀观战';
   net.lastHost = now();
   seen.clear();
@@ -327,6 +343,8 @@ function enterArenaView() {
 }
 
 function initArena() {
+  initMobile();
+  initStatus();
   document.querySelectorAll('.fold').forEach(
     (btn) =>
       (btn.onclick = () => {

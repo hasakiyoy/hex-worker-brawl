@@ -1,0 +1,126 @@
+#identityBox {
+  clear: both;
+}
+.pickTitle,
+#preparation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.pickTitle {
+  font-weight: 750;
+  font-size: 14px;
+  color: #f8f4ff;
+  margin-top: 12px;
+}
+.pickTitle small,
+#readyNote {
+  font: 13px/1.5 system-ui;
+  color: #bdb6d1;
+}
+#identityChoices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin: 8px 0 15px;
+}
+#identityChoices button {
+  cursor: pointer;
+  color: var(--tint);
+  position: relative;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font: 700 14px/1.4 system-ui;
+  border: 1px solid #504762;
+  border-radius: 11px;
+  background: linear-gradient(125deg, color-mix(in srgb, var(--tint) 9%, #211e30), #242133);
+  padding: 10px 1px;
+}
+#identityChoices svg {
+  width: 36px;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 2px #100f2099);
+}
+#identityChoices button[aria-pressed='true'],
+#identityChoices button:enabled:hover {
+  border-color: var(--tint);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tint) 23%, #211c31), #231e34);
+}
+#identityChoices button[aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 17px;
+  background: var(--tint);
+  color: #191329;
+  border-radius: 0 0 0 10px;
+  font: 900 12px/16px system-ui;
+}
+#deckTabs {
+  margin-top: 8px;
+}
+#preparation {
+  margin: 8px 0 14px;
+  background: #171524;
+  border: 1px solid #463f5c;
+  border-radius: 12px;
+  padding: 9px 14px;
+}
+#ready {
+  min-width: 114px;
+  background: var(--accent);
+  color: #201d35;
+}
+#ready[aria-pressed='true'] {
+  background: #34304a;
+  color: #eee;
+}
+#ready[aria-pressed='true'] + span {
+  color: var(--green);
+}
+.roster-list .player-chip:not(.spec) {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border-radius: 9px;
+  padding: 9px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.player-chip em {
+  font-style: normal;
+  color: #ded8f2;
+}
+.player-chip b {
+  color: #ffd48e;
+}
+.player-chip b.done {
+  color: var(--green);
+}
+@media (max-width: 680px) {
+  #identityChoices button {
+    font-size: 12px;
+    flex-direction: column;
+    gap: 2px;
+  }
+  #identityChoices svg {
+    width: 30px;
+  }
+  .pickTitle small,
+  #readyNote {
+    font-size: 12px;
+  }
+  #preparation {
+    padding: 8px;
+  }
+  #ready {
+    min-width: 90px;
+  }
+}
