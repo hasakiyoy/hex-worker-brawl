@@ -1,0 +1,17 @@
+# GitHub Pages serves the existing game client only. Operator assets must go
+# through the authenticated Node listener, never the public static web root.
+exclude:
+  - server
+  - tests
+  - README.md
+  - AUDIO.md
+  - package.json
+  - package-lock.json
+  - playwright.config.js
+  - vite.config.js
+  - node_modules
+  - dist
+  - dist-profile-test
+  - .ops-preview
+  - vendor
+  - "*.sqlite*"

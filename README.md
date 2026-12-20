@@ -80,6 +80,6 @@ npm run dev
 | `npm run preview` | 预览生产构建 |
 | `npm run format` | 用 Prettier 统一排版 |
 
-GitHub Pages 使用仓库根目录的静态入口。发布时一并保留 `index.html`、`src/`、`styles/`、`assets/` 和 `.nojekyll`。其他静态主机也可直接部署 `dist/` 的全部内容。
+GitHub Pages 使用仓库根目录的静态入口。发布时一并保留 `index.html`、`src/`、`styles/` 和 `assets/`。通过 `_config.yml` 排除管理后台、服务端和测试文件，请勿添加 `.nojekyll`。其他静态主机也可直接部署 `dist/` 的全部内容。
 
 跨设备联网沿用从 unpkg 加载的 PeerJS 1.5.4。浏览器测试会阻止 CDN 请求，使用 BroadcastChannel 验证同源多页面通信。测试其他本地服务时可设置 `TEST_URL`，地址末尾保留斜杠。
