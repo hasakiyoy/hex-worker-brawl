@@ -79,7 +79,7 @@ test('2v2 公屏、队内密送、定向提及和观战隔离', async ({ context
   await ally.tap('#mobileChat');
   await expect(ally.locator(squad + ' b')).toHaveText('@1');
   await ally.tap(squad);
-  await expect(ally.locator('#arenaChatMsgs .mentioned')).toHaveText('红甲：@红乙 先上护盾');
+  await expect(ally.locator('#arenaChatMsgs .mentioned')).toContainText('红甲：@红乙 先上护盾');
   await expect(ally.locator('#mobileChat b')).toBeEmpty();
   await red.locator('#chatDock .emote-btn').first().tap();
   await expect(ally.locator('#arenaChatMsgs')).toContainText('别打我');

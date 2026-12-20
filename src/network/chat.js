@@ -68,7 +68,7 @@ export async function receiveTeam(msg) {
   const from = members.find((m) => m.id === msg.senderId);
   if (reason || !from || msg.scope !== scope || msg.copy?.to !== me.id) return;
   try {
-    const { text, mention } = await openCopy(scope, from, msg.copy);
+    const { text, mention, quick } = await openCopy(scope, from, msg.copy);
     const current = audience();
     if (
       current.reason ||
@@ -78,7 +78,7 @@ export async function receiveTeam(msg) {
       return;
     if (validateText(text) || !validMention(current.members, mention) || limitReceived(from.id, text))
       return;
-    emit('chat', { channel: 'team', senderId: from.id, sender: from.name, text, mention });
+    emit('chat', { channel: 'team', senderId: from.id, sender: from.name, text, mention, quick });
   } catch {
     /* Invalid or stale ciphertext must never fall back to the public channel. */
   }
@@ -100,6 +100,7 @@ export function routeChat(msg, id) {
       sender: me.name,
       isSpec: me.spectator,
       text: msg.text.trim(),
+      quick: msg.quick === true,
       mention: msg.mention || null,
     };
     receivePublic(packet);
@@ -133,7 +134,7 @@ export function routeChat(msg, id) {
   }
 }
 
-export async function postChat(raw, channel, mention) {
+export async function postChat(raw, channel, mention, quick = false) {
   const text = raw.trim();
   const { me, all, members, scope, reason } = audience();
   const team = channel === 'team';
@@ -143,13 +144,15 @@ export async function postChat(raw, channel, mention) {
   const error = validateText(text) || limitLocal(net.myId, text);
   if (error) return error;
   if (net.mode === 'bot' && !me) {
-    receivePublic({ senderId: net.myId, sender: game.match.players[0].name, text });
+    receivePublic({ senderId: net.myId, sender: game.match.players[0].name, text, quick });
     return '';
   }
-  let msg = { type: 'REQ_CHAT', channel: 'all', text, mention };
+  let msg = { type: 'REQ_CHAT', channel: 'all', text, mention, quick };
   if (team) {
     try {
-      const copies = await Promise.all(members.map((m) => seal(scope, net.myId, m, { text, mention })));
+      const copies = await Promise.all(
+        members.map((m) => seal(scope, net.myId, m, { text, mention, quick })),
+      );
       if (audience().scope !== scope || net.offlineSince || net.recovery)
         return '队伍已变化，请重新发送';
       msg = { type: 'REQ_TEAM_CHAT', scope, copies };

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>海克斯打工人大乱斗 · 组队对战</title>
+    <title>打工人大乱斗 · 组队对战</title>
     <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <link rel="stylesheet" href="./styles/base.css" />
     <link rel="stylesheet" href="./styles/lobby.css" />
@@ -25,11 +25,20 @@
     <link rel="stylesheet" href="./styles/chat.css" />
     <link rel="stylesheet" href="./styles/afterwork.css" />
     <link rel="stylesheet" href="./styles/chief.css" />
+    <link rel="stylesheet" href="./styles/i18n.css" />
   </head>
   <body>
     <header>
-      <div class="brand"><i>ϟ</i> 海克斯打工人大乱斗</div>
+      <div class="brand"><i>ϟ</i> 打工人大乱斗</div>
       <div class="header-right">
+        <label class="languagePicker">
+          <span translate="no">语言 / Language</span>
+          <select id="language" data-language aria-label="语言 / Language">
+            <option translate="no" value="auto">自动 / Auto</option>
+            <option translate="no" value="zh-CN">简体中文</option>
+            <option translate="no" value="en">English</option>
+          </select>
+        </label>
         <button class="btn btn-ghost" id="deskKey" title="F8 或 B 切换工作页">老板键 · B</button>
         <button class="btn btn-ghost" id="btnOpenCodex">📖 卡牌图鉴</button>
         <div class="conn-badge">
@@ -242,7 +251,7 @@
               <button class="emote-btn" data-msg="快发车快发车！🚀">快发车！🚀</button>
               <button class="emote-btn" data-msg="这把谁先倒下谁请喝奶茶🧋">请喝奶茶🧋</button>
               <button class="emote-btn" data-msg="别集火我，我只是个实习生😭">别集火我😭</button>
-              <button class="emote-btn" data-msg="666 这手操作太秀了👏">666👏</button>
+              <button class="emote-btn" data-msg="666 这手操作太秀了👏" data-en="Bravo! 👏">666👏</button>
             </div>
             <div class="chat-input-row">
               <input

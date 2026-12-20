@@ -1,3 +1,4 @@
+import { initLanguage, t } from './i18n/index.js';
 import { cloudEnabled, initCloud } from './network/cloud.js';
 import { initSound } from './ui/sound.js';
 import { initScenes } from './ui/scenes.js';
@@ -31,7 +32,7 @@ import { triggerRoundDraftIfNeeded } from './ui/augments.js';
 import { broadcastState, broadcastToGuests } from './network/transport.js';
 
 on('report', (row) => {
-  addLog(row.text, row.kind, row.round, row.details);
+  addLog(row.text, row.kind, row.round, row.details, row.event);
   if (net.mode !== 'join') broadcastToGuests({ type: 'LOG', ...row });
 });
 on('change', () => {
@@ -42,6 +43,7 @@ on('draft', triggerRoundDraftIfNeeded);
 on('finished', showResults);
 on('bot', runBotStep);
 on('toast', showToast);
+initLanguage();
 initLobby();
 initCatalog();
 initChat();
@@ -67,7 +69,7 @@ el('friends').onclick = () => {
 el('quit').onclick = () => {
   if (
     net.mode === 'bot' ||
-    confirm(net.mode === 'host' ? '离开本局并将房主移交给其他人？' : '离开本局并返回大厅？')
+    confirm(t(net.mode === 'host' ? '离开本局并将房主移交给其他人？' : '离开本局并返回大厅？'))
   )
     leaveRoom();
 };

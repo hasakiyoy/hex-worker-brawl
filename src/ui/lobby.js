@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { bossRules } from '../game/chief.js';
 import { renderShifts } from './workday.js';
 import { shiftOf } from '../data/day.js';
@@ -193,8 +194,14 @@ function bossRole(v) {
 
 function initLobby() {
   initTitles();
-  document.getElementById('nickInput').value =
-    DEFAULT_NICKS[Math.floor(Math.random() * DEFAULT_NICKS.length)];
+  let suggested = DEFAULT_NICKS[Math.floor(Math.random() * DEFAULT_NICKS.length)];
+  nickBox.value = t(suggested);
+  nickBox.addEventListener('input', () => {
+    suggested = null;
+  });
+  document.addEventListener('language-updated', () => {
+    if (suggested && !net.currentRoomCode && !game.match) nickBox.value = t(suggested);
+  });
   roles.forEach((r) => el('job').add(new Option(r.icon + ' ' + r.name, r.id)));
   jobTip();
   el('job').onchange = () => {
@@ -203,8 +210,9 @@ function initLobby() {
       sendToHost({ type: 'REQ_JOB', playerId: net.myId, role: chosenRole() });
   };
   el('shuffleNick').onclick = () => {
-    const alternatives = DEFAULT_NICKS.filter((n) => n !== getMyNick());
-    nickBox.value = alternatives[Math.floor(Math.random() * alternatives.length)];
+    const alternatives = DEFAULT_NICKS.filter((n) => t(n) !== getMyNick());
+    suggested = alternatives[Math.floor(Math.random() * alternatives.length)];
+    nickBox.value = t(suggested);
     syncName();
   };
   nickBox.addEventListener('change', syncName);

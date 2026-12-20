@@ -1,3 +1,4 @@
+import { sourceText } from '../i18n/index.js';
 import { battleTime } from '../game/speed.js';
 import { renderFlow } from './flow.js';
 import { linked, statusOf, shiftOf, dayText } from '../data/day.js';
@@ -178,7 +179,7 @@ function drawFloor(s) {
       : shiftOf(me)?.title || themes[me.deck ?? game.deck].name;
   const own = me?.team || 1;
   const last = g.lastCard
-    ? esc(el('lastPlayedWrap').textContent.replace('上次出牌  ·  ', ''))
+    ? esc(sourceText(el('lastPlayedWrap')).replace('上次出牌  ·  ', ''))
     : watching
       ? '点选工位查看手牌'
       : actor === me
@@ -259,7 +260,7 @@ function button(id) {
     '" ' +
     (node.disabled ? 'disabled' : '') +
     '>' +
-    esc(node.textContent) +
+    esc(sourceText(node)) +
     '</button>'
   );
 }
@@ -341,7 +342,10 @@ function drawMenu(s) {
     'watchInvite',
     s.watching ? 'btnSpecLeave' : 'quit',
   ];
+  const language = el('language').closest('.languagePicker').cloneNode(true);
+  language.querySelector('select').id = 'moLanguage';
   el('moMenu').innerHTML = ids.map(button).join('');
+  el('moMenu').append(language);
 }
 
 export function syncMobile() {
@@ -425,6 +429,10 @@ function interact(e) {
     });
 }
 export function initMobile() {
+  document.addEventListener('language-updated', () => {
+    if (!el('moMenu').hidden) el('moMenu').hidden = true;
+    if (game.match && phone.matches) syncMobile();
+  });
   const arena = el('arenaView');
   arena.insertAdjacentHTML(
     'beforeend',

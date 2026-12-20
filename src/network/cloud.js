@@ -78,7 +78,7 @@ function state(msg, restoring) {
       enterArenaView(restoring || mine.isSpectator);
     } else {
       for (const row of g.reports.slice(previous.reports.length))
-        addLog(row.text, row.kind, row.round, row.details);
+        addLog(row.text, row.kind, row.round, row.details, row.event);
       triggerRoundDraftIfNeeded();
       renderArena(restoring);
     }

@@ -18,6 +18,7 @@ export function relay(r, m, a, send) {
         sender: from.name,
         isSpec: from.spectator,
         text: a.text.trim(),
+        quick: a.quick === true,
         mention: a.mention || null,
       });
     return;

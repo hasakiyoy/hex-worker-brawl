@@ -1,3 +1,4 @@
+import { sourceText } from '../i18n/index.js';
 import { el } from './dom.js';
 import { hideTip } from './tooltips.js';
 import { ui } from '../session.js';
@@ -55,7 +56,7 @@ function switchDesk() {
   hideTip();
   ui.covered = !ui.covered;
   if (ui.covered) {
-    normalTitle = document.title;
+    normalTitle = sourceText(document.querySelector('title'));
     el('soundDialog').close();
     priorFocus = document.activeElement;
     Sound.pause(true);

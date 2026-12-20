@@ -353,7 +353,7 @@ function enterArenaView(restoring = false) {
   ui.restoring = archive.some((g) => g.id === game.match.game);
   ui.focusedAug = '';
   toggleChat(false);
-  for (const r of game.match.reports || []) addLog(r.text, r.kind, r.round, r.details);
+  for (const r of game.match.reports || []) addLog(r.text, r.kind, r.round, r.details, r.event);
   ui.restoring = false;
   ui.draftedRounds = {};
   game.selectedTargetId = null;
