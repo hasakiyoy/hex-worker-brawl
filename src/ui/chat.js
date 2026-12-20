@@ -1,3 +1,4 @@
+import { addTranslation } from './chatTranslation.js';
 import { game, net, ui } from '../session.js';
 import { el, copyText, showToast } from './dom.js';
 import { side } from '../game/match.js';
@@ -51,6 +52,7 @@ function row(msg) {
   body.translate = msg.quick === true && presetLines.has(msg.text);
   body.textContent = msg.text;
   div.append(body);
+  if (!body.translate) addTranslation(div,msg);
   return div;
 }
 function renderFeed() {

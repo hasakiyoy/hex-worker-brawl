@@ -144,7 +144,11 @@ try {
   await until(() => guest.team === 1);
   if (!(await guest.isVisible('#chatDock'))) await guest.click('#chatSwitch');
   await guest.click('#chatDock [data-channel=team]');
-  await expect(guest.locator('#arenaChatMsgs .mentioned')).toContainText('帮我顶一下');
+  const privateMessage = guest.locator('#arenaChatMsgs .mentioned');
+  await expect(privateMessage).toContainText('帮我顶一下');
+  await privateMessage.locator('[data-translate-to=en]').click();
+  await expect(privateMessage).toContainText('Cover for me');
+  await expect(privateMessage.locator('mark')).toHaveText('@挑战乙');
   assert.equal(viewer.team + host.team, 0);
   await ally.click('#chatDock [data-channel=all]');
   await ally.fill('#arenaChatInput', '准点下班！Clock out!');
@@ -153,7 +157,21 @@ try {
   await expect(viewer.locator('#mobileChat b')).toHaveText('1');
   await viewer.click('#mobileChat');
   await expect(viewer.locator('#arenaChatMsgs')).toContainText('准点下班！Clock out!');
-  console.log('PASS private @ + public + unread');
+  const publicLine = viewer
+    .locator('#arenaChatMsgs .chat-msg')
+    .filter({ hasText: '准点下班！Clock out!' });
+  await expect(publicLine.locator('.chatTranslation')).toBeHidden();
+  const packets = pages.map((p) => p.public.length);
+  await publicLine.locator('[data-translate-to=en]').click();
+  await expect(publicLine.locator('.chatTranslation')).toContainText('Out at Five! Clock out!');
+  await publicLine.locator('[data-translate-to=zh]').click();
+  await expect(publicLine.locator('.chatTranslation')).toContainText('准点下班！下班！');
+  await expect(ally.locator('#arenaChatMsgs .chatTranslation')).toBeHidden();
+  assert.deepEqual(
+    pages.map((p) => p.public.length),
+    packets,
+  );
+  console.log('PASS local manual translation, both directions, private mention, no rebroadcast');
   await guest.locator('#chatDock .emote-btn').first().click();
   await expect(guest.locator('#arenaChatMsgs')).toContainText(
     'Spare me! Go for whoever has the most Sanity! 🎯',
