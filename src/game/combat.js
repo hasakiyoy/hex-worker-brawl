@@ -93,10 +93,10 @@ function resolveLuck(p, card, first, target, before, cardSource) {
     if (p.role === 'c_storm') {
       const t = randomPick(enemies());
       if (t) {
-        const n = randomPick([0.1, 0.2, 0.3]);
-        t.poisonStacks += n;
-        notes.push(t.name + ' 加班+' + n);
+        t.poisonStacks += 0.3;
+        notes.push(t.name + ' 加班+0.3');
       }
+      apply('ward', 2);
     }
     if (p.role === 'c_shift') apply('draw', randomPick([1, 2]));
     if (p.role === 'c_heal') {

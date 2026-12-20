@@ -57,6 +57,8 @@ test('未佩戴或未知称号留空，牌组和重抽均独立', () => {
   cycle();
   assert.equal(p.title, '');
 });
+// The fixture uses the project manager. Separate the once-per-turn talent from card shields.
+const firstPlayShield = 2;
 for (const size of [1, 2]) {
   const mode = size + 'v' + size;
   test(mode + ' 三流派普通及升星单卡可独立打出', () => {
@@ -66,8 +68,8 @@ for (const size of [1, 2]) {
           const { p, foe, play } = setup(size, key);
           play(c.id, star);
           if (c.id === 'day_fire') assert.equal(foe.hp, 42 - 2 * star);
-          if (c.id === 'fit_1') assert.equal(p.shield, 2 * star);
-          if (c.id === 'day_sync') assert.equal(p.shield, 2 + star);
+          if (c.id === 'fit_1') assert.equal(p.shield, firstPlayShield + 2 * star);
+          if (c.id === 'day_sync') assert.equal(p.shield, firstPlayShield + 2 + star);
         }
   });
   test(mode + ' 救火待办跨轮保留，最多 4 件，集中打出后清零', () => {
@@ -88,7 +90,7 @@ for (const size of [1, 2]) {
     play('day_cover');
     play('day_sync');
     assert.equal(p.hand.length, 1);
-    assert.equal(p.shield, size === 1 ? 7 : 5);
+    assert.equal(p.shield, firstPlayShield + (size === 1 ? 7 : 5));
     play('fun_1');
     if (mate) {
       assert.equal(mate.shield, 5);
@@ -97,20 +99,20 @@ for (const size of [1, 2]) {
       assert.equal(p.cover, 0);
       dealDamageWithTrap(foe, mate, 2);
       assert.equal(mate.shield, 2);
-    } else assert.equal(p.shield, 11);
+    } else assert.equal(p.shield, firstPlayShield + 11);
   });
   test(mode + ' 准点下班，同回合健身才加盾，免打扰只抵挡一次', () => {
     const { p, play, cycle } = setup(size, 'clock');
     play('day_off');
     play('fit_1');
-    assert.equal(p.shield, 6);
+    assert.equal(p.shield, firstPlayShield + 6);
     lock(p, 1);
     assert.equal(p.nextManaLoss, 0);
     lock(p, 1);
     assert.equal(p.nextManaLoss, 1);
     cycle();
     play('fit_1');
-    assert.equal(p.shield, 8);
+    assert.equal(p.shield, 2 * firstPlayShield + 8);
   });
   test(mode + ' 延后只拦普通伤害，余债下回合结算', () => {
     const { p, foe, play, g } = setup(size, 'clock');
@@ -125,7 +127,7 @@ for (const size of [1, 2]) {
     assert.equal(p.quiet, false);
     play('day_clear');
     executeEndTurn(p.id);
-    assert.equal(p.hp, 39);
+    assert.equal(p.hp, 40);
     assert.equal(p.debt, 0);
   });
 }
