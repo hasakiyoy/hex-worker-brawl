@@ -98,6 +98,9 @@ test('手机普通 AI 局可横向查看并收起行动顺序，中英文切换�
   await expect(flow.locator('ol')).toBeVisible();
   await expect(page.locator('#moEnd')).toBeInViewport();
   await expect(page.locator('#moEnd')).toBeEnabled();
+  await page.setViewportSize({ width: 360, height: 690 });
+  await expect(page.locator('#moFloor .moStats').last()).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#moEnd')).toBeInViewport({ ratio: 1 });
 });
 
 test('单挑空席显示单数，准备后可直接补位', async ({ page }) => {
