@@ -1,8 +1,8 @@
 // Source messages are the Simplified Chinese fallback. Preserve the original keys in saved games.
 export const english = {
   // shell
-  '海克斯打工人大乱斗 · 组队对战': 'Hex Office Brawl · Team Battle',
-  海克斯打工人大乱斗: 'Hex Office Brawl',
+  '打工人大乱斗 · 组队对战': 'Hex Office Brawl · Team Battle',
+  打工人大乱斗: 'Hex Office Brawl',
   'F8 或 B 切换工作页': 'Press F8 or B to look busy',
   '老板键 · B': 'Boss Key · B',
   '📖 卡牌图鉴': '📖 Cards',

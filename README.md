@@ -1,4 +1,4 @@
-# 海克斯打工人大乱斗
+# 打工人大乱斗
 
 [在线游戏](https://hasakiyoy.github.io/hex-worker-brawl/) · 四套基础牌组，共 412 张牌。支持 AI 对战、多人房间、观战、托管和本机复盘。
 

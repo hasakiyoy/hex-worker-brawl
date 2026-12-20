@@ -60,3 +60,23 @@ test('Bilingual catalog, mobile switch with a selected target, persisted locale 
   await expect(at('quickHire')).toContainText('一键入职');
   expect(errors).toEqual([]);
 });
+
+test('Game title follows the selected language and survives Boss Key and reload', async ({ page }) => {
+  await page.route('https://unpkg.com/**', (route) => route.abort());
+  await page.goto('/');
+  const brand = page.locator('header .brand');
+  await expect(brand).toHaveText('ϟ Hex Office Brawl');
+  await expect(page).toHaveTitle('Hex Office Brawl · Team Battle');
+  await page.selectOption('#language', 'zh-CN');
+  await expect(brand).toHaveText('ϟ 打工人大乱斗');
+  await expect(page).toHaveTitle('打工人大乱斗 · 组队对战');
+  await page.keyboard.press('F8');
+  await expect(page).toHaveTitle('迭代进度跟踪表 · 协作空间');
+  await page.keyboard.press('F8');
+  await expect(page).toHaveTitle('打工人大乱斗 · 组队对战');
+  await page.reload();
+  await expect(brand).toHaveText('ϟ 打工人大乱斗');
+  await page.selectOption('#language', 'en');
+  await expect(brand).toHaveText('ϟ Hex Office Brawl');
+  await expect(page).toHaveTitle('Hex Office Brawl · Team Battle');
+});
