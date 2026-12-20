@@ -227,7 +227,7 @@ test.describe('触摸屏', () => {
     await expect(page.locator('.guideBox')).toHaveCount(0);
     await page.tap('[data-pick="0"]');
     await expect(page.locator('#moEnd')).toHaveText('结束回合');
-    await expect(page.locator('#mobileFlow')).toBeHidden();
+    await expect(page.locator('#mobileFlow .orderBox li')).toHaveCount(2);
     await expect(page.locator('#moFloor')).not.toContainText('陪练小周');
     await page.tap('#moEnd');
     await expect(page.locator('#moEnd')).toBeEnabled({ timeout: 15000 });

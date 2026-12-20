@@ -566,6 +566,7 @@ export const english = {
   '等待准备 ·': 'Waiting ·',
   开始对局: 'Start game',
   等待重连: 'Reconnecting',
+  '开始对局 · 补 1 位 AI': 'Start · Add 1 bot',
   '开始对局 · 补': 'Start · Add',
   '位 AI': 'bots',
   '房间角色已锁定，退出房间后可更换': 'Role locked. Leave the room to change it.',

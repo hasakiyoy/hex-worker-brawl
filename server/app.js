@@ -15,6 +15,7 @@ import { relay } from './chat.js';
 import { setBattleSpeed } from '../src/game/speed.js';
 import { on } from '../src/game/events.js';
 import { buildMatchState, enemy } from '../src/game/match.js';
+import { fillSeats } from '../src/game/seats.js';
 import { runBotStep } from '../src/game/bots.js';
 import { deskAction } from '../src/game/hand.js';
 import { executeCardPlay } from '../src/game/combat.js';
@@ -111,8 +112,8 @@ function sync(r) {
 on('bot', runBotStep);
 on('change', () => sync(scope.getStore()));
 function start(r) {
-  const { size, coop } = r.game;
-  const list = active(r).map(({ id, name, role, title, shift, deck }) => ({
+  const { size } = r.game;
+  const humans = active(r).map(({ id, name, role, title, shift, deck }) => ({
     id,
     name,
     role,
@@ -120,14 +121,8 @@ function start(r) {
     shift,
     deck,
   }));
-  r.game.deck = list[0].deck;
-  const count = size === 6 ? 6 : size ? 2 * size : Math.max(r.total, list.length);
-  while (list.length < count)
-    list.push({
-      id: 'bot' + list.length,
-      name: coop && list.length === 5 ? 'AI 终审总监' : 'AI 同事' + (list.length + 1),
-      isBot: true,
-    });
+  r.game.deck = humans[0].deck;
+  const list = fillSeats(humans, r.game, r.total);
   const g = (r.game.match = buildMatchState(
     size || r.quick ? list : list.sort(() => Math.random() - 0.5),
   ));

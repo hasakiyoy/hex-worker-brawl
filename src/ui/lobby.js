@@ -1,3 +1,4 @@
+import { botsNeeded } from '../game/seats.js';
 import { t } from '../i18n/index.js';
 import { bossRules } from '../game/chief.js';
 import { renderShifts } from './workday.js';
@@ -83,16 +84,7 @@ function setMode(n) {
       (game.coop ? '五人一队，挑战 AI 总监' : '你是总监，独自迎战五人') +
       ` · ${bossRules(game.coop).hp} 心态 · 4 费起步 · 每轮抽 3 张 · 免疫蓝屏和强制弃牌 · 半血永久狂暴`;
   el('btnStartBot').textContent = '开始 ' + label() + '   →';
-  if (!net.currentRoomCode)
-    el('hostHint').textContent =
-      label() +
-      '  ·  ' +
-      (document.querySelector('meta[name=hex-cloud]')
-        ? '准备后自动补 AI'
-        : game.size
-          ? game.capacity + ' 人满员开战'
-          : '2–10 人即可开战') +
-      '，观战不限席位';
+  if (!net.currentRoomCode) el('hostHint').textContent = label() + '  ·  准备后自动补 AI，观战不限席位';
 }
 
 const nickBox = el('nickInput');
@@ -163,24 +155,18 @@ function renderRosters() {
   document.getElementById('hostRosterList').innerHTML = html;
   document.getElementById('hostCountLabel').textContent =
     `参战 ${combatants.length}/${game.capacity} 人` + (specs.length ? ` · 观战 ${specs.length} 人` : '');
-  const missing = (game.size ? game.capacity : 2) - combatants.length;
   const pending = combatants.filter((m) => !m.ready).length;
-  el('btnHostStartGame').disabled = missing > 0 || pending > 0;
-  el('btnHostStartGame').textContent =
-    missing > 0 ? '还差 ' + missing + ' 人' : pending ? '等待准备 · ' + pending + ' 人' : '开始对局';
-
-  if (net.cloudSend) {
-    const offline = combatants.some((m) => !m.online);
-    const fill = missing + (raid() && game.coop ? 1 : 0);
-    el('btnHostStartGame').disabled = offline || pending > 0;
-    el('btnHostStartGame').textContent = offline
-      ? '等待重连'
-      : pending
-        ? '等待准备 · ' + pending + ' 人'
-        : fill > 0
-          ? '开始对局 · 补 ' + fill + ' 位 AI'
-          : '开始对局';
-  }
+  const offline = net.cloudSend && combatants.some((m) => !m.online);
+  const fill = botsNeeded(game.size, combatants.length);
+  const start = el('btnHostStartGame');
+  start.disabled = !combatants.length || !!offline || pending > 0;
+  start.textContent = offline
+    ? '等待重连'
+    : pending
+      ? '等待准备 · ' + pending + ' 人'
+      : fill > 0
+        ? '开始对局 · 补 ' + fill + ' 位 AI'
+        : '开始对局';
   document.getElementById('guestRosterList').innerHTML = html;
   document.getElementById('guestCountLabel').textContent =
     `参战 ${combatants.length}/${game.capacity} 人` + (specs.length ? ` · 观战 ${specs.length} 人` : '');

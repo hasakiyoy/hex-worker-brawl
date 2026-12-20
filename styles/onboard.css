@@ -180,6 +180,28 @@
   color: #eceefa;
   min-width: 0;
 }
+#arenaView .orderToggle {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 6px;
+  font: inherit;
+  color: inherit;
+  background: #1e2940;
+  border: 1px solid #435674;
+  border-radius: 7px;
+  cursor: pointer;
+}
+#arenaView .orderToggle span {
+  color: #96deff;
+  font-size: 12px;
+}
+#arenaView .orderBox ol[hidden] {
+  display: none;
+}
 #arenaView .orderBox strong {
   white-space: nowrap;
 }
@@ -251,6 +273,31 @@
 }
 .flowHead {
   min-width: 0;
+}
+/* Keep the expand control next to the current turn, freeing a row for the board. */
+.flowHead:has(.orderToggle[aria-expanded='false']) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  background: #292841;
+}
+@container office (max-height: 380px) {
+  #moFloor .moDesks:has(> :nth-child(4)) {
+    row-gap: 4px;
+    .moScene {
+      height: 30px;
+    }
+    .moStats {
+      font-size: 12px;
+    }
+    .moDesk {
+      padding-block: 2px;
+      row-gap: 0;
+    }
+    .moDesk:is(.marked, .legal) {
+      padding-block: 1px;
+    }
+  }
 }
 @media (max-width: 900px) {
   #arenaView .perks:has(#deskFlow:not([hidden])) {

@@ -127,7 +127,7 @@ export function renderFlow(node, s) {
   }
   const guideOn = g.training && !watching && !g.winnerId;
   if (!mobile) el('arenaView').toggleAttribute('data-training', !!g.training);
-  node.hidden = !(guideOn || (net.mode !== 'bot' && !g.winnerId));
+  node.hidden = !!g.winnerId || (!!g.training && !guideOn);
   if (!guideOn) el(mobile ? 'moEnd' : 'btnEndTurn').classList.remove('coachPick');
   if (node.hidden) {
     node.replaceChildren();
@@ -155,10 +155,29 @@ export function renderFlow(node, s) {
   const queue = [...g.players.slice(g.activeIdx), ...g.players.slice(0, g.activeIdx)].filter(
     (p) => p.hp > 0,
   );
-  const key = JSON.stringify(queue.map((p) => [p.id, p.name, p.auto]));
-  if (node.dataset.order === key && node.querySelector('ol')) return;
+  let list = node.querySelector('.orderBox ol');
+  if (!list || node.dataset.match !== g.game) {
+    node.dataset.match = g.game;
+    node.innerHTML =
+      '<section class="orderBox"><button type="button" class="orderToggle" aria-expanded="true" aria-controls="' +
+      node.id +
+      'List"><strong>行动顺序</strong><span>收起</span></button>' +
+      '<ol id="' +
+      node.id +
+      'List" tabindex="0" aria-label="从当前玩家开始的行动顺序"></ol></section>';
+    list = node.querySelector('ol');
+    const toggle = node.querySelector('.orderToggle');
+    toggle.onclick = () => {
+      list.hidden = !list.hidden;
+      toggle.setAttribute('aria-expanded', String(!list.hidden));
+      toggle.querySelector('span').textContent = list.hidden ? '展开' : '收起';
+    };
+    delete node.dataset.order;
+  }
+  const key = JSON.stringify(queue.map((p) => [p.id, p.name, p.auto, p.team]));
+  if (node.dataset.order === key) return;
   node.dataset.order = key;
-  const order = queue
+  list.innerHTML = queue
     .map(
       (p, i) =>
         '<li data-team="' +
@@ -175,8 +194,5 @@ export function renderFlow(node, s) {
         '</li>',
     )
     .join('');
-  node.innerHTML =
-    '<section class="orderBox"><strong>行动顺序</strong><ol tabindex="0" aria-label="从当前玩家开始的行动顺序">' +
-    order +
-    '</ol></section>';
+  list.scrollLeft = 0;
 }

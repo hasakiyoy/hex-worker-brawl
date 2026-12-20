@@ -1,3 +1,5 @@
+import { fillSeats } from '../game/seats.js';
+import { emit } from '../game/events.js';
 import { cloudEnabled, openCloud, closeCloud } from './cloud.js';
 import { chatReady } from './teamChat.js';
 import { openChatInbox } from './chat.js';
@@ -92,13 +94,13 @@ function createMultiplayerRoom(ai = false) {
   appendChatMessage('系统', '已创建 ' + label() + ' 房间，房号 ' + code, false, true);
   setConnStatus(false, `房间 ${code} · 正在上线...`);
   if (typeof Peer === 'undefined') {
-    el('hostHint').textContent = '本地房间 · 可在同一浏览器另开标签页加入';
+    el('hostHint').textContent = '本地房间 · 可在同一浏览器另开标签页加入 · 准备后自动补 AI';
     setConnStatus(true, '本地房间 ' + code);
   }
   if (typeof Peer !== 'undefined') {
     net.peer = new Peer(ROOM_PREFIX + code, { ...PEER_ICE_CONFIG, debug: 0 });
     net.peer.on('open', () => {
-      el('hostHint').textContent = '房间已上线 · ' + label() + ' · 分享房号邀请好友';
+      el('hostHint').textContent = '房间已上线 · ' + label() + ' · 分享房号邀请好友 · 准备后自动补 AI';
       setConnStatus(true, `房间 ${code} · 联机就绪`);
     });
     net.peer.on('disconnected', () => {
@@ -281,14 +283,11 @@ async function startHostMatch() {
   await keyReady;
   if (net.mode !== 'host' || net.changedHost || game.match) return;
   const combatants = net.lobbyMembers.filter((m) => !m.isSpectator);
-  if (combatants.length < (game.size ? game.capacity : 2)) {
-    renderRosters();
-    return;
-  }
+  if (!combatants.length || combatants.length > game.capacity) return;
   if (combatants.some((m) => !m.ready)) return showToast('请等待全部玩家准备');
-  if (raid() && game.coop) combatants.push({ id: 'raid-chief', name: 'AI 终审总监', isBot: true });
+  const seats = fillSeats(combatants, game);
   game.match = buildMatchState(
-    game.size ? combatants : [...combatants].sort(() => Math.random() - 0.5),
+    game.size ? seats : seats.sort(() => Math.random() - 0.5),
     chosenRole(),
     publicKey,
   );
@@ -300,7 +299,9 @@ async function startHostMatch() {
 
   broadcastToGuests({ type: 'START_GAME', state: game.match });
   enterArenaView();
-  broadcastLog(`🚀 ${label()} 开局 · 先手 ${game.match.players[0].name}`);
+  const first = game.match.players[0];
+  broadcastLog(`🚀 ${label()} 开局 · 先手 ${first.name}`);
+  if (first.isBot) emit('bot', first.id);
 }
 
 let trainingReturn;
@@ -347,17 +348,6 @@ function startBotBrawl() {
   else resetChat();
   net.isSpectator = false;
   document.getElementById('arenaChatMsgs').innerHTML = '';
-  const aiNames = [
-    'AI 卷王总监',
-    'AI 需求产品经理',
-    'AI 甩锅大师兄',
-    'AI 凌晨两点发周报',
-    'AI 赋能抓手专家',
-    'AI 跨部门对齐专员',
-    'AI 薪水小偷',
-    'AI 绩效考评官',
-    'AI 钉钉狂魔',
-  ];
   const participants = [
     {
       id: net.myId,
@@ -368,16 +358,12 @@ function startBotBrawl() {
       isBot: false,
     },
   ];
-  const total = raid() ? 6 : game.size * 2 || net.botTotalPlayers;
-  for (let i = 0; i < total - 1; i++) {
-    participants.push({ id: 'bot-' + i, name: aiNames[i % aiNames.length], isBot: true });
-  }
-  if (raid() && game.coop) participants[5].name = 'AI 终审总监';
-  game.match = buildMatchState(participants, chosenRole(), publicKey);
+  const seats = fillSeats(participants, game, net.botTotalPlayers);
+  game.match = buildMatchState(seats, chosenRole(), publicKey);
   broadcastToGuests({ type: 'START_GAME', state: game.match });
   setConnStatus(true, 'AI · ' + label());
   enterArenaView();
-  addLog(label() + ' · ' + total + ' 人开战，点击对手切换目标。');
+  addLog(label() + ' · ' + seats.length + ' 人开战，点击对手切换目标。');
   appendChatMessage('系统', '已开启 AI 公屏互动，发消息试试看！', false, true);
 }
 
