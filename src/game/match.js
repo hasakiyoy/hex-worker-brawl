@@ -1,7 +1,7 @@
 import { bossRules } from './chief.js';
 import { freshNotes } from './recap.js';
 import { shiftOf } from '../data/day.js';
-import { resolveIdentity } from '../data/identities.js';
+import { validTitle } from '../data/identities.js';
 import { game, net } from '../session.js';
 import { themes, validDeck } from '../data/decks.js';
 import {
@@ -40,7 +40,7 @@ function buildMatchState(participants, localRole, publicKey = '') {
       defer: 0,
       debt: 0,
       due: 0,
-      identity: resolveIdentity(p.identity),
+      title: validTitle(p.title) ? p.title : '',
       deck: validDeck(p.deck ?? game.deck),
       isBot: !!p.isBot,
       auto: false,

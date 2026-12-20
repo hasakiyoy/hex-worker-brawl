@@ -1,5 +1,5 @@
 import { battleTime } from '../game/speed.js';
-import { identityLabel } from '../data/identities.js';
+import { titleLabel } from '../data/identities.js';
 import { roleOf, roles } from '../data/roles.js';
 import { el, escapeHtml } from './dom.js';
 import { game } from '../session.js';
@@ -75,8 +75,7 @@ function drawField(me, myTurn, observing, target) {
       if (p.rage) b.classList.add('rage');
       if (p.boss) b.setAttribute('data-chief', '');
       b.dataset.tip =
-        identityLabel(p.identity) +
-        ' · ' +
+        (titleLabel(p.title) ? titleLabel(p.title) + ' · ' : '') +
         themes[p.deck ?? game.match.deck].name +
         ' · ' +
         r.name +
@@ -99,7 +98,7 @@ function drawField(me, myTurn, observing, target) {
         '"></meter><i>' +
         portrait(p) +
         '</i><span>' +
-        (p.hp <= 0 ? '淘汰' : p.rage ? '🔥 狂暴' : identityLabel(p.identity)) +
+        (p.hp <= 0 ? '淘汰' : p.rage ? '🔥 狂暴' : titleLabel(p.title) || r.name) +
         (p.nextManaLoss ? ' 🧊' + p.nextManaLoss : '') +
         (p.trapDmg ? ' ↩' + p.trapDmg : '') +
         (p.poisonStacks ? ' 🌙' + p.poisonStacks : '') +

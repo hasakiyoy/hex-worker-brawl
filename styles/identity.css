@@ -1,4 +1,4 @@
-#identityBox {
+#deckHeading {
   clear: both;
 }
 .pickTitle,
@@ -18,48 +18,6 @@
 #readyNote {
   font: 13px/1.5 system-ui;
   color: #bdb6d1;
-}
-#identityChoices {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
-  margin: 8px 0 15px;
-}
-#identityChoices button {
-  cursor: pointer;
-  color: var(--tint);
-  position: relative;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  font: 700 14px/1.4 system-ui;
-  border: 1px solid #504762;
-  border-radius: 11px;
-  background: linear-gradient(125deg, color-mix(in srgb, var(--tint) 9%, #211e30), #242133);
-  padding: 10px 1px;
-}
-#identityChoices svg {
-  width: 36px;
-  transform: rotate(-8deg);
-  filter: drop-shadow(0 2px #100f2099);
-}
-#identityChoices button[aria-pressed='true'],
-#identityChoices button:enabled:hover {
-  border-color: var(--tint);
-  background: linear-gradient(120deg, color-mix(in srgb, var(--tint) 23%, #211c31), #231e34);
-}
-#identityChoices button[aria-pressed='true']::after {
-  content: '✓';
-  position: absolute;
-  right: 0;
-  top: 0;
-  width: 17px;
-  background: var(--tint);
-  color: #191329;
-  border-radius: 0 0 0 10px;
-  font: 900 12px/16px system-ui;
 }
 #deckTabs {
   margin-top: 8px;
@@ -105,14 +63,6 @@
   color: var(--green);
 }
 @media (max-width: 680px) {
-  #identityChoices button {
-    font-size: 12px;
-    flex-direction: column;
-    gap: 2px;
-  }
-  #identityChoices svg {
-    width: 30px;
-  }
   .pickTitle small,
   #readyNote {
     font-size: 12px;
@@ -122,5 +72,215 @@
   }
   #ready {
     min-width: 90px;
+  }
+}
+
+.profileTools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.profileTools #past {
+  margin: 0;
+  padding: 8px 13px;
+  min-height: 40px;
+  white-space: nowrap;
+}
+#titleShelf:not([hidden]) {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #66537c;
+  border-radius: 10px;
+  background: linear-gradient(115deg, #392c50, #242337);
+  min-height: 40px;
+  color: #ffe1a0;
+  padding: 7px 11px;
+  cursor: pointer;
+  font: 700 14px system-ui;
+}
+#wornTitle {
+  margin-left: auto;
+  color: #efe5ff;
+  font: 600 13px system-ui;
+  white-space: nowrap;
+}
+#titlesDialog {
+  width: min(510px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  margin: auto;
+  padding: 22px;
+  color: #faf6ff;
+  border-radius: 21px;
+  border: 1px solid #675781;
+  background: radial-gradient(ellipse at 96% -20%, #573e76, transparent 54%), #1b182c;
+  box-shadow: 0 25px 100px #080313ab;
+  text-align: left;
+  box-sizing: border-box;
+}
+#titlesDialog::backdrop {
+  background: #0f091dda;
+  backdrop-filter: blur(6px);
+}
+.titleTop,
+.titleProgress {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.titleTop small {
+  font-size: 12px;
+  color: #cdb2ff;
+  letter-spacing: 3px;
+}
+#titlesHeading {
+  font: 800 24px/1.4 system-ui;
+  margin: 3px 0;
+  color: #fff;
+}
+#titlesDialog button {
+  font-family: inherit;
+  cursor: pointer;
+  border-radius: 10px;
+}
+#closeTitles {
+  border: 1px solid #ffffff29;
+  background: #ffffff10;
+  color: #eee;
+  width: 40px;
+  height: 40px;
+  font-size: 24px;
+}
+.titleProgress {
+  margin: 9px 0 13px;
+  font-size: 12px;
+  color: #c9bfdc;
+  flex-wrap: wrap;
+}
+.titleProgress strong {
+  font-size: 14px;
+  color: #ffe09a;
+}
+#titleList {
+  display: grid;
+  gap: 10px;
+}
+.award {
+  display: grid;
+  grid-template-columns: 54px 1fr auto;
+  align-items: center;
+  gap: 11px;
+  padding: 15px 12px;
+  border-radius: 15px;
+  border: 1px solid #49415e;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--tint) 9%, #211e30), #242135);
+}
+.award.worn {
+  border-color: var(--tint);
+  box-shadow: inset 0 0 16px color-mix(in srgb, var(--tint) 9%, transparent);
+}
+.medal {
+  background: #1b172a;
+  border: 1px solid #ffffff21;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  color: var(--tint);
+  aspect-ratio: 1;
+  box-shadow: 0 3px 0 #151324;
+}
+.medal svg {
+  width: 82%;
+  transform: rotate(-6deg);
+}
+.award h3 {
+  font: 800 16px/1.45 system-ui;
+  color: var(--tint);
+  margin: 0;
+}
+.award h3 small {
+  display: inline-block;
+  margin-left: 6px;
+  font: 600 11px/1.6 system-ui;
+  white-space: nowrap;
+}
+.award p,
+#titleNotice {
+  color: #d2cadf;
+  font: 13px/1.55 system-ui;
+  margin: 5px 0 0;
+}
+.award button {
+  font-size: 13px;
+  font-weight: 700;
+  min-width: 62px;
+  min-height: 40px;
+  background: var(--tint);
+  border: 1px solid transparent;
+  color: #161528;
+}
+.award button:disabled,
+.award.worn button {
+  background: #ffffff09;
+  color: #d7cfea;
+  border-color: #ffffff29;
+}
+.award button:disabled {
+  cursor: default;
+  opacity: 1;
+  color: #bdb5cf;
+}
+#titleNotice {
+  margin: 16px auto 0;
+  font-size: 12px;
+  text-align: center;
+}
+#endModal #titleReward:not([hidden]) {
+  font-size: 13px;
+  color: #ffe39a;
+  margin: 9px auto;
+  font-weight: 700;
+}
+@media (max-width: 500px) {
+  #titlesDialog {
+    padding: 16px;
+  }
+  .award {
+    grid-template-columns: 42px 1fr auto;
+    padding: 12px 10px;
+    gap: 5px 9px;
+  }
+  .award > div:nth-child(2) {
+    display: contents;
+  }
+  .award h3 {
+    grid-area: 1 / 2;
+    font-size: 15px;
+  }
+  .award p {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .award button {
+    grid-area: 1 / 3;
+  }
+}
+@media (max-width: 385px) {
+  #titleShelf:not([hidden]) {
+    padding-inline: 6px;
+    gap: 3px;
+    font-size: 12px;
+  }
+  #wornTitle {
+    font-size: 11px;
+  }
+  .profileTools #past {
+    padding-inline: 7px;
   }
 }

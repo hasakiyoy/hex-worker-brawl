@@ -14,6 +14,7 @@ import {
 } from './cards.js';
 import { luckEffects } from '../data/effects.js';
 import { broadcastLog, logCard } from './reports.js';
+import { recordTitle } from '../data/identities.js';
 import { roleOf } from '../data/roles.js';
 import { bonusReady, themes } from '../data/decks.js';
 import { checkBattleEnd, executeEndTurn } from './turns.js';
@@ -92,10 +93,10 @@ function resolveLuck(p, card, first, target, before, cardSource) {
     if (p.role === 'c_storm') {
       const t = randomPick(enemies());
       if (t) {
-        const n = randomPick([0.1, 0.2, 0.3]);
-        t.poisonStacks += n;
-        notes.push(t.name + ' 加班+' + n);
+        t.poisonStacks += 0.3;
+        notes.push(t.name + ' 加班+0.3');
       }
+      apply('ward', 2);
     }
     if (p.role === 'c_shift') apply('draw', randomPick([1, 2]));
     if (p.role === 'c_heal') {
@@ -142,6 +143,7 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
     (isStar ? card.upName : card.name) +
     (boosted ? '【' + themes[card.deck ?? activePlayer.deck ?? game.deck].tag + '】' : '');
   const priorLinks = activePlayer.shiftNotes?.links;
+  recordTitle(activePlayer, card);
   const day = applyDay(activePlayer, card);
   let baseDmg = isStar ? (card.upDmg !== undefined ? card.upDmg : card.dmg || 0) : card.dmg || 0;
   baseDmg += day.damage;

@@ -1,5 +1,5 @@
 import { game, net } from '../session.js';
-import { identityLabel } from '../data/identities.js';
+import { titleKeys, titleLabel, titles, validTitle } from '../data/identities.js';
 import { el } from './dom.js';
 import { sendToHost } from '../network/transport.js';
 import { broadcastRoster } from '../network/messages.js';
@@ -18,29 +18,7 @@ const art = {
     '#75edcf',
     '<path d="M3 15h10M1 23h9M5 31h7"/><circle cx="26" cy="24" r="17" fill="currentColor"/><circle cx="26" cy="24" r="13" fill="#f7ffec"/><path d="M26 14v11l7 3"/>',
   ],
-  random: [
-    '#efda88',
-    '<rect x="7" y="7" width="34" height="34" rx="8" fill="currentColor"/><path d="M16 16h1m14 0h1m-9 8h1m-8 8h1m14 0h1" stroke-width="5"/>',
-  ],
 };
-export function initIdentities() {
-  const box = el('identityChoices');
-  for (const [key, [tint, path]] of Object.entries(art)) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.dataset.identity = key;
-    b.style.setProperty('--tint', tint);
-    b.innerHTML =
-      '<svg viewBox="0 0 48 48" stroke="#241b36" stroke-linejoin="round" stroke-linecap="round" fill="none" stroke-width="2.6" aria-hidden="true">' +
-      path +
-      '</svg><span>' +
-      identityLabel(key) +
-      '</span>';
-    b.onclick = () => select('identity', key);
-    box.append(b);
-  }
-}
-
 function request(type, fields) {
   if (net.cloudSend || net.mode === 'join') {
     if (net.joinHandshakeDone) sendToHost({ type, ...fields });
@@ -52,7 +30,7 @@ function request(type, fields) {
   else if (member[fields.field] !== fields.value) {
     member[fields.field] = fields.value;
     game[fields.field] = fields.value;
-    member.ready = false;
+    if (fields.field !== 'title') member.ready = false;
   }
   broadcastRoster();
 }
@@ -64,16 +42,15 @@ export function select(field, value) {
   showDeck();
 }
 
-export function paintIdentities() {
+export function paintSetup() {
   const mine = net.lobbyMembers.find((m) => m.id === net.myId);
   const inRoom = !!mine && !game.match && net.mode !== 'bot';
-  for (const b of el('identityChoices').children) {
-    b.disabled = !!game.match || net.isSpectator;
-    b.setAttribute('aria-pressed', b.dataset.identity === game.identity);
-  }
-  el('identityHint').textContent =
-    game.identity === 'random' ? '开局随机揭晓 · 允许重复' : '允许重复 · 不影响牌组和天赋';
-  for (const id of ['identityBox', 'deckRule', 'deckTabs'])
+  if (!net.currentRoomCode && !game.match) game.title = savedTitle();
+  el('titleShelf').hidden = net.isSpectator;
+  el('wornTitle').textContent = titleLabel(game.title) || unlocked.size + ' / ' + titleKeys.length;
+  if (game.match || net.isSpectator) el('titlesDialog').close();
+  else if (el('titlesDialog').open) paintShelf();
+  for (const id of ['deckHeading', 'deckRule', 'deckTabs'])
     el(id).classList.toggle('hidden', net.isSpectator);
   el('preparation').classList.toggle('hidden', !inRoom || net.isSpectator);
   const ready = el('ready');
@@ -82,6 +59,105 @@ export function paintIdentities() {
   ready.setAttribute('aria-pressed', !!mine?.ready);
   ready.onclick = () => request('REQ_READY', { ready: !mine.ready });
   el('readyNote').textContent = mine?.ready
-    ? '已准备 · 改选后需重新准备'
+    ? '已准备 · 换牌组或安排需重新准备'
     : '选好后点击准备 · 每人独立选择';
+}
+
+// Cosmetic collection belongs to this browser. Individual flags prevent
+// concurrent tabs unlocking different badges from overwriting each other.
+const prefix = 'hex.titles.v1.';
+const unlocked = new Set();
+let sessionOnly = false,
+  equipped = '',
+  awardMatch = '',
+  justEarned = [];
+function remember(key, value) {
+  try {
+    localStorage.setItem(prefix + key, value);
+  } catch {
+    sessionOnly = true;
+  }
+}
+function savedTitle() {
+  if (!sessionOnly) {
+    try {
+      for (const key of titleKeys) {
+        if (localStorage.getItem(prefix + key) === '1') unlocked.add(key);
+        else unlocked.delete(key);
+      }
+      equipped = localStorage.getItem(prefix + 'wear') || '';
+    } catch {
+      sessionOnly = true;
+    }
+  }
+  return unlocked.has(equipped) ? equipped : '';
+}
+
+export function collectTitles(me) {
+  const match = game.match;
+  if (!match) return;
+  if (awardMatch !== match.game) {
+    awardMatch = match.game;
+    justEarned = [];
+  }
+  if (me && !net.isSpectator && !me.isBot) {
+    for (const key of me.earnedTitles || []) {
+      if (!validTitle(key) || unlocked.has(key)) continue;
+      unlocked.add(key);
+      justEarned.push(titleLabel(key));
+      remember(key, '1');
+    }
+  }
+  const notice = el('titleReward');
+  notice.hidden = !justEarned.length || net.isSpectator;
+  if (!notice.hidden)
+    notice.textContent =
+      '新称号 · ' + justEarned.join('、') + '　' + (sessionOnly ? '仅本页有效' : '回大厅佩戴');
+}
+
+function paintShelf() {
+  const focused = document.activeElement?.dataset?.wear;
+  el('titlesCount').textContent = '已解锁 ' + unlocked.size + ' / ' + titleKeys.length;
+  el('titleList').innerHTML = titleKeys
+    .map((key) => {
+      const [color, drawing] = art[key],
+        owned = unlocked.has(key),
+        active = owned && game.title === key;
+      return `<article class="award ${active ? 'worn' : ''}" style="--tint:${color}">
+    <div class="medal"><svg aria-hidden="true" viewBox="0 0 48 48" stroke="#241b36" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" fill="none">${drawing}</svg></div>
+    <div><h3>${titleLabel(key)}${active ? '<small>佩戴中</small>' : ''}</h3><p>${titles[key].goal}</p></div>
+    <button data-wear="${key}" aria-pressed="${active}" ${owned ? '' : 'disabled'}>${active ? '摘下' : owned ? '佩戴' : '未解锁'}</button>
+  </article>`;
+    })
+    .join('');
+  if (validTitle(focused))
+    el('titleList')
+      .querySelector('[data-wear="' + focused + '"]')
+      .focus({ preventScroll: true });
+  el('titleNotice').textContent = sessionOnly
+    ? '浏览器限制了存储，记录仅在本页有效。'
+    : '亲手出牌解锁 · 教学也算 · 保存在此浏览器';
+}
+
+export function initTitles() {
+  game.title = savedTitle();
+  el('titleShelf').onclick = () => {
+    if (game.match || net.isSpectator) return;
+    savedTitle();
+    paintShelf();
+    el('titlesDialog').showModal();
+  };
+  el('closeTitles').onclick = () => el('titlesDialog').close();
+  el('titleList').onclick = (e) => {
+    const key = e.target.closest('[data-wear]')?.dataset.wear;
+    if (game.match || net.isSpectator || net.recovery || !unlocked.has(key)) return;
+    equipped = game.title === key ? '' : key;
+    remember('wear', equipped);
+    select('title', equipped);
+  };
+  window.addEventListener('storage', (e) => {
+    if (e.key && !e.key.startsWith(prefix)) return;
+    savedTitle();
+    if (!game.match) paintSetup();
+  });
 }

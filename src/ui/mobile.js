@@ -4,7 +4,8 @@ import { linked, statusOf, shiftOf, dayText } from '../data/day.js';
 import { game, ui } from '../session.js';
 import { enemy, getMe, isObservingMode, side } from '../game/match.js';
 import { getEffectiveCost } from '../game/cards.js';
-import { identityLabel } from '../data/identities.js';
+import { roleOf } from '../data/roles.js';
+import { titleLabel } from '../data/identities.js';
 import { bonusReady, themes } from '../data/decks.js';
 import { el, escapeHtml as esc } from './dom.js';
 import { portrait } from './board.js';
@@ -155,7 +156,7 @@ function desk(p, s) {
   return `<button ${p.boss ? 'data-chief' : ''} data-desk="${idx}" class="moDesk ${p.rage ? 'rage' : ''} ${active ? 'onTurn' : ''} ${marked ? 'marked' : ''} ${legal ? 'legal' : ''} ${alive ? '' : 'out'}" ${legal || (s.watching && alive) ? '' : 'disabled'}>
  <span class="moName">${mine ? '我 · ' : ''}${esc(p.name)}</span>
  <span class="moScene"><span class="moAvatar">${portrait(p)}</span><i></i><b>${badge}</b></span>
- <span class="moId">${p.rage ? '🔥 狂暴 · ' : p.boss ? '♛ ' : ''}${identityLabel(p.identity)}</span>
+ <span class="moId">${p.rage ? '🔥 狂暴 · ' : p.boss ? '♛ ' : ''}${titleLabel(p.title) || roleOf(p).name}</span>
  <span class="moStats"><strong>♥ ${p.hp}</strong><small>${emblems[1]}${p.shield}</small></span>
  <span class="moBar"><i style="width:${(100 * p.hp) / p.maxHp}%"></i></span>
  ${status.length ? '<small class="moStatus">' + status.join(' · ') + '</small>' : ''}</button>`;

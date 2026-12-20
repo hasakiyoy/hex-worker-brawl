@@ -1,6 +1,6 @@
 export let game = {
   deck: 'office',
-  identity: 'random',
+  title: '',
   shift: 'free',
   capacity: 6,
   size: 3,

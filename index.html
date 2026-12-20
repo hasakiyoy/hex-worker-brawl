@@ -125,7 +125,30 @@
             </button>
           </div>
 
-          <button class="btn btn-ghost" id="past">对局历史</button>
+          <div class="profileTools">
+            <button type="button" id="titleShelf" aria-haspopup="dialog">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="19"
+                height="19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              >
+                <path d="M5 2h5l3 6m6-6h-5l-3 6" />
+                <circle cx="12" cy="14" r="7.5" />
+                <path
+                  fill="currentColor"
+                  stroke="none"
+                  d="m12 9 1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5Z"
+                />
+              </svg>
+              成就称号 <span id="wornTitle"></span>
+            </button>
+            <button class="btn btn-ghost" id="past">对局历史</button>
+          </div>
           <div class="jobs">
             <label
               >角色
@@ -137,9 +160,7 @@
             ><button class="tab-btn" data-mode="join">加入 / 观战</button
             ><button class="tab-btn" data-mode="bot">AI 对战</button>
           </div>
-          <section id="identityBox">
-            <div class="pickTitle">我的身份<small id="identityHint"></small></div>
-            <div id="identityChoices" role="group" aria-label="选择身份"></div>
+          <section id="deckHeading">
             <div class="pickTitle">我的牌组<small>只决定自己的抽牌池</small></div>
           </section>
           <div id="deckTabs" class="deck-tabs" aria-label="选择我的牌组"></div>
@@ -428,6 +449,20 @@
       <button id="doneSound" class="btn btn-primary">完成</button>
     </dialog>
 
+    <dialog id="titlesDialog" aria-labelledby="titlesHeading">
+      <div class="titleTop">
+        <div>
+          <small>我的工牌</small>
+          <h2 id="titlesHeading">成就称号</h2>
+        </div>
+        <button id="closeTitles" aria-label="关闭称号">×</button>
+      </div>
+      <div class="titleProgress">
+        <strong id="titlesCount"></strong><span>可佩戴 1 个，不影响角色天赋</span>
+      </div>
+      <section id="titleList" aria-label="称号列表"></section>
+      <p id="titleNotice" role="status"></p>
+    </dialog>
     <!-- End Modal -->
     <div class="modal-backdrop hidden" id="endModal">
       <div class="modal-box">
@@ -450,6 +485,7 @@
           <p id="endLine"></p>
           <div id="endFacts"></div>
         </section>
+        <p id="titleReward" hidden></p>
         <p id="endDesc"></p>
         <button type="button" class="btn btn-primary hidden" id="continueWithDeck">
           用这套牌挑战 AI

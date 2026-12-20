@@ -1,8 +1,8 @@
 import { bossRules } from '../game/chief.js';
 import { renderShifts } from './workday.js';
 import { shiftOf } from '../data/day.js';
-import { initIdentities, paintIdentities, select } from './identity.js';
-import { identityLabel } from '../data/identities.js';
+import { initTitles, paintSetup, select } from './identity.js';
+import { titleLabel } from '../data/identities.js';
 import { game, net } from '../session.js';
 import { deckTabs } from './catalog.js';
 import { el, escapeHtml, showToast } from './dom.js';
@@ -39,7 +39,7 @@ const DEFAULT_NICKS = [
 function showDeck() {
   el('entryActions').hidden = !!net.currentRoomCode;
   renderShifts((value) => select('shift', value));
-  paintIdentities();
+  paintSetup();
   deckTabs('deckTabs', game.deck, !!game.match || net.isSpectator);
   el('deckRule').textContent = themes[game.deck].tip;
   el('deckTabs').onclick = (e) => {
@@ -115,8 +115,7 @@ function getMyNick() {
 function renderRosters() {
   showDeck();
   const badge = (m) =>
-    ' · ' +
-    identityLabel(m.identity) +
+    (titleLabel(m.title) ? ' · ' + titleLabel(m.title) : '') +
     ' · ' +
     (shiftOf(m)?.title ?? themes[validDeck(m.deck)].name) +
     ' <b class="' +
@@ -193,7 +192,7 @@ function bossRole(v) {
 }
 
 function initLobby() {
-  initIdentities();
+  initTitles();
   document.getElementById('nickInput').value =
     DEFAULT_NICKS[Math.floor(Math.random() * DEFAULT_NICKS.length)];
   roles.forEach((r) => el('job').add(new Option(r.icon + ' ' + r.name, r.id)));

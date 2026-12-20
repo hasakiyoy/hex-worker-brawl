@@ -48,7 +48,7 @@ function state(msg, restoring) {
     coop: msg.coop,
     capacity: msg.capacity,
     deck: mine.deck,
-    identity: mine.identity,
+    title: mine.title,
     shift: mine.shift,
   });
   el('retryRoom').classList.add('hidden');
@@ -173,7 +173,7 @@ export function openCloud(type, code, watch = false, quick = false) {
     role: chosenRole(),
     deck: game.deck,
     shift: game.shift,
-    identity: game.identity,
+    title: game.title,
     size: game.size,
     coop: game.coop,
     total: quick ? net.botTotalPlayers : 2,

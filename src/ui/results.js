@@ -1,8 +1,10 @@
 import { game, net } from '../session.js';
 import { enemy, getMe, label, side } from '../game/match.js';
+import { collectTitles } from './identity.js';
 import { recap } from '../game/recap.js';
 import { el } from './dom.js';
 export function showResults(alive) {
+  collectTitles(getMe());
   const champ = alive[0],
     won = champ && getMe() && !enemy(getMe(), champ);
   el('hexModal').classList.add('hidden');

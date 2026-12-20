@@ -1,7 +1,7 @@
 import { routeChat, receiveTeam, receivePublic } from './chat.js';
 import { validPublicKey } from './teamChat.js';
 import { shiftKeys } from '../data/day.js';
-import { identityChoices } from '../data/identities.js';
+import { validTitle } from '../data/identities.js';
 import { renderRosters, setMode } from '../ui/lobby.js';
 import {
   ROOM_PREFIX,
@@ -130,14 +130,14 @@ function handleHostIncoming(msg, incomingConn = null) {
         if (
           !(
             (field === 'shift' && validShift(value)) ||
-            (field === 'identity' && identityChoices.includes(value)) ||
+            (field === 'title' && (value === '' || validTitle(value))) ||
             (field === 'deck' && typeof value === 'string' && validDeck(value) === value)
           )
         )
           return;
         if (member[field] !== value) {
           member[field] = value;
-          member.ready = false;
+          if (field !== 'title') member.ready = false;
         }
       }
       broadcastRoster();
@@ -218,7 +218,7 @@ function handleHostIncoming(msg, incomingConn = null) {
       net.lobbyMembers.push({
         id: msg.id,
         role: roleOf(msg).id,
-        identity: identityChoices.includes(msg.identity) ? msg.identity : 'random',
+        title: validTitle(msg.title) ? msg.title : '',
         deck: validDeck(msg.deck),
         shift: validShift(msg.shift) ? msg.shift : 'free',
         ready: false,
@@ -388,7 +388,7 @@ function handleGuestIncoming(msg, snapshot = false) {
     const self = msg.members.find((m) => m.id === net.myId);
     game.deck = validDeck(self.deck ?? msg.deck);
     game.shift = self.shift ?? 'free';
-    game.identity = self.identity ?? 'random';
+    game.title = validTitle(self.title) ? self.title : '';
     setMode(msg.size);
     el('guide').textContent = '房间模式 · ' + label().split(' · ').at(-1);
     renderRosters();

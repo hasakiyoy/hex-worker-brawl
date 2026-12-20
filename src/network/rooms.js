@@ -73,7 +73,7 @@ function createMultiplayerRoom(ai = false) {
     {
       id: net.myId,
       name: getMyNick(),
-      identity: game.identity,
+      title: game.title,
       shift: game.shift,
       deck: game.deck,
       ready: false,
@@ -169,7 +169,7 @@ async function joinMultiplayerRoom(asSpectator = false) {
       type: 'HELLO',
       chatKey,
       role: chosenRole(),
-      identity: game.identity,
+      title: game.title,
       shift: game.shift,
       deck: game.deck,
       owner: publicKey,
@@ -322,7 +322,7 @@ export function startTrainingMatch() {
   el('arenaChatMsgs').replaceChildren();
   game.match = buildMatchState(
     [
-      { id: net.myId, name: getMyNick(), identity: game.identity },
+      { id: net.myId, name: getMyNick(), title: game.title },
       { id: 'bot-training', name: '陪练小周', isBot: true },
     ],
     'c_storm',
@@ -362,7 +362,7 @@ function startBotBrawl() {
     {
       id: net.myId,
       name: getMyNick(),
-      identity: game.identity,
+      title: game.title,
       shift: game.shift,
       deck: game.deck,
       isBot: false,
