@@ -72,7 +72,23 @@ function sync(r) {
     const next = active(r).find((x) => x.ws);
     if (next) for (const member of r.members) member.isHost = member === next;
   }
-  if (g) save.run(g.game, Date.now(), JSON.stringify({ ...project(g), size, coop, code: r.code }));
+  if (g) {
+    const now = Date.now();
+    // A later sync (reload, seat changes) must not extend a completed match.
+    if (g.winnerId) r.endedAt ??= now;
+    save.run(
+      g.game,
+      now,
+      JSON.stringify({
+        ...project(g),
+        size,
+        coop,
+        code: r.code,
+        startedAt: r.startedAt,
+        endedAt: r.endedAt,
+      }),
+    );
+  }
   const members = r.members.map(({ key, ws, ...publicInfo }) => ({ ...publicInfo, online: !!ws }));
   for (const m of r.members) {
     if (!m.ws) continue;
@@ -118,6 +134,8 @@ function start(r) {
   if (!r.quick && size && size !== 6 && Math.random() < 0.5)
     g.players = g.players.map((_, i, all) => all[i ^ 1]);
   if (size !== 6) g.players.forEach((p, i) => (p.mana = p.maxMana = i ? 0 : 1));
+  r.startedAt = Date.now();
+  r.endedAt = null;
   const first = g.players[0];
   broadcastLog('云端对局开始，轮到 ' + first.name + ' 出牌', 'turn');
   sync(r);
@@ -151,6 +169,7 @@ function enter(ws, msg) {
     const coop = size === 6 && msg.coop === true;
     r = {
       ...context(),
+      createdAt: Date.now(),
       quick: msg.quick === true,
       limit: chatLimit(),
       members: [],
@@ -301,6 +320,28 @@ function disconnect(ws, leaving = false) {
     disconnectTimers.set(m, setTimeout(expire, 5000).unref());
   });
 }
+// In-process projection for the optional operator listener. Never expose the Map or a socket.
+export function liveRooms() {
+  if (!server.listening) throw Error('Game unavailable');
+  return Array.from(rooms.values(), (r) => {
+    const { match, size, coop, capacity } = r.game;
+    const online = r.members.filter((m) => m.ws?.readyState === 1);
+    const watching = online.filter((m) => m.isSpectator).length;
+    return {
+      code: r.code,
+      size,
+      coop,
+      capacity,
+      createdAt: r.createdAt,
+      phase: !match ? 'waiting' : match.winnerId ? 'finished' : 'playing',
+      joined: online.length - watching,
+      watching,
+      matchId: match?.game ?? null,
+      version: null,
+      channel: null,
+    };
+  });
+}
 const local = (h) => /^(127\.0\.0\.1|localhost)(:\d+)?$/.test(h);
 // No forwarded-host guessing. An HTTPS reverse proxy must pass the configured Host.
 const external = process.env.HEX_ORIGIN ? new URL(process.env.HEX_ORIGIN) : null;
@@ -309,15 +350,15 @@ const allowedHost = (h) => local(h) || (!!external && h === external.host);
 const server = http.createServer(async (req, res) => {
   if (!allowedHost(req.headers.host)) return res.writeHead(403).end();
   const path = req.url.split('?')[0];
-  if (path === '/health')
-    return res.writeHead(200, { 'Content-Type': 'application/json' }).end(
-      JSON.stringify({
-        ok: true,
-        version: 'cloud-1',
-        rooms: rooms.size,
-        sqlite: db.prepare('SELECT count(*) AS n FROM matches').get().n,
-      }),
-    );
+  if (path === '/health') {
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      db.prepare('SELECT 1 FROM matches LIMIT 1').get();
+      return res.end(JSON.stringify({ ok: true, version: 'cloud-1' }));
+    } catch {
+      return res.writeHead(503).end(JSON.stringify({ ok: false }));
+    }
+  }
   const file = path === '/' ? '/index.html' : path;
   if (file !== '/index.html' && !/^\/assets\/[\w.-]+\.(css|js|webp|png|svg)$/.test(file))
     return res.writeHead(404).end();
@@ -392,6 +433,7 @@ setInterval(() => {
       rooms.delete(r.code);
     }
 }, 15000).unref();
-server.listen(Number(process.env.HEX_PORT || 3000), '127.0.0.1', () =>
-  console.log('READY', server.address().port),
-);
+export function gamePort() {
+  return server.address()?.port;
+}
+server.listen(Number(process.env.HEX_PORT || 3000), '127.0.0.1', () => console.log('READY', gamePort()));
