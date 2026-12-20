@@ -7,7 +7,7 @@ import { WebSocketServer } from 'ws';
 import { bindSessions } from '../src/session.js';
 import { validDeck } from '../src/data/decks.js';
 import { roleOf } from '../src/data/roles.js';
-import { identityChoices } from '../src/data/identities.js';
+import { validTitle } from '../src/data/identities.js';
 import { shiftKeys } from '../src/data/day.js';
 import { chatLimit } from '../src/data/chatRules.js';
 import { validPublicKey } from '../src/network/teamChat.js';
@@ -96,11 +96,11 @@ on('bot', runBotStep);
 on('change', () => sync(scope.getStore()));
 function start(r) {
   const { size, coop } = r.game;
-  const list = active(r).map(({ id, name, role, identity, shift, deck }) => ({
+  const list = active(r).map(({ id, name, role, title, shift, deck }) => ({
     id,
     name,
     role,
-    identity,
+    title,
     shift,
     deck,
   }));
@@ -178,7 +178,7 @@ function enter(ws, msg) {
     isSpectator,
     name: clean(msg.name) || '打工人',
     ready: false,
-    identity: identityChoices.includes(msg.identity) ? msg.identity : 'random',
+    title: validTitle(msg.title) ? msg.title : '',
     shift: shiftKeys.includes(msg.shift) ? msg.shift : 'free',
     deck: validDeck(clean(msg.deck)),
     role: roleOf({ role: clean(msg.role) }).id,
@@ -207,7 +207,7 @@ function lobby(r, m, a) {
     if (
       typeof value !== 'string' ||
       !(
-        (field === 'identity' && identityChoices.includes(value)) ||
+        (field === 'title' && (value === '' || validTitle(value))) ||
         (field === 'deck' && validDeck(value) === value) ||
         (field === 'shift' && (value === 'free' || shiftKeys.includes(value)))
       )
@@ -215,7 +215,7 @@ function lobby(r, m, a) {
       return;
     if (m[field] !== value) {
       m[field] = value;
-      m.ready = false;
+      if (field !== 'title') m.ready = false;
     }
   } else return;
   sync(r);

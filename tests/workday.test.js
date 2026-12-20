@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game, net } from '../src/session.js';
 import { shifts } from '../src/data/day.js';
-import { identities } from '../src/data/identities.js';
 import { buildMatchState } from '../src/game/match.js';
 import { executeCardPlay } from '../src/game/combat.js';
 import { executeEndTurn } from '../src/game/turns.js';
@@ -18,7 +17,7 @@ function setup(size, shift) {
     Array.from({ length: 2 * size }, (_, i) => ({
       id: 'p' + i,
       name: '玩家' + i,
-      identity: i === 0 ? 'random' : 'clock',
+      title: i === 0 ? 'invalid' : 'clock',
       deck: i === 1 ? 'food' : 'office',
       role: 'c_storm',
       shift,
@@ -41,11 +40,10 @@ function setup(size, shift) {
   }
   return { p, foe, mate, play, cycle, g };
 }
-test('随机身份只在开局抽取，牌组和重抽均独立', () => {
+test('未佩戴或未知称号留空，牌组和重抽均独立', () => {
   const { p, foe, cycle, g } = setup(1, 'team');
-  const id = p.identity;
-  assert.ok(Object.hasOwn(identities, id));
-  assert.equal(foe.identity, 'clock');
+  assert.equal(p.title, '');
+  assert.equal(foe.title, 'clock');
   assert.deepEqual(
     p.hand.map((c) => c.id),
     shifts.team.cards.map((c) => c.id),
@@ -57,7 +55,7 @@ test('随机身份只在开局抽取，牌组和重抽均独立', () => {
   assert(foe.hand.every((c) => c.deck === 'food'));
   executeEndTurn(foe.id);
   cycle();
-  assert.equal(p.identity, id);
+  assert.equal(p.title, '');
 });
 for (const size of [1, 2]) {
   const mode = size + 'v' + size;

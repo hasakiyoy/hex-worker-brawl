@@ -102,6 +102,10 @@ test.describe('触摸屏', () => {
   });
   test('手机一键入职：打牌、合成、下班健身，退出恢复原选择', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.locator('[data-identity]')).toHaveCount(0);
+    await page.tap('#titleShelf');
+    await expect(page.locator('[data-wear]:disabled')).toHaveCount(3);
+    await page.tap('#closeTitles');
     await page.tap('#deckTabs [data-deck=fit]');
     await page.tap('#showScene');
     await page.tap('[data-preview-choice=night]');
@@ -132,11 +136,26 @@ test.describe('触摸屏', () => {
     await expect(page.locator('[data-desk="0"] .moStats small')).toContainText('6');
     await page.tap('#moEnd');
     await expect(page.locator('#endDesc')).toContainText('36 比 34');
+    await expect(page.locator('#titleReward')).toContainText('准点下班侠');
     await page.tap('#btnRematch');
     await expect(hint).toContainText('打出第一张牌');
     await page.tap('#moMore');
     await page.tap('#moMenu [data-action=quit]');
+    const talent = await page.innerText('#talent');
+    await page.tap('#titleShelf');
+    await expect(page.locator('#titlesCount')).toContainText('1 / 3');
+    await page.tap('[data-wear=clock]');
+    await expect(page.locator('[data-wear=clock]')).toHaveText('摘下');
+    await page.tap('#closeTitles');
+    await expect(page.locator('#talent')).toHaveText(talent);
     await expect(page.locator('#deckTabs [data-deck=fit]')).toHaveAttribute('aria-pressed', 'true');
+    await page.reload();
+    await expect(page.locator('#wornTitle')).toHaveText('准点下班侠');
+    await page.tap('#titleShelf');
+    await page.tap('[data-wear=clock]');
+    await page.tap('#closeTitles');
+    await page.reload();
+    await expect(page.locator('#wornTitle')).toHaveText('1 / 3');
   });
 
   test('教学出牌后按可出手牌提示，手动交接后才轮到陪练', async ({ page }) => {
@@ -218,7 +237,7 @@ test.describe('触摸屏', () => {
     await expect(page.locator('#deckTabs [data-deck=fun]')).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('手机好友开黑：独立牌组、准备、随机身份、行动顺序、公屏与旁观', async ({
+  test('手机好友开黑：独立牌组、准备、佩戴称号、行动顺序、公屏与旁观', async ({
     page: host,
     context,
   }) => {
@@ -229,7 +248,14 @@ test.describe('触摸屏', () => {
       await tab.fill('#nickInput', name);
       await tab.tap('#friends');
       if (btn) await tab.tap('[data-mode=join]');
-      await tab.tap('[data-identity=clock]');
+      if (!btn) {
+        await tab.evaluate(() => {
+          for (const key of ['clock', 'ppt']) localStorage.setItem('hex.titles.v1.' + key, '1');
+        });
+        await tab.tap('#titleShelf');
+        await tab.tap('[data-wear=clock]');
+        await tab.tap('#closeTitles');
+      }
       if (btn) {
         await tab.fill('#joinCodeInput', await host.innerText('#roomCodeText'));
         await tab.tap(btn);
@@ -251,13 +277,15 @@ test.describe('触摸屏', () => {
     await expect(host.locator('#hostRosterList')).toContainText('养生健身');
     await guest.tap('#ready');
     await expect(start).toBeEnabled();
-    await guest.tap('[data-identity=random]');
-    await expect(start).toBeDisabled();
+    await guest.tap('#titleShelf');
+    await guest.tap('[data-wear=ppt]');
+    await guest.tap('#closeTitles');
+    await expect(host.locator('#hostRosterList')).toContainText('PPT 战神');
+    await expect(start).toBeEnabled();
     await expect(guest.locator('#deckTabs [data-deck=fit]')).toHaveAttribute('aria-pressed', 'true');
     await host.tap('[data-shift=fire]');
     await expect(host.locator('#ready')).toHaveAttribute('aria-pressed', 'false');
     await host.tap('#ready');
-    await guest.tap('#ready');
     await start.tap();
     for (const tab of [host, guest]) {
       await expect(tab.locator('.dayTip')).toHaveCount(3);
@@ -269,10 +297,8 @@ test.describe('触摸屏', () => {
       await expect(tab.locator('.moId')).toHaveCount(2);
       await expect(tab.locator('#moFloor')).not.toContainText('随机身份');
       for (const name of ['房主甲', '队员乙']) {
-        const identity = (p) => p.locator('.moDesk', { hasText: name }).locator('.moId');
-        await expect(identity(tab)).toHaveText(
-          name === '房主甲' ? '准点下班侠' : await identity(host).innerText(),
-        );
+        const badge = (p) => p.locator('.moDesk', { hasText: name }).locator('.moId');
+        await expect(badge(tab)).toHaveText(name === '房主甲' ? '准点下班侠' : 'PPT 战神');
       }
       await tab.tap('#openOffice [data-action=effects]');
       await expect(tab.locator('#statusList article', { hasText: '队员乙' })).toContainText('养生健身');

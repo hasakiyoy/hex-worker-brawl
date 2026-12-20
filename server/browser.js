@@ -92,9 +92,19 @@ try {
   await joinRoom(ally);
   await guest.click('#ready');
   await expect(guest.locator('#ready')).toHaveText('取消准备');
-  await guest.click('[data-identity=ppt]');
+  // Seed browser-local awards only. All lobby updates use the actual room protocol.
+  async function wear(page, key) {
+    await page.evaluate((k) => localStorage.setItem('hex.titles.v1.' + k, '1'), key);
+    await page.click('#titleShelf');
+    await page.click('[data-wear=' + key + ']');
+    await expect(page.locator('[data-wear=' + key + ']')).toHaveText('摘下');
+    await page.click('#closeTitles');
+  }
+  await wear(guest, 'ppt');
+  await expect(guest.locator('#ready')).toHaveText('取消准备');
+  await guest.click('#deckTabs [data-deck=fit]');
   await expect(guest.locator('#ready')).toHaveText('准备');
-  await ally.click('[data-identity=ppt]');
+  await wear(ally, 'ppt');
   await Promise.all([host, guest, ally].map((p) => p.click('#ready')));
   await expect(host.locator('#btnHostStartGame')).toContainText('补 3 位 AI');
   await host.click('#btnHostStartGame');
@@ -110,11 +120,15 @@ try {
     pages.every(
       (p) =>
         g(p)?.players.filter((x) => x.isBot).length === 3 &&
-        g(p).players.every((x) => x.identity !== 'random' && x.augments.length),
+        g(p).players.every((x) => typeof x.title === 'string' && x.augments.length),
     ),
   );
   await expect(viewer.locator('#moCards')).toContainText('仅本人可见');
-  assert.equal(me(ally).identity, me(guest).identity);
+  assert.equal(me(ally).title, 'ppt');
+  assert.equal(me(guest).title, 'ppt');
+  assert.equal(me(guest).deck, 'fit');
+  assert.equal(g(viewer).players.filter((p) => p.title === 'ppt').length, 2);
+  assert.equal(await viewer.evaluate(() => localStorage.getItem('hex.titles.v1.ppt')), null);
   for (const p of [host, guest, ally]) assert(me(p).hand.length > 0);
   console.log('PASS BOSS, selections, reroll, AI fill, spectator');
   await host.selectOption('#moPace', '3');
@@ -146,6 +160,18 @@ try {
       g(p).players.map((x) => x.hp),
       g(host).players.map((x) => x.hp),
     );
+  // Earn a new title through actual plays. Observers see the cards, never receive the award.
+  await host.locator('.moCard.playable').filter({ hasText: '接下急单' }).first().click();
+  await host.click('#moPlay');
+  await until(() => me(host).todo >= 2);
+  await host.locator('.moCard.playable').filter({ hasText: '集中救火' }).first().click();
+  await host.locator('.moDesk.legal').first().click();
+  await host.click('#moPlay');
+  await until(() => pages.every((p) => g(p).lastCard?.id === 'day_fire'));
+  const hasFire = (page) => page.evaluate(() => localStorage.getItem('hex.titles.v1.fire'));
+  await expect.poll(() => hasFire(host)).toBe('1');
+  for (const p of [guest, ally, viewer]) assert.equal(await hasFire(p), null);
+  console.log('PASS manual fire title, no spectator or teammate credit');
   await host.click('#moEnd');
   await until(() => pages.every((p) => g(p).activeIdx === 1 && g(p).fx.sweep));
   console.log('PASS mobile target, play, sweep, same hp');
@@ -219,9 +245,9 @@ try {
   console.log('PASS two live rooms, matching winner + SQLite', final.roundNum, final.reports.length);
   await x.click('#btnRematch');
   await expect(y.locator('#ready')).toHaveText('准备');
-  await y.click('[data-identity=clock]');
-  await until(() => x.state.members.find((m) => m.id === y.state.id).identity === 'clock');
-  console.log('PASS rematch + change identity');
+  await wear(y, 'clock');
+  await until(() => x.state.members.find((m) => m.id === y.state.id).title === 'clock');
+  console.log('PASS rematch + wear title');
   const solo = await make(1, false, '联合演练');
   await solo.click('[data-mode=bot]');
   await solo.click('[data-size="6"]');

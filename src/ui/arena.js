@@ -4,6 +4,7 @@ import { initMobile, syncMobile } from './mobile.js';
 import { renderFlow } from './flow.js';
 import { initStatus, renderStatus } from './status.js';
 import { linked, statusOf, dayText } from '../data/day.js';
+import { collectTitles } from './identity.js';
 import { showDeck } from './lobby.js';
 import { roleOf } from '../data/roles.js';
 import { game, net, ui } from '../session.js';
@@ -83,6 +84,7 @@ function renderArena(restoreAudio = false) {
   renderSpeed();
   hideTip();
   const me = getMe();
+  collectTitles(me);
   const observing = isObservingMode();
   const isMyTurn =
     !me?.auto &&

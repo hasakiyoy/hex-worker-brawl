@@ -18,7 +18,7 @@ function match(coop = false) {
       name: '工位' + i,
       role: 'c_shift',
       shift: 'fire',
-      identity: 'random',
+      title: '',
     })),
   ));
   return { g, b: g.players.find((x) => x.boss), p: g.players.find((x) => !x.boss) };
