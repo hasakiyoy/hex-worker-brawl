@@ -11,6 +11,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "cloud": "node server/app.js",
+    "preview:ops": "node server/admin/preview.js",
+    "test:ops": "node --test server/admin/data.test.js && node server/admin/browser.js",
     "test:cloud": "node --test server/protocol.test.js && node server/browser.js",
     "test": "node --test tests/*.test.js",
     "test:e2e": "playwright test",

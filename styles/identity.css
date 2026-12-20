@@ -296,7 +296,7 @@
   margin: 0;
 }
 #myProfile {
-  width: min(460px, 94vw);
+  width: min(536px, 94vw);
   max-height: 88dvh;
   overflow: auto;
   margin: auto;
@@ -383,13 +383,8 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 25dvh;
-  overflow: auto;
 }
 #profileRecent li {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr auto;
-  gap: 4px;
   padding: 8px;
   border-bottom: 1px solid #ffffff19;
 }
@@ -406,5 +401,244 @@
 @media (max-width: 560px) {
   .profileTools #titleShelf:not([hidden]) {
     flex-basis: 100%;
+  }
+}
+#myProfile [hidden],
+#badgeAvatar[hidden] {
+  display: none;
+}
+#myProfile {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #776597 #1e1a32;
+  font-variant-numeric: tabular-nums;
+}
+#myProfile .titleTop {
+  position: sticky;
+  top: -20px;
+  z-index: 2;
+  background: #201c35;
+  padding: 12px 20px;
+  margin: -20px -20px 16px;
+  border-bottom: 1px solid #ffffff18;
+}
+#profileOpen,
+#badgeAvatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+#badgeAvatar svg,
+#badgeAvatar canvas {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+.profileBadge {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+}
+#profileNameForm {
+  margin: 0 0 4px;
+}
+#avatarEdit,
+#avatarChoices button,
+.profileTabs button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid #ffffff26;
+  background: #110d2266;
+  color: #fff;
+  border-radius: 12px;
+}
+#avatarEdit {
+  display: grid;
+  padding: 5px;
+  place-items: center;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+#profileAvatar {
+  display: flex;
+}
+#profileAvatar :is(canvas, svg) {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+}
+#avatarChoices {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  margin: 12px 0;
+}
+#avatarChoices button {
+  padding: 3px;
+}
+#avatarChoices svg {
+  display: block;
+  width: 100%;
+}
+#avatarChoices [aria-pressed='true'],
+#avatarEdit:hover,
+#avatarChoices button:hover {
+  border-color: var(--accent);
+  background: #cff7741a;
+}
+.careerTotals {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr;
+  border: 1px solid #77eac338;
+  background: linear-gradient(115deg, #17404077, #17172999);
+  border-radius: 12px;
+  margin: 14px 0;
+  padding: 11px 0;
+  text-align: center;
+}
+.careerTotals > div + div {
+  border-left: 1px solid #ffffff1c;
+}
+.careerTotals b {
+  display: block;
+  font-size: 20px;
+  color: #9df4dd;
+}
+#profileTitles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 6px 0;
+}
+#profileTitles .btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  white-space: normal;
+  font-size: 13px;
+  padding: 8px 2px;
+  height: 100%;
+}
+#profileTitles button:disabled {
+  opacity: 0.72;
+}
+#profileTitles button:not(:disabled) small,
+#titleGoals b {
+  color: #ffe39a;
+}
+#titleRules {
+  font-size: 13px;
+  color: #cdc3ef;
+}
+#myProfile summary {
+  cursor: pointer;
+}
+.profileTabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #0e0d1b;
+  margin: 16px 0 6px;
+}
+.profileTabs button {
+  flex: 1;
+  padding: 8px;
+  font-weight: bold;
+  border: none;
+  background: none;
+  color: #c4bce1;
+}
+.profileTabs [aria-pressed='true'] {
+  background: #38314d;
+  color: var(--accent);
+  border-radius: 9px;
+}
+#roleStats table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  margin-bottom: 8px;
+}
+#roleStats :is(th, td) {
+  padding: 6px;
+  font-weight: 500;
+  border-bottom: 1px solid #ffffff12;
+}
+#roleStats th:first-child {
+  text-align: left;
+}
+#roleStats th span:first-child {
+  display: inline-block;
+  width: 25px;
+}
+#roleStats thead {
+  color: #bcb4d2;
+  font-size: 13px;
+}
+#roleStats td:last-child {
+  color: #96f1d3;
+}
+#profileRecent summary {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1.6fr auto;
+  align-items: center;
+  gap: 5px;
+}
+#profileRecent summary::after {
+  content: '+';
+  grid-column: 5;
+  color: #bcffe7;
+}
+#profileRecent details[open] summary::after {
+  content: '−';
+}
+#profileRecent time {
+  display: block;
+  margin-top: 6px;
+}
+#profileRecent code {
+  margin-left: 6px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+@media (max-width: 560px) {
+  #myProfile {
+    padding: 14px;
+    font-size: 13px;
+  }
+  #myProfile .titleTop {
+    top: -14px;
+    padding: 10px 14px;
+    margin: -14px -14px 12px;
+  }
+  .profileBadge {
+    grid-template-columns: 68px minmax(0, 1fr);
+    gap: 9px;
+  }
+  #profileAvatar :is(canvas, svg) {
+    width: 53px;
+    height: 53px;
+  }
+  #profileTitles .btn,
+  #profileRecent summary {
+    font-size: 12px;
+  }
+  #profileRecent li {
+    padding: 8px 0;
+  }
+  .careerTotals b {
+    font-size: 17px;
+  }
+  #roleStats :is(th, td) {
+    padding: 6px 3px;
+  }
+  #myProfile small {
+    font-size: 12px;
   }
 }

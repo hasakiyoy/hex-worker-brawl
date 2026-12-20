@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>
+    管理后台 · Jinx Arcade</title
+  ><link rel="stylesheet" href="/admin/admin.css" />
+  <body>
+    <aside>
+      <a href="/admin/" class="logo"><i>✦</i> Jinx Arcade</a><small>游戏运营　/　只读</small>
+      <nav aria-label="运营菜单"></nav>
+      <form class="exit" action="/admin/logout" method="post">
+        <button class="back">退出登录　↗</button>
+      </form>
+    </aside>
+    <main>
+      <header>
+        <div>
+          <small>JINX ARCADE　/　打工人大乱斗</small>
+          <h1>实时房间</h1>
+        </div>
+        <button id="refresh">↻　刷新</button>
+      </header>
+      <div id="root">正在读取房间…</div>
+      <footer></footer>
+    </main>
+    <script src="/admin/admin.js"></script>
+  </body>
+</html>

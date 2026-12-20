@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
-if (process.env.NODE_ENV === 'production' || process.env.HEX_ORIGIN) throw Error('Local preview only');
+if (process.env.NODE_ENV === 'production' || process.env.HEX_ORIGIN || process.env.HEX_DB)
+  throw Error('Local preview only. Unset HEX_DB and HEX_ORIGIN.');
 const html = await readFile(new URL('../dist-profile-test/index.html', import.meta.url), 'utf8').catch(
   () => '',
 );

@@ -1,4 +1,6 @@
-import { titleLabel } from '../data/identities.js';
+import { drawCareer, showHistory } from './career.js';
+import { drawAvatar, initAvatar } from './avatars.js';
+import { titleLabel, titleKeys, titles } from '../data/identities.js';
 import { game, net } from '../session.js';
 import { el } from './dom.js';
 const initial = document.querySelector('meta[name=hex-profile]');
@@ -12,46 +14,41 @@ function draw() {
   el('profileDetails').hidden = !account;
   el('profileHelp').hidden = !preview || !!account;
   if (!account) return;
+  drawAvatar(account.avatar);
   el('profileId').textContent = account.id;
   el('profileName').value = el('nickInput').value = account.nickname;
   el('profileWorn').textContent = el('wornTitle').textContent = titleLabel(account.worn) || '未佩戴';
   const shelf = el('profileTitles');
   shelf.replaceChildren();
-  for (const key of account.titles) {
+  for (const key of titleKeys) {
+    const owned = account.titles.includes(key);
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.dataset.title = key;
     btn.className = 'btn btn-ghost';
     const active = key === account.worn;
     btn.setAttribute('aria-pressed', active);
-    btn.textContent = titleLabel(key) + ' · ' + (active ? '摘下' : '佩戴');
+    btn.disabled = !owned;
+    const name = document.createElement('span');
+    name.textContent = titleLabel(key);
+    const state = document.createElement('small');
+    state.textContent = active ? '摘下' : owned ? '佩戴' : '未解锁';
+    btn.append(name, state);
     btn.onclick = () => update({ worn: active ? '' : key });
     shelf.append(btn);
   }
-  if (!account.titles.length) shelf.textContent = '暂无称号';
-  const log = el('profileRecent');
-  log.replaceChildren();
-  for (const row of account.recent) {
-    const entry = document.createElement('li');
-    entry.dataset.result = row.outcome;
-    const verdict = document.createElement('b');
-    verdict.textContent = { win: '胜利', loss: '战败', draw: '平局' }[row.outcome];
-    const mode = document.createElement('span');
-    mode.textContent = row.size === 6 ? 'BOSS 1v5' : row.size ? row.size + 'v' + row.size : '自由乱斗';
-    const time = document.createElement('time');
-    const date = new Date(row.finished);
-    time.dateTime = date.toISOString();
-    time.textContent = date.toLocaleString(document.documentElement.lang, {
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    });
-    entry.append(verdict, mode, time);
-    log.append(entry);
+  const goals = el('titleGoals');
+  goals.replaceChildren();
+  for (const key of titleKeys) {
+    const goal = document.createElement('p');
+    const label = document.createElement('b');
+    label.textContent = titleLabel(key);
+    const desc = document.createElement('span');
+    desc.textContent = key === 'clock' ? '同回合依次打出「准点下班」和「去健身」。' : titles[key].goal;
+    goal.append(label, ' · ', desc);
+    goals.append(goal);
   }
-  if (!account.recent.length) log.textContent = '暂无战绩';
+  drawCareer(account);
   el('profileExit').disabled = !!net.currentRoomCode;
   el('exitHint').hidden = !net.currentRoomCode;
 }
@@ -70,14 +67,21 @@ async function request(path, method, body) {
   if (!res.ok) throw Error();
   return res.json();
 }
-async function update(body) {
+async function update(body, older = false) {
   const n = ++seq;
   const form = el('profileDetails');
   form.inert = true;
   message('');
   try {
-    const profile = await request('/api/me', body ? 'PATCH' : 'GET', body);
+    const path = older ? '/api/me/matches?before=' + account.next : '/api/me';
+    const profile = await request(path, body ? 'PATCH' : 'GET', body);
     if (n !== seq) return;
+    if (older) {
+      account.next = profile.next;
+      account.recent.push(...profile.recent);
+      drawCareer(account);
+      return;
+    }
     Object.assign(account, profile);
     if (!game.match) game.title = account.worn;
     draw();
@@ -90,14 +94,23 @@ async function update(body) {
 }
 export function initProfile() {
   if (account) {
+    initAvatar(update, message);
+    el('rolesTab').onclick = () => showHistory(false);
+    el('historyTab').onclick = () => showHistory(true);
+    el('olderMatches').onclick = () => update(null, true);
     el('nickInput').readOnly = true;
     el('shuffleNick').hidden = true;
     el('titleShelf').onclick = () => el('profileOpen').click();
   }
   draw();
   el('profileOpen').onclick = () => {
+    showHistory(false);
+    message('');
+    el('avatarPicker').hidden = true;
+    el('avatarEdit').setAttribute('aria-expanded', false);
     draw();
     dialog.showModal();
+    dialog.scrollTop = 0;
     if (account) update();
   };
   el('profileNameForm').onsubmit = (e) => {

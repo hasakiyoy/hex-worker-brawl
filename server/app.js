@@ -18,6 +18,7 @@ import { relay } from './chat.js';
 import { setBattleSpeed } from '../src/game/speed.js';
 import { on } from '../src/game/events.js';
 import { buildMatchState, enemy } from '../src/game/match.js';
+import { fillSeats } from '../src/game/seats.js';
 import { runBotStep } from '../src/game/bots.js';
 import { deskAction } from '../src/game/hand.js';
 import { executeCardPlay } from '../src/game/combat.js';
@@ -41,8 +42,8 @@ const preview =
 
 const provider = preview ? (await import('./test-login.js')).testProvider() : null;
 const owners = new WeakMap();
-const auth = sessions(store, provider?.verify, (id) => {
-  const profile = store.read(id);
+const auth = sessions(store, { test: provider?.verify }, (id) => {
+  const profile = store.basic(id);
   for (const room of rooms.values()) {
     if (room.game.match) continue;
     const m = room.members.find((x) => owners.get(x) === id && !x.isSpectator);
@@ -101,8 +102,22 @@ function sync(r) {
     if (next) for (const member of r.members) member.isHost = member === next;
   }
   if (g) {
-    const snapshot = [g.game, Date.now(), JSON.stringify({ ...project(g), size, coop, code: r.code })];
-    if (g.winnerId && r.seats.size) store.settle(g, r.seats, size, snapshot);
+    const now = Date.now();
+    // A later sync (reload, seat changes) must not extend a completed match.
+    if (g.winnerId) r.endedAt ??= now;
+    const snapshot = [
+      g.game,
+      r.endedAt ?? now,
+      JSON.stringify({
+        ...project(g),
+        size,
+        coop,
+        code: r.code,
+        startedAt: r.startedAt,
+        endedAt: r.endedAt,
+      }),
+    ];
+    if (g.winnerId && r.seats.size) store.settle(g, r.seats, size, snapshot, r.startedAt);
     else save.run(...snapshot);
   }
   const members = r.members.map(({ key, ws, ...publicInfo }) => ({ ...publicInfo, online: !!ws }));
@@ -127,14 +142,14 @@ function sync(r) {
 on('bot', runBotStep);
 on('change', () => sync(scope.getStore()));
 function start(r) {
-  const { size, coop } = r.game;
+  const { size } = r.game;
   // Freeze the private account mapping at kickoff, including seats later taken over by AI.
   r.seats = new Map(
     active(r)
       .filter((m) => owners.has(m))
       .map((m) => [m.id, owners.get(m)]),
   );
-  const list = active(r).map(({ id, name, role, title, shift, deck }) => ({
+  const humans = active(r).map(({ id, name, role, title, shift, deck }) => ({
     id,
     name,
     role,
@@ -142,20 +157,16 @@ function start(r) {
     shift,
     deck,
   }));
-  r.game.deck = list[0].deck;
-  const count = size === 6 ? 6 : size ? 2 * size : Math.max(r.total, list.length);
-  while (list.length < count)
-    list.push({
-      id: 'bot' + list.length,
-      name: coop && list.length === 5 ? 'AI 终审总监' : 'AI 同事' + (list.length + 1),
-      isBot: true,
-    });
+  r.game.deck = humans[0].deck;
+  const list = fillSeats(humans, r.game, r.total);
   const g = (r.game.match = buildMatchState(
     size || r.quick ? list : list.sort(() => Math.random() - 0.5),
   ));
   if (!r.quick && size && size !== 6 && Math.random() < 0.5)
     g.players = g.players.map((_, i, all) => all[i ^ 1]);
   if (size !== 6) g.players.forEach((p, i) => (p.mana = p.maxMana = i ? 0 : 1));
+  r.startedAt = Date.now();
+  r.endedAt = null;
   const first = g.players[0];
   broadcastLog('云端对局开始，轮到 ' + first.name + ' 出牌', 'turn');
   sync(r);
@@ -191,6 +202,7 @@ function enter(ws, msg) {
     const coop = size === 6 && msg.coop === true;
     r = {
       ...context(),
+      createdAt: Date.now(),
       quick: msg.quick === true,
       limit: chatLimit(),
       members: [],
@@ -212,7 +224,7 @@ function enter(ws, msg) {
   if (r.members.length >= 24 || (!isSpectator && active(r).length >= r.game.capacity))
     return fail(ws, '席位已满');
   if (id && !isSpectator && active(r).some((m) => owners.get(m) === id)) return fail(ws, '席位已满');
-  const profile = id ? store.read(id) : null;
+  const profile = id ? store.basic(id) : null;
   const m = {
     id: token().slice(0, 16),
     key: token(),
@@ -283,7 +295,7 @@ function act(ws, a) {
     r.members = r.members.filter((x) => x.ws);
     for (const x of r.members)
       if (owners.has(x)) {
-        const profile = store.read(owners.get(x));
+        const profile = store.basic(owners.get(x));
         x.title = profile.worn;
         x.name = profile.nickname;
       }
@@ -352,6 +364,28 @@ function disconnect(ws, leaving = false) {
     disconnectTimers.set(m, setTimeout(expire, 5000).unref());
   });
 }
+// In-process projection for the optional operator listener. Never expose the Map or a socket.
+export function liveRooms() {
+  if (!server.listening) throw Error('Game unavailable');
+  return Array.from(rooms.values(), (r) => {
+    const { match, size, coop, capacity } = r.game;
+    const online = r.members.filter((m) => m.ws?.readyState === 1);
+    const watching = online.filter((m) => m.isSpectator).length;
+    return {
+      code: r.code,
+      size,
+      coop,
+      capacity,
+      createdAt: r.createdAt,
+      phase: !match ? 'waiting' : match.winnerId ? 'finished' : 'playing',
+      joined: online.length - watching,
+      watching,
+      matchId: match?.game ?? null,
+      version: null,
+      channel: null,
+    };
+  });
+}
 const local = (h) => /^(127\.0\.0\.1|localhost)(:\d+)?$/.test(h);
 // No forwarded-host guessing. An HTTPS reverse proxy must pass the configured Host.
 const external = process.env.HEX_ORIGIN ? new URL(process.env.HEX_ORIGIN) : null;
@@ -365,15 +399,15 @@ const server = http.createServer(async (req, res) => {
       console.error(err.message);
       res.writeHead(500).end();
     });
-  if (path === '/health')
-    return res.writeHead(200, { 'Content-Type': 'application/json' }).end(
-      JSON.stringify({
-        ok: true,
-        version: 'cloud-1',
-        rooms: rooms.size,
-        sqlite: db.prepare('SELECT count(*) AS n FROM matches').get().n,
-      }),
-    );
+  if (path === '/health') {
+    res.setHeader('Content-Type', 'application/json');
+    try {
+      db.prepare('SELECT 1 FROM matches LIMIT 1').get();
+      return res.end(JSON.stringify({ ok: true, version: 'cloud-1' }));
+    } catch {
+      return res.writeHead(503).end(JSON.stringify({ ok: false }));
+    }
+  }
   const file = path === '/' ? '/index.html' : path;
   if (file !== '/index.html' && !/^\/assets\/[\w.-]+\.(css|js|webp|png|svg)$/.test(file))
     return res.writeHead(404).end();
@@ -462,7 +496,10 @@ setInterval(() => {
       rooms.delete(r.code);
     }
 }, 15000).unref();
+export function gamePort() {
+  return server.address()?.port;
+}
 server.listen(Number(process.env.HEX_PORT || 3000), '127.0.0.1', () => {
-  console.log('READY', server.address().port);
-  provider?.print(server.address().port);
+  console.log('READY', gamePort());
+  provider?.print(gamePort());
 });

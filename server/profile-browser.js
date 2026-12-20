@@ -103,6 +103,22 @@ try {
   const id = await login(a, 'A'),
     other = await login(b, 'B');
   assert.ok(id && other && id !== other);
+  await expect(a.locator('#careerGames')).toHaveText('0');
+  await expect(a.locator('#careerRate')).toHaveText('—');
+  await expect(a.locator('#roleRows tr')).toHaveCount(6);
+  await a.click('#avatarEdit');
+  await a.click('[data-avatar=c_storm]');
+  await expect(a.locator('[data-avatar=c_storm]')).toHaveAttribute('aria-pressed', 'true');
+  assert.equal((await api(a)).data.avatar, 'c_storm');
+  const photo = await a.locator('#profileAvatar').screenshot();
+  await a.setInputFiles('#avatarFile', { name: 'test.png', mimeType: 'image/png', buffer: photo });
+  await expect(a.locator('#profileAvatar canvas')).toBeVisible();
+  const avatar = (await api(a)).data.avatar;
+  assert.equal(avatar.length, 96 * 96 * 4);
+  assert.equal((await api(b)).data.avatar, 'p_rain');
+  assert.equal((await api(b, 'GET', undefined, '/api/me/matches?before=100', a.tab)).status, 401);
+  assert.equal((await api(b, 'PATCH', { avatar: 'https://example.invalid/icon.png' })).status, 403);
+  console.log('PASS empty stats, portrait, photo upload, private history and avatar');
   a.secretId = other;
   b.secretId = id;
   await expect(b.locator('#profileHeading')).toHaveText('My Profile');
@@ -122,6 +138,7 @@ try {
   for (const p of [a, b]) await p.click('#profileClose');
   await a.click('[data-size="1"]');
   await a.click('[data-shift=fire]');
+  await a.selectOption('#job', 'c_storm');
   await a.click('#btnCreateRoom');
   await until(() => a.state?.code);
   const { code, key, id: seat } = a.state;
@@ -188,9 +205,22 @@ try {
   assert.equal(a.state.id, seat);
   db = new DatabaseSync(file);
   assert.equal(db.prepare('SELECT count(*) AS n FROM player_results').get().n, 2);
+  const snapshot = JSON.parse(
+    db.prepare('SELECT snapshot FROM matches WHERE id=?').get(match().game).snapshot,
+  );
+  const elapsed = snapshot.endedAt - snapshot.startedAt;
+  assert.ok(elapsed > 0);
+  assert.ok(!JSON.stringify(snapshot).includes(avatar));
   for (const p of [a, b]) {
     const profile = (await api(p)).data;
     assert.equal(profile.recent.length, 1);
+    assert.equal(profile.recent[0].matchId, match().game);
+    assert.equal(profile.recent[0].durationMs, elapsed);
+    assert.equal(profile.stats.length, 1);
+    assert.equal(profile.stats[0].games, 1);
+    assert.equal(profile.stats[0].wins, Number(winner === p.state.id));
+    assert.equal(profile.stats[0].durationMs, elapsed);
+    assert.equal(profile.stats[0].role, p === a ? 'c_storm' : 'p_rain');
     assert.equal(
       profile.recent[0].outcome,
       winner === 'draw' ? 'draw' : winner === p.state.id ? 'win' : 'loss',
@@ -199,9 +229,17 @@ try {
     console.log('PASS verdict', p === a ? 'A' : 'B', profile.recent[0].outcome, profile.titles);
   }
   assert.equal((await api(b, 'PATCH', { worn: 'fire' })).status, 403);
+  const matchId = match().game;
   await b.click('#btnBackLobby');
   await a.click('#btnBackLobby');
   await open(a);
+  await expect(a.locator('#careerGames')).toHaveText('1');
+  await expect(a.locator('#roleRows [data-role=c_storm] td').first()).toHaveText('1');
+  await expect(a.locator('#careerTime')).not.toHaveText('00:00:00');
+  await a.click('#historyTab');
+  await a.click('#profileRecent summary');
+  await expect(a.locator('#profileRecent code')).toHaveText(matchId);
+  await a.click('#rolesTab');
   await a.fill('#profileName', '新工牌');
   await a.click('#profileNameForm button');
   await expect(a.locator('#nickInput')).toHaveValue('新工牌');
@@ -222,6 +260,11 @@ try {
   assert.equal(await login(b, 'A'), id);
   await expect(b.locator('#profileWorn')).toHaveText('Fire Captain');
   await expect(b.locator('#profileName')).toHaveValue('新工牌');
+  await expect(b.locator('#rolesTab')).toHaveText('Role stats');
+  await expect(b.locator('#profileAvatar canvas')).toBeVisible();
+  assert.equal((await api(b)).data.avatar, avatar);
+  await b.click('#historyTab');
+  await expect(b.locator('#profileRecent summary')).toContainText('Project Manager');
   await expect(b.locator('#profileRecent li')).toHaveCount(1);
   console.log(
     'PASS replay idempotence, rename, equip, guest preservation, sign-out, Chromium to Firefox',
@@ -233,6 +276,8 @@ try {
   assert.equal(await login(a, 'A'), id);
   await expect(a.locator('#profileWorn')).toHaveText('救火队长');
   await expect(a.locator('#profileRecent li')).toHaveCount(1);
+  assert.equal((await api(a)).data.avatar, avatar);
+  assert.equal((await api(a)).data.stats[0].durationMs, elapsed);
   assert.equal(await login(b, 'B'), other);
   assert.deepEqual((await api(b)).data.titles, []);
   assert.equal((await api(b)).data.recent.length, 1);

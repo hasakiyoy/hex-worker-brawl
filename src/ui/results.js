@@ -19,6 +19,9 @@ export function showResults(alive) {
     ' 轮' +
     (champ ? ' · 存活成员 ' + alive.map((p) => p.name).join('、') : '');
   const training = !!game.match.training;
+  const receipt = !training && net.cloudSend ? game.match.game : '';
+  el('matchReceipt').hidden = !receipt;
+  el('matchId').textContent = receipt;
   el('continueWithDeck').classList.toggle('hidden', !training);
   el('btnRematch').classList.toggle('btn-primary', !training);
   el('btnRematch').classList.toggle('btn-ghost', training);
