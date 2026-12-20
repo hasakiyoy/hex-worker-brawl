@@ -35,6 +35,9 @@ test('Bilingual catalog, mobile switch with a selected target, persisted locale 
     await at('moMore').tap();
     await expect(at('moLanguage')).toHaveAccessibleName('语言 / Language');
     await at('moLanguage').selectOption(lang);
+    const label = lang === 'en' ? 'English' : '简体中文';
+    await expect(page.locator('#moMenu .languagePicker span')).toHaveText(label);
+    await expect(page.locator('header .languagePicker span')).toHaveText(label);
     await expect(page.locator('.moCard[aria-pressed=true]')).toContainText(text);
     await expect(at('moFloor')).toContainText('张三');
     await expect(at('moPlay')).toBeEnabled();
@@ -58,10 +61,32 @@ test('Bilingual catalog, mobile switch with a selected target, persisted locale 
   await expect(page.locator('#book section')).toContainText('Break It Down');
   await page.reload();
   await expect(at('language')).toHaveValue('en');
+  await expect(page.locator('header .languagePicker span')).toHaveText('English');
   await at('language').selectOption('zh-CN');
   await page.reload();
   await expect(at('quickHire')).toContainText('一键入职');
+  await expect(page.locator('header .languagePicker span')).toHaveText('简体中文');
   expect(errors).toEqual([]);
+});
+
+test('Desktop picker shows the selected language and restores its bilingual prompt on Auto', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1360, height: 840 });
+  await page.route('https://unpkg.com/**', (route) => route.abort());
+  await page.goto('/');
+  const label = page.locator('header .languagePicker span');
+  await expect(label).toHaveText('语言 / Language');
+  for (const [lang, name] of [
+    ['zh-CN', '简体中文'],
+    ['en', 'English'],
+    ['auto', '语言 / Language'],
+  ]) {
+    await page.selectOption('#language', lang);
+    await expect(label).toBeVisible();
+    await expect(label).toHaveText(name);
+    await expect(page.locator('html')).toHaveAttribute('lang', lang === 'auto' ? 'en' : lang);
+  }
 });
 
 test('Game title follows the selected language and survives Boss Key and reload', async ({ page }) => {

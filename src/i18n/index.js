@@ -58,7 +58,12 @@ function render(roots) {
     seen.add(node);
     if (node.nodeType === 3) return localize(node, '', people);
     if (node.nodeType !== 1 || node.matches('script,style,textarea,[translate=no]')) return;
-    if (node.matches('[data-language]')) node.value = choice;
+    if (node.matches('[data-language]')) {
+      node.value = choice;
+      const label = node.closest('.languagePicker').querySelector('span');
+      const text = choice === 'auto' ? node.getAttribute('aria-label') : node.selectedOptions[0].label;
+      if (label.textContent !== text) label.textContent = text;
+    }
     for (const a of attrs) if (node.hasAttribute(a)) localize(node, a, people);
     for (const child of node.childNodes) visit(child);
   }
