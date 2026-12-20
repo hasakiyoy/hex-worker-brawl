@@ -1,4 +1,3 @@
-import { t } from '../i18n/index.js';
 import { game, net, ui } from '../session.js';
 import { el, copyText, showToast } from './dom.js';
 import { side } from '../game/match.js';
@@ -7,6 +6,16 @@ import { on } from '../game/events.js';
 import { broadcastToGuests } from '../network/transport.js';
 import { audience, postChat, resetChatLimits } from '../network/chat.js';
 
+const replies = [
+  '收到，正在拉齐颗粒度！',
+  '别急，这个需求排期到下个月了',
+  '先闭环一下你的护盾吧兄弟',
+  '卷不动了，我要准点下班！',
+  '已抄送老板，请知悉👀',
+];
+// Only explicitly marked, built-in lines follow the reader’s language.
+// Even a verbatim copy typed by a player stays untouched.
+const presetLines = new Set(replies);
 const empty = () => ({ messages: [], unread: 0, ping: false, draft: '', mention: null });
 let feeds = { all: empty(), team: empty() },
   channel = 'all',
@@ -39,7 +48,7 @@ function row(msg) {
     if (msg.mention === net.myId) div.classList.add('mentioned');
   }
   const body = document.createElement('span');
-  body.translate = false;
+  body.translate = msg.quick === true && presetLines.has(msg.text);
   body.textContent = msg.text;
   div.append(body);
   return div;
@@ -193,7 +202,7 @@ function mentionOptions(p, search = '') {
 async function submit(p, quick) {
   const feed = feeds[channel];
   const draft = p.input.value;
-  let text = quick ? t(quick) : draft;
+  let text = quick ?? draft;
   let mention = feed.mention;
   // A name chosen from the picker keeps its seat ID even when two names coincide.
   const typed = text.match(/^[@＠]([^\s@＠]+)\s+/u);
@@ -208,7 +217,7 @@ async function submit(p, quick) {
   }
   if (!text.trim()) return showToast('请输入消息');
   Sound.init();
-  const error = await postChat(text, channel, mention);
+  const error = await postChat(text, channel, mention, !!quick);
   if (error) return showToast(error);
   Sound.play('chat');
   if (!quick && feed.draft === draft) feed.draft = '';
@@ -267,7 +276,10 @@ function mount(prefix, boxId, sendId) {
     }
   };
   el(sendId).onclick = () => submit(p);
-  box.querySelectorAll('.emote-btn').forEach((b) => (b.onclick = () => submit(p, b.dataset.msg)));
+  for (const b of box.querySelectorAll('.emote-btn')) {
+    presetLines.add(b.dataset.msg);
+    b.onclick = () => submit(p, b.dataset.msg);
+  }
   return p;
 }
 function botReply() {
@@ -276,19 +288,13 @@ function botReply() {
     const bots = game.match.players.filter((p) => p.isBot && p.hp > 0);
     if (bots.length > 0) {
       const b = bots[Math.floor(Math.random() * bots.length)];
-      const replies = [
-        '收到，正在拉齐颗粒度！',
-        '别急，这个需求排期到下个月了',
-        '先闭环一下你的护盾吧兄弟',
-        '卷不动了，我要准点下班！',
-        '已抄送老板，请知悉👀',
-      ];
       const scheduledMatch = game.match;
       setTimeout(() => {
         if (scheduledMatch.game !== game.match?.game) return;
-        const text = t(replies[Math.floor(Math.random() * replies.length)]);
-        appendChatMessage(b.name, text, false, false);
-        broadcastToGuests({ type: 'CHAT', sender: b.name, text });
+        const text = replies[Math.floor(Math.random() * replies.length)];
+        const packet = { type: 'CHAT', sender: b.name, text, quick: true };
+        receive(packet);
+        broadcastToGuests(packet);
       }, 650);
     }
   }

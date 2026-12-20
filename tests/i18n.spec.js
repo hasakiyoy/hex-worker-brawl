@@ -80,3 +80,62 @@ test('Game title follows the selected language and survives Boss Key and reload'
   await expect(brand).toHaveText('ϟ Hex Office Brawl');
   await expect(page).toHaveTitle('Hex Office Brawl · Team Battle');
 });
+
+test('All seven quick chats use full English lines, relocalize and leave typed text alone', async ({
+  page,
+}) => {
+  await page.route('https://unpkg.com/**', (r) => r.abort());
+  await page.goto('/');
+  await page.fill('#nickInput', 'Jinx');
+  await page.click('#btnCreateRoom');
+  const chat = page.locator('#lobbyChatMsgs');
+  const buttons = page.locator('#lobbyChatBox .emote-btn');
+  await expect(buttons).toHaveText([
+    'Let’s go! 🚀',
+    'Tea’s on me 🧋',
+    'Don’t dogpile me 😭',
+    'Bravo! 👏',
+  ]);
+  for (const [i, line] of [
+    'Let’s roll before someone books a meeting! 🚀',
+    'First one out buys bubble tea! 🧋',
+    'Don’t gang up on me. I’m just the intern! 😭',
+    'That play deserves a raise! 👏',
+  ].entries()) {
+    await buttons.nth(i).click();
+    await expect(chat.locator('.chat-msg').last()).toContainText(line);
+  }
+  await expect(chat).not.toContainText(/\p{Script=Han}/u);
+  // Start a fresh AI match, just like the English 5v5 chat.
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await page.click('[data-mode=bot]');
+  await page.click('[data-size="5"]');
+  await page.click('#btnStartBot');
+  await page.click('[data-pick="0"]');
+  await page.tap('#mobileChat');
+  const plays = page.locator('#chatDock .emote-btn');
+  const expected = [
+    'Spare me! Go for whoever has the most Sanity! 🎯',
+    'Nice play! That’s a wrap! 🔥',
+    'Help! I’m one email away from a meltdown! 💀',
+  ];
+  for (const [i, line] of expected.entries()) {
+    await plays.nth(i).tap();
+    await expect(page.locator('#arenaChatMsgs')).toContainText(line);
+  }
+  await expect(page.locator('#arenaChatMsgs')).not.toContainText(/\p{Script=Han}/u);
+  await page.tap('#hideChat');
+  await page.tap('#moMore');
+  await page.selectOption('#moLanguage', 'zh-CN');
+  await page.tap('#mobileChat');
+  await expect(page.locator('#arenaChatMsgs')).toContainText('好牌！直接带走🔥');
+  await page.fill('#arenaChatInput', '快发车快发车！🚀');
+  await page.tap('#btnArenaChatSend');
+  await page.tap('#hideChat');
+  await page.tap('#moMore');
+  await page.selectOption('#moLanguage', 'en');
+  await page.tap('#mobileChat');
+  await expect(page.locator('#arenaChatMsgs')).toContainText('快发车快发车！🚀');
+  for (const line of expected) await expect(page.locator('#arenaChatMsgs')).toContainText(line);
+});

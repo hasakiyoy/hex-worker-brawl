@@ -154,6 +154,27 @@ try {
   await viewer.click('#mobileChat');
   await expect(viewer.locator('#arenaChatMsgs')).toContainText('准点下班！Clock out!');
   console.log('PASS private @ + public + unread');
+  await guest.locator('#chatDock .emote-btn').first().click();
+  await expect(guest.locator('#arenaChatMsgs')).toContainText(
+    'Spare me! Go for whoever has the most Sanity! 🎯',
+  );
+  await ally.click('#chatDock [data-channel=team]');
+  await expect(ally.locator('#arenaChatMsgs')).toContainText('别打我！去打血最多的！🎯');
+  assert.equal(viewer.team + host.team, 0);
+  await guest.click('#chatDock [data-channel=all]');
+  await ally.click('#chatDock [data-channel=all]');
+  await guest.locator('#chatDock .emote-btn').nth(1).click();
+  await expect(ally.locator('#arenaChatMsgs')).toContainText('好牌！直接带走🔥');
+  await expect(viewer.locator('#arenaChatMsgs')).toContainText('Nice play! That’s a wrap! 🔥');
+  await ally.locator('#chatDock .emote-btn').nth(2).click();
+  await expect(guest.locator('#arenaChatMsgs')).toContainText(
+    'Help! I’m one email away from a meltdown! 💀',
+  );
+  await expect(ally.locator('#arenaChatMsgs')).toContainText('救命，心态要崩了💀');
+  await ally.fill('#arenaChatInput', '好牌！直接带走🔥');
+  await ally.click('#btnArenaChatSend');
+  await expect(guest.locator('#arenaChatMsgs')).toContainText('好牌！直接带走🔥');
+  console.log('PASS bilingual quick chat both ways, private team relay and identical typed text');
   await host.locator('.moCard').filter({ hasText: '拆分需求' }).first().click();
   await host.locator('.moDesk.legal').first().click();
   await host.click('#moPlay');

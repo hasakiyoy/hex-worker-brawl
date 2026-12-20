@@ -36,7 +36,7 @@ function localize(node, attr, people) {
   if (!value) return;
   const previous = originals.get(node)?.[attr];
   const source = previous?.rendered === value ? previous.source : value;
-  if (!/\p{Script=Han}/u.test(source)) return;
+  if (!/\p{Script=Han}/u.test(source) && (attr || !parent.dataset.en)) return;
   if (locale() === 'zh-CN' && !previous) return;
   if (previous?.rendered === value && previous.locale === locale()) return;
   const translated =
