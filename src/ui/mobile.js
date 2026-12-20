@@ -342,8 +342,8 @@ function drawMenu(s) {
     'watchInvite',
     s.watching ? 'btnSpecLeave' : 'quit',
   ];
-  const language = el('language').cloneNode(true);
-  language.id = 'moLanguage';
+  const language = el('language').closest('.languagePicker').cloneNode(true);
+  language.querySelector('select').id = 'moLanguage';
   el('moMenu').innerHTML = ids.map(button).join('');
   el('moMenu').append(language);
 }

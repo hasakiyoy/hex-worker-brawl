@@ -8,6 +8,8 @@ test('Bilingual catalog, mobile switch with a selected target, persisted locale 
   await page.route('https://unpkg.com/**', (r) => r.abort());
   await page.goto('/');
   const at = (id) => page.locator('#' + id);
+  await expect(at('language')).toHaveAccessibleName('语言 / Language');
+  await expect(at('language')).toHaveValue('auto');
   await expect(at('quickHire')).toContainText('Get Hired');
   await at('btnOpenCodex').click();
   for (const deck of ['office', 'fit', 'food', 'fun']) {
@@ -31,6 +33,7 @@ test('Bilingual catalog, mobile switch with a selected target, persisted locale 
     ['en', 'Break It Down'],
   ]) {
     await at('moMore').tap();
+    await expect(at('moLanguage')).toHaveAccessibleName('语言 / Language');
     await at('moLanguage').selectOption(lang);
     await expect(page.locator('.moCard[aria-pressed=true]')).toContainText(text);
     await expect(at('moFloor')).toContainText('张三');

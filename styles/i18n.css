@@ -1,5 +1,10 @@
-[data-language] {
-  appearance: auto;
+.languagePicker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  white-space: nowrap;
   color: #f7f6ff;
   background: #211c3a;
   border: 1px solid #aaa4e857;
@@ -8,11 +13,31 @@
     600 13px system-ui,
     sans-serif;
   padding: 7px 8px;
-  max-width: 125px;
 }
-#moLanguage {
+.languagePicker::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.languagePicker:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.languagePicker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  color: inherit;
+  background: inherit;
+}
+#moMenu .languagePicker {
   grid-column: 1/-1;
-  max-width: none;
 }
 :lang(en) [data-scene='review'] :is(#field .pawn, #moFloor .moDesk)[data-chief]::after {
   content: 'Boss';
@@ -77,10 +102,10 @@ html:lang(en) button {
     width: 100%;
     gap: 5px;
   }
-  header #language {
-    max-width: 105px;
+  header .languagePicker {
+    gap: 5px;
     font-size: 12px;
-    padding: 6px 3px;
+    padding: 6px;
   }
   header .header-right .btn {
     font-size: 12px;
