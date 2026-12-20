@@ -1,5 +1,28 @@
 // Source messages are the Simplified Chinese fallback. Preserve the original keys in saved games.
 export const english = {
+  我的档案: 'My Profile',
+  游客模式: 'Guest mode',
+  '玩家 ID': 'Player ID',
+  昵称: 'Nickname',
+  保存: 'Save',
+  当前称号: 'Current title',
+  最近战绩: 'Recent matches',
+  未佩戴: 'None equipped',
+  暂无称号: 'No titles yet',
+  暂无战绩: 'No matches yet',
+  胜利: 'Win',
+  战败: 'Loss',
+  退出登录: 'Sign out',
+  档案已保存: 'Profile saved',
+  离开房间后可退出登录: 'Leave the room before signing out.',
+  '退出失败，请重试': 'Sign-out failed. Try again.',
+  '无法保存或读取档案，请检查昵称和连接。': 'Check your nickname and connection, then retry.',
+  '称号与历史只保存在本机，不会同步到账号。':
+    'Guest titles and history stay on this device and are never merged into an account.',
+  '用终端中的测试链接登录。两位玩家请使用不同浏览器。':
+    'Open your test link from the terminal. Use separate browsers for each player.',
+  '仅记录服务端已结算的参战对局。教学与游客存档不计入。':
+    'Only completed server matches count. Training and guest saves stay separate.',
   // shell
   '打工人大乱斗 · 组队对战': 'Hex Office Brawl · Team Battle',
   打工人大乱斗: 'Hex Office Brawl',

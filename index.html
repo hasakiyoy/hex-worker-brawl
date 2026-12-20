@@ -135,6 +135,9 @@
           </div>
 
           <div class="profileTools">
+            <button type="button" class="btn btn-ghost" id="profileOpen" aria-haspopup="dialog">
+              我的档案
+            </button>
             <button type="button" id="titleShelf" aria-haspopup="dialog">
               <svg
                 aria-hidden="true"
@@ -577,6 +580,34 @@
     <dialog id="statusDialog">
       <form method="dialog"><button class="btn btn-ghost">关闭</button> 工位状态</form>
       <div id="statusList"></div>
+    </dialog>
+    <dialog id="myProfile" aria-labelledby="profileHeading">
+      <div class="titleTop">
+        <h2 id="profileHeading">我的档案</h2>
+        <button class="btn btn-ghost" id="profileClose">关闭</button>
+      </div>
+      <div id="profileGuest">
+        <h3>游客模式</h3>
+        <p>称号与历史只保存在本机，不会同步到账号。</p>
+        <p id="profileHelp" hidden>用终端中的测试链接登录。两位玩家请使用不同浏览器。</p>
+      </div>
+      <div id="profileDetails" hidden>
+        <small>玩家 ID</small>
+        <code id="profileId" translate="no"></code>
+        <form id="profileNameForm">
+          <label for="profileName">昵称</label>
+          <input id="profileName" class="nick-input" maxlength="10" required autocomplete="off" />
+          <button type="submit" class="btn btn-primary">保存</button>
+        </form>
+        <h3>当前称号 <span id="profileWorn"></span></h3>
+        <div id="profileTitles"></div>
+        <h3>最近战绩</h3>
+        <ul id="profileRecent"></ul>
+        <p>仅记录服务端已结算的参战对局。教学与游客存档不计入。</p>
+        <button class="btn btn-ghost" id="profileExit">退出登录</button>
+        <small id="exitHint" hidden>离开房间后可退出登录</small>
+      </div>
+      <p role="status" id="profileStatus"></p>
     </dialog>
   </body>
 </html>

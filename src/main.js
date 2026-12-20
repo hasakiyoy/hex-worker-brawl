@@ -1,3 +1,4 @@
+import { initProfile } from './ui/profile.js';
 import { initLanguage, t } from './i18n/index.js';
 import { cloudEnabled, initCloud } from './network/cloud.js';
 import { initSound } from './ui/sound.js';
@@ -45,6 +46,7 @@ on('bot', runBotStep);
 on('toast', showToast);
 initLanguage();
 initLobby();
+initProfile();
 initCatalog();
 initChat();
 initArena();

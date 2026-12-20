@@ -1,7 +1,10 @@
 import http from 'node:http';
+import { fileURLToPath } from 'node:url';
 import { randomBytes, randomInt } from 'node:crypto';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { readFile } from 'node:fs/promises';
+import { profiles, snapshotSQL } from './profiles.js';
+import { sessions } from './sessions.js';
 import { DatabaseSync } from './storage.js';
 import { WebSocketServer } from 'ws';
 import { bindSessions } from '../src/session.js';
@@ -28,7 +31,29 @@ const context = bindSessions(() => scope.getStore());
 process.umask(0o077);
 const db = new DatabaseSync(process.env.HEX_DB || 'matches.sqlite');
 db.exec('CREATE TABLE IF NOT EXISTS matches(id TEXT PRIMARY KEY, updated INTEGER, snapshot TEXT)');
-const save = db.prepare('INSERT OR REPLACE INTO matches VALUES(?,?,?)');
+const save = db.prepare(snapshotSQL);
+const store = profiles(db);
+const preview =
+  process.argv[1] === fileURLToPath(new URL('./profile-preview.js', import.meta.url)) &&
+  process.env.NODE_ENV === 'test' &&
+  process.env.HEX_TEST_LOGIN === '1' &&
+  !process.env.HEX_ORIGIN;
+
+const provider = preview ? (await import('./test-login.js')).testProvider() : null;
+const owners = new WeakMap();
+const auth = sessions(store, provider?.verify, (id) => {
+  const profile = store.read(id);
+  for (const room of rooms.values()) {
+    if (room.game.match) continue;
+    const m = room.members.find((x) => owners.get(x) === id && !x.isSpectator);
+    if (m) {
+      m.name = profile.nickname;
+      m.title = profile.worn;
+      scope.run(room, () => sync(room));
+    }
+  }
+});
+
 const disconnectTimers = new WeakMap();
 const rooms = new Map(),
   token = () => randomBytes(24).toString('hex');
@@ -61,9 +86,12 @@ function draft(r, p) {
 function project(g, id) {
   return {
     ...g,
-    players: g.players.map((p) =>
-      p.id === id && p.hp > 0 ? p : { ...p, handCount: p.hand.length, hand: [] },
-    ),
+    players: g.players.map((p) => {
+      if (p.id === id && p.hp > 0) return p;
+      const { earnedTitles, hand, ...visible } = p;
+      if (p.id === id) visible.earnedTitles = earnedTitles;
+      return { ...visible, handCount: hand.length, hand: [] };
+    }),
   };
 }
 function sync(r) {
@@ -72,7 +100,11 @@ function sync(r) {
     const next = active(r).find((x) => x.ws);
     if (next) for (const member of r.members) member.isHost = member === next;
   }
-  if (g) save.run(g.game, Date.now(), JSON.stringify({ ...project(g), size, coop, code: r.code }));
+  if (g) {
+    const snapshot = [g.game, Date.now(), JSON.stringify({ ...project(g), size, coop, code: r.code })];
+    if (g.winnerId && r.seats.size) store.settle(g, r.seats, size, snapshot);
+    else save.run(...snapshot);
+  }
   const members = r.members.map(({ key, ws, ...publicInfo }) => ({ ...publicInfo, online: !!ws }));
   for (const m of r.members) {
     if (!m.ws) continue;
@@ -96,6 +128,12 @@ on('bot', runBotStep);
 on('change', () => sync(scope.getStore()));
 function start(r) {
   const { size, coop } = r.game;
+  // Freeze the private account mapping at kickoff, including seats later taken over by AI.
+  r.seats = new Map(
+    active(r)
+      .filter((m) => owners.has(m))
+      .map((m) => [m.id, owners.get(m)]),
+  );
   const list = active(r).map(({ id, name, role, title, shift, deck }) => ({
     id,
     name,
@@ -134,10 +172,12 @@ function bind(ws, r, m, msg) {
   scope.run(r, () => sync(r));
 }
 function enter(ws, msg) {
+  const id = ws.session?.id;
+  if ((msg.profileSession || undefined) !== ws.session?.tab) return send(ws, { type: 'expired' });
   let r = rooms.get(msg.code);
   if (msg.type === 'resume') {
     const m = r?.members.find((x) => x.key === msg.key);
-    if (!m || !m.key) return send(ws, { type: 'expired' });
+    if (!m || !m.key || owners.get(m) !== id) return send(ws, { type: 'expired' });
     return bind(ws, r, m, msg);
   }
   const host = msg.type === 'create';
@@ -171,18 +211,21 @@ function enter(ws, msg) {
   const isSpectator = !host && (!!msg.watch || !!r.game.match);
   if (r.members.length >= 24 || (!isSpectator && active(r).length >= r.game.capacity))
     return fail(ws, '席位已满');
+  if (id && !isSpectator && active(r).some((m) => owners.get(m) === id)) return fail(ws, '席位已满');
+  const profile = id ? store.read(id) : null;
   const m = {
     id: token().slice(0, 16),
     key: token(),
     isHost: host,
     isSpectator,
-    name: clean(msg.name) || '打工人',
+    name: profile?.nickname || clean(msg.name) || '打工人',
     ready: false,
-    title: validTitle(msg.title) ? msg.title : '',
+    title: profile ? profile.worn : validTitle(msg.title) ? msg.title : '',
     shift: shiftKeys.includes(msg.shift) ? msg.shift : 'free',
     deck: validDeck(clean(msg.deck)),
     role: roleOf({ role: clean(msg.role) }).id,
   };
+  if (id) owners.set(m, id);
   r.members.push(m);
   bind(ws, r, m, msg);
   if (host && r.quick) startQuick(r, m);
@@ -197,6 +240,8 @@ function lobby(r, m, a) {
     if (active(r).some((x) => !x.ready || !x.ws)) return fail(m.ws, '请等待全部玩家准备');
     return start(r);
   }
+  if (owners.has(m) && (a.type === 'REQ_NICK' || (a.type === 'REQ_SELECT' && a.field === 'title')))
+    return;
   if (a.type === 'REQ_NICK') m.name = clean(a.name) || m.name;
   else if (a.type === 'REQ_READY') m.ready = a.ready === true;
   else if (a.type === 'REQ_JOB') {
@@ -236,6 +281,12 @@ function act(ws, a) {
     r.game.match = null;
     r.drafts = {};
     r.members = r.members.filter((x) => x.ws);
+    for (const x of r.members)
+      if (owners.has(x)) {
+        const profile = store.read(owners.get(x));
+        x.title = profile.worn;
+        x.name = profile.nickname;
+      }
     if (r.quick) return startQuick(r, m);
     for (const x of r.members) x.ready = false;
     return sync(r);
@@ -309,6 +360,11 @@ const allowedHost = (h) => local(h) || (!!external && h === external.host);
 const server = http.createServer(async (req, res) => {
   if (!allowedHost(req.headers.host)) return res.writeHead(403).end();
   const path = req.url.split('?')[0];
+  if (path.startsWith('/api/'))
+    return auth.api(req, res).catch((err) => {
+      console.error(err.message);
+      res.writeHead(500).end();
+    });
   if (path === '/health')
     return res.writeHead(200, { 'Content-Type': 'application/json' }).end(
       JSON.stringify({
@@ -322,12 +378,22 @@ const server = http.createServer(async (req, res) => {
   if (file !== '/index.html' && !/^\/assets\/[\w.-]+\.(css|js|webp|png|svg)$/.test(file))
     return res.writeHead(404).end();
   try {
-    let body = await readFile(new URL('../dist' + file, import.meta.url));
+    let body = await readFile(
+      new URL((preview ? '../dist-profile-test' : '../dist') + file, import.meta.url),
+    );
     if (file === '/index.html') {
       body = body
         .toString()
         .replace(/<script [^>]*peerjs[^>]*><\/script>/, '')
         .replace('<head>', '<head><meta name="hex-cloud" content="/ws">');
+      const session = auth.lookup(req);
+      if (preview) body = body.replace('<head>', '<head><meta name="hex-preview">');
+      if (session) {
+        const initial = encodeURIComponent(
+          JSON.stringify({ tab: session.tab, ...store.read(session.id) }),
+        );
+        body = body.replace('<head>', '<head><meta name="hex-profile" content="' + initial + '">');
+      }
       res.setHeader('Cache-Control', 'no-store');
     }
     res
@@ -355,7 +421,10 @@ const wss = new WebSocketServer({
     (local(req.headers.host) && origin === 'http://' + req.headers.host) ||
     (!!external && req.headers.host === external.host && origin === external.origin),
 });
-wss.on('connection', (ws) => {
+wss.on('connection', (ws, req) => {
+  ws.session = auth.lookup(req);
+  ws.session?.sockets.add(ws);
+  ws.on('close', () => ws.session?.sockets.delete(ws));
   ws.alive = true;
   ws.on('pong', () => (ws.alive = true));
   ws.on('error', () => ws.terminate());
@@ -363,6 +432,7 @@ wss.on('connection', (ws) => {
   let t = 0,
     n = 0;
   ws.on('message', (buf) => {
+    if (!auth.valid(ws.session)) return ws.close(4003);
     if (Date.now() - t > 1000) {
       t = Date.now();
       n = 0;
@@ -392,6 +462,7 @@ setInterval(() => {
       rooms.delete(r.code);
     }
 }, 15000).unref();
-server.listen(Number(process.env.HEX_PORT || 3000), '127.0.0.1', () =>
-  console.log('READY', server.address().port),
-);
+server.listen(Number(process.env.HEX_PORT || 3000), '127.0.0.1', () => {
+  console.log('READY', server.address().port);
+  provider?.print(server.address().port);
+});

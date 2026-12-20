@@ -38,3 +38,7 @@ npm run test:cloud
 ```
 
 运行前先构建。云端测试会另起随机本机端口和临时 SQLite。协议测试检查无效操作、跨房间 AI、隐藏手牌及进程退出后读取。浏览器测试直接使用 Chromium 和 Firefox 操作生产构建，检查真实消息、观战、短断网、AI 接管、结算和再开。可用 CHROMIUM_PATH 指定已有 Chromium。部分 Linux 发行版不带 node:sqlite，服务可回退到 Python 3 的 sqlite3，HEX_PYTHON_DB=1 可强制测试这条路径。
+
+## 玩家档案
+
+[账号测试、数据表、备份与回退](PROFILES.md)。本机测试预览使用独立入口和独立数据库，常规启动不启用测试登录。
