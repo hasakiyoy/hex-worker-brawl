@@ -1,3 +1,4 @@
+import { account } from '../ui/profile.js';
 import { game, net } from '../session.js';
 import { titleKeys, titleLabel, titles, validTitle } from '../data/identities.js';
 import { el } from './dom.js';
@@ -47,7 +48,8 @@ export function paintSetup() {
   const inRoom = !!mine && !game.match && net.mode !== 'bot';
   if (!net.currentRoomCode && !game.match) game.title = savedTitle();
   el('titleShelf').hidden = net.isSpectator;
-  el('wornTitle').textContent = titleLabel(game.title) || unlocked.size + ' / ' + titleKeys.length;
+  el('wornTitle').textContent =
+    titleLabel(game.title) || (account ? '未佩戴' : unlocked.size + ' / ' + titleKeys.length);
   if (game.match || net.isSpectator) el('titlesDialog').close();
   else if (el('titlesDialog').open) paintShelf();
   for (const id of ['deckHeading', 'deckRule', 'deckTabs'])
@@ -79,6 +81,7 @@ function remember(key, value) {
   }
 }
 function savedTitle() {
+  if (account) return account.worn;
   if (!sessionOnly) {
     try {
       for (const key of titleKeys) {
@@ -96,6 +99,20 @@ function savedTitle() {
 export function collectTitles(me) {
   const match = game.match;
   if (!match) return;
+  if (account) {
+    const notice = el('titleReward');
+    if (match.winnerId && net.cloudSend && awardMatch !== match.game) {
+      awardMatch = match.game;
+      justEarned = me?.earnedTitles?.filter((k) => validTitle(k) && !account.titles.includes(k)) || [];
+      account.titles.push(...justEarned);
+    }
+    const earned = justEarned;
+    notice.hidden = !net.cloudSend || !match.winnerId || net.isSpectator || !earned.length;
+    if (!notice.hidden) {
+      notice.textContent = '新称号 · ' + earned.map(titleLabel).join('、') + '　回大厅佩戴';
+    }
+    return;
+  }
   if (awardMatch !== match.game) {
     awardMatch = match.game;
     justEarned = [];
@@ -150,13 +167,13 @@ export function initTitles() {
   el('closeTitles').onclick = () => el('titlesDialog').close();
   el('titleList').onclick = (e) => {
     const key = e.target.closest('[data-wear]')?.dataset.wear;
-    if (game.match || net.isSpectator || net.recovery || !unlocked.has(key)) return;
+    if (account || game.match || net.isSpectator || net.recovery || !unlocked.has(key)) return;
     equipped = game.title === key ? '' : key;
     remember('wear', equipped);
     select('title', equipped);
   };
   window.addEventListener('storage', (e) => {
-    if (e.key && !e.key.startsWith(prefix)) return;
+    if (account || (e.key && !e.key.startsWith(prefix))) return;
     savedTitle();
     if (!game.match) paintSetup();
   });

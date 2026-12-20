@@ -42,3 +42,33 @@ with sqlite3.connect(sys.argv[1]) as db:
 export const DatabaseSync = process.env.HEX_PYTHON_DB
   ? PythonSQLite
   : getBuiltinModule('node:sqlite')?.DatabaseSync || PythonSQLite;
+
+// A settlement and the final public snapshot must commit on the same connection.
+export function transaction(db, statements) {
+  if (db instanceof PythonSQLite) {
+    execFileSync(
+      'python3',
+      [
+        '-c',
+        `
+import sys,json,sqlite3
+with sqlite3.connect(sys.argv[1]) as db:
+ db.execute('BEGIN IMMEDIATE')
+ for sql,args in json.load(sys.stdin):
+  db.execute(sql,args)
+`,
+        db.file,
+      ],
+      { input: JSON.stringify(statements) },
+    );
+    return;
+  }
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    for (const [sql, args] of statements) db.prepare(sql).run(...args);
+    db.exec('COMMIT');
+  } catch (err) {
+    db.exec('ROLLBACK');
+    throw err;
+  }
+}

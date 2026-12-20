@@ -1,4 +1,5 @@
 import { botsNeeded } from '../game/seats.js';
+import { account } from '../ui/profile.js';
 import { t } from '../i18n/index.js';
 import { bossRules } from '../game/chief.js';
 import { renderShifts } from './workday.js';
@@ -180,8 +181,8 @@ function bossRole(v) {
 
 function initLobby() {
   initTitles();
-  let suggested = DEFAULT_NICKS[Math.floor(Math.random() * DEFAULT_NICKS.length)];
-  nickBox.value = t(suggested);
+  let suggested = account ? null : DEFAULT_NICKS[Math.floor(Math.random() * DEFAULT_NICKS.length)];
+  nickBox.value = account?.nickname ?? t(suggested);
   nickBox.addEventListener('input', () => {
     suggested = null;
   });
@@ -196,6 +197,7 @@ function initLobby() {
       sendToHost({ type: 'REQ_JOB', playerId: net.myId, role: chosenRole() });
   };
   el('shuffleNick').onclick = () => {
+    if (account) return;
     const alternatives = DEFAULT_NICKS.filter((n) => t(n) !== getMyNick());
     suggested = alternatives[Math.floor(Math.random() * alternatives.length)];
     nickBox.value = t(suggested);

@@ -1,5 +1,48 @@
 // Source messages are the Simplified Chinese fallback. Preserve the original keys in saved games.
 export const english = {
+  我的档案: 'My Profile',
+  换头像: 'Edit photo',
+  上传图片: 'Upload image',
+  '居中裁剪，选择后自动保存。仅本人可见，不影响对战角色。':
+    'Cropped to a square and saved on selection. Private to you. Your in-game role stays the same.',
+  '图片无效或超过 5 MB，请重新选择。': 'Invalid image or over 5 MB. Choose another.',
+  已完成对局: 'Matches',
+  总胜率: 'Win rate',
+  对局时长: 'Play time',
+  '怎样解锁称号？': 'How do I earn titles?',
+  角色统计: 'Role stats',
+  历史战绩: 'Match history',
+  场次: 'Played',
+  胜场: 'Wins',
+  胜率: 'Win rate',
+  '胜率按胜场除以全部场次计算，含平局。': 'Win rate includes draws in the total played.',
+  '早期战绩缺少角色或时长，仅统计已记录的项目。':
+    'Older matches may lack a role or duration. Only recorded values are included.',
+  查看更多战绩: 'Load older matches',
+  '同回合依次打出「准点下班」和「去健身」。': 'Play Out at Five and Hit the Gym in the same turn.',
+  对局编号: 'Match ID',
+  游客模式: 'Guest mode',
+  '玩家 ID': 'Player ID',
+  昵称: 'Nickname',
+  保存: 'Save',
+  当前称号: 'Current title',
+  最近战绩: 'Recent matches',
+  未佩戴: 'None equipped',
+  暂无称号: 'No titles yet',
+  暂无战绩: 'No matches yet',
+  胜利: 'Win',
+  战败: 'Loss',
+  退出登录: 'Sign out',
+  档案已保存: 'Profile saved',
+  离开房间后可退出登录: 'Leave the room before signing out.',
+  '退出失败，请重试': 'Sign-out failed. Try again.',
+  '无法保存或读取档案，请检查昵称和连接。': 'Check your nickname and connection, then retry.',
+  '称号与历史只保存在本机，不会同步到账号。':
+    'Guest titles and history stay on this device and are never merged into an account.',
+  '用终端中的测试链接登录。两位玩家请使用不同浏览器。':
+    'Open your test link from the terminal. Use separate browsers for each player.',
+  '仅记录服务端已结算的参战对局。教学与游客存档不计入。':
+    'Only completed server matches count. Training and guest saves stay separate.',
   // shell
   '打工人大乱斗 · 组队对战': 'Hex Office Brawl · Team Battle',
   打工人大乱斗: 'Hex Office Brawl',

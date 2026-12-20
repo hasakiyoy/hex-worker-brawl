@@ -135,6 +135,9 @@
           </div>
 
           <div class="profileTools">
+            <button type="button" class="btn btn-ghost" id="profileOpen" aria-haspopup="dialog">
+              <span id="badgeAvatar" hidden></span><span>我的档案</span>
+            </button>
             <button type="button" id="titleShelf" aria-haspopup="dialog">
               <svg
                 aria-hidden="true"
@@ -251,7 +254,9 @@
               <button class="emote-btn" data-msg="快发车快发车！🚀">快发车！🚀</button>
               <button class="emote-btn" data-msg="这把谁先倒下谁请喝奶茶🧋">请喝奶茶🧋</button>
               <button class="emote-btn" data-msg="别集火我，我只是个实习生😭">别集火我😭</button>
-              <button class="emote-btn" data-msg="666 这手操作太秀了👏" data-en="Bravo! 👏">666👏</button>
+              <button class="emote-btn" data-msg="666 这手操作太秀了👏" data-en="Bravo! 👏">
+                666👏
+              </button>
             </div>
             <div class="chat-input-row">
               <input
@@ -495,7 +500,9 @@
           <div id="endFacts"></div>
         </section>
         <p id="titleReward" hidden></p>
-        <div id="matchReceipt" hidden><span data-en="Match ID">对局 ID</span> <code id="matchId" translate="no"></code></div>
+        <div id="matchReceipt" hidden>
+          <span data-en="Match ID">对局 ID</span> <code id="matchId" translate="no"></code>
+        </div>
         <p id="endDesc"></p>
         <button type="button" class="btn btn-primary hidden" id="continueWithDeck">
           用这套牌挑战 AI
@@ -578,6 +585,88 @@
     <dialog id="statusDialog">
       <form method="dialog"><button class="btn btn-ghost">关闭</button> 工位状态</form>
       <div id="statusList"></div>
+    </dialog>
+    <dialog id="myProfile" aria-labelledby="profileHeading">
+      <div class="titleTop">
+        <h2 id="profileHeading">我的档案</h2>
+        <button class="btn btn-ghost" id="profileClose">关闭</button>
+      </div>
+      <div id="profileGuest">
+        <h3>游客模式</h3>
+        <p>称号与历史只保存在本机，不会同步到账号。</p>
+        <p id="profileHelp" hidden>用终端中的测试链接登录。两位玩家请使用不同浏览器。</p>
+      </div>
+      <div id="profileDetails" hidden>
+        <section class="profileBadge">
+          <button type="button" id="avatarEdit" aria-expanded="false" aria-controls="avatarPicker">
+            <span id="profileAvatar"></span><span>换头像</span>
+          </button>
+          <div>
+            <form id="profileNameForm">
+              <input
+                id="profileName"
+                aria-label="昵称"
+                class="nick-input"
+                maxlength="10"
+                required
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+            <small>玩家 ID</small>
+            <code id="profileId" translate="no"></code>
+          </div>
+        </section>
+        <section id="avatarPicker" hidden>
+          <div id="avatarChoices"></div>
+          <button type="button" id="avatarUpload" class="btn btn-ghost">上传图片</button>
+          <input id="avatarFile" type="file" hidden accept="image/png,image/jpeg,image/webp" />
+          <small>PNG / JPG / WebP · ≤ 5 MB</small>
+          <p>居中裁剪，选择后自动保存。仅本人可见，不影响对战角色。</p>
+        </section>
+        <p role="status" id="profileStatus"></p>
+        <div class="careerTotals">
+          <div><small>已完成对局</small><b id="careerGames"></b></div>
+          <div><small>总胜率</small><b id="careerRate"></b></div>
+          <div><small>对局时长</small><b id="careerTime"></b></div>
+        </div>
+        <h3>当前称号 <span id="profileWorn"></span></h3>
+        <div id="profileTitles"></div>
+        <details id="titleRules">
+          <summary>怎样解锁称号？</summary>
+          <div id="titleGoals"></div>
+        </details>
+        <div class="profileTabs">
+          <button type="button" id="rolesTab" aria-controls="roleStats" aria-pressed="true">
+            角色统计
+          </button>
+          <button type="button" id="historyTab" aria-controls="profileHistory" aria-pressed="false">
+            历史战绩
+          </button>
+        </div>
+        <section id="roleStats">
+          <table>
+            <thead>
+              <tr>
+                <th>角色</th>
+                <th>场次</th>
+                <th>胜场</th>
+                <th>胜率</th>
+              </tr>
+            </thead>
+            <tbody id="roleRows"></tbody>
+          </table>
+          <small>胜率按胜场除以全部场次计算，含平局。</small>
+        </section>
+        <section id="profileHistory" hidden>
+          <ul id="profileRecent"></ul>
+          <button type="button" id="olderMatches" class="btn btn-ghost" hidden>查看更多战绩</button>
+        </section>
+        <p id="legacyStats" hidden>早期战绩缺少角色或时长，仅统计已记录的项目。</p>
+        <p>仅记录服务端已结算的参战对局。教学与游客存档不计入。</p>
+        <button class="btn btn-ghost" id="profileExit">退出登录</button>
+        <small id="exitHint" hidden>离开房间后可退出登录</small>
+      </div>
     </dialog>
   </body>
 </html>

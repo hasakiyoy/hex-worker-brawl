@@ -1,3 +1,4 @@
+import { account } from '../ui/profile.js';
 import { game, net } from '../session.js';
 import { getMe } from '../game/match.js';
 import { el, setConnStatus, showToast } from '../ui/dom.js';
@@ -125,7 +126,7 @@ function connect(hello) {
     const ws = (c.ws = new WebSocket(url));
     const current = () => connection === c && c.ws === ws;
     ws.onopen = () => {
-      if (current()) ws.send(JSON.stringify({ ...c.hello, chatKey }));
+      if (current()) ws.send(JSON.stringify({ ...c.hello, chatKey, profileSession: account?.tab }));
     };
     ws.onmessage = ({ data }) => {
       if (!current()) return;
@@ -146,6 +147,11 @@ function connect(hello) {
     };
     ws.onclose = ({ code }) => {
       if (!current()) return;
+      if (code === 4003) {
+        remember(null);
+        location.reload();
+        return;
+      }
       c.ready = false;
       if (code === 4001 || c.hello.type !== 'resume') {
         leaveRoom();

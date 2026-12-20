@@ -1,3 +1,4 @@
+import { account } from '../ui/profile.js';
 import { enText, playLabel } from '../i18n/messages.js';
 import { el, escapeHtml } from './dom.js';
 import { game, ui } from '../session.js';
@@ -44,7 +45,7 @@ function saveReport(row) {
   }
   g.rows.push(row);
   try {
-    localStorage.setItem(historyKey, JSON.stringify(archive));
+    if (!account) localStorage.setItem(historyKey, JSON.stringify(archive));
   } catch {
     storageError = true;
   }
@@ -55,7 +56,7 @@ export function replaceReport(match) {
   if (!entry) return;
   entry.rows = match.reports.slice();
   try {
-    localStorage.setItem(historyKey, JSON.stringify(archive));
+    if (!account) localStorage.setItem(historyKey, JSON.stringify(archive));
   } catch {
     storageError = true;
   }
@@ -123,7 +124,7 @@ function addLog(text, kind = 'note', round = game.match?.roundNum, details = '',
 
 function initHistory() {
   try {
-    archive = JSON.parse(localStorage.getItem(historyKey) || '[]');
+    if (!account) archive = JSON.parse(localStorage.getItem(historyKey) || '[]');
   } catch {}
   el('games').onchange = () => {
     const rs = el('rounds');

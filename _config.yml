@@ -2,6 +2,7 @@
 # through the authenticated Node listener, never the public static web root.
 exclude:
   - server
+  - src/ui/testLogin.js
   - tests
   - README.md
   - AUDIO.md
