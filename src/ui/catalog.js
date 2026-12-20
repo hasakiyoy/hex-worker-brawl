@@ -1,3 +1,4 @@
+import { enText } from '../i18n/messages.js';
 import { themes, validDeck } from '../data/decks.js';
 import { game, ui } from '../session.js';
 import { el } from './dom.js';
@@ -39,7 +40,11 @@ function renderCodexGrid() {
         (ui.codexCategory === 'HEAL'
           ? c.heal || c.upHeal || c.groupHeal
           : c.cat === ui.codexCategory)) &&
-      [c.name, c.upName, c.type, c.desc, c.upDesc].join(' ').toLowerCase().includes(q),
+      [c.name, c.upName, c.type, c.desc, c.upDesc]
+        .flatMap((x) => [x, enText(x)])
+        .join(' ')
+        .toLowerCase()
+        .includes(q),
   );
   el('catalogTitle').textContent = group.name + ' · ' + list.length + ' / ' + group.cards.length + ' 张';
   grid.scrollTop = 0;

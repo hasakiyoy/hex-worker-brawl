@@ -34,6 +34,7 @@ try {
   }
   const make = async (i, phone, name) => {
     const p = await browsers[i].newPage({
+      locale: 'zh-CN',
       viewport: phone ? { width: 390, height: 844 } : { width: 1366, height: 850 },
       hasTouch: phone,
     });
@@ -88,22 +89,24 @@ try {
   const guest = await make(1, false, '挑战乙'),
     ally = await make(0, true, '挑战丙'),
     viewer = await make(1, true, '观战丁');
+  await guest.selectOption('#language', 'en');
+  await viewer.selectOption('#language', 'en');
   await joinRoom(guest);
   await joinRoom(ally);
   await guest.click('#ready');
-  await expect(guest.locator('#ready')).toHaveText('取消准备');
+  await expect(guest.locator('#ready')).toHaveText('Unready');
   // Seed browser-local awards only. All lobby updates use the actual room protocol.
   async function wear(page, key) {
     await page.evaluate((k) => localStorage.setItem('hex.titles.v1.' + k, '1'), key);
     await page.click('#titleShelf');
     await page.click('[data-wear=' + key + ']');
-    await expect(page.locator('[data-wear=' + key + ']')).toHaveText('摘下');
+    await expect(page.locator('[data-wear=' + key + ']')).toHaveText(page === ally ? '摘下' : 'Remove');
     await page.click('#closeTitles');
   }
   await wear(guest, 'ppt');
-  await expect(guest.locator('#ready')).toHaveText('取消准备');
+  await expect(guest.locator('#ready')).toHaveText('Unready');
   await guest.click('#deckTabs [data-deck=fit]');
-  await expect(guest.locator('#ready')).toHaveText('准备');
+  await expect(guest.locator('#ready')).toHaveText('Ready');
   await wear(ally, 'ppt');
   await Promise.all([host, guest, ally].map((p) => p.click('#ready')));
   await expect(host.locator('#btnHostStartGame')).toContainText('补 3 位 AI');
@@ -123,7 +126,7 @@ try {
         g(p).players.every((x) => typeof x.title === 'string' && x.augments.length),
     ),
   );
-  await expect(viewer.locator('#moCards')).toContainText('仅本人可见');
+  await expect(viewer.locator('#moCards')).toContainText('Hands are private');
   assert.equal(me(ally).title, 'ppt');
   assert.equal(me(guest).title, 'ppt');
   assert.equal(me(guest).deck, 'fit');
@@ -144,12 +147,12 @@ try {
   await expect(guest.locator('#arenaChatMsgs .mentioned')).toContainText('帮我顶一下');
   assert.equal(viewer.team + host.team, 0);
   await ally.click('#chatDock [data-channel=all]');
-  await ally.fill('#arenaChatInput', '开会啦');
+  await ally.fill('#arenaChatInput', '准点下班！Clock out!');
   await ally.click('#btnArenaChatSend');
-  await until(() => pages.every((p) => p.public.includes('开会啦')));
+  await until(() => pages.every((p) => p.public.includes('准点下班！Clock out!')));
   await expect(viewer.locator('#mobileChat b')).toHaveText('1');
   await viewer.click('#mobileChat');
-  await expect(viewer.locator('#arenaChatMsgs')).toContainText('开会啦');
+  await expect(viewer.locator('#arenaChatMsgs')).toContainText('准点下班！Clock out!');
   console.log('PASS private @ + public + unread');
   await host.locator('.moCard').filter({ hasText: '拆分需求' }).first().click();
   await host.locator('.moDesk.legal').first().click();
@@ -160,6 +163,16 @@ try {
       g(p).players.map((x) => x.hp),
       g(host).players.map((x) => x.hp),
     );
+  await expect(host.locator('#battleLog')).toContainText('拆分需求');
+  for (const p of [guest, viewer]) await expect(p.locator('#battleLog')).toContainText('Break It Down');
+  const handBefore = me(guest).hand;
+  await guest.selectOption('#language', 'zh-CN');
+  await expect(guest.locator('#battleLog')).toContainText('拆分需求');
+  await guest.selectOption('#language', 'en');
+  await expect(guest.locator('#battleLog')).toContainText('Break It Down');
+  assert.deepEqual(handBefore, me(guest).hand);
+  assert.deepEqual(g(host).reports, g(guest).reports);
+  console.log('PASS bilingual play, live switch, unchanged hand and event log');
   // Earn a new title through actual plays. Observers see the cards, never receive the award.
   await host.locator('.moCard.playable').filter({ hasText: '接下急单' }).first().click();
   await host.click('#moPlay');
@@ -190,13 +203,15 @@ try {
   await until(() => g(host).players[1].auto, 12000);
   await until(() => g(host).activeIdx === 2, 15000);
   await guest.goto(url);
-  await expect(guest.locator('#autoPlay')).toHaveText('收回托管');
+  await expect(guest.locator('#autoPlay')).toHaveText('Take over');
   await guest.click('#autoPlay');
   await until(() => !g(host).players[1].auto);
   assert.equal(guest.state.id, id);
   await guest.reload();
   await expect(guest.locator('#arenaView')).toBeVisible();
   assert.equal(guest.state.id, id);
+  await expect(guest.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(guest.locator('#battleLog')).toContainText('Fire Drill');
   const db = new DatabaseSync(file);
   const saved = () =>
     JSON.parse(db.prepare('select snapshot from matches where id=?').get(g(host).game).snapshot);
@@ -211,6 +226,7 @@ try {
   await x.click('#btnCreateRoom');
   await until(() => x.state?.code);
   code = x.state.code;
+  await y.selectOption('#language', 'en');
   await joinRoom(y);
   for (const p of [x, y]) await p.click('#ready');
   await x.click('#btnHostStartGame');
@@ -233,7 +249,11 @@ try {
   }
   await until(() => g(x).winnerId && g(y).winnerId);
   await expect(x.locator('#endTitle')).toBeVisible();
-  await expect(y.locator('#endTitle')).toHaveText(await x.innerText('#endTitle'));
+  const localized = { '蓝队获胜！': 'Blue wins!', '红队获胜！': 'Red wins!', 本局平局: 'Draw' };
+  const expected = localized[await x.innerText('#endTitle')];
+  assert(expected);
+  await expect(y.locator('#endTitle')).toHaveText(expected);
+  console.log('PASS localized verdicts', await x.innerText('#endTitle'), await y.innerText('#endTitle'));
   assert.equal(g(x).winnerId, g(y).winnerId);
   assert.deepEqual(g(x).reports, g(y).reports);
   assert.equal(g(host).activeIdx, 2);
@@ -244,7 +264,7 @@ try {
   assert.deepEqual(final.reports, g(y).reports);
   console.log('PASS two live rooms, matching winner + SQLite', final.roundNum, final.reports.length);
   await x.click('#btnRematch');
-  await expect(y.locator('#ready')).toHaveText('准备');
+  await expect(y.locator('#ready')).toHaveText('Ready');
   await wear(y, 'clock');
   await until(() => x.state.members.find((m) => m.id === y.state.id).title === 'clock');
   console.log('PASS rematch + wear title');

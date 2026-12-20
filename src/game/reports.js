@@ -93,15 +93,38 @@ function logCard(before, actor, cardName, cost, summary, card, recipient, primar
     route,
     delta: game.match.players.map((p, i) => p.hp - before[i].hp),
   };
+  // Optional public metadata lets clients render the same play in different languages.
+  // Never serialize a player or hand in the event.
+  const person = (p) => ({ id: p.id, name: p.name, bot: !!p.isBot });
+  const event = {
+    type: 'card.play',
+    actor: person(actor),
+    side: game.size ? side(actor.team) : '',
+    cardId: card.id,
+    card: cardName,
+    star: card.star,
+    cost,
+    targets: affected.map(person),
+    scope: card.groupHeal
+      ? card.isAoe
+        ? 'both'
+        : 'heal'
+      : card.isAoe
+        ? 'aoe'
+        : affected.length > 1
+          ? 'multi'
+          : 'single',
+  };
   cardName += ' → ' + route;
   broadcastLog(
     (game.size ? side(actor.team) + ' ' : '') + actor.name + ' · ' + cardName + '（' + cost + ' 费）',
     ko ? 'ko' : hit ? 'hit' : gain ? 'gain' : 'play',
     changes.join(' ｜ ') || summary.split('】').slice(1).join('】').replace(/^，/, ''),
+    event,
   );
 }
 
-function broadcastLog(text, kind, details = '') {
+function broadcastLog(text, kind, details = '', event) {
   if (!game.match) return;
   kind =
     kind ||
@@ -117,7 +140,8 @@ function broadcastLog(text, kind, details = '') {
               ? 'hit'
               : 'note');
   const round = game.match.roundNum;
-  (game.match.reports ??= []).push({ text, kind, round, details });
-  emit('report', { text, kind, round, details });
+  const row = { text, kind, round, details, ...(event ? { event } : {}) };
+  (game.match.reports ??= []).push(row);
+  emit('report', row);
 }
 export { broadcastLog, logCard };

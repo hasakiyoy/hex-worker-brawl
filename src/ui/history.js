@@ -1,7 +1,26 @@
+import { enText, playLabel } from '../i18n/messages.js';
 import { el, escapeHtml } from './dom.js';
 import { game, ui } from '../session.js';
 import { label } from '../game/match.js';
 
+// Escape both versions. The event may contain user-supplied nicknames.
+function dual(text, en) {
+  return (
+    '<span data-en="' + escapeHtml(en).replaceAll('"', '&quot;') + '">' + escapeHtml(text) + '</span>'
+  );
+}
+function reportTitle(text, event, players) {
+  if (
+    event?.type !== 'card.play' ||
+    !Array.isArray(event.targets) ||
+    typeof event.actor?.name !== 'string' ||
+    typeof event.side !== 'string' ||
+    typeof event.card !== 'string' ||
+    event.targets.some((p) => typeof p?.name !== 'string')
+  )
+    return players ? dual(text, enText(text, players)) : escapeHtml(text);
+  return dual(text, playLabel(event));
+}
 const book = el('book');
 
 let archive = [],
@@ -15,6 +34,7 @@ function saveReport(row) {
   if (!g) {
     g = {
       id: game.match.game,
+      names: game.match.players.filter((p) => !p.isBot).map((p) => p.name),
       title:
         new Date().toLocaleString('zh-CN') + ' · ' + label() + ' · ' + game.match.players.length + ' 人',
       rows: [],
@@ -41,7 +61,8 @@ export function replaceReport(match) {
   }
 }
 function listRows() {
-  const rows = archive[+el('games').value]?.rows || [],
+  const item = archive[+el('games').value];
+  const rows = item?.rows || [],
     q = el('queryLog').value.trim();
   const pane = book.querySelector('section');
   pane.innerHTML =
@@ -49,7 +70,9 @@ function listRows() {
       .filter(
         (r) =>
           (!el('rounds').value || r.round == el('rounds').value) &&
-          (r.text + ' ' + r.details).includes(q),
+          [r.text, r.details || ''].some((x) =>
+            (x + ' ' + enText(x)).toLowerCase().includes(q.toLowerCase()),
+          ),
       )
       .map(
         (r) =>
@@ -58,9 +81,9 @@ function listRows() {
           '"><b>第 ' +
           (r.round || 1) +
           ' 轮</b>' +
-          escapeHtml(r.text) +
+          reportTitle(r.text, r.event, item.names) +
           '<div>' +
-          escapeHtml(r.details || '') +
+          dual(r.details || '', enText(r.details || '', item.names)) +
           '</div></div>',
       )
       .join('') || '暂无记录';
@@ -69,8 +92,8 @@ function listRows() {
 
 let importantOnly = false;
 
-function addLog(text, kind = 'note', round = game.match?.roundNum, details = '') {
-  saveReport({ text, kind, round, details });
+function addLog(text, kind = 'note', round = game.match?.roundNum, details = '', event) {
+  saveReport({ text, kind, round, details, event });
   const log = el('battleLog'),
     row = document.createElement('div');
   row.className = 'report ' + kind;
@@ -91,7 +114,7 @@ function addLog(text, kind = 'note', round = game.match?.roundNum, details = '')
     ' ' +
     tag +
     '</b> ' +
-    escapeHtml(text) +
+    reportTitle(text, event) +
     (details ? '<div>' + escapeHtml(details) + '</div>' : '');
   log.prepend(row);
   if (log.childElementCount > 80) log.lastElementChild.remove();

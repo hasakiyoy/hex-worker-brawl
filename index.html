@@ -25,11 +25,17 @@
     <link rel="stylesheet" href="./styles/chat.css" />
     <link rel="stylesheet" href="./styles/afterwork.css" />
     <link rel="stylesheet" href="./styles/chief.css" />
+    <link rel="stylesheet" href="./styles/i18n.css" />
   </head>
   <body>
     <header>
       <div class="brand"><i>ϟ</i> 海克斯打工人大乱斗</div>
       <div class="header-right">
+        <select id="language" data-language aria-label="Language / 语言">
+          <option translate="no" value="auto">自动 / Auto</option>
+          <option translate="no" value="zh-CN">简体中文</option>
+          <option translate="no" value="en">English</option>
+        </select>
         <button class="btn btn-ghost" id="deskKey" title="F8 或 B 切换工作页">老板键 · B</button>
         <button class="btn btn-ghost" id="btnOpenCodex">📖 卡牌图鉴</button>
         <div class="conn-badge">

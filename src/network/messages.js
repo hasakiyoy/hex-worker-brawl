@@ -417,7 +417,7 @@ function handleGuestIncoming(msg, snapshot = false) {
     renderArena(restoring);
     triggerRoundDraftIfNeeded();
   } else if (msg.type === 'LOG') {
-    addLog(msg.text, msg.kind, msg.round, msg.details);
+    addLog(msg.text, msg.kind, msg.round, msg.details, msg.event);
   }
 }
 export { broadcastRoster, handleGuestIncoming, handleHostIncoming };

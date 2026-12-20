@@ -1,3 +1,4 @@
+import { t } from '../i18n/index.js';
 import { game, net, ui } from '../session.js';
 import { el, copyText, showToast } from './dom.js';
 import { side } from '../game/match.js';
@@ -24,15 +25,23 @@ function row(msg) {
   }
   const sender = document.createElement('span');
   sender.className = 'sender' + (msg.isSpec ? ' spec-tag' : '');
-  sender.textContent = (msg.isSpec ? '[观战] ' : '') + msg.sender + '：';
+  if (msg.isSpec) div.append('[观战] ');
+  sender.translate =
+    !game.match?.players.some((p) => !p.isBot && p.name === msg.sender) &&
+    !!game.match?.players.some((p) => p.isBot && p.name === msg.sender);
+  sender.textContent = msg.sender + '：';
   div.append(sender);
   if (msg.mention) {
     const mark = document.createElement('mark');
+    mark.translate = false;
     mark.textContent = '@' + msg.mentionName;
     div.append(mark, ' ');
     if (msg.mention === net.myId) div.classList.add('mentioned');
   }
-  div.append(msg.text);
+  const body = document.createElement('span');
+  body.translate = false;
+  body.textContent = msg.text;
+  div.append(body);
   return div;
 }
 function renderFeed() {
@@ -184,7 +193,7 @@ function mentionOptions(p, search = '') {
 async function submit(p, quick) {
   const feed = feeds[channel];
   const draft = p.input.value;
-  let text = quick ?? draft;
+  let text = quick ? t(quick) : draft;
   let mention = feed.mention;
   // A name chosen from the picker keeps its seat ID even when two names coincide.
   const typed = text.match(/^[@＠]([^\s@＠]+)\s+/u);
@@ -277,7 +286,7 @@ function botReply() {
       const scheduledMatch = game.match;
       setTimeout(() => {
         if (scheduledMatch.game !== game.match?.game) return;
-        const text = replies[Math.floor(Math.random() * replies.length)];
+        const text = t(replies[Math.floor(Math.random() * replies.length)]);
         appendChatMessage(b.name, text, false, false);
         broadcastToGuests({ type: 'CHAT', sender: b.name, text });
       }, 650);
