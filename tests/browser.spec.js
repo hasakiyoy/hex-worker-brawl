@@ -274,9 +274,15 @@ test.describe('触摸屏', () => {
     await expect(page.locator('#moEnd')).toHaveText('结束回合');
     await expect(page.locator('#mobileFlow .orderBox li')).toHaveCount(2);
     await expect(page.locator('#moFloor')).not.toContainText('陪练小周');
+    await expect(page.locator('#moFloor .openingPrompt')).toContainText('亮起的牌可以打，点对手可换目标');
+    await expect(page.locator('.turnClock:visible')).toHaveCount(0);
+    await expect(page.locator('#moEnd')).toBeDisabled();
+    await page.tap('#moFloor [data-start-turn]');
+    await expect(page.locator('#moDock .turnClock')).toHaveText('◷ 15s');
     await page.tap('#moEnd');
     await expect(page.locator('#moEnd')).toBeEnabled({ timeout: 15000 });
     await expect(page.locator('#moRound')).toHaveText('第 2 轮');
+    await expect(page.locator('.openingPrompt')).toHaveCount(0);
     await expect(page.locator('.guideBox')).toHaveCount(0);
     await page.tap('#moMore');
     await page.tap('#moMenu [data-action=quit]');
@@ -431,4 +437,56 @@ test('Driver.js 只引导入职操作，允许跳过、恢复和直接操作', a
   await page.click('#moMenu [data-action=quit]');
   await expect(tip).toHaveCount(0);
   await expect(page.locator('#quickHire')).toBeVisible();
+});
+
+test('教程接普通 AI：关动画仍显示原文和战报实扣，点击后才开始计时', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
+  await page.click('#quickHire');
+  await page.locator('#deskFlow button').first().click();
+  for (const name of ['拆分需求', '拆分需求', '准点下班', '去健身']) {
+    if (name === '拆分需求') await page.click('#field .pawn.aim');
+    await page.locator('#handRow .card-name', { hasText: name }).first().click();
+    if (name !== '准点下班') await page.click('#btnEndTurn');
+    if (name === '拆分需求') await expect(page.locator('#btnEndTurn')).toBeEnabled({ timeout: 8000 });
+  }
+  await page.click('#continueWithDeck');
+  await expect(page.locator('#hexModal')).toBeVisible();
+  await expect(page.locator('.turnClock:visible')).toHaveCount(0);
+  await page.click('[data-pick="0"]');
+  const start = page.locator('#field [data-start-turn]');
+  await expect(start).toBeInViewport();
+  await expect(page.locator('#btnEndTurn')).toBeDisabled();
+  await expect(page.locator('#handRow .card-item:not(.disabled)').first()).toBeVisible();
+  await page.click('#field .pawn.aim');
+  await expect(page.locator('.turnClock:visible')).toHaveCount(0);
+  await start.click();
+  await expect(page.locator('.turnClock:visible')).toHaveText('◷ 15s');
+  // Vite fixture: change only the deal, perks and shield, never the report or the displayed result.
+  await page.evaluate(async () => {
+    const { game } = await import('/src/session.js');
+    const { shifts } = await import('/src/data/day.js');
+    const { makeCard } = await import('/src/game/cards.js');
+    const { renderArena } = await import('/src/ui/arena.js');
+    const [me, foe] = game.match.players;
+    me.hand = [makeCard(shifts.fire.cards.find((c) => c.id === 'day_task'), 2)];
+    me.role = 'sre';
+    me.augments = [];
+    foe.augments = [];
+    foe.shield = 2;
+    renderArena();
+  });
+  await page.click('#field .pawn.aim');
+  await page.click('#handRow .card-item');
+  const face = page.locator('#field .playedCard');
+  await expect(face.locator('.playTitle')).toHaveText('拆分需求★');
+  await expect(face.locator('.playRules')).toHaveText('单体心态 −5，待办 +2');
+  await expect(face.locator('.playOutcome strong')).toHaveText('护盾 −2｜心态 −3');
+  await expect(face.locator('.playOutcome')).toBeInViewport();
+  await expect(page.locator('#btnEndTurn')).toBeEnabled();
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobile = page.locator('#moFloor .playedCard');
+  await expect(mobile.locator('.playRules')).toHaveText('单体心态 −5，待办 +2');
+  await expect(mobile.locator('.playOutcome strong')).toHaveText('护盾 −2｜心态 −3');
+  await expect(mobile.locator('.playOutcome')).toBeInViewport();
 });

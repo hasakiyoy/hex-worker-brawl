@@ -1,5 +1,7 @@
 // Source messages are the Simplified Chinese fallback. Preserve the original keys in saved games.
 export const english = {
+  '亮起的牌可以打，点对手可换目标': 'Play a lit card. Tap an opponent to switch targets.',
+  开始回合: 'Start turn',
   '▶ 演出预览': '▶ Preview',
   演出预览: 'Showreel',
   'BOSS 登场': 'Boss entrance',

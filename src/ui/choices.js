@@ -92,6 +92,10 @@ function chooseAid(card, amount) {
 }
 
 function initChoices() {
+  el('arenaView').addEventListener('click', (e) => {
+    if (e.target.closest('[data-start-turn]') && game.match?.afterTutorial === 'waiting')
+      requestDesk('startTurn');
+  });
   el('buyDraw').onclick = () =>
     choose('加抽 · 3 金', '每回合限一次，同名普通牌自动合成。', [
       { label: '确认加抽', go: () => requestDesk('draw') },

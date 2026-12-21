@@ -1,7 +1,7 @@
 import { effectTags } from './effectTags.js';
 import { seatStats } from './seatStats.js';
 import { cup } from './props.js';
-import { playedCard } from './played.js';
+import { openingPrompt, playedCard } from './played.js';
 import { estimate } from './battle.js';
 import { nearArc } from './seating.js';
 import { sourceText } from '../i18n/index.js';
@@ -200,10 +200,10 @@ function drawFloor(s) {
       : actor === me
         ? '轮到你行动'
         : esc(actor.name) + ' 行动中';
-  const banner =
+  const banner = openingPrompt(g, turn) || (
     !choosing && g.lastCard
       ? playedCard(g, true)
-      : '<div class="moLast"><span>' + focus + '</span></div>';
+      : '<div class="moLast"><span>' + focus + '</span></div>');
   const field = el('moFloor');
   field.classList.toggle('picking', !!s.need);
   field.innerHTML = game.size
@@ -323,9 +323,9 @@ function drawHand(s) {
   el('moDetails').scrollTop = 0;
   el('moHint').textContent = describe(s);
   el('moPlay').hidden = el('moEnd').hidden = watching;
-  el('moPlay').disabled = !c || !playable(c) || !!s.need;
+  el('moPlay').disabled = s.g.afterTutorial === 'waiting' || !c || !playable(c) || !!s.need;
   el('moEnd').textContent = s.g.training ? '下班交接' : '结束回合';
-  el('moEnd').disabled = !turn;
+  el('moEnd').disabled = !turn || s.g.afterTutorial === 'waiting';
 }
 function drawMenu(s) {
   const ids = [
@@ -372,7 +372,7 @@ export function syncMobile() {
 function interact(e) {
   const btn = e.target.closest('button');
   if (!btn || btn.disabled || !game.match || btn.closest('#chatDock')) return;
-  if (btn.closest('#mobileFlow') || btn.classList.contains('playedCard')) return;
+  if (btn.matches('[data-start-turn]') || btn.closest('#mobileFlow') || btn.classList.contains('playedCard')) return;
   const s = current(),
     menu = el('moMenu');
   if (btn.id === 'mobileChat') {

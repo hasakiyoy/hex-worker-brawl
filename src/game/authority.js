@@ -91,7 +91,7 @@ export function armClock(now = Date.now()) {
     if (v.until <= now) reject(g, team);
     else deadlines.push(v.until);
   }
-  if (g.turnSeconds && !p.isBot && p.hp > 0) {
+  if (g.turnSeconds && g.afterTutorial !== 'waiting' && !p.isBot && p.hp > 0) {
     const key = g.roundNum + '-' + g.activeIdx;
     const step = p.cardsPlayedThisTurn || (needsAugment(g, p) ? 'draft' : 0);
     if (g.clock?.key !== key || (!p.auto && g.clock.step !== step)) {

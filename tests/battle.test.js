@@ -9,6 +9,7 @@ import { executeEndTurn } from '../src/game/turns.js';
 import { draftFor, resolveOffer } from '../src/game/offers.js';
 import { executeCardPlay } from '../src/game/combat.js';
 import { forecast } from '../src/game/attack.js';
+import { playedCard } from '../src/ui/played.js';
 import { visualTracker } from '../src/ui/visualEvents.js';
 import { surrender, turnLimit, armClock, expireTurn } from '../src/game/authority.js';
 import { deskAction } from '../src/game/hand.js';
@@ -268,4 +269,59 @@ test('2/3/4/5 真人队伍严格过半才结算，发起者和重复投票只计
     assert.equal(g.winnerId, g.players[1].id);
     assert(g.players.every((p) => (p.team === 1 ? p.surrendered : p.hp > 0)));
   }
+});
+
+test('教程后首局等确认才计时，战报里的目标护盾和心态变化与原文并列', (t) => {
+  const g = setup(1);
+  const [me, foe] = g.players;
+  g.afterTutorial = 'waiting';
+  g.turnSeconds = 15;
+  const start = { action: 'startTurn', game: g.game, round: 1, gen: 0, playerId: me.id };
+  const now = Date.now();
+  t.after(() => clearTimeout(net.alarm));
+  armClock(now);
+  deskAction(start);
+  assert.equal(g.afterTutorial, 'waiting');
+  assert.equal(g.clock, undefined);
+  const draft = draftFor(g, me);
+  assert.ok(resolveOffer(me, draft, { type: 'REQ_AUG', aug: draft.choices[0] }));
+  // Fixed combat fixture, independent of the randomly offered perk.
+  me.augments = [{ id: 'fixture' }];
+  me.role = 'sre';
+  const card = makeCard(shifts.fire.cards.find((c) => c.id === 'day_task'), 2);
+  me.hand = [card];
+  foe.shield = 2;
+  const hp = foe.hp;
+  armClock(now + 20000);
+  assert.equal(expireTurn(now + 60000), false);
+  executeCardPlay(me.id, card.uid, foe.id, me.id);
+  executeEndTurn(me.id);
+  assert.equal(g.activeIdx, 0);
+  assert.equal(g.lastCard, null);
+  deskAction(start);
+  armClock(now + 60000);
+  assert.equal(g.clock.until, now + 75000);
+  deskAction(start);
+  executeCardPlay(me.id, 'invalid', foe.id, me.id);
+  armClock(now + 71000);
+  assert.equal(g.clock.until, now + 75000);
+  executeCardPlay(me.id, card.uid, foe.id, me.id);
+  armClock(now + 72000);
+  assert.equal(g.clock.until, now + 87000);
+  assert.equal(foe.shield, 0);
+  assert.equal(foe.hp, hp - 3);
+  const event = g.reports[g.lastCard.reportIndex].event;
+  assert.equal(event.impacts.find((x) => x.id === foe.id).delta.absorbed, 2);
+  g.reports.push({ text: 'later log' });
+  foe.shield = 9;
+  for (const mobile of [false, true]) {
+    const html = playedCard(g, mobile);
+    assert.ok(html.includes(card.upDesc));
+    assert.match(html.replace(/<[^>]*>/g, ''), /护盾 −2｜心态 −3/);
+  }
+  assert.doesNotMatch(playedCard({ ...g, afterTutorial: undefined }), /playOutcome/);
+  assert.doesNotMatch(playedCard({ ...g, reports: [] }), /playOutcome/);
+  const resources = { ...event, impacts: [], remaining: { hand: 4, mana: 1 } };
+  const utility = { ...g, lastCard: { ...card, reportIndex: 0 }, reports: [{ event: resources }] };
+  assert.match(playedCard(utility).replace(/<[^>]*>/g, ''), /手牌 4 张｜咖啡因 1/);
 });

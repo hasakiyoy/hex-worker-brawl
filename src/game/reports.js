@@ -132,6 +132,12 @@ function logCard(before, actor, cardName, cost, summary, card, recipient, primar
           ? 'multi'
           : 'single',
   };
+  // Pin the exact report row even when further status/turn logs arrive.
+  if (game.match.afterTutorial) {
+    game.match.lastCard.reportIndex = game.match.reports?.length ?? 0;
+    // Utility cards can draw and refund their cost with no net stat changes.
+    event.remaining = { hand: actor.hand.length, mana: actor.mana };
+  }
   cardName += ' → ' + route;
   broadcastLog(
     (game.size ? side(actor.team) + ' ' : '') + actor.name + ' · ' + cardName + '（' + cost + ' 费）',

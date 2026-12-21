@@ -255,13 +255,14 @@ function renderArena(restoreAudio = false) {
         .join('');
 
     document.getElementById('meBar').classList.toggle('active-turn', isMyTurn);
-    document.getElementById('btnEndTurn').disabled = !isMyTurn;
+    const waitingForStart = game.match.afterTutorial === 'waiting';
+    document.getElementById('btnEndTurn').disabled = !isMyTurn || waitingForStart;
 
     const plan = forgePlan(me),
       forgeBtn = el('btnForgeCard');
     forgeBtn.textContent = !plan ? '本回合已升星' : plan.cost ? '升星 · 1 ☕' : '★ 免费升星';
     forgeBtn.disabled =
-      !isMyTurn || !plan || me.mana < plan.cost || !me.hand.some((c) => c.star === 1 || promotion(c));
+      !isMyTurn || waitingForStart || !plan || me.mana < plan.cost || !me.hand.some((c) => c.star === 1 || promotion(c));
 
     const handRow = document.getElementById('handRow');
     handRow.innerHTML = '';
@@ -284,7 +285,7 @@ function renderArena(restoreAudio = false) {
         }
       }
       div.addEventListener('click', () => {
-        if (!canPlay) return;
+        if (!canPlay || waitingForStart) return;
         const heal = card.star === 2 ? (card.upHeal ?? card.heal) : card.heal;
         if (heal && game.match.players.some((p) => p.hp > 0 && p.id !== net.myId && !enemy(me, p)))
           chooseAid(card, heal);
@@ -292,7 +293,7 @@ function renderArena(restoreAudio = false) {
       });
       div.tabIndex = 0;
       div.setAttribute('role', 'button');
-      div.setAttribute('aria-disabled', String(!canPlay));
+      div.setAttribute('aria-disabled', String(!canPlay || waitingForStart));
       if (canPlay) div.dataset.estimate = estimate(game.match, me, card, targetObj);
       div.onkeydown = (e) => {
         if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) {

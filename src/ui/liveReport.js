@@ -23,6 +23,29 @@ const scopes = {
 function bilingual(zh, en) {
   return '<span data-en="' + esc(en).replaceAll('"', '&quot;') + '">' + esc(zh) + '</span>';
 }
+// The 1v1 readout follows the affected seat, not incidental perks on the caster.
+// Shield already includes absorption. Never subtract blocked damage a second time.
+export function playOutcome(event, card) {
+  if (event?.type !== 'card.play' || event.cardId !== card.id || !Array.isArray(event.impacts) || !event.targets?.length) return '';
+  const target = event.targets.find((p) => p.id !== event.actor.id) ?? event.targets[0];
+  const delta = event.impacts.find((part) => part.id === target?.id)?.delta ?? {};
+  const parts = [];
+  for (const key of ['shield', 'hp', 'poisonStacks', 'nextManaLoss', 'todo', 'cover', 'debt', 'defer', 'quiet']) {
+    const n = delta[key];
+    if (!Number.isFinite(n) || !n) continue;
+    const [zh, en] = labels[key];
+    const value = (n < 0 ? ' −' : ' +') + Math.abs(n);
+    parts.push(bilingual((key === 'shield' ? '护盾' : zh) + value, en + value));
+  }
+  if (!parts.length) {
+    const { hand, mana } = event.remaining ?? {};
+    if (!Number.isFinite(hand) || !Number.isFinite(mana)) return '';
+    parts.push(bilingual('手牌 ' + hand + ' 张', 'Hand ' + hand), bilingual('咖啡因 ' + mana, 'Caffeine ' + mana));
+  }
+  return '<div class="playOutcome"><small>' + bilingual('实际', 'Actual') +
+    '</small><strong>' + parts.join('｜') + '</strong></div>';
+}
+
 export function livePlay(event, players, details) {
   if (
     event?.type !== 'card.play' ||
