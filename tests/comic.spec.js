@@ -4,6 +4,10 @@ const names = { day: '开放工位', night: '午夜加班', review: '年终述�
 for (const [width, height, size, scene = 'day'] of [
   [1366, 768, 3],
   [1920, 1080, 5],
+  [2560, 1440, 5],
+  [2560, 1080, 1, 'night'],
+  [3440, 1440, 5, 'night'],
+  [3840, 2160, 6, 'review'],
   [1366, 768, 6],
   [390, 844, 5],
   [1366, 768, 1, 'review'],
@@ -62,6 +66,18 @@ for (const [width, height, size, scene = 'day'] of [
         occupied.push(box);
       }
       if (!mobile) {
+        if (width >= 1920) {
+          const left = await page.locator('.ranking').boundingBox();
+          const right = await page.locator('.battleSide').boundingBox();
+          expect(left.x).toBeLessThanOrEqual(16);
+          expect(width - right.x - right.width).toBeLessThanOrEqual(16);
+          expect(bounds.width).toBeGreaterThan(width * 0.6);
+          expect(bounds.x).toBeGreaterThanOrEqual(left.x + left.width);
+          expect(bounds.x + bounds.width).toBeLessThanOrEqual(right.x);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+          await expect(page.locator('#btnEndTurn')).toBeInViewport({ ratio: 1 });
+          await expect(page.locator('#handRow')).toBeInViewport({ ratio: 0.99 });
+        }
         await expect(page.locator('#equippedGems svg')).toHaveCount(1);
         await expect(page.locator('.ranking .wing:visible .opp-seat.mine')).toBeVisible();
         await expect(page.locator('#battleLog .playReport').last()).toContainText('准点下班');
