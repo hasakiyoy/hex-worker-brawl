@@ -45,56 +45,62 @@ test('Six new job talents proc on first play only, both solo and team coverage',
     assert.equal(p.cardsPlayedThisTurn, 2);
   }
 });
-test('Every draft has a fresh group and three paid slots, atomic failures, no duplicate charges', () => {
+test('Each slot has its own free and paid refresh in every draft', () => {
   const [p] = setup();
-  const g=game.match;
+  const g = game.match;
   let d;
-  for (const level of [0,1]) {
-    g.roundNum=level?4:1;
-    d=draftFor(g,p,d);
-    const roll=(i,revision=d.revision)=>resolveOffer(p,d,{type:'REQ_REROLL',level,i,revision});
-    assert.equal(refreshCost(d,'all'),0);
-    assert.equal(roll(1),false);
-    const old=d.choices;
-    p.gold=0;
-    assert(roll('all'));
-    assert(d.choices.every(a=>!old.includes(a)));
-    assert(!roll('all'));
-    const before=JSON.stringify(d);
-    assert(!roll(1));
-    assert.equal(JSON.stringify(d),before);
-    p.gold=5;
-    for(const i of [1,0,2]){
-      const prev=d.choices;
-      const rev=d.revision;
+  for (const level of [0, 1]) {
+    g.roundNum = level ? 4 : 1;
+    d = draftFor(g, p, d);
+    const roll = (i, slotRevision = d.slotUses[i]) =>
+      resolveOffer(p, d, { type: 'REQ_REROLL', level, i, slotRevision });
+    assert.deepEqual(d.slotUses, [0, 0, 0]);
+    assert(!roll('all', 0));
+    assert(!roll('1', 0));
+    assert(!roll(-1, 0));
+    assert(!resolveOffer(p, d, {type:'REQ_REROLL', level, i:1, revision:0}));
+    assert(!resolveOffer(p, d, {type:'REQ_REROLL', level:1-level, i:1, slotRevision:0}));
+    p.gold = 0;
+    for (const i of [1, 0, 1, 2, 2, 0]) {
+      const prev = d.choices;
+      const cost = d.slotUses[i];
+      const gold = p.gold;
+      assert.equal(refreshCost(d, i), cost);
       assert(roll(i));
-      assert(!roll(i,rev));
-      assert(!roll(i));
+      assert(!roll(i, cost));
+      assert.equal(p.gold, gold - cost);
       assert(!prev.includes(d.choices[i]));
-      prev.forEach((a,j)=>{if(i!==j)assert.equal(d.choices[j],a)});
-      assert.equal(new Set(d.choices.map(a=>a.id)).size,3);
+      prev.forEach((a, j) => { if (i !== j) assert.equal(d.choices[j], a); });
+      assert.equal(new Set(d.choices.map(a => a.id)).size, 3);
+      assert(!p.augments.includes(d.choices[i]));
+      if (!p.gold && !cost) {
+        const before = JSON.stringify(d);
+        assert(!roll(i));
+        assert.equal(JSON.stringify(d), before);
+        p.gold = 5;
+      }
+      if (cost) assert(!roll(i));
     }
-    assert.equal(p.gold,2);
-    assert(resolveOffer(p,d,{type:'REQ_AUG',aug:d.choices[0]}));
+    assert.equal(p.gold, 2);
+    assert.deepEqual(d.slotUses, [2, 2, 2]);
+    assert(!resolveOffer(p, d, {type:'REQ_AUG', aug:d.choices[0], revision:0}));
+    assert(resolveOffer(p, d, {type:'REQ_AUG', aug:d.choices[0], revision:d.revision}));
     assert(!roll(0));
-    assert(!resolveOffer(p,d,{type:'REQ_AUG',aug:d.choices[0]}));
+    assert(!resolveOffer(p, d, {type:'REQ_AUG', aug:d.choices[0]}));
   }
 });
-test('Too few new candidates cannot spend a refresh or any gold',()=>{
-  const [p]=setup();
-  p.augments=HEX_AUGMENTS.slice(5);
-  const d={level:p.augments.length,revision:0,choices:HEX_AUGMENTS.slice(0,3),used:[false,false,false]};
-  const roll=(i)=>resolveOffer(p,d,{type:'REQ_REROLL',i,level:d.level,revision:d.revision});
-  const before=JSON.stringify(d);
-  assert(!roll('all'));
-  assert.equal(JSON.stringify(d),before);
-  p.augments=HEX_AUGMENTS.slice(3);
-  d.level=p.augments.length;
-  d.revision=1;
-  assert(!roll(1));
-  assert.equal(d.revision,1);
-  assert(!d.used[1]);
-  assert.equal(p.gold,3);
+test('Too few new candidates cannot spend a refresh or any gold', () => {
+  const [p] = setup();
+  p.augments = HEX_AUGMENTS.slice(3);
+  for (const slotRevision of [0, 1]) {
+    const d = {level:p.augments.length, revision:slotRevision, choices:HEX_AUGMENTS.slice(0,3), slotUses:[0,slotRevision,0]};
+    const before = JSON.stringify(d);
+    let reason;
+    assert(!resolveOffer(p, d, {type:'REQ_REROLL', i:1, level:d.level, slotRevision}, err => reason = err));
+    assert.equal(reason, '没有足够的新选项');
+    assert.equal(JSON.stringify(d), before);
+    assert.equal(p.gold, 3);
+  }
 });
 test('Trial trades are per seat across turns, paid only once per quote, never reveal the next card',()=>{
   const [a,b]=setup();

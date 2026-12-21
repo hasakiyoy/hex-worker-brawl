@@ -190,12 +190,14 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   assert(!spectator.s.draft);
   const opening = me(mate).gold;
   const reroll = { level: 0, i: 1, playerId: h.s.id };
-  mate.tx('REQ_REROLL', { ...reroll, revision: 0, i:'all' });
+  mate.tx('REQ_REROLL', { ...reroll, slotRevision: 0 });
   await mate.until((s) => s.draft.revision === 1);
   assert.equal(me(mate).gold, opening);
-  for (let i = 0; i < 2; i++) mate.tx('REQ_REROLL', { ...reroll, revision: 1 });
-  mate.tx('REQ_REROLL', { ...reroll, revision: 2, i: 2 });
-  await mate.until((s) => s.draft.revision === 3);
+  for (let i = 0; i < 2; i++) mate.tx('REQ_REROLL', { ...reroll, slotRevision: 1 });
+  mate.tx('REQ_REROLL', { ...reroll, slotRevision: 0, i: 2 });
+  mate.tx('REQ_REROLL', { ...reroll, slotRevision: 1, i: 2 });
+  await mate.until((s) => s.draft.revision === 4);
+  assert.deepEqual(mate.s.draft.slotUses, [0, 2, 2]);
   assert.equal(me(mate).gold, opening - 2);
   assert.equal(me(h).gold, opening);
   assert.equal(h.s.draft.revision, 0);

@@ -116,10 +116,14 @@ try {
     const before = ids(p),
       gold = me(p).gold;
     expect(p.st.draft.revision).toBe(0);
-    await p.click('#rerollAll');
+    await expect(p.locator('[data-reroll]')).toHaveText(['免费刷新', '免费刷新', '免费刷新']);
+    await p.click('[data-reroll="1"]');
     await expect.poll(() => p.st.draft.revision).toBe(1);
     const group = ids(p);
-    expect(group.every((x) => !before.includes(x))).toBeTruthy();
+    expect(group[0]).toBe(before[0]);
+    expect(group[2]).toBe(before[2]);
+    expect(before.includes(group[1])).toBe(false);
+    expect(p.st.draft.slotUses).toEqual([0, 1, 0]);
     expect(me(p).gold).toBe(gold);
     if (single) {
       await p.click('[data-reroll="1"]');
@@ -130,18 +134,26 @@ try {
       expect(me(p).gold).toBe(gold - 1);
       await expect(p.locator('[data-reroll="1"]')).toBeDisabled();
     } else if (!gold) {
-      await expect(p.locator('[data-reroll="0"]')).toHaveText('金币不足');
-      await send(p, { type: 'REQ_REROLL', level, revision: 1, i: 0 });
+      await expect(p.locator('[data-reroll="1"]')).toHaveText('金币不足');
+      await send(p, { type: 'REQ_REROLL', level, slotRevision: 1, i: 1 });
       await expect.poll(() => p.rejects.at(-1)).toBe('金币不足');
       expect(ids(p)).toEqual(group);
       expect(p.st.draft.revision).toBe(1);
     }
+    await expect(p.locator('[data-reroll="2"]')).toHaveText('免费刷新');
+    const next = ids(p);
+    const balance = me(p).gold;
+    await p.click('[data-reroll="2"]');
+    await expect.poll(() => p.st.draft.slotUses[2]).toBe(1);
+    expect(ids(p).slice(0, 2)).toEqual(next.slice(0, 2));
+    expect(next.includes(ids(p)[2])).toBe(false);
+    expect(me(p).gold).toBe(balance);
     const i = ids(p).findIndex((id) => id !== 'reserve');
     await p.click('[data-pick="' + i + '"]');
     await expect.poll(() => !!p.st.draft).toBe(false);
     const remaining = me(p).gold;
     const n = p.rejects.length;
-    await send(p, { type: 'REQ_REROLL', level, revision: single ? 2 : 1, i: 0 });
+    await send(p, { type: 'REQ_REROLL', level, slotRevision: 0, i: 0 });
     await expect.poll(() => p.rejects.length).toBeGreaterThan(n);
     expect(p.rejects.at(-1)).toBe('海克斯已锁定');
     expect(me(p).gold).toBe(remaining);
