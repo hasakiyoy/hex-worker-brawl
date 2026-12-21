@@ -1,5 +1,21 @@
 // Source messages are the Simplified Chinese fallback. Preserve the original keys in saved games.
 export const english = {
+  免费整组刷新: 'Reroll all · Free',
+  整组已刷新: 'Group rerolled',
+  '每格可单刷一次，保留另外两格':'Reroll each slot once. Keep the other two.',
+  '可直接选择，或先免费换三项':'Pick now or reroll all three for free.',
+  '单刷 · 1 金': 'Reroll · 1 gold',
+  金币不足: 'Not enough gold',
+  请先免费整组刷新: 'Use the free group reroll first',
+  刷新次数已用完: 'No rerolls left',
+  海克斯已锁定: 'Augment locked in',
+  '选项已变化，请重新选择': 'Options changed. Choose again.',
+  没有足够的新选项: 'Not enough new options',
+  当前无法弃补: 'Swap unavailable',
+  '弃补价格已更新，请重新选择': 'Swap cost changed. Choose again.',
+  '手牌已变化，请重新选择': 'Hand changed. Choose again.',
+  '点选手牌立即弃补。随机补一张普通牌，每次多花 1 金。': 'Tap a card to swap it for a random base card. Each swap costs 1 more gold.',
+
   确认选择: 'Confirm pick', 取消确认: 'Undo pick', 随机角色: 'Random',
   等待其他同事确认: 'Waiting for teammates', 全员确认后立即开场: 'Starts when everyone confirms',
   '先邀请好友，单人确认将立即开场': 'Invite first. Confirming solo starts now.',

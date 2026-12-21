@@ -199,6 +199,14 @@ function start(r, seconds, afterTutorial = false) {
     }
   }
   if (r.matched) g.matched = true;
+  if (
+    !r.matched &&
+    !r.quick &&
+    process.env.HEX_FRIEND_TRIAL === '1' &&
+    process.env.NODE_ENV !== 'production' &&
+    !process.env.HEX_ORIGIN
+  )
+    g.friendSwap = true;
   // Single-use option on quick creation only. Rematches never inherit the pause.
   if (afterTutorial && r.quick && !r.matched && size === 1) g.afterTutorial = 'waiting';
   g.turnSeconds = turnLimit(r.matched ? 'matchmaking' : r.quick ? 'ai' : 'friends', seconds);
@@ -399,11 +407,14 @@ function act(ws, a) {
   if (a.type === 'REQ_SURRENDER') return surrender(m.id, a);
   if (p === g.players[g.activeIdx] && expireTurn()) return;
   const d = draft(r, p);
-  if (d && ['reroll', 'REQ_REROLL', 'REQ_AUG'].includes(a.type)) {
+  const reject = (reason) => fail(ws, reason);
+  if (['reroll', 'REQ_REROLL', 'REQ_AUG'].includes(a.type)) {
     if (g.jobsLocked && a.role !== undefined) return;
-    if (resolveOffer(p, d, a)) sync(r);
+    if (resolveOffer(p, d, a, reject)) sync(r);
     return;
   }
+  if (a.type === 'REQ_DESK' && a.action === 'swap' && g.friendSwap)
+    return deskAction({ ...a, playerId: p.id }, Date.now(), reject);
   if (a.type === 'REQ_DESK' && (a.action === 'auto' || isGift(a.action)))
     return deskAction({ ...a, playerId: p.id });
   if (g.openingPending || d || p.auto || p !== g.players[g.activeIdx] || a.turn !== g.roundNum) return;

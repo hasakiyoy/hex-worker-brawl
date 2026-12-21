@@ -1,3 +1,4 @@
+import { canTrade } from '../game/hand.js';
 import { deskPad } from './deskPad.js';
 import { seatStats } from './seatStats.js';
 import { openingPrompt, playedCard } from './played.js';
@@ -33,7 +34,13 @@ function drawField(me, myTurn, observing, target) {
   el('buyDraw').disabled =
     !myTurn || me.gold < 3 || me.drawRound === g.roundNum || me.hand.length >= handLimit(me);
   el('money').textContent = (me?.gold || 0) + ' 金';
-  el('swap').disabled = !myTurn || me.swapped || !me.hand.length;
+  const cost = me?.swapCount ?? 0;
+  const swap = el('swap');
+  swap.textContent = g.friendSwap ? '弃一补一 · ' + (cost ? cost + ' 金' : '免费') : '弃 1 补 1';
+  swap.disabled = g.friendSwap
+    ? observing || !canTrade(g, me) || me.gold < cost
+    : !myTurn || me.swapped || !me.hand.length;
+  swap.title = g.friendSwap && me?.gold < cost ? '金币不足' : '';
   el('shuffle').disabled = !myTurn || me.gold < 2 || !me.hand.length;
   const field = el('field');
   const players = game.match.players,

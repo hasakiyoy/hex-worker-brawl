@@ -1,5 +1,5 @@
 import { suggest } from './workday.js';
-import { el, escapeHtml } from './dom.js';
+import { el, escapeHtml, showToast } from './dom.js';
 import { HEX_AUGMENTS } from '../data/augments.js';
 import { game, net, ui } from '../session.js';
 import { getMe } from '../game/match.js';
@@ -49,7 +49,18 @@ function gem(a) {
 
 function drawPool() {
   el('equippedGems').innerHTML = (getMe()?.augments ?? [])
-    .map(a => '<span data-tier="' + a.tier + '" data-tip="' + a.name + '｜' + a.desc + '">' + gem(a) + '</span>')
+    .map(
+      (a) =>
+        '<span data-tier="' +
+        a.tier +
+        '" data-tip="' +
+        a.name +
+        '｜' +
+        a.desc +
+        '">' +
+        gem(a) +
+        '</span>',
+    )
     .join('');
   const pool = el('pool'),
     list = HEX_AUGMENTS;
@@ -143,12 +154,15 @@ function triggerRoundDraftIfNeeded() {
   if (modal.classList.contains('hidden')) Sound.play('hex');
   el('hexModalTitle').textContent =
     '✨ 海克斯强化 · ' + (d.level ? '第 4 轮进阶海克斯' : '开局海克斯三选一');
-  el('hexModalSub').textContent = d.level
-    ? '白银 82% · 黄金 16% · 棱彩 2%　每项可独立刷新 1 次'
-    : '◈ ' +
-      me.gold +
-      ' 金 · ' +
-      (d.revision ? '免费次数已用完，每次刷新 1 金' : '三项共享 1 次免费刷新，之后每次 1 金');
+  const group = el('rerollAll');
+  group.disabled = d.revision > 0;
+  group.textContent = d.revision ? '整组已刷新' : '免费整组刷新';
+  group.onclick = () => sendOffer(d, me, { type: 'REQ_REROLL', i: 'all' });
+  const wallet = document.createElement('strong');
+  wallet.textContent = '◈ ' + me.gold + ' 金';
+  const tip = document.createElement('span');
+  tip.textContent = d.revision ? '每格可单刷一次，保留另外两格' : '可直接选择，或先免费换三项';
+  el('hexModalSub').replaceChildren(wallet, tip);
   renderHexGrid(d, me);
   modal.classList.remove('hidden');
 }
@@ -163,7 +177,7 @@ function sendOffer(d, me, payload) {
   };
   if (net.cloudSend || net.mode === 'join') return sendToHost(msg);
   if (game.match.players[game.match.activeIdx] === me && expireTurn()) return;
-  if (resolveOffer(me, me.offer, msg)) {
+  if (resolveOffer(me, me.offer, msg, showToast)) {
     broadcastState();
     triggerRoundDraftIfNeeded();
     renderArena();
@@ -187,7 +201,7 @@ function renderHexGrid(d, me) {
         <div class="hex-actions">
           <button class="btn btn-primary" data-pick="${idx}">选择此海克斯</button>
           <button class="btn btn-ghost" data-reroll="${idx}" ${me.gold < price ? 'disabled' : ''}>
-            ${price === Infinity ? '已刷新' : price ? '刷新 · 1 金' : '免费刷新'}
+            ${d.used[idx] ? '已刷新' : d.revision && !me.gold ? '金币不足' : '单刷 · 1 金'}
           </button>
         </div>
       `;
@@ -199,6 +213,7 @@ function renderHexGrid(d, me) {
         ...(d.level === 0 && !game.match.jobsLocked ? { role: chosenRole() } : {}),
       });
     });
+    if (!d.revision) card.querySelector('[data-reroll]').title = '请先免费整组刷新';
     card.querySelector('[data-reroll]').onclick = () => sendOffer(d, me, { type: 'REQ_REROLL', i: idx });
     grid.appendChild(card);
   });

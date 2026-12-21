@@ -72,6 +72,7 @@ function sendLive(id, link) {
 function handleHostIncoming(msg, incomingConn = null) {
   if (!msg || typeof msg !== 'object') return;
   const senderId = incomingConn ? net.hostConns.find((x) => x.conn === incomingConn)?.id : msg._from;
+  const reject = (reason) => broadcastToGuests({ type: 'ACTION_ERROR', targetId: senderId, reason });
   if (msg.type === 'CLAIM') {
     claimSeat(msg, senderId);
     return;
@@ -176,7 +177,7 @@ function handleHostIncoming(msg, incomingConn = null) {
     )
       return;
     if (msg.type === 'REQ_DESK') {
-      if (!member.isSpectator && senderId === msg.playerId) deskAction(msg);
+      if (!member.isSpectator && senderId === msg.playerId) deskAction(msg, Date.now(), reject);
       return;
     }
     if (
@@ -285,7 +286,7 @@ function handleHostIncoming(msg, incomingConn = null) {
     )
       return;
     if (g.jobsLocked && msg.role !== undefined) return;
-    if (resolveOffer(p, p.offer, msg)) {
+    if (resolveOffer(p, p.offer, msg, reject)) {
       broadcastState();
       renderArena();
     }
@@ -301,6 +302,7 @@ function handleGuestIncoming(msg, snapshot = false) {
   if (net.leader && msg._from && net.leader !== msg._from) return;
   if (msg._fromHost && !net.joinHandshakeDone && !['LIVE', 'ROSTER', 'REJECT'].includes(msg.type))
     return;
+  if (msg.type === 'ACTION_ERROR') return showToast(msg.reason);
   if (msg.type === 'LIVE') {
     const entry = archive.find((g) => g.id === msg.state?.game);
     if (entry && msg.state.reports?.length) entry.rows = msg.state.reports.slice();

@@ -8,16 +8,17 @@ import { deskAction } from '../game/hand.js';
 import { executeForgeCard } from '../game/actions.js';
 import { expireTurn } from '../game/authority.js';
 import { executeCardPlay } from '../game/combat.js';
-import { el, escapeHtml } from './dom.js';
+import { el, escapeHtml, showToast } from './dom.js';
 import { forgePlan, getEffectiveCost, promotion } from '../game/cards.js';
 import { Sound } from '../audio.js';
 import { executeEndTurn } from '../game/turns.js';
 
-function requestDesk(action, uid, targetId) {
+function requestDesk(action, uid, targetId, swapCount) {
   const m = {
     type: 'REQ_DESK',
     playerId: net.myId,
     action,
+    swapCount,
     uid,
     targetId,
     round: game.match.roundNum,
@@ -25,7 +26,7 @@ function requestDesk(action, uid, targetId) {
     gen: getMe().generation,
   };
   if (net.cloudSend || net.mode === 'join') sendToHost(m);
-  else deskAction(m);
+  else deskAction(m, Date.now(), showToast);
 }
 
 function playOwn(uid, healId) {
@@ -42,7 +43,7 @@ function playOwn(uid, healId) {
 }
 
 function closeChoice(keepGifts = false) {
-  if (keepGifts === true && el('choiceList').matches('.giftGrid,.giftTargets')) return;
+  if (keepGifts === true && el('choiceList').matches('.giftGrid,.giftTargets,.trialSwap')) return;
   el('choiceModal').classList.add('hidden');
 }
 
@@ -141,10 +142,14 @@ function initChoices() {
     choose('整手重抽 · 2 金', '包括升星牌在内，全部换成同样数量的新普通牌。', [
       { label: '确认洗牌', go: () => requestDesk('shuffle') },
     ]);
-  el('swap').onclick = () =>
+  el('swap').onclick = () => {
+    const trial = game.match.friendSwap;
+    const price = getMe().swapCount ?? 0;
     choose(
-      '免费弃 1 补 1',
-      '每回合一次，点选要弃掉的牌，新牌不继承星级。',
+      trial ? '弃一补一 · ' + (price ? price + ' 金' : '免费') : '免费弃 1 补 1',
+      trial
+        ? '点选手牌立即弃补。随机补一张普通牌，每次多花 1 金。'
+        : '每回合一次，点选要弃掉的牌，新牌不继承星级。',
       getMe().hand.map((c) => ({
         label:
           cardThumb(c) +
@@ -153,9 +158,11 @@ function initChoices() {
           ' · ' +
           getEffectiveCost(getMe(), c) +
           ' 费',
-        go: () => requestDesk('swap', c.uid),
+        go: () => requestDesk('swap', c.uid, undefined, price),
       })),
+      trial ? 'trialSwap' : '',
     );
+  };
   el('cancelChoice').onclick = closeChoice;
   el('btnForgeCard').onclick = () => {
     const me = getMe(),

@@ -305,6 +305,12 @@ async function startHostMatch() {
 
   net.stage = null;
   game.match.jobsLocked = game.match.openingPending = true;
+  // Opt in only on a local test table, never on the hosted client.
+  if (
+    location.protocol === 'file:' ||
+    (import.meta.env.DEV && new URLSearchParams(location.search).has('friendTrial'))
+  )
+    game.match.friendSwap = true;
   game.match.turnSeconds = turnLimit('friends', Number(el('turnLimit').value));
   armClock();
   peerOffers(game.match);

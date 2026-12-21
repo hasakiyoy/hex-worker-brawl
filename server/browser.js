@@ -119,7 +119,7 @@ try {
   await expect(host.locator('#workStart')).toBeVisible();
   await until(() => host.state.match);
   assert.equal(host.state.match.players[0].maxHp, 180);
-  await host.click('[data-reroll="0"]');
+  await host.click('#rerollAll');
   await expect(host.locator('[data-reroll="0"]')).toContainText('1 金');
   await host.click('[data-reroll="0"]');
   await expect(host.locator('#hexModalSub')).toContainText('2 金');
@@ -308,7 +308,7 @@ try {
   );
   assert.equal(final.winnerId, g(x).winnerId);
   assert.deepEqual(final.reports, g(y).reports);
-  console.log('PASS two live rooms, matching winner + SQLite', final.roundNum, final.reports.length);
+  console.log('PASS two live rooms, matching winner + SQLite', final.roundNum, final.reports.length, final.endedAt-final.startedAt, "ms");
   await x.click('#btnRematch');
   await expect(y.locator('#ready')).toHaveText('Confirm pick');
   await expect(y.locator('#profileOpen')).toBeHidden();
