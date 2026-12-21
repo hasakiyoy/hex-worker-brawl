@@ -28,9 +28,6 @@ export function showResults(alive) {
   if (game.match.players.some((p) => p.surrendered) && game.size)
     el('endDesc').textContent += ' · 投降结算';
   const training = !!game.match.training;
-  const receipt = !training && net.cloudSend ? game.match.game : '';
-  el('matchReceipt').hidden = !receipt;
-  el('matchId').textContent = receipt;
   el('continueWithDeck').classList.toggle('hidden', !training);
   el('btnRematch').classList.toggle('btn-primary', !training);
   el('btnRematch').classList.toggle('btn-ghost', training);

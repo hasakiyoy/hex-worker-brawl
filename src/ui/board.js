@@ -1,3 +1,4 @@
+import { seatStats } from './seatStats.js';
 import { playedCard } from './played.js';
 import { cup } from './props.js';
 import { handLimit } from '../game/chief.js';
@@ -25,12 +26,9 @@ function drawField(me, myTurn, observing, target) {
   const g = game.match;
   el('buyDraw').hidden = !!g.training || observing;
   // Older hosts bill coffee and paper. Never offer a free action against a paid host.
-  el('props').hidden = !g.freeProps || !!g.training || observing;
+  el('props').hidden = !g.freeProps || observing || !!me?.managed || !!g.winnerId;
   el('buyDraw').disabled =
     !myTurn || me.gold < 3 || me.drawRound === g.roundNum || me.hand.length >= handLimit(me);
-  const cooling = me?.propRound === g.roundNum;
-  el('props').disabled = !myTurn || cooling;
-  el('props').textContent = cooling ? '互动 · 下回合' : '互动 · 免费';
   el('money').textContent = '◈ ' + (me?.gold || 0) + ' 金';
   el('swap').disabled = !myTurn || me.swapped || !me.hand.length;
   el('shuffle').disabled = !myTurn || me.gold < 2 || !me.hand.length;
@@ -74,10 +72,8 @@ function drawField(me, myTurn, observing, target) {
       '<small>' +
       (p === me && !observing ? '<b class="myTag">我</b> ' : '') +
       escapeHtml(p.name) +
-      '</small><strong>' +
-      p.hp +
-      ' ♥' +
-      (p.shield ? '　' + p.shield + ' ◇' : '') +
+      '</small><strong class="seatStats">' +
+      seatStats(p) +
       '</strong><meter min="0" max="' +
       p.maxHp +
       '" value="' +

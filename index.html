@@ -34,6 +34,10 @@
     <link rel="stylesheet" href="./styles/showtime.css" />
     <link rel="stylesheet" href="./styles/gifts.css" />
     <link rel="stylesheet" href="./styles/battle-readout.css" />
+    <link rel="stylesheet" href="./styles/desk.css" />
+    <link rel="stylesheet" href="./styles/effect-tags.css" />
+    <link rel="stylesheet" href="./assets/driver/driver.css" />
+    <link rel="stylesheet" href="./styles/tour.css" />
   </head>
   <body>
     <dialog id="queueDialog" aria-labelledby="queueTitle">
@@ -49,8 +53,8 @@
           <option value="0">10 人乱斗</option>
           <option value="6">BOSS 1v5</option>
         </select>
-        <p>沿用当前角色和今日安排。真人到齐自动开局，BOSS 随机分配。</p>
-        <p>每回合 60 秒，超时由 AI 接管。排队满 2 分钟自动取消。</p>
+        <p>沿用今日安排。匹配成功后选择角色，BOSS 随机分配。</p>
+        <p>每次出牌限时 15 秒，成功出牌后重新计时。超时由 AI 接管，排队满 2 分钟自动取消。</p>
       </div>
       <div id="queueProgress" hidden>
         <strong id="queueTime">2:00</strong>
@@ -91,15 +95,6 @@
           <h1>打工人的<span>一整天</span></h1>
           <p>早上救火，午后搭把手，傍晚准点走。</p>
           <div id="entryActions">
-            <button id="quickHire" type="button">
-              <svg aria-hidden="true" viewBox="0 0 32 32">
-                <rect x="3" y="7" width="26" height="22" rx="4" />
-                <path d="M12 9V4h8v5zM19 16h6m-6 5h4M7 24c0-5 9-5 9 0" />
-                <circle cx="11.5" cy="16" r="2.5" />
-              </svg>
-              <span>一键入职<small>1v1 AI · 3 轮短局</small></span
-              ><b aria-hidden="true">→</b>
-            </button>
             <button id="friends" type="button">
               <svg aria-hidden="true" viewBox="0 0 32 32">
                 <circle cx="12" cy="11" r="5" />
@@ -112,6 +107,12 @@
                   d="M3 8h4c7 0 11 16 18 16h4m-5-5 5 5-5 5M3 24h4c2 0 4-2 6-5m6-6c2-3 4-5 6-5h4m-5-5 5 5-5 5"
                 /></svg
               >随机匹配
+            </button>
+            <button id="quickHire" type="button">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/>
+              </svg>
+              新手教程
             </button>
           </div>
         </section>
@@ -149,67 +150,6 @@
           <div class="sceneChoices" id="sceneChoices"></div>
         </section>
         <div class="setup">
-          <div class="nick-row">
-            <label>工牌昵称：</label>
-            <input
-              type="text"
-              class="nick-input"
-              id="nickInput"
-              maxlength="10"
-              placeholder="输入昵称"
-            /><button id="shuffleNick" type="button" title="随机更换昵称">
-              <svg
-                aria-hidden="true"
-                width="17"
-                height="17"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-              >
-                <path
-                  d="M2 5h2c5 0 6 10 11 10h3m-3-3 3 3-3 3M2 15h2q2 0 4-3m4-5q1-2 3-2h3m-3-3 3 3-3 3"
-                /></svg
-              >随机
-            </button>
-          </div>
-
-          <div class="profileTools">
-            <button type="button" class="btn btn-ghost" id="profileOpen" aria-haspopup="dialog">
-              <span id="badgeAvatar" hidden></span><span>我的档案</span>
-            </button>
-            <button type="button" id="titleShelf" aria-haspopup="dialog">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                width="19"
-                height="19"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linejoin="round"
-              >
-                <path d="M5 2h5l3 6m6-6h-5l-3 6" />
-                <circle cx="12" cy="14" r="7.5" />
-                <path
-                  fill="currentColor"
-                  stroke="none"
-                  d="m12 9 1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5Z"
-                />
-              </svg>
-              成就称号 <span id="wornTitle"></span>
-            </button>
-            <button class="btn btn-ghost" id="past">对局历史</button>
-          </div>
-          <div id="crewPicker"></div>
-          <div class="jobs">
-            <label
-              >角色
-              <select id="job"></select></label
-            ><span id="talent"></span>
-          </div>
           <div class="tabs">
             <button class="tab-btn active" data-mode="host">创建房间</button
             ><button class="tab-btn" data-mode="join">加入 / 观战</button
@@ -239,8 +179,9 @@
           <div id="panelHost" class="room-box">
             <div id="hostHint">点击创建房间，邀请好友一起参战</div>
             <label class="clockSetting"
-              ><span>回合限时</span>
+              ><span>每次出牌限时</span>
               <select id="turnLimit">
+                <option value="15" selected>15 s</option>
                 <option value="0">不限时</option>
                 <option value="30">30 s</option>
                 <option value="60">60 s</option>
@@ -296,6 +237,61 @@
             <button class="btn btn-primary" id="btnStartBot">立即开始多人大乱斗</button>
           </div>
 
+          <div class="nick-row">
+            <label>工牌昵称：</label>
+            <input
+              type="text"
+              class="nick-input"
+              id="nickInput"
+              maxlength="10"
+              placeholder="输入昵称"
+            /><button id="shuffleNick" type="button" title="随机更换昵称">
+              <svg
+                aria-hidden="true"
+                width="17"
+                height="17"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path
+                  d="M2 5h2c5 0 6 10 11 10h3m-3-3 3 3-3 3M2 15h2q2 0 4-3m4-5q1-2 3-2h3m-3-3 3 3-3 3"
+                /></svg
+              >随机
+            </button>
+          </div>
+
+          <div class="profileTools">
+            <button type="button" class="btn btn-ghost" id="profileOpen" aria-haspopup="dialog">
+              <span id="badgeAvatar" hidden></span><span>我的档案</span>
+            </button>
+            <button type="button" id="titleShelf" aria-haspopup="dialog">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="19"
+                height="19"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+              >
+                <path d="M5 2h5l3 6m6-6h-5l-3 6" />
+                <circle cx="12" cy="14" r="7.5" />
+                <path
+                  fill="currentColor"
+                  stroke="none"
+                  d="m12 9 1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5Z"
+                />
+              </svg>
+              成就称号 <span id="wornTitle"></span>
+            </button>
+            <button class="btn btn-ghost" id="past">对局历史</button>
+          </div>
+
           <!-- LOBBY PUBLIC CHAT -->
           <div class="chat-card hidden" id="lobbyChatBox">
             <div class="chat-header">
@@ -332,12 +328,16 @@
             <button class="btn btn-ghost" id="effects">状态</button>
             <button class="btn btn-ghost hidden" id="retryRoom">重新连接</button
             ><button class="btn btn-primary hidden" id="returnSeat">接回操作</button
-            ><button id="autoPlay"></button><button id="records">对局历史</button
-            ><button id="watchInvite" class="btn btn-ghost">邀观战</button
-            ><span id="specOnlineTag"></span
-            ><button id="chatSwitch" class="btn btn-ghost">💬 公屏</button
-            ><button id="concede" class="btn btn-ghost">投降</button
-            ><button id="quit" class="btn btn-ghost">退出对局</button>
+            ><button id="autoPlay"></button>
+            <button id="chatSwitch" class="btn btn-ghost">💬 公屏</button>
+            <button id="battleMore" class="btn btn-ghost" popovertarget="battleMenu">更多</button>
+            <div id="battleMenu" popover="auto">
+              <button id="records" class="btn btn-ghost">对局历史</button>
+              <button id="watchInvite" class="btn btn-ghost">邀观战</button>
+              <span id="specOnlineTag"></span>
+              <button id="concede" class="btn btn-ghost">投降</button>
+              <button id="quit" class="btn btn-ghost">退出对局</button>
+            </div>
             <div id="deskFlow" hidden></div>
           </div>
         </div>
@@ -453,6 +453,16 @@
     <!-- HEXTECH AUGMENT SELECTION MODAL -->
     <div class="modal-backdrop hidden" id="hexModal">
       <div class="hex-modal">
+        <section id="openingRole" hidden>
+          <div class="jobHeading"><strong>选择本局角色</strong><small>选定海克斯后锁定角色</small></div>
+          <div id="crewPicker"></div>
+          <div class="jobs">
+            <label
+              >角色
+              <select id="job"></select></label
+            ><span id="talent"></span>
+          </div>
+        </section>
         <div class="hex-title" id="hexModalTitle">✨ 海克斯职场强化 · 三选一</div>
         <div class="hex-sub" id="hexModalSub">白银 82% · 黄金 16% · 棱彩 2%　每项可独立刷新 1 次</div>
         <div class="hex-grid" id="hexGrid"></div>
@@ -580,9 +590,6 @@
           <div id="endFacts"></div>
         </section>
         <p id="titleReward" hidden></p>
-        <div id="matchReceipt" hidden>
-          <span data-en="Match ID">对局 ID</span> <code id="matchId" translate="no"></code>
-        </div>
         <p id="endDesc"></p>
         <button type="button" class="btn btn-primary hidden" id="continueWithDeck">
           用这套牌挑战 AI

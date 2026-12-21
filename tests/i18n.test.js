@@ -15,7 +15,7 @@ const check = (s) => {
 };
 test('Office, Wellness, Off Duty, Food & Flush and Commute retain both tiers, including embedded tips', () => {
   const cards = Object.values(themes).flatMap((t) => t.cards);
-  assert.equal(cards.length, 500);
+  assert.equal(cards.length, 200);
   for (const c of cards) {
     const [base, up = base + '★'] = names[c.id];
     assert.equal(enText(c.name), base);
@@ -64,4 +64,13 @@ test('Manual override takes priority. Structured plays preserve both real names'
     playLabel({ actor, targets, side: '蓝队', card: '拆分需求', scope: 'multi', cost: 1 }),
     'Blue 准点下班 · Break It Down → Multiple targets · Self, 张三, AI Colleague 2 (1 Caffeine)',
   );
+});
+
+test('All printed effects describe Sanity loss on both card tiers', () => {
+  for (const {cards} of [...Object.values(themes), ...Object.values(shifts)]) {
+    for (const card of cards) for (const desc of [card.desc,card.upDesc]) {
+      assert.doesNotMatch(desc,/伤|扣血|回血/,card.name);
+      assert.doesNotMatch(enText(desc),/\bdamage\b/i,card.name);
+    }
+  }
 });

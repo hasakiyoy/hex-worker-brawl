@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { matchmaking, waitMs } from '../server/matching.js';
 import { seatLayout } from '../src/ui/seating.js';
-import { workday, themes } from '../src/data/decks.js';
+import { cardArchive, workday, themes } from '../src/data/decks.js';
 import { shifts } from '../src/data/day.js';
 import { drawBase, dealOpening } from '../src/game/cards.js';
 
@@ -68,14 +68,46 @@ test('All modes start only with a complete human roster', () => {
   }
 });
 test('Unified workday draw includes every category and legacy deck names cannot restrict it', () => {
-  assert.equal(workday.cards.length, 500);
-  assert.equal(new Set(workday.cards.map((c) => c.id)).size, 500);
+  assert.equal(workday.cards.length, 200);
+  assert.equal(new Set(workday.cards.map((c) => c.id)).size, 200);
   for (const t of Object.values(themes)) {
     const pick = t.cards.find((c) => !c.rarity && c.cost < 6);
     const exclude = workday.cards.filter((c) => c !== pick).map((c) => c.id);
     assert.equal(drawBase(exclude, 1).id, pick.id);
   }
 });
+test('All 200 catalog cards are drawable and retired cards stay out of the pool', (t) => {
+  let rarityRoll;
+  t.mock.method(Math, 'random', () => rarityRoll);
+  const ids = workday.cards.map((c) => c.id);
+  for (const card of workday.cards) {
+    rarityRoll = { prism: 0.005, chaos: 0.02 }[card.rarity] ?? 0.5;
+    assert.equal(drawBase(ids.filter((id) => id !== card.id), 10), card);
+  }
+  assert.equal(drawBase(ids, 10), undefined);
+  assert.ok(cardArchive.office.some((c) => c.id === 'office_35'));
+  assert.ok(!ids.includes('office_35'));
+});
+
+test('The smaller pool preserves the original ordinary high-cost odds by mana cap', (t) => {
+  let roll = 0.5;
+  let draw = 0;
+  t.mock.method(Math, 'random', () => ++draw % 2 ? 0.5 : roll);
+  const old = Object.values(cardArchive).flat().filter((c) => !c.rarity);
+  const tickets = (c) => c.heal || c.groupHeal ? 1 : 2;
+  for (let mana = 6; mana <= 10; mana++) {
+    const eligible = old.filter((c) => c.cost <= mana);
+    const total = eligible.reduce((n, c) => n + tickets(c), 0);
+    const high = eligible.filter((c) => c.cost > 5).reduce((n, c) => n + tickets(c), 0);
+    let count = 0;
+    for (let i = 0; i < total; i++) {
+      roll = (i + 0.5) / total;
+      if (drawBase([], mana).cost > 5) count++;
+    }
+    assert.equal(count, high);
+  }
+});
+
 test('Seat layouts preserve identity, avoid overlap and keep the boss at the head', () => {
   for (const scene of ['day', 'night', 'review']) {
     for (const size of [1, 2, 3, 4, 5, 6, 0]) {
@@ -96,7 +128,8 @@ test('Seat layouts preserve identity, avoid overlap and keep the boss at the hea
   }
 });
 test('Free hands always include a cheap opener, later draws stay unrestricted and fixed shifts keep all four cards', (t) => {
-  const normal = workday.cards.filter((c) => !c.rarity && c.cost <= 5);
+  const normal = workday.cards.filter((c) => !c.rarity && c.cost <= 5)
+    .flatMap((c) => c.heal || c.groupHeal ? [c] : [c, c]);
   const index = normal.findIndex((c, i) => i / normal.length > 0.04 && c.cost >= 3);
   assert(index >= 0);
   const coin = (index + 0.5) / normal.length;
@@ -116,4 +149,21 @@ test('Free hands always include a cheap opener, later draws stay unrestricted an
       plan.cards.map((c) => c.id),
     );
   }
+});
+
+test('Healing cards have half the draw weight within the same tier and remain obtainable', (t) => {
+  const ordinary = workday.cards.filter(c=> !c.rarity && c.cost <= 5);
+  const aid = ordinary.find(c=>c.heal);
+  const hit = ordinary.find(c=>c.dmg && !c.heal && !c.groupHeal);
+  const exclude = ordinary.filter(c=>c!==aid && c!==hit).map(c=>c.id);
+  let roll = 0.5;
+  t.mock.method(Math,'random',()=>roll);
+  let healed=0;
+  for (const mid of [1/6,3/6,5/6]) {
+    roll=mid;
+    const picked = drawBase(exclude,5);
+    assert(picked===aid || picked===hit);
+    if(picked===aid) healed++;
+  }
+  assert.equal(healed,1);
 });

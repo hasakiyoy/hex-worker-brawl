@@ -19,7 +19,7 @@ function start(deck = 'office') {
 }
 
 const ids = new Set();
-for (const [key, count] of Object.entries({ office: 127, fit: 115, fun: 115, food: 115, commute: 28 })) {
+for (const [key, count] of Object.entries({ office: 58, fit: 38, fun: 38, food: 38, commute: 28 })) {
   test(key + ' 普通牌与升星牌均可结算', () => {
     const cards = themes[key].cards;
     assert.equal(cards.length, count);

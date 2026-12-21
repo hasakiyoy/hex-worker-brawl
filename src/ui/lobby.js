@@ -199,11 +199,8 @@ function initLobby() {
     el('job').dispatchEvent(new Event('change', { bubbles: true }));
   };
   jobTip();
-  el('job').onchange = () => {
-    jobTip();
-    if (net.cloudSend || net.mode === 'join')
-      sendToHost({ type: 'REQ_JOB', playerId: net.myId, role: chosenRole() });
-  };
+  // An opening pick is provisional until the authority accepts the first Augment.
+  el('job').onchange = jobTip;
   el('shuffleNick').onclick = () => {
     if (account) return;
     const alternatives = DEFAULT_NICKS.filter((n) => t(n) !== getMyNick());

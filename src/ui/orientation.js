@@ -57,16 +57,16 @@ export function example(round, mobile) {
               '★',
               '合成',
               'Merge',
-              '两张自动变一张星牌。伤害 3 → 5，不用点「升星」，不额外扣费。',
-              'Free auto-merge. Damage 3 → 5. No click needed.',
+              '两张自动变一张星牌。心态扣减 3 → 5，不用点「升星」，不额外扣费。',
+              'Free auto-merge. Sanity −3 → −5. No click needed.',
             ],
             [
               '−5',
               '打星牌',
               'Play ★',
               mobile
-                ? '点星牌、选陪练、点「出牌」。如果对方有 2 盾，5 伤先扣 2 盾，再扣 3 心态。'
-                : '点星牌直接打出。如果对方有 2 盾，5 伤先扣 2 盾，再扣 3 心态。',
+                ? '点星牌、选陪练、点「出牌」。如果对方有 2 盾，先扣 2 盾，再扣 3 心态。'
+                : '点星牌直接打出。如果对方有 2 盾，先扣 2 盾，再扣 3 心态。',
               mobile
                 ? 'Tap ★, your rival, then Play. Against 2 Shield, 5 damage costs them 3 Sanity.'
                 : 'Click ★. 5 damage hits 2 Shield, then 3 Sanity.',
@@ -190,7 +190,7 @@ export function coachingNote({ g, me, turn, c, need, playable }, mobile) {
     );
   if (r === 2)
     return copy(
-      '自动合成不花咖啡因。星牌打出去才收费，护盾会先挡普通伤害。',
+      '自动合成不花咖啡因。打出星牌才收费，有盾时先扣盾。',
       'Merging is free. Playing costs Caffeine. Shield takes normal damage first.',
     );
   return copy(

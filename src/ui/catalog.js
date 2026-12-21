@@ -1,3 +1,4 @@
+import { effectTags } from './effectTags.js';
 import { cardArt, frame } from './art.js';
 import { enText } from '../i18n/messages.js';
 import { categories } from '../data/decks.js';
@@ -59,12 +60,13 @@ function renderCodexGrid() {
     div.style.width = '100%';
 
     div.style.cursor = 'default';
-    div.dataset.tip = c.upName + '｜' + c.upDesc;
+    div.dataset.tip = c.name + '｜' + c.desc + '　★ ' + c.upDesc;
     div.innerHTML = `
         <div class="card-top"><span class="cost-orb">${c.cost}</span><span class="card-tag">${c.type}</span></div>
         <div class="card-art">${cardArt(c)}</div>
         <div class="card-name">${c.name}</div>
-        <div class="card-desc">${c.desc}<br><span style="color:var(--gold);font-size:10px;">★ ${c.upName.replace(/★/g, '')} · ${c.upDesc}</span></div>
+        <div class="card-desc">${effectTags(c.desc)}</div>
+        <div class="codexUpgrade"><strong>★ ${c.upName.replace(/★/g, '')}</strong>${effectTags(c.upDesc)}</div>
       `;
     grid.appendChild(div);
   });

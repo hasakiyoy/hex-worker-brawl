@@ -1,3 +1,4 @@
+import { effectTags } from './effectTags.js';
 import { initReview } from './played.js';
 import { estimate, initBattleControls, renderBattleControls } from './battle.js';
 import { cardArt, frame, stickerIndex } from './art.js';
@@ -78,7 +79,7 @@ function buildCardElement(card, canPlay, effCost) {
         <span class="card-tag ${tagCls}">${card.type}</span>
       </div>
       <div class="card-art">${cardArt(card)}</div>
-      <div class="card-desc">${isStar ? card.upDesc : card.desc}</div>
+      <div class="card-desc">${effectTags(isStar ? card.upDesc : card.desc)}</div>
       <div class="card-name ${isStar ? 'gold-txt' : ''}">${isStar ? card.upName.replace(/★/g, '') : card.name}</div>
     `;
   return div;
@@ -128,7 +129,7 @@ function renderArena(restoreAudio = false) {
           )
           .join('')
       : '<b>存活 ' + live.length + ' / ' + game.match.players.length + '</b>');
-  if (!isMyTurn) closeChoice();
+  if (!isMyTurn) closeChoice(!observing && !game.match.winnerId);
   if (observing || me?.auto) el('hexModal').classList.add('hidden');
   updateAudience();
   drawPool();
@@ -185,7 +186,7 @@ function renderArena(restoreAudio = false) {
 
           <span class="mini-pill" style="color:var(--blue)">盾 ${p.shield}</span>
           <span class="mini-pill" style="color:var(--purple)">☕ ${p.mana}/${p.maxMana}</span>
-          <span class="mini-pill">手牌 ${p.handCount ?? p.hand.length}</span>
+          <span class="mini-pill handPill">手牌 ${p.handCount ?? p.hand.length}</span>
         </div>
         ${stHtml ? `<div class="status-strip">${stHtml}</div>` : ''}
         <div class="augments-strip">${augHtml}</div>
@@ -272,7 +273,7 @@ function renderArena(restoreAudio = false) {
       if (linked(me, card)) {
         div.classList.add('ready');
         div.dataset.tip = (card.star === 2 ? card.upName : card.name) + '｜' + dayText(me, card);
-        div.querySelector('.card-desc').textContent = dayText(me, card);
+        div.querySelector('.card-desc').innerHTML = effectTags(dayText(me, card));
         div.querySelector('.card-tag').prepend('联动 ');
       }
       if (card.bonus) {

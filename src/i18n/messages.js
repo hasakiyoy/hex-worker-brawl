@@ -61,8 +61,8 @@ function fragment(text) {
   const result = s
 
     .replace(
-      /免打扰联动 · 单体 (\d+) 伤，下次受击延后最多 (\d+) 伤/g,
-      'DND combo · $1 damage. Defer up to $2 on the next hit.',
+      /免打扰联动 · 单体心态 −(\d+)，下次受击延后最多 (\d+) 点心态损失/g,
+      'DND combo · −$1 Sanity. Defer up to $2 on the next hit.',
     )
     .replace(/(\d+)\s*号位/g, 'Seat $1')
     .replace(/（(\d+) 费）/g, ' ($1 Caffeine)')

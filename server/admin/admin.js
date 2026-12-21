@@ -69,7 +69,7 @@ function rooms(rows) {
 }
 function matches(data, page) {
   const search =
-    '<form class="search"><input aria-label="对局 ID" placeholder="粘贴结算页的完整对局 ID" maxlength="160" required><button class="primary">查找对局</button></form>';
+    '<form class="search"><input aria-label="对局 ID" placeholder="输入完整对局 ID" maxlength="160" required><button class="primary">查找对局</button></form>';
   const list = data.rows.length
     ? table(
         ['对局 ID', '模式', '开始时间', '结束时间', '胜负', '时长'],

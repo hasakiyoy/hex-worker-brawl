@@ -35,7 +35,7 @@ export function trainingDraw(g, p) {
     const res = drawCardIntoHand(p, attack);
     if (res?.merged) {
       g.training.merged = true;
-      broadcastLog('合成成功 · 两张拆分需求自动合成拆分需求★，伤害从 3 提高到 5。', 'aug');
+      broadcastLog('合成成功 · 两张拆分需求自动合成拆分需求★，心态扣减从 3 提高到 5。', 'aug');
     }
   } else if (g.roundNum === 3) {
     // Keep existing cards, even after a reroll or an early end.

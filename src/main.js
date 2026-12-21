@@ -1,3 +1,4 @@
+import { initEffectTags } from './ui/effectTags.js';
 import { initReel } from './ui/reel.js';
 import { initProfile } from './ui/profile.js';
 import { initLanguage, t } from './i18n/index.js';
@@ -46,6 +47,7 @@ on('finished', showResults);
 on('bot', runBotStep);
 on('toast', showToast);
 initLanguage();
+initEffectTags();
 initLobby();
 initProfile();
 initCatalog();

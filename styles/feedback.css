@@ -43,9 +43,6 @@
 .turnClock.urgent {
   color: #ff869d;
 }
-#moTurn:has(.turnClock:not([hidden])) #moMode {
-  display: none;
-}
 #arenaView .tools [hidden],
 .votePanel[hidden],
 .turnClock[hidden],
@@ -71,28 +68,23 @@
   }
 }
 #fastTip.inspectCard {
-  width: 320px;
+  width: 340px;
   border-color: #a6abc9;
   background: linear-gradient(125deg, #292741, #111323 80%);
-  font-size: 15px;
+  max-width: none;
+  line-height: 1.4;
+  padding: 10px 13px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
   box-shadow: 0 8px 32px #090714aa;
 }
-#fastTip.inspectCard .card-art {
-  float: left;
-  margin: 0 12px 4px 0;
-  width: 55px;
-  height: 55px;
-  font-size: 32px;
-}
-#fastTip.inspectCard .inkSticker {
-  width: 52px;
-  height: 52px;
+#fastTip.inspectCard strong {
+  font-size: 16px;
 }
 #fastTip.inspectCard p {
-  clear: both;
-  margin: 8px 0 0;
+  margin: 5px 0 0;
   border-top: 1px solid #ffffff26;
-  padding-top: 7px;
+  padding-top: 5px;
   color: #9de8ff;
   font-weight: 800;
 }

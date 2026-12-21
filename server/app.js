@@ -1,3 +1,4 @@
+import { isGift } from '../src/game/gifts.js';
 import { matchmaking } from './matching.js';
 import { turnLimit, armClock, surrender, expireTurn } from '../src/game/authority.js';
 import http from 'node:http';
@@ -355,7 +356,7 @@ function act(ws, a) {
     if (resolveOffer(p, d, a)) sync(r);
     return;
   }
-  if (a.type === 'REQ_DESK' && a.action === 'auto') return deskAction({ ...a, playerId: p.id });
+  if (a.type === 'REQ_DESK' && (a.action === 'auto' || isGift(a.action))) return deskAction({ ...a, playerId: p.id });
   if (d || p.auto || p !== g.players[g.activeIdx] || a.turn !== g.roundNum) return;
   if (a.type === 'REQ_DESK') deskAction({ ...a, playerId: p.id });
   if (a.type === 'REQ_PLAY' && g.players.some((x) => x.id === a.targetId && x.hp > 0 && enemy(p, x)))

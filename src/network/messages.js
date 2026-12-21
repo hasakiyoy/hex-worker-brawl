@@ -1,3 +1,4 @@
+import { isGift } from '../game/gifts.js';
 import { surrender, expireTurn } from '../game/authority.js';
 import { routeChat, receiveTeam, receivePublic } from './chat.js';
 import { validPublicKey } from './teamChat.js';
@@ -153,7 +154,7 @@ function handleHostIncoming(msg, incomingConn = null) {
     if (
       ['REQ_DESK', 'REQ_PLAY', 'REQ_FORGE', 'REQ_END'].includes(msg.type) &&
       game.match?.players.find((x) => x.id === senderId)?.offer &&
-      !(msg.type === 'REQ_DESK' && msg.action === 'auto')
+      !(msg.type === 'REQ_DESK' && (msg.action === 'auto' || isGift(msg.action)))
     )
       return;
     if (msg.type === 'REQ_DESK') {

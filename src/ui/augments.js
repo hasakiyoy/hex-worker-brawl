@@ -5,9 +5,11 @@ import { game, net, ui } from '../session.js';
 import { getMe } from '../game/match.js';
 import { hideTip } from './tooltips.js';
 import { Sound } from '../audio.js';
+import { expireTurn } from '../game/authority.js';
 import { refreshCost, resolveOffer } from '../game/offers.js';
 import { broadcastState, sendToHost } from '../network/transport.js';
 
+import { chosenRole, jobTip } from './lobby.js';
 import { renderArena } from './arena.js';
 
 const sigils = {
@@ -126,6 +128,14 @@ function triggerRoundDraftIfNeeded() {
   }
   const key = [g.game, d.level, d.revision, me.gold, d.choices.map((a) => a.id)].join('/');
   if (!modal.classList.contains('hidden') && lastOffer === key) return;
+  const rolePanel = el('openingRole');
+  rolePanel.hidden = d.level !== 0;
+  if (!d.level && rolePanel.dataset.game !== g.game) {
+    rolePanel.dataset.game = g.game;
+    el('job').value = me.role;
+    jobTip();
+    modal.querySelector('.hex-modal').scrollTop = 0;
+  }
   lastOffer = key;
   if (modal.classList.contains('hidden')) Sound.play('hex');
   el('hexModalTitle').textContent =
@@ -149,6 +159,7 @@ function sendOffer(d, me, payload) {
     revision: d.revision,
   };
   if (net.cloudSend || net.mode === 'join') return sendToHost(msg);
+  if (game.match.players[game.match.activeIdx] === me && expireTurn()) return;
   if (resolveOffer(me, me.offer, msg)) {
     broadcastState();
     triggerRoundDraftIfNeeded();
@@ -179,7 +190,11 @@ function renderHexGrid(d, me) {
       `;
     card.querySelector(`[data-pick="${idx}"]`).addEventListener('click', () => {
       Sound.play('hex');
-      sendOffer(d, me, { type: 'REQ_AUG', aug: { id: aug.id } });
+      sendOffer(d, me, {
+        type: 'REQ_AUG',
+        aug: { id: aug.id },
+        ...(d.level === 0 ? { role: chosenRole() } : {}),
+      });
     });
     card.querySelector('[data-reroll]').onclick = () => sendOffer(d, me, { type: 'REQ_REROLL', i: idx });
     grid.appendChild(card);

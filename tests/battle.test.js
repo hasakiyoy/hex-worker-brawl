@@ -5,6 +5,8 @@ import { themes } from '../src/data/decks.js';
 import { shifts } from '../src/data/day.js';
 import { buildMatchState } from '../src/game/match.js';
 import { makeCard } from '../src/game/cards.js';
+import { executeEndTurn } from '../src/game/turns.js';
+import { draftFor, resolveOffer } from '../src/game/offers.js';
 import { executeCardPlay } from '../src/game/combat.js';
 import { forecast } from '../src/game/attack.js';
 import { visualTracker } from '../src/ui/visualEvents.js';
@@ -84,7 +86,7 @@ test('所有牌组及职场开局牌普通、升星版的确定伤害逐一比�
       }
       n++;
     }
-  assert.ok(n > 500);
+  assert.equal(n, 398); // 199 deterministic cards and opening variants, both stars.
 });
 test('破盾和偷盾不算吸收，加班增减各一次，恢复快照不重播', () => {
   const g = setup(),
@@ -158,11 +160,52 @@ test('单挑投降、乱斗仅本人离场、教学关闭投降', () => {
   vote(lesson, 0);
   assert.equal(lesson.winnerId, null);
 });
+test('选完海克斯、每张合法出牌和换人都获得完整 15 秒，重发和无效操作不续时', (t) => {
+  const g = setup(1);
+  const [p, next] = g.players;
+  g.turnSeconds = turnLimit('friends');
+  const start = Date.now();
+  t.after(() => clearTimeout(net.alarm));
+  armClock(start);
+  const choose = (player) => {
+    const draft = draftFor(g, player);
+    assert.ok(resolveOffer(player, draft, { type: 'REQ_AUG', aug: draft.choices[0] }));
+  };
+  choose(next);
+  armClock(start + 3000);
+  assert.equal(g.clock.until, start + 15000);
+  choose(p);
+  armClock(start + 9000);
+  assert.equal(g.clock.until, start + 24000);
+
+  const [first, second] = shifts.clock.cards.slice(0, 2).map((card) => makeCard(card));
+  p.hand = [first, second];
+  executeCardPlay(p.id, first.uid, next.id);
+  armClock(start + 23000);
+  assert.equal(g.clock.until, start + 38000);
+  assert.equal(expireTurn(start + 24000), false);
+  executeCardPlay(p.id, first.uid, next.id);
+  executeCardPlay(next.id, second.uid, p.id);
+  armClock(start + 32000);
+  assert.equal(g.clock.until, start + 38000);
+
+  executeCardPlay(p.id, second.uid, next.id);
+  armClock(start + 37000);
+  assert.equal(g.clock.until, start + 52000);
+  assert.equal(g.activeIdx, 0);
+  assert.equal(p.cardsPlayedThisTurn, 2);
+  assert.equal(expireTurn(start + 38000), false);
+  executeEndTurn(p.id);
+  armClock(start + 41000);
+  assert.equal(g.activeIdx, 1);
+  assert.equal(g.clock.until, start + 56000);
+});
 test('计时只由模式和房主设置决定，重复同步不续时，过期只托管一次', () => {
-  assert.equal(turnLimit('friends'), 0);
-  assert.equal(turnLimit('friends', 2), 0);
-  assert.equal(turnLimit('matchmaking', 0), 60);
-  assert.equal(turnLimit('ai', 60), 0);
+  assert.equal(turnLimit('friends'), 15);
+  assert.equal(turnLimit('friends', 0), 0);
+  assert.equal(turnLimit('friends', 2), 15);
+  assert.equal(turnLimit('matchmaking', 0), 15);
+  assert.equal(turnLimit('ai', 60), 15);
   const g = setup(1);
   const p = g.players[0];
   g.turnSeconds = turnLimit('friends', 30);
@@ -175,6 +218,10 @@ test('计时只由模式和房主设置决定，重复同步不续时，过期�
   assert.equal(expireTurn(start + 30001), false);
   assert.ok(p.auto);
   assert.equal(p.augments.length, 1);
+  p.hand = [makeCard(shifts.clock.cards[0])];
+  executeCardPlay(p.id, p.hand[0].uid, g.players[1].id);
+  armClock(start + 31000);
+  assert.equal(g.clock.until, start + 30000);
   assert.equal(g.activeIdx, 0);
   deskAction({ playerId: p.id, game: g.game, gen: p.generation, action: 'auto' });
   assert.ok(p.auto);
@@ -185,7 +232,8 @@ test('新增战斗提示英文覆盖', () => {
   for (const str of [
     '预估目标 · 心态 −3 · 护盾吸收 2',
     '加班 +1',
-    '回合限时',
+    '每次出牌限时',
+    '每次出牌限时 15 秒，成功出牌后重新计时。超时由 AI 接管，排队满 2 分钟自动取消。',
     '小队投降 · 1/2',
     '请选择对手 · 2 可选',
     '连招成功 · 集中救火',
@@ -194,7 +242,7 @@ test('新增战斗提示英文覆盖', () => {
     '超时由 AI 托管',
     '预估全体合计 · 心态 −9 · 延后压力 2',
     '随机效果另计',
-    '回合超时，AI 接管',
+    '出牌超时，AI 接管',
     '投降投票未通过',
   ])
     assert.doesNotMatch(enText(str), /\p{Script=Han}/u, str);

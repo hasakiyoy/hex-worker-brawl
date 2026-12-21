@@ -1,17 +1,13 @@
 import { applyInstantAugBonus, rollSingleAugment } from './cards.js';
+import { roles } from '../data/roles.js';
 import { broadcastLog } from './reports.js';
 
+export function needsAugment(g, p) {
+  return p.augments.length < (g.roundNum >= 4 ? 2 : 1);
+}
+
 export function draftFor(g, p, previous) {
-  if (
-    !g ||
-    !p ||
-    g.training ||
-    g.winnerId ||
-    p.hp <= 0 ||
-    p.auto ||
-    p.isBot ||
-    p.augments.length >= (g.roundNum >= 4 ? 2 : 1)
-  )
+  if (!g || !p || g.training || g.winnerId || p.hp <= 0 || p.auto || p.isBot || !needsAugment(g, p))
     return null;
   if (previous?.level === p.augments.length) return previous;
   const d = { level: p.augments.length, choices: [], used: [false, false, false], revision: 0 };
@@ -29,6 +25,10 @@ export function resolveOffer(p, d, msg) {
   if (msg.type === 'REQ_AUG') {
     const a = d.choices.find((x) => x.id === msg.aug?.id);
     if (!a) return false;
+    if (msg.role !== undefined) {
+      if (d.level !== 0 || !roles.some((r) => r.id === msg.role)) return false;
+      p.role = msg.role;
+    }
     p.augments.push(a);
     applyInstantAugBonus(p, a);
     broadcastLog(p.name + ' 激活了【' + a.name + '】', 'aug');

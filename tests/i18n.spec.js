@@ -10,12 +10,12 @@ test('Bilingual catalog, mobile switch with a selected target, persisted locale 
   const at = (id) => page.locator('#' + id);
   await expect(at('language')).toHaveAccessibleName('语言 / Language');
   await expect(at('language')).toHaveValue('auto');
-  await expect(at('quickHire')).toContainText('Get Hired');
+  await expect(at('quickHire')).toHaveText('Tutorial');
   await at('btnOpenCodex').click();
   for (const deck of ['office', 'commute', 'fit', 'food', 'fun']) {
     await page.click('#codexDeck [data-deck=' + deck + ']');
     await expect(at('codexGrid').locator('.card-item')).toHaveCount(
-      deck === 'office' ? 127 : deck === 'commute' ? 28 : 115,
+      deck === 'office' ? 58 : deck === 'commute' ? 28 : 38,
     );
     await expect(at('codexGrid')).not.toContainText(/\p{Script=Han}/u);
   }
@@ -66,7 +66,7 @@ test('Bilingual catalog, mobile switch with a selected target, persisted locale 
   await expect(page.locator('header .languagePicker span')).toHaveText('English');
   await at('language').selectOption('zh-CN');
   await page.reload();
-  await expect(at('quickHire')).toContainText('一键入职');
+  await expect(at('quickHire')).toHaveText('新手教程');
   await expect(page.locator('header .languagePicker span')).toHaveText('简体中文');
   expect(errors).toEqual([]);
 });

@@ -68,8 +68,9 @@ test('Desk actions reject invalid targets and replay, gestures do not mutate com
   const [p, t] = setup();
   const g = game.match;
   const watch = visualTracker();
+  let now = 1000;
   const act = (action, targetId) =>
-    deskAction({ playerId: p.id, gen: p.generation, game: g.game, round: g.roundNum, action, targetId });
+    deskAction({ playerId: p.id, gen: p.generation, game: g.game, round: g.roundNum, action, targetId },now);
   watch(g, p);
   act('paper', t.id);
   p.augments = [{ id: 'dummy' }];
@@ -83,6 +84,10 @@ test('Desk actions reject invalid targets and replay, gestures do not mutate com
   assert.equal(watch(g, p), null);
   assert.equal(t.hp, 42);
   g.roundNum++;
+  now += 4999;
+  act('coffee', t.id);
+  assert.equal(g.gesture.kind, 'paper');
+  now++;
   act('coffee', t.id);
   assert.equal(g.gesture.kind, 'coffee');
   assert.equal(watch(g, p, true), null);
@@ -122,6 +127,7 @@ test('All desk gifts work at zero gold, share a cooldown, and change only presen
   p.gold = 0;
   p.hand = [];
   out.hp = 0;
+  let now = 1000;
   const send = (action, targetId = enemy.id, data = {}) =>
     deskAction({
       action,
@@ -131,11 +137,11 @@ test('All desk gifts work at zero gold, share a cooldown, and change only presen
       gen: p.generation,
       round: g.roundNum,
       ...data,
-    });
+    }, now);
   const initial = structuredClone(g);
   for (const action of ['__proto__', 'constructor', 'money', ['egg'], null]) send(action);
   for (const target of [p.id, out.id, 'unknown']) send('pan', target);
-  for (const data of [{ round: 0 }, { gen: 21 }, { game: 'old' }, { playerId: mate.id }])
+  for (const data of [{ round: 0 }, { gen: 21 }, { game: 'old' }, { playerId: out.id }])
     send('egg', enemy.id, data);
   assert.deepEqual(g, initial);
   const ids = ['coffee', 'pan', 'brief', 'flowers', 'egg', 'envelope', 'fish', 'award', 'paper'];
@@ -145,9 +151,52 @@ test('All desk gifts work at zero gold, share a cooldown, and change only presen
     send(kind, target.id);
     send('coffee');
     send('pan');
-    before.players[0].propRound = before.roundNum;
+    before.players[0].giftUntil = now + 5000;
+    now += 5000;
     before.gesture = { kind, from: 0, to: i % 2 ? 2 : 1, seq: i + 1 };
     assert.deepEqual(g, before);
-    g.roundNum++;
   }
+});
+
+test('Free gifts follow the actual sender and wall clock, not turn ownership', () => {
+  const [active, other] = setup();
+  const g = game.match;
+  other.gold = 0;
+  const send = (action, now) => deskAction({
+    playerId:other.id, gen:other.generation, targetId:active.id, game:g.game,
+    round:g.roundNum, action,
+  },now);
+  const before = structuredClone(g);
+  send('shuffle',100);
+  send('draw',100);
+  send('swap',100);
+  assert.deepEqual(g,before);
+  send('coffee',100);
+  assert.deepEqual(g.gesture,{seq:1,from:1,to:0,kind:'coffee'});
+  send('egg',5099);
+  assert.equal(g.gesture.seq,1);
+  send('pan',5100);
+  assert.equal(g.gesture.seq,2);
+  assert.equal(g.activeIdx,0);
+  assert.equal(other.gold,0);
+  assert.deepEqual(other.hand,before.players[1].hand);
+  assert.deepEqual(active,before.players[0]);
+});
+
+test('A role only locks with a valid opening offer and cannot change on the second pick', () => {
+  const [p] = setup();
+  const g = game.match;
+  const first = draftFor(g,p);
+  const choose = (d,role,aug=d.choices[0])=>resolveOffer(p,d,{type:'REQ_AUG',role,aug});
+  assert.equal(choose(first,'c_storm',{id:'bad'}),false);
+  assert.equal(choose(first,'bad'),false);
+  assert.equal(p.role,'product');
+  assert.equal(choose(first,'c_storm'),true);
+  assert.equal(p.role,'c_storm');
+  assert.equal(choose(first,'qa'),false);
+  g.roundNum = 4;
+  const next = draftFor(g,p);
+  assert.equal(choose(next,'qa'),false);
+  assert.equal(choose(next,undefined),true);
+  assert.equal(p.role,'c_storm');
 });

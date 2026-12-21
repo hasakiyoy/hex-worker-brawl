@@ -1,4 +1,5 @@
 import { game, net } from '../session.js';
+import { needsAugment } from './offers.js';
 import { deskAction } from './hand.js';
 import { emit } from './events.js';
 import { broadcastLog } from './reports.js';
@@ -6,8 +7,7 @@ import { checkBattleEnd, executeEndTurn } from './turns.js';
 
 // The room authority supplies the mode. A quick AI game is never matchmaking.
 export function turnLimit(mode, seconds) {
-  if (mode === 'matchmaking') return 60;
-  return mode === 'friends' && [30, 60, 90].includes(seconds) ? seconds : 0;
+  return mode === 'friends' && [0, 15, 30, 60, 90].includes(seconds) ? seconds : 15;
 }
 
 export const requiredVotes = (count) => Math.floor(count / 2) + 1;
@@ -79,8 +79,8 @@ export function surrender(id, request, now = Date.now()) {
   emit('change');
 }
 
-// A single wall-clock alarm per room. Neither playing a card, reconnecting,
-// changing animation speed nor toggling auto grants another turn budget.
+// Only the active seat's confirmed draft and accepted plays start a new
+// decision window. Reconnects, rerolls and other syncs keep the deadline.
 export function armClock(now = Date.now()) {
   clearTimeout(net.alarm);
   const g = game.match;
@@ -93,10 +93,16 @@ export function armClock(now = Date.now()) {
   }
   if (g.turnSeconds && !p.isBot && p.hp > 0) {
     const key = g.roundNum + '-' + g.activeIdx;
-    if (g.clock?.key !== key) g.clock = { key, until: now + g.turnSeconds * 1000 };
+    const step = p.cardsPlayedThisTurn || (needsAugment(g, p) ? 'draft' : 0);
+    if (g.clock?.key !== key || (!p.auto && g.clock.step !== step)) {
+      g.clock = { key, step, until: now + g.turnSeconds * 1000 };
+    } else if (p.auto) {
+      // A bot play must not unlock a seat already taken over on timeout.
+      g.clock.step = step;
+    }
     if (!p.auto) deadlines.push(g.clock.until);
   } else delete g.clock;
-  if (g.clock || deadlines.length) g.clockNow = now;
+  g.clockNow = now; // Also synchronizes prop cooldowns during bot turns and untimed games.
   if (!deadlines.length) return;
   net.alarm = setTimeout(
     () => {
@@ -113,7 +119,7 @@ export function expireTurn(now = Date.now()) {
   if (!g?.clock || g.winnerId || g.clock.until > now) return false;
   const p = g.players[g.activeIdx];
   if (p.isBot || p.auto || p.hp <= 0 || g.clock.key !== g.roundNum + '-' + g.activeIdx) return false;
-  broadcastLog(p.name + ' · 回合超时，AI 接管', 'turn');
+  broadcastLog(p.name + ' · 出牌超时，AI 接管', 'turn');
   deskAction({ playerId: p.id, gen: p.generation, game: g.game, action: 'auto' });
   return true;
 }

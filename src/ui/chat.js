@@ -151,6 +151,8 @@ function updateAudience() {
     chat.querySelector('b').textContent = badge;
   }
   el('specOnlineTag').textContent = net.lobbyMembers.filter((m) => m.isSpectator).length + ' 人观战';
+  el('chatSwitch').setAttribute('aria-expanded', String(ui.chatOpen));
+  el('chatSwitch').classList.toggle('hasUnread', !!badge);
   el('chatSwitch').textContent = '💬 公屏' + (badge ? ' · ' + badge : '');
 }
 function switchChannel(which) {

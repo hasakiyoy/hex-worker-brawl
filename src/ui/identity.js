@@ -60,7 +60,7 @@ export function paintSetup() {
   ready.setAttribute('aria-pressed', !!mine?.ready);
   ready.onclick = () => request('REQ_READY', { ready: !mine.ready });
   el('readyNote').textContent = mine?.ready
-    ? '已准备 · 换角色或安排需重新准备'
+    ? '已准备 · 进入对局后选择角色'
     : '选好后点击准备 · 每人独立选择';
 }
 

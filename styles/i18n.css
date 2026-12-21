@@ -120,19 +120,3 @@ html:lang(en) button {
     font-size: 13px;
   }
 }
-@media (max-width: 600px) {
-  html:lang(en) #quickHire small {
-    white-space: nowrap;
-    font-size: 10px;
-    letter-spacing: 0;
-  }
-  html:lang(en) #entryActions button {
-    padding-inline: 7px;
-  }
-  html:lang(en) #entryActions #quickHire {
-    flex-basis: auto;
-  }
-  html:lang(en) #quickHire b {
-    display: none;
-  }
-}

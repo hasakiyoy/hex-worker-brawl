@@ -1,3 +1,5 @@
+import { effectTags } from './effectTags.js';
+import { seatStats } from './seatStats.js';
 import { cup } from './props.js';
 import { playedCard } from './played.js';
 import { estimate } from './battle.js';
@@ -169,7 +171,7 @@ function desk(p, s) {
  <span class="moName">${p.boss ? '♛ BOSS · ' : ''}${mine && !s.watching ? '<b class="myTag">我</b> ' : ''}${esc(p.name)}</span>
  <span class="moScene"><span class="moAvatar">${portrait(p)}</span><i></i><b>${badge}</b></span>
  <span class="moId">${p.rage ? '🔥 狂暴 · ' : p.boss ? '♛ ' : ''}${titleLabel(p.title) || roleOf(p).name}</span>
- <span class="moStats"><strong>♥ ${p.hp}</strong><small>${emblems[1]}${p.shield}</small></span>
+ <span class="moStats seatStats">${seatStats(p)}</span>
  <span class="moBar"><i style="width:${(100 * p.hp) / p.maxHp}%"></i></span>
  ${status.length ? '<small class="moStatus">' + status.join(' · ') + '</small>' : ''}</button>`;
 }
@@ -292,7 +294,7 @@ function drawHand(s) {
               : x.shield
                 ? 'guard'
                 : 'other';
-        return `<button data-frame="${frame(x)}" data-hand="${i}" aria-pressed="${x === c}" class="moCard ${kind} ${can ? 'playable' : ''} ${star ? 'star' : ''}">
+        return `<button data-frame="${frame(x)}" data-hand="${i}" aria-pressed="${x === c}" data-fee="${getEffectiveCost(pov,x)}" class="moCard ${kind} ${can ? 'playable' : ''} ${star ? 'star' : ''}">
     <b>${getEffectiveCost(pov, x)}</b><em>${can ? '可出' : star ? '★' : ''}</em><i>${cardArt(x)}</i><strong>${bonusReady(pov, x) || linked(pov, x) ? '✦ ' : ''}${esc(cardTitle(x))}</strong></button>`;
       })
       .join('') || (pov?.handCount != null ? '<span>手牌仅本人可见</span>' : '<span>暂无手牌</span>');
@@ -305,7 +307,7 @@ function drawHand(s) {
   el('moDetails').classList.toggle('predicted', !!prediction);
   el('moDetails').innerHTML = c
     ? '<span class="ruleText">' +
-      esc(dayText(pov, c)) +
+      effectTags(dayText(pov, c)) +
       '</span>' +
       (prediction ? ' ｜ ' + esc(prediction) : '') +
       (c.bonus ? ' ' + esc(themes[c.deck ?? game.deck].tip) : '') +

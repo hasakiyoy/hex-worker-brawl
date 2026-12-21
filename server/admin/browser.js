@@ -181,7 +181,11 @@ try {
   await expect(y.locator('#endTitle')).toHaveText(expected);
   console.log('PASS localized verdicts', await x.innerText('#endTitle'), await y.innerText('#endTitle'));
   assert.equal(g(x).winnerId, g(y).winnerId);
-  for (const p of [x, y]) await expect(p.locator('#matchId')).toHaveText(match);
+  for (const p of [x, y]) {
+    assert.equal(g(p).game, match);
+    await expect(p.locator('#endModal')).not.toContainText(match);
+    await expect(p.locator('#endModal')).not.toContainText(/对局 ID|Match ID/);
+  }
   await expect(row).toContainText('已结算');
   const final = await get(admin, detail);
   assert.equal(final.id, match);
@@ -194,7 +198,8 @@ try {
   assert.equal(final.seats.length, 2);
   assert.ok(final.plays.length > 0);
   await x.reload();
-  await expect(x.locator('#matchId')).toHaveText(match);
+  await expect(x.locator('#endTitle')).toBeVisible();
+  await expect(x.locator('#endModal')).not.toContainText(match);
   assert.deepEqual(await get(admin, detail), final);
   await admin.click('[data-page="1"]');
   await admin.getByText(match, { exact: true }).click();

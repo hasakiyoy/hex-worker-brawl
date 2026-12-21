@@ -52,7 +52,7 @@ test('换乘额外护盾只给自己，交接后清除资格', () => {
   const { g, me, play } = setup(2);
   play('准点下班');
   const shield = me.shield;
-  play('单车最后一辆');
+  play('通勤单车最后一辆');
   assert.equal(me.shield - shield, 4);
   assert.equal(g.players[2].shield, 0);
   play('准点下班');
@@ -64,7 +64,7 @@ test('2v2 换乘升星群攻对每位对手额外造成 1 伤', () => {
   const { g, play } = setup(2);
   play('准点下班');
   const before = g.players.map((p) => p.hp);
-  const preview = play('高架集体罚站', 2);
+  const preview = play('早高峰集体罚站', 2);
   assert.deepEqual(
     preview.rows.map((r) => r.loss),
     [7, 7],

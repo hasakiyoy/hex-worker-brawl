@@ -1,4 +1,4 @@
-import { isGift } from './gifts.js';
+import { giftCooldownMs, isGift } from './gifts.js';
 import { handLimit } from './chief.js';
 import { emit } from './events.js';
 import { game } from '../session.js';
@@ -12,11 +12,26 @@ import {
 } from './cards.js';
 import { runBotStep } from './bots.js';
 
-function deskAction(m) {
+function deskAction(m, now = Date.now()) {
   if (!game.match || game.match.winnerId || game.match.game !== m.game) return;
   const p = game.match.players.find((x) => x.id === m.playerId);
   if (!p || p.hp <= 0 || p.isBot || p.generation !== m.gen) return;
   const active = p === game.match.players[game.match.activeIdx];
+  // Cosmetics use the authenticated seat, independently of the turn owner.
+  if (isGift(m.action)) {
+    const g = game.match;
+    if (!g.freeProps || p.left || p.managed || m.round !== g.roundNum || p.giftUntil > now) return;
+    const target = g.players.find((x) => x.id === m.targetId && x.hp > 0 && x !== p);
+    if (!target) return;
+    p.giftUntil = now + giftCooldownMs;
+    g.gesture = {
+      seq: (g.gesture?.seq || 0) + 1,
+      from: g.players.indexOf(p),
+      to: g.players.indexOf(target),
+      kind: m.action,
+    };
+    return emit('change');
+  }
   if (m.action === 'auto') {
     // Once expired the AI completes this turn. Reclaim control on the next seat.
     if (active && p.auto && game.match.clock?.until <= Date.now()) return;
@@ -33,25 +48,13 @@ function deskAction(m) {
   } else {
     const g = game.match;
     if (!active || p.auto || g.roundNum !== m.round) return;
-    if (m.action === 'draw' || isGift(m.action)) {
+    if (m.action === 'draw') {
       if (g.training || p.offer || p.augments.length < (g.roundNum >= 4 ? 2 : 1)) return;
-      if (m.action === 'draw') {
-        if (p.drawRound === g.roundNum || p.gold < 3 || p.hand.length >= handLimit(p)) return;
-        drawCardIntoHand(p);
-        p.gold -= 3;
-        p.drawRound = g.roundNum;
-        broadcastLog(p.name + ' · 花 3 金加抽 1 张', 'gain');
-      } else {
-        const target = g.players.find((x) => x.id === m.targetId && x.hp > 0 && x !== p);
-        if (!target || p.propRound === g.roundNum) return;
-        p.propRound = g.roundNum;
-        g.gesture = {
-          seq: (g.gesture?.seq || 0) + 1,
-          from: g.activeIdx,
-          to: g.players.indexOf(target),
-          kind: m.action,
-        };
-      }
+      if (p.drawRound === g.roundNum || p.gold < 3 || p.hand.length >= handLimit(p)) return;
+      drawCardIntoHand(p);
+      p.gold -= 3;
+      p.drawRound = g.roundNum;
+      broadcastLog(p.name + ' · 花 3 金加抽 1 张', 'gain');
       return emit('change');
     }
     if (!p.hand.length) return;

@@ -12,7 +12,7 @@ test('each demonstration has three steps, keeps round one focused and uses the r
     }
     assert.doesNotMatch(example(1, mobile), /合成|健身/);
     assert.match(example(1, mobile), mobile ? /再点上方亮起的陪练/ : /自动锁定/);
-    assert.match(example(2, mobile), /伤害 3 → 5/);
+    assert.match(example(2, mobile), /心态扣减 3 → 5/);
     assert.match(example(3, mobile), /反过来或中途交接/);
   }
 });

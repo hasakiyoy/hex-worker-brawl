@@ -7,7 +7,7 @@ export const titles = Object.freeze({
   fire: { name: '救火队长', goal: '用一次「集中救火」清空至少 2 件待办。试试先打「接下急单」。' },
   clock: {
     name: '准点下班侠',
-    goal: '同回合依次打出「准点下班」和「去健身」。入职教学第 3 轮也能完成。',
+    goal: '同回合依次打出「准点下班」和「去健身」。新手教程第 3 轮也能完成。',
   },
 });
 export const titleKeys = Object.keys(titles);

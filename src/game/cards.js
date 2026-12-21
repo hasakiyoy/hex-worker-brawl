@@ -1,8 +1,24 @@
 import { handLimit } from './chief.js';
-import { workday, themes } from '../data/decks.js';
+import { cardArchive, workday, themes } from '../data/decks.js';
 import { HEX_AUGMENTS, odds } from '../data/augments.js';
 
 const randomPick = (a) => a[Math.floor(Math.random() * a.length)];
+
+// Keep recovery at half weight, and preserve the original odds of drawing a
+// 6–10 cost card at each mana cap despite trimming only the lower cost pool.
+const tickets = (c) => (c.heal || c.groupHeal ? 1 : 2);
+const earlyTickets = (cards) =>
+  cards.reduce((n, c) => n + (!c.rarity && c.cost <= 5 ? tickets(c) : 0), 0);
+const originalEarly = earlyTickets(Object.values(cardArchive).flat());
+const activeEarly = earlyTickets(workday.cards);
+const weight = (c) => tickets(c) * (c.cost <= 5 ? originalEarly : activeEarly);
+
+function pickDraw(pool) {
+  if (!pool.length) return;
+  const total = pool.reduce((n, c) => n + weight(c), 0);
+  let roll = Math.floor(Math.random() * total);
+  return pool.find((c) => (roll -= weight(c)) < 0);
+}
 
 // Ordinary draws, swaps and shuffles unlock late cards as the mana cap grows.
 function drawBase(exclude = [], maxMana = 10, openingLimit = false) {
@@ -11,7 +27,7 @@ function drawBase(exclude = [], maxMana = 10, openingLimit = false) {
   const pool = workday.cards.filter(
     (c) => c.cost <= (openingLimit ? 1 : Math.max(5, maxMana)) && !exclude.includes(c.id),
   );
-  return randomPick(pool.filter((c) => c.rarity === tier)) || randomPick(pool.filter((c) => !c.rarity));
+  return pickDraw(pool.filter((c) => c.rarity === tier)) || pickDraw(pool.filter((c) => !c.rarity));
 }
 
 function limitDebuffs(t) {

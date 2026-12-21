@@ -1,3 +1,4 @@
+import { activeCards } from './roster.js';
 import { highCost } from './highCost.js';
 import commute from './commute.js';
 import food from './food.js';
@@ -45,19 +46,19 @@ const themes = {
 };
 
 const themeEffects = {
-  dmg: (n) => n + ' 伤',
-  pierce: (n) => n + ' 真伤',
+  dmg: (n) => '心态 −' + n,
+  pierce: (n) => '无视护盾，心态 −' + n,
   shield: (n) => '自己 +' + n + ' 盾',
-  heal: (n) => '单体回 ' + n,
-  groupHeal: (n) => '己方全体回 ' + n,
+  heal: (n) => '单体心态 +' + n,
+  groupHeal: (n) => '己方全体心态 +' + n,
   draw: (n) => '抽 ' + n + ' 张',
   tempMana: (n) => '自己 +' + n + ' 费',
-  selfHpCost: (n) => '自损 ' + n,
+  selfHpCost: (n) => '自己心态 −' + n,
   poison: (n) => '加班 +' + n,
   aoePoison: (n) => '加班 +' + n,
   manaLock: (n) => '锁 ' + n + ' 费',
   aoeManaLock: (n) => '锁 ' + n + ' 费',
-  trap: (n) => '反伤陷阱 ' + n,
+  trap: (n) => '反击陷阱，心态 −' + n,
   steal: (n) => '偷 ' + n + ' 张牌',
   stealShield: (n) => '吸 ' + n + ' 盾',
   discardOpp: (n) => '敌弃 ' + n + ' 张',
@@ -66,7 +67,7 @@ const themeEffects = {
   swapShield: () => '互换护盾',
   shatterShield: () => '击碎敌盾',
   mulligan: () => '整手重抽并补 1 张',
-  detonatePoison: (n) => '引爆每层 ' + n + ' 伤（最多 5）',
+  detonatePoison: (n) => '引爆每层心态 −' + n + '（最多 5 层）',
 };
 
 function compileDeck(key, rows) {
@@ -128,7 +129,7 @@ function compileDeck(key, rows) {
         (card.isAoe ? '敌全体 ' : '') +
         row.join('，') +
         (bonus
-          ? '。' + theme.tag + (card.bonus === 'ward' ? ' +3 盾' : card.isAoe ? ' 各 +1 伤' : ' +2 伤')
+          ? '。' + theme.tag + (card.bonus === 'ward' ? ' +3 盾' : card.isAoe ? ' 各额外扣 1 心态' : ' 额外扣 2 心态')
           : ''),
     );
     return card;
@@ -143,6 +144,12 @@ compileDeck('fun', leisure);
 compileDeck('food', food);
 compileDeck('commute', commute);
 for (const [deck, rows] of Object.entries(highCost)) compileDeck(deck, rows);
+
+// Archived cards are still needed to translate older replays.
+export const cardArchive = Object.fromEntries(
+  Object.entries(themes).map(([key, theme]) => [key, theme.cards]),
+);
+for (const [key, theme] of Object.entries(themes)) theme.cards = activeCards(key, theme.cards);
 
 // Theme keys identify a card's origin (bonuses and upgrade paths), never a player choice.
 export const workday = {
