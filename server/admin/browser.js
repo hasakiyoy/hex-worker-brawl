@@ -136,6 +136,7 @@ try {
   await denied(y.request, y.state.key);
   assert.deepEqual(await (await y.request.get(url + 'health')).json(), { ok: true, version: 'cloud-1' });
   console.log('PASS live one to two, joined player with actual seat key denied');
+  await x.click('#startSelection');
   for (const p of [x, y]) await p.click('#ready');
   await expect(row).toContainText('对局中');
   const match = g(x).game;

@@ -66,8 +66,7 @@ try {
   const ready = (p) => p.click('#ready');
   await h.click('[data-size="1"]');
   await h.click('#btnCreateRoom');
-  await h.waitForSelector('#roomJobs button');
-  const t = Date.now();
+  await h.waitForSelector('#startSelection');
   for (const p of [g, v]) {
     await p.click('[data-mode=join]');
     await p.fill('#joinCodeInput', h.st.code);
@@ -75,6 +74,14 @@ try {
     await p.waitForSelector('#lobbyChatBox');
   }
   for (const p of [h, g]) await p.click('[data-shift=fire]');
+  await expect(g.locator('#startSelection')).toBeHidden();
+  await expect(g.locator('#waitingTitle')).toBeVisible();
+  for (const p of pages) expect(p.st.stage).toBeNull();
+  const t = Date.now();
+  await h.click('#startSelection');
+  for (const p of [h, g]) await p.waitForSelector('#roomJobs button');
+  expect(h.st.stage.until).toBe(g.st.stage.until);
+  expect(h.st.stage.until - t).toBeGreaterThanOrEqual(120000);
   await h.click('[data-room-role=c_storm]');
   await expect(h.locator('[data-room-role=c_storm]')).toHaveAttribute('aria-pressed', 'true');
   await expect(h.locator('#selectionCount')).toHaveText('0 / 2');

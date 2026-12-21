@@ -1,5 +1,5 @@
 import { renderSelection } from './preparation.js';
-import { chooseJob } from '../game/preparation.js';
+import { chooseJob, newSelection } from '../game/preparation.js';
 import { account } from '../ui/profile.js';
 import { game, net } from '../session.js';
 import { titleKeys, titleLabel, titles, validTitle } from '../data/identities.js';
@@ -23,14 +23,21 @@ const art = {
   ],
 };
 function request(type, fields) {
-  if (net.stage?.startsAt || Date.now() >= net.stage?.until + (net.stage?.offset || 0)) return;
+  if (game.match || net.isSpectator || !net.currentRoomCode) return;
+  if (type === 'start' && (net.mode !== 'host' || net.stage)) return;
+  if (!net.stage && (type === 'REQ_JOB' || type === 'REQ_READY')) return;
+  if (net.stage && (net.stage.startsAt || Date.now() >= net.stage.until + (net.stage.offset || 0)))
+    return;
   if (net.cloudSend || net.mode === 'join') {
     if (net.joinHandshakeDone) sendToHost({ type, ...fields });
     return;
   }
   const member = net.lobbyMembers.find((m) => m.id === net.myId);
   if (!member || member.isSpectator || game.match) return;
-  if (type === 'REQ_JOB') chooseJob(member, fields.role);
+  if (type === 'start') {
+    if (!member.isHost) return;
+    net.stage = newSelection();
+  } else if (type === 'REQ_JOB') chooseJob(member, fields.role);
   else if (type === 'REQ_READY') member.ready = fields.ready;
   else if (member[fields.field] !== fields.value) {
     member[fields.field] = fields.value;
@@ -59,7 +66,7 @@ export function paintSetup() {
   for (const id of ['deckHeading', 'deckRule']) el(id).classList.toggle('hidden', net.isSpectator);
   el('preparation').classList.toggle('hidden', !inRoom || net.isSpectator);
   const ready = el('ready');
-  ready.disabled = !inRoom || net.isSpectator;
+  ready.disabled = !inRoom || net.isSpectator || !net.stage || !!net.stage.startsAt;
   renderSelection(mine, request);
   ready.textContent = mine?.ready ? '取消确认' : '确认选择';
   ready.setAttribute('aria-pressed', !!mine?.ready);

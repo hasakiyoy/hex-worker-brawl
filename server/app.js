@@ -256,6 +256,7 @@ const queue = matchmaking({
       ws.m.ready = false;
     }
     room.matched = true;
+    room.stage = newSelection();
     scope.run(room, () => sync(room));
   },
 });
@@ -286,7 +287,7 @@ function enter(ws, msg, matching = false) {
       ...context(),
       createdAt: Date.now(),
       quick: msg.quick === true,
-      stage: msg.quick ? null : newSelection(),
+      stage: null,
       turnSeconds: turnLimit('friends', msg.turnSeconds),
       limit: chatLimit(),
       members: [],
@@ -306,11 +307,7 @@ function enter(ws, msg, matching = false) {
   } else if (msg.type !== 'join' || !r) return fail(ws, '房号不存在');
   const isSpectator =
     !host &&
-    (!!msg.watch ||
-      !!r.game.match ||
-      !!r.stage?.startsAt ||
-      !!r.matched ||
-      Date.now() >= r.stage?.until);
+    (!!msg.watch || !!r.game.match || !!r.stage || !!r.matched);
   if (r.members.length >= 24 || (!isSpectator && active(r).length >= r.game.capacity))
     return fail(ws, '席位已满');
   if (id && !isSpectator && active(r).some((m) => owners.get(m) === id)) return fail(ws, '席位已满');
@@ -337,9 +334,14 @@ function startQuick(r, m, afterTutorial = false) {
   scope.run(r, () => start(r, undefined, afterTutorial));
 }
 function lobby(r, m, a) {
-  if (m.isSpectator || !r.stage || r.stage.startsAt) return;
-  if (Date.now() >= r.stage.until) return sync(r);
-  if (a.type === 'start') return fail(m.ws, '请等待全部玩家准备');
+  if (m.isSpectator || r.stage?.startsAt) return;
+  if (a.type === 'start') {
+    if (!m.isHost || r.quick || r.matched || r.stage) return;
+    r.stage = newSelection();
+    return sync(r);
+  }
+  if (!r.stage && (a.type === 'REQ_JOB' || a.type === 'REQ_READY')) return;
+  if (r.stage && Date.now() >= r.stage.until) return sync(r);
   if (a.type === 'REQ_LIMIT' && m.isHost && !r.matched) {
     r.turnSeconds = turnLimit('friends', a.turnSeconds);
     return sync(r);
@@ -390,7 +392,7 @@ function act(ws, a) {
         x.name = profile.nickname;
       }
     if (r.quick) return startQuick(r, m);
-    r.stage = newSelection();
+    r.stage = null;
     for (const x of r.members) {
       x.ready = false;
       x.role = '';

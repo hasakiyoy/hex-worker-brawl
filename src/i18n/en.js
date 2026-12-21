@@ -14,7 +14,9 @@ export const english = {
 
   确认选择: 'Confirm pick', 取消确认: 'Undo pick', 随机角色: 'Random',
   等待其他同事确认: 'Waiting for teammates', 全员确认后立即开场: 'Starts when everyone confirms',
-  '先邀请好友，单人确认将立即开场': 'Invite first. Confirming solo starts now.',
+  '邀请好友 · 等人不限时': 'Invite friends · No time limit',
+  等待房主开始对局: 'Waiting for the host to start',
+  '确认后立即开场，空位由 AI 补齐': 'Confirm to start with AI in empty seats.',
   未选角色将随机分配: 'No pick? Get a random job.',
   今日工作即将开始: 'Your shift starts in',
   等待其他同事选择海克斯: 'Waiting for everyone to pick a perk',
@@ -230,8 +232,8 @@ export const english = {
   当前房间工位与观战席: 'Players and spectators',
   '1 / 10 人': '1 / 10 seats',
   '全员就绪 · 立即开战！': 'Everyone’s ready. Let’s go!',
-  '输入 4 位房号，已开局的房间将自动进入观战':
-    'Enter a 4-digit code. Games in progress open in spectator mode.',
+  '输入 4 位房号，选角开始后加入将自动观战':
+    'Enter a 4-digit code. Once role selection starts, new arrivals spectate.',
   参战加入: 'Join',
   '👁️ 观战加入': '👁️ Watch',
   '已进入房间，等待房主发车...': 'You’re in. Waiting for the host…',

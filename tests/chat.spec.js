@@ -56,6 +56,7 @@ test('2v2 公屏、队内密送、定向提及和观战隔离', async ({ context
   await viewer.press('#lobbyChatInput', 'Enter');
   await expect(blue.locator('#lobbyChatMsgs .mentioned')).toContainText('@蓝乙 准备好了吗');
   await expect(host.locator('#lobbyChatMsgs .mentioned')).toHaveCount(0);
+  await host.click('#startSelection');
   for (const p of pages.slice(0, 4)) await p.click('#ready');
   for (const p of pages.slice(0, 4)) await p.click('[data-pick="0"]');
   for (const p of pages) {

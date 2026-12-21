@@ -52,6 +52,8 @@ test('桌面房主设置倍速，队员和中途加入的观众跟随，不能�
     return tab;
   }
   const player = await join('#btnJoinRoom');
+  await expect(player.locator('#waitingTitle')).toBeVisible();
+  await host.click('#startSelection');
   await host.click('#ready');
   await player.click('#ready');
   for (const tab of [host, player]) await tab.click('[data-pick="0"]');

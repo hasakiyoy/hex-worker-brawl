@@ -1,5 +1,5 @@
 import { endTour } from '../ui/tour.js';
-import { newSelection, scheduleSelection } from '../game/preparation.js';
+import { scheduleSelection } from '../game/preparation.js';
 import { turnLimit, armClock } from '../game/authority.js';
 import { fillSeats } from '../game/seats.js';
 import { cloudEnabled, openCloud, closeCloud } from './cloud.js';
@@ -53,7 +53,7 @@ function createMultiplayerRoom(ai = false) {
   const code = String(Math.floor(1000 + Math.random() * 9000));
   net.currentRoomCode = code;
   net.mode = ai ? 'bot' : 'host';
-  net.stage = ai ? null : newSelection();
+  net.stage = null;
   showDeck();
   net.isSpectator = false;
 
@@ -398,7 +398,7 @@ export function returnToSetup() {
 export function prepareRematch() {
   if (net.mode !== 'host' || !game.match?.winnerId || net.changedHost) return;
   const previous = game.match.game;
-  net.stage = newSelection();
+  net.stage = null;
   for (const m of net.lobbyMembers) {
     m.ready = false;
     m.role = '';

@@ -8,15 +8,19 @@
     <script type="importmap">
       {
         "imports": {
+          "./src/ui/identity.js": "./src/ui/identity.js?v=0324",
+          "./src/ui/preparation.js": "./src/ui/preparation.js?v=0324",
+          "./src/ui/lobby.js": "./src/ui/lobby.js?v=0324",
+          "./src/network/messages.js": "./src/network/messages.js?v=0324",
           "./src/ui/battle.js": "./src/ui/battle.js?v=0323",
           "./src/network/transport.js": "./src/network/transport.js?v=0323",
-          "./src/network/rooms.js": "./src/network/rooms.js?v=0323",
+          "./src/network/rooms.js": "./src/network/rooms.js?v=0324",
           "./src/game/authority.js": "./src/game/authority.js?v=0323",
           "./src/ui/catalog.js": "./src/ui/catalog.js?v=0322",
           "./src/ui/augments.js": "./src/ui/augments.js?v=0323",
           "./src/game/offers.js": "./src/game/offers.js?v=0323",
           "./src/ui/scenes.js": "./src/ui/scenes.js?v=841d6a8",
-          "./src/i18n/en.js": "./src/i18n/en.js?v=841d6a8"
+          "./src/i18n/en.js": "./src/i18n/en.js?v=0324"
         }
       }
     </script>
@@ -55,7 +59,7 @@
     <link rel="stylesheet" href="./assets/driver/driver.css" />
     <link rel="stylesheet" href="./styles/tour.css" />
     <link rel="stylesheet" href="./styles/comic.css?v=0323" />
-    <link rel="stylesheet" href="./styles/shift.css?v=0323" />
+    <link rel="stylesheet" href="./styles/shift.css?v=0324" />
   </head>
   <body>
     <dialog id="queueDialog" aria-labelledby="queueTitle">
@@ -193,10 +197,20 @@
 
           <!-- HOST PANEL -->
           <div class="hidden" id="preparation">
-            <div class="prepTop"><b>选择本局角色</b><span id="selectionCount"></span><span id="fillCount"></span><time id="shiftSeconds"></time></div>
-            <div id="roomJobs"></div>
-            <div class="jobLine"><button type="button" id="randomJob">随机角色</button><span id="jobDesc"></span></div>
-            <div class="prepFoot"><span id="readyNote" aria-live="polite"></span><button id="ready" class="btn">确认选择</button></div>
+            <div id="roomWaiting" hidden>
+              <div>
+                <strong id="waitingTitle" role="status"></strong>
+                <span id="waitingFill"></span>
+                <small data-en="Start to lock seats and give everyone 120s to pick a role.">开始后锁定席位，全员有 120 秒选角。</small>
+              </div>
+              <button class="btn btn-primary" id="startSelection" type="button" hidden>开始对局</button>
+            </div>
+            <div id="roleSelection" hidden>
+              <div class="prepTop"><b>选择本局角色</b><span id="selectionCount"></span><span id="fillCount"></span><time id="shiftSeconds"></time></div>
+              <div id="roomJobs"></div>
+              <div class="jobLine"><button type="button" id="randomJob">随机角色</button><span id="jobDesc"></span></div>
+              <div class="prepFoot"><span id="readyNote" aria-live="polite"></span><button id="ready" class="btn">确认选择</button></div>
+            </div>
           </div>
           <div id="panelHost" class="room-box">
             <div id="hostHint">点击创建房间，邀请好友一起参战</div>
@@ -226,7 +240,7 @@
 
           <!-- JOIN PANEL -->
           <div id="panelJoin" class="room-box hidden">
-            <div id="joinHint">输入 4 位房号，已开局的房间将自动进入观战</div>
+            <div id="joinHint">输入 4 位房号，选角开始后加入将自动观战</div>
             <input type="tel" maxlength="4" class="room-input" id="joinCodeInput" placeholder="0000" />
             <div class="btn-row">
               <button class="btn btn-blue" id="btnJoinRoom">参战加入</button>
@@ -234,7 +248,7 @@
             </div>
             <div class="roster-box hidden" id="guestRosterBox">
               <div class="roster-title">
-                <span>已进入房间，等待房主发车...</span><span id="guestCountLabel">1 人</span>
+                <span>当前房间工位与观战席</span><span id="guestCountLabel">1 人</span>
               </div>
               <div class="roster-list" id="guestRosterList"></div>
             </div>

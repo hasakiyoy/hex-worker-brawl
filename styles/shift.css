@@ -321,3 +321,42 @@
 #draftTimer.urgent #draftTime {
   background: #ff9084;
 }
+
+#roleSelection:not([hidden]) {
+  display: contents;
+}
+#roomWaiting:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#roomWaiting > div {
+  flex: 1 1 220px;
+}
+#waitingTitle {
+  color: #ecffb5;
+  font-size: 15px;
+}
+#waitingFill {
+  color: #9ae6dd;
+  font-weight: 800;
+  white-space: nowrap;
+}
+#roomWaiting small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: #d4daf2;
+}
+#roomWaiting #startSelection:not([hidden]) {
+  flex: 1 0 130px;
+  min-height: 44px;
+  margin: 0;
+}
+#roomWaiting[hidden],
+#roleSelection[hidden],
+#startSelection[hidden] {
+  display: none;
+}
