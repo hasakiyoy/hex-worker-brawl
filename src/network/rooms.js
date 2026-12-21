@@ -1,6 +1,5 @@
 import { endTour } from '../ui/tour.js';
 import { newSelection, scheduleSelection } from '../game/preparation.js';
-import { peerOffers } from '../game/offers.js';
 import { turnLimit, armClock } from '../game/authority.js';
 import { fillSeats } from '../game/seats.js';
 import { cloudEnabled, openCloud, closeCloud } from './cloud.js';
@@ -313,7 +312,6 @@ async function startHostMatch() {
     game.match.friendSwap = true;
   game.match.turnSeconds = turnLimit('friends', Number(el('turnLimit').value));
   armClock();
-  peerOffers(game.match);
   broadcastToGuests({ type: 'START_GAME', state: game.match });
   enterArenaView();
   const first = game.match.players[0];
@@ -379,7 +377,6 @@ function startBotBrawl({ afterTutorial = false } = {}) {
   game.match.turnSeconds = turnLimit('ai');
   if (afterTutorial) game.match.afterTutorial = 'waiting';
   armClock();
-  peerOffers(game.match);
   broadcastToGuests({ type: 'START_GAME', state: game.match });
   setConnStatus(true, 'AI · ' + label());
   enterArenaView();

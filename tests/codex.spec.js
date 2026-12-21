@@ -17,6 +17,20 @@ test('图鉴按屏幕宽度排版，切换升星不重复展示或重置浏览�
     expect(await dialog.evaluate((el) => el.offsetWidth)).toBe(expected);
     expect(await grid.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
   }
+  const tags = grid.locator('.card-top .card-tag');
+  await expect(tags).toHaveCount(200);
+  expect(
+    await tags.evaluateAll((nodes) =>
+      nodes.every((node) => {
+        const style = getComputedStyle(node);
+        return (
+          style.color === 'rgb(255, 255, 255)' &&
+          style.backgroundColor === 'rgb(16, 21, 43)' &&
+          node.scrollWidth <= node.clientWidth + 1
+        );
+      }),
+    ),
+  ).toBe(true);
   await expect(grade('base')).toHaveAttribute('aria-pressed', 'true');
   await page.fill('#findCard', '夺命连环Call');
   await expect(grid.locator('.card-name')).toHaveText('工位夺命呼叫');

@@ -146,10 +146,15 @@ function triggerRoundDraftIfNeeded() {
   rolePanel.hidden = !!g.jobsLocked || d.level !== 0;
   if (!d.level && rolePanel.dataset.game !== g.game) {
     rolePanel.dataset.game = g.game;
-    el('job').value = me.role;
+    el('job').value = d.role ?? me.role;
     jobTip();
     modal.querySelector('.hex-modal').scrollTop = 0;
   }
+  // In quick AI the role picker shares the opening modal. Preserve its choice on timeout.
+  rolePanel.onchange =
+    rolePanel.hidden || !d.until
+      ? null
+      : () => sendOffer(d, me, { type: 'REQ_DRAFT_ROLE', role: chosenRole() });
   lastOffer = key;
   if (modal.classList.contains('hidden')) Sound.play('hex');
   el('hexModalTitle').textContent =

@@ -34,7 +34,7 @@ import { deskAction } from '../src/game/hand.js';
 import { executeCardPlay } from '../src/game/combat.js';
 import { executeEndTurn } from '../src/game/turns.js';
 import { executeForgeCard } from '../src/game/actions.js';
-import { draftFor, resolveOffer } from '../src/game/offers.js';
+import { resolveOffer } from '../src/game/offers.js';
 import { broadcastLog } from '../src/game/reports.js';
 const scope = new AsyncLocalStorage();
 // Callbacks scheduled by the shared combat engine inherit the originating room.
@@ -80,10 +80,6 @@ const send = (ws, data) => {
 };
 const fail = (ws, text) => send(ws, { type: 'error', text });
 const active = (r) => r.members.filter((m) => !m.isSpectator);
-function draft(r, p) {
-  if (!p) return null;
-  return (r.drafts[p.id] = draftFor(r.game.match, p, r.drafts[p.id]));
-}
 // Keep hidden cards out of the wire format and SQLite. Never serialize sockets,
 // recovery credentials, private offers, or team chat with the public roster.
 function project(g, id) {
@@ -113,7 +109,7 @@ function sync(r) {
       });
     }
   }
-  armClock();
+  armClock(Date.now(), r.drafts);
   const { match: g, size, coop, capacity } = r.game;
   if (g?.winnerId && !active(r).some((x) => x.isHost && x.ws)) {
     const next = active(r).find((x) => x.ws);
@@ -154,7 +150,7 @@ function sync(r) {
       coop,
       capacity,
       match: g && project(g, m.id),
-      draft: draft(r, p),
+      draft: p && !g.winnerId ? r.drafts[p.id] ?? null : null,
     });
   }
 }
@@ -406,9 +402,10 @@ function act(ws, a) {
   if (!p || p.hp <= 0 || g.winnerId || a.gen !== p.generation) return;
   if (a.type === 'REQ_SURRENDER') return surrender(m.id, a);
   if (p === g.players[g.activeIdx] && expireTurn()) return;
-  const d = draft(r, p);
+  const d = r.drafts[p.id];
   const reject = (reason) => fail(ws, reason);
-  if (['reroll', 'REQ_REROLL', 'REQ_AUG'].includes(a.type)) {
+  if (['reroll', 'REQ_REROLL', 'REQ_AUG', 'REQ_DRAFT_ROLE'].includes(a.type)) {
+    if (a.type === 'REQ_DRAFT_ROLE' && !r.quick) return;
     if (g.jobsLocked && a.role !== undefined) return;
     if (resolveOffer(p, d, a, reject)) sync(r);
     return;

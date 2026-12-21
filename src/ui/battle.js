@@ -35,6 +35,16 @@ function updateClock() {
     return;
   }
   const remaining = (until) => Math.max(0, Math.ceil((until - Date.now() + offset) / 1000));
+  const draft = net.cloudSend ? net.cloudDraft : getMe()?.offer;
+  const timer = el('draftTimer');
+  timer.hidden = !draft?.until;
+  if (!draft) el('hexModal').classList.add('hidden');
+  if (draft?.until) {
+    const seconds = remaining(draft.until);
+    const label = seconds + 's';
+    if (el('draftTime').textContent !== label) el('draftTime').textContent = label;
+    timer.classList.toggle('urgent', seconds <= 5);
+  }
   const active = g.players[g.activeIdx];
   const on = !!g.clock && !active.auto;
   el('arenaView').toggleAttribute('data-timed', !!g.turnSeconds && !g.training);
@@ -58,7 +68,7 @@ function updateClock() {
   if (ballot)
     for (const span of document.querySelectorAll('.voteTime'))
       span.textContent = remaining(ballot.until) + 's';
-  if (on || ballot || cooldown) alarm = setTimeout(updateClock, 250);
+  if (draft?.until || on || ballot || cooldown) alarm = setTimeout(updateClock, 250);
 }
 
 function sendVote(g, yes, ballot) {

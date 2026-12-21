@@ -1610,3 +1610,36 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
     }
   }
 }
+
+/* Keep type labels legible over both bright and dark illustrations. */
+.card-item[data-fee] .card-top .card-tag,
+:is(#codexGrid, #handRow, #specHandRow) .card-item[data-fee] .card-top .card-tag,
+#arenaView #moCards .moCard em:not(:empty) {
+  background: #10152b;
+  color: #fff;
+  font-weight: 850;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px #ffffffbd,
+    0 2px 4px #000b;
+  text-shadow: none;
+}
+:is(#codexGrid, #handRow, #specHandRow) .card-item[data-fee] .card-top .card-tag {
+  padding: 3px 5px;
+  font-size: 12px;
+  line-height: 1.15;
+  min-width: 0;
+}
+#arenaView #moCards .moCard.playable em:not(:empty) {
+  background: var(--lime);
+  color: #10152b;
+  box-shadow:
+    0 0 0 1px #10152b,
+    0 2px 4px #000a;
+}
+@media (max-width: 420px) {
+  #codexGrid .card-item[data-fee] .card-top .card-tag {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+}

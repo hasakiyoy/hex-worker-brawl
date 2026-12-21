@@ -8,9 +8,13 @@
     <script type="importmap">
       {
         "imports": {
+          "./src/ui/battle.js": "./src/ui/battle.js?v=0323",
+          "./src/network/transport.js": "./src/network/transport.js?v=0323",
+          "./src/network/rooms.js": "./src/network/rooms.js?v=0323",
+          "./src/game/authority.js": "./src/game/authority.js?v=0323",
           "./src/ui/catalog.js": "./src/ui/catalog.js?v=0322",
-          "./src/ui/augments.js": "./src/ui/augments.js?v=841d6a8",
-          "./src/game/offers.js": "./src/game/offers.js?v=841d6a8",
+          "./src/ui/augments.js": "./src/ui/augments.js?v=0323",
+          "./src/game/offers.js": "./src/game/offers.js?v=0323",
           "./src/ui/scenes.js": "./src/ui/scenes.js?v=841d6a8",
           "./src/i18n/en.js": "./src/i18n/en.js?v=841d6a8"
         }
@@ -50,8 +54,8 @@
     <link rel="stylesheet" href="./styles/effect-tags.css?v=0322" />
     <link rel="stylesheet" href="./assets/driver/driver.css" />
     <link rel="stylesheet" href="./styles/tour.css" />
-    <link rel="stylesheet" href="./styles/comic.css?v=0322" />
-    <link rel="stylesheet" href="./styles/shift.css?v=841d6a8" />
+    <link rel="stylesheet" href="./styles/comic.css?v=0323" />
+    <link rel="stylesheet" href="./styles/shift.css?v=0323" />
   </head>
   <body>
     <dialog id="queueDialog" aria-labelledby="queueTitle">
@@ -448,6 +452,10 @@
     <!-- HEXTECH AUGMENT SELECTION MODAL -->
     <div class="modal-backdrop hidden" id="hexModal">
       <div class="hex-modal">
+        <div id="draftTimer" hidden>
+          <strong role="timer" id="draftTime"></strong>
+          <span data-en="Auto-picks the first Augment at zero.">超时自动选择第一项海克斯</span>
+        </div>
         <section id="openingRole" hidden>
           <div class="jobHeading"><strong>选择本局角色</strong><small>选定海克斯后锁定角色</small></div>
           <div id="crewPicker"></div>
