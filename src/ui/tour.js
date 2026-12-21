@@ -1,7 +1,7 @@
 import { driver } from '../../assets/driver/driver.js';
 
 // These steps only describe controls. Only the normal card/target handlers can play a card.
-export function lessonSteps({ g, me, need, c, turn }, mobile, ready, intro) {
+export function lessonSteps({ g, me, need, c, turn }, mobile, ready) {
   if (!g.training || g.winnerId || !turn || me.auto) return [];
   const steps = [];
   function add(element, zh, en, side = 'top') {
@@ -42,19 +42,6 @@ export function lessonSteps({ g, me, need, c, turn }, mobile, ready, intro) {
     );
     return steps;
   }
-  if (intro && round === 1 && !me.cardsPlayedThisTurn) {
-    add(
-      mobile ? '#moWallet .energy' : '.energy:has(#meMana)',
-      '咖啡因决定能出哪些牌。你有 1 点，够出一张 1 费牌。',
-      'You have 1 Caffeine. That pays for a card marked 1.',
-    );
-    add(
-      mobile ? '#moFloor .moDesk:not(.myStation)' : '#field .pawn.aim',
-      '三轮后心态高的一方获胜。护盾会先抵消心态损失。',
-      'Higher Sanity wins after three rounds. Shield takes the hit first.',
-      'bottom',
-    );
-  }
   const pick = hand + ' .coachPick';
   if (round === 3 && me.offDuty)
     add(
@@ -84,7 +71,6 @@ export function lessonSteps({ g, me, need, c, turn }, mobile, ready, intro) {
 let tour,
   frame,
   gameId,
-  intro = true,
   current,
   lastKey;
 export function endTour() {
@@ -100,17 +86,15 @@ function releaseDriver() {
 export function syncTour(node, state, mobile, ready, folded, restart = false) {
   // The desktop render runs before the mobile one. Only attach to the visible guide.
   if (!node.getClientRects().length) return;
-  if (folded) return endTour();
-  if (gameId !== state.g.game || restart) {
-    gameId = state.g.game;
-    intro = true;
-  }
+  if (folded || document.getElementById('tutorialBasics')) return endTour();
+  if (restart) endTour();
+  gameId = state.g.game;
   current = [node, state, mobile, ready, folded];
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(() => {
     if (!node.getClientRects().length || node.querySelector('details[open]')) return endTour();
     const english = document.documentElement.lang === 'en';
-    const steps = lessonSteps(state, mobile, ready, intro).filter(
+    const steps = lessonSteps(state, mobile, ready).filter(
       (step) => document.querySelector(step.element)?.getClientRects().length,
     );
     if (!steps.length) return endTour();
@@ -155,7 +139,7 @@ export function syncTour(node, state, mobile, ready, folded, restart = false) {
         element,
         popover: {
           side,
-          title: (english ? 'Day one  ·  ' : '入职实习  ·  ') + state.g.roundNum + ' / 3',
+          title: (english ? '02  Practice  ·  Round ' : '02  实战练习  ·  第 ') + state.g.roundNum + (english ? ' / 3' : ' / 3 轮'),
           description: english ? en : zh,
           showButtons:
             i < steps.length - 1 ? (i ? ['previous', 'next', 'close'] : ['next', 'close']) : ['close'],
@@ -164,7 +148,6 @@ export function syncTour(node, state, mobile, ready, folded, restart = false) {
     });
     tour = guide;
     guide.drive(resume ?? 0);
-    if (state.c || state.me.cardsPlayedThisTurn || state.g.roundNum > 1) intro = false;
   });
 }
 if (typeof document !== 'undefined')

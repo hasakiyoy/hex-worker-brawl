@@ -8,87 +8,6 @@
   color: white;
   text-align: left;
 }
-.prepTop,
-.jobLine,
-.prepFoot {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.prepTop b {
-  font-size: 15px;
-  color: #fbf8e7;
-}
-#selectionCount,
-#fillCount {
-  color: #9ae6dd;
-  font: 700 12px system-ui;
-}
-#shiftSeconds {
-  margin-left: auto;
-  background: #101723;
-  padding: 4px 9px;
-  border-radius: 7px;
-  color: #ffdf83;
-  font: bold 16px monospace;
-}
-#roomJobs {
-  display: grid;
-  gap: 6px;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-}
-#roomJobs button,
-#randomJob {
-  border: 1px solid #495473;
-  background: linear-gradient(#37425c, #21273a);
-  color: #fff;
-  border-radius: 10px;
-  cursor: pointer;
-  padding: 5px 2px;
-  font: 700 12px system-ui;
-  min-width: 0;
-}
-#roomJobs button:hover {
-  background: #465979;
-}
-#roomJobs .crewCut {
-  display: block;
-  width: min(100%, 63px);
-  margin: auto;
-  aspect-ratio: 1;
-}
-#roomJobs button[aria-pressed='true'],
-#randomJob[aria-pressed='true'] {
-  background: linear-gradient(#52644c, #26353d);
-  border-color: #dbff54;
-  box-shadow: inset 0 0 0 1px #dcff57;
-  color: #efff87;
-}
-#randomJob {
-  flex: none;
-  padding: 9px;
-}
-#jobDesc {
-  font-size: 12px;
-  color: #ffdf92;
-  line-height: 1.5;
-}
-.prepFoot {
-  border-top: 1px dashed #ffffff33;
-  padding-top: 10px;
-  justify-content: space-between;
-}
-#preparation #ready {
-  min-height: 42px;
-  flex: none;
-  margin: 0;
-  width: auto;
-  padding: 8px 18px;
-}
-#ready[aria-pressed='true'] {
-  border: 1px solid #8ae6d6;
-  color: #aef6e0;
-}
 #workStart:not([hidden]) {
   display: grid;
   place-items: center;
@@ -145,28 +64,6 @@
 @media (max-width: 600px) {
   #preparation {
     padding: 8px;
-  }
-  #roomJobs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
-  }
-  #roomJobs button {
-    font-size: 11px;
-    line-height: 1.2;
-  }
-  #roomJobs .crewCut {
-    width: 43px;
-  }
-  .prepTop b {
-    font-size: 13px;
-  }
-  .prepTop {
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-  #preparation #ready {
-    min-width: 0;
-    padding-inline: 10px;
   }
   #readyNote {
     display: block;

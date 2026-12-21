@@ -27,6 +27,7 @@ test('Bilingual catalog, mobile switch with a selected target, persisted locale 
   await at('btnCloseCodex').click();
   await at('nickInput').fill('张三');
   await at('quickHire').tap();
+  await at('practiceStart').tap();
   const play = async (name) => page.locator('.moCard.playable').filter({ hasText: name }).first().tap();
   await play('Break It Down');
   await page.tap('.moDesk.legal');

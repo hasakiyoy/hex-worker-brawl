@@ -1,0 +1,737 @@
+/* Full-page job selection. All controls remain inside the active room session. */
+main:has(#selectionView:not([hidden])) {
+  background:
+    linear-gradient(160deg, #0d1231d6, #0f1024e6 62%, #0e1428fa),
+    var(--office) center/cover;
+  padding: clamp(10px, 1.6vh, 26px) clamp(12px, 2vw, 32px);
+  align-items: center;
+}
+#selectionView {
+  --line: #9aafe446;
+  --card: #141c34ee;
+  --gap: clamp(10px, 1.2vw, 22px);
+  --lime: #dfff65;
+  width: min(100%, 1680px);
+  margin: auto;
+  min-width: 0;
+  color: #f6f8ff;
+  font:
+    500 14px/1.35 system-ui,
+    sans-serif;
+}
+.pickHead {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr 1.4fr 1fr;
+  gap: var(--gap);
+  margin: 0 0 var(--gap);
+}
+.pickIntro > div {
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  color: #a2f6ef;
+}
+#pickTitle {
+  font-size: clamp(24px, 2.45vw, 43px);
+  font-weight: 1000;
+  transform: skew(-7deg);
+  outline: none;
+  text-shadow: 2px 3px #080b1c;
+}
+.pickStatus {
+  text-align: right;
+  color: #cbd6eb;
+  font-weight: 800;
+}
+#selectionCount {
+  font: 900 clamp(18px, 1.65vw, 30px) system-ui;
+  color: var(--lime);
+  margin-left: 5px;
+}
+#fillCount {
+  color: #aff4ee;
+}
+.pickMeter {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pickMeter::before,
+.pickMeter::after {
+  content: '';
+  flex: 1;
+  height: 7px;
+  transform: skew(-26deg);
+  background:
+    linear-gradient(90deg, transparent, #bbd8fd99),
+    repeating-linear-gradient(90deg, #90d4ff75 0 2px, transparent 2px 9px);
+}
+.pickMeter::after {
+  transform: scaleX(-1) skew(26deg);
+}
+#shiftSeconds {
+  --timer: #ffdf82;
+  display: grid;
+  place-items: center;
+  width: clamp(66px, 9.7vh, 98px);
+  aspect-ratio: 1;
+  border: 2px solid #090e21;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, #151d38 85%, #070d1f 86% 90%, transparent 91%),
+    conic-gradient(var(--timer) var(--left), #405071 0);
+  box-shadow:
+    0 0 0 1px #afcaff52,
+    0 4px 0 #060b1a;
+  color: var(--timer);
+  font: 1000 clamp(19px, 2.7vh, 28px) / 1 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+#shiftSeconds.urgent {
+  --timer: #ff9299;
+}
+#pickLayout {
+  display: grid;
+  grid-template-columns: minmax(244px, 1fr) minmax(0, 2.1fr) minmax(264px, 1.13fr);
+  grid-template-rows: minmax(0, clamp(385px, 58vh, 690px)) auto auto;
+  grid-template-areas: 'roster jobs bio' 'nick agenda act' 'chat agenda act';
+  gap: var(--gap);
+  align-items: stretch;
+}
+#pickLayout > * {
+  min-width: 0;
+  margin: 0;
+}
+#selectionView #preparation:not(.hidden) {
+  display: contents;
+}
+#selectionView :is(.roster-box, #shiftBox, .nick-row, #pickSpotlight) {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px #ffffff0d,
+    0 4px 0 #060d1d8f;
+}
+#pickLayout .roster-box {
+  grid-area: roster;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  min-height: 0;
+}
+#pickLayout .roster-title {
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 13px;
+  color: #e6edff;
+  margin-bottom: 10px;
+}
+#pickLayout .roster-title span:last-child {
+  color: #87f7e4;
+}
+#pickLayout .roster-list {
+  display: grid;
+  align-content: start;
+  overflow: auto;
+  scrollbar-width: thin;
+  gap: 7px;
+}
+#pickLayout .player-chip:not(.spec) {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 7px;
+  background: linear-gradient(115deg, #243b5d, #192745);
+  padding: 10px 7px;
+  border-color: #66b7ff70;
+  font-size: 13px;
+}
+#pickLayout .player-chip.team2 {
+  background: linear-gradient(115deg, #482439, #281f38);
+  border-color: #f4799366;
+}
+#pickLayout .player-chip i {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  background: #0a1025a1;
+  color: #bfd2ee;
+  font: 900 19px system-ui;
+}
+#pickLayout .player-chip svg {
+  width: 100%;
+}
+#pickLayout .player-chip strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+#pickLayout .player-chip small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #c6d6eb;
+  margin-top: 3px;
+}
+#pickLayout .player-chip b {
+  font-size: 11px;
+}
+#pickLayout .pickBot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px dashed #7a93bf52;
+  border-radius: 9px;
+  background: #0f183052;
+  color: #a9b8ce;
+  font-size: 13px;
+  padding: clamp(7px, 1.35vh, 16px) 13px;
+}
+.pickBot span:last-child {
+  margin-left: auto;
+  font-size: 12px;
+}
+.pickBot.team1 span:last-child {
+  color: #8cd1ff;
+}
+.pickBot.team2 span:last-child {
+  color: #ff9fae;
+}
+#pickLayout .nick-row {
+  grid-area: nick;
+  padding: 6px 10px;
+  gap: 4px;
+}
+#pickLayout .nick-field {
+  flex: 1;
+  flex-direction: column;
+  gap: 0;
+  align-items: stretch;
+}
+#pickLayout .nick-field input {
+  flex: auto;
+  width: 100%;
+  font-size: 14px;
+  padding: 2px 0;
+  margin: 0;
+}
+#pickLayout #lobbyChatBox {
+  grid-area: chat;
+  align-self: center;
+}
+#pickLayout .roomSocial button {
+  flex: 1;
+  font-size: 13px;
+  text-align: center;
+  justify-content: center;
+  padding: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+#pickLayout #shiftBox {
+  grid-area: agenda;
+  padding: 10px 14px;
+}
+#pickLayout .pickTitle {
+  margin: 0;
+}
+#pickLayout .pickTitle small {
+  display: none;
+}
+#pickLayout .dayOptions {
+  margin: 7px 0 0;
+}
+#pickLayout .dayOptions button {
+  padding: 6px 2px;
+  line-height: 1.3;
+}
+#pickLayout .dayOptions small {
+  margin-bottom: 4px;
+}
+#pickLayout #shiftBox > p,
+#pickLayout #shiftBox details {
+  display: none;
+}
+#selectionView #roomJobs {
+  grid-area: jobs;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 14px);
+}
+#roomJobs button {
+  --hue: #57dbdc;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--hue) 50%, #25324c);
+  background:
+    linear-gradient(180deg, transparent 30%, #12182e 93%),
+    radial-gradient(ellipse at 50% 14%, color-mix(in srgb, var(--hue) 48%, #18203a), #1f2843);
+  box-shadow:
+    inset 0 2px #ffffff16,
+    0 4px 0 #0b1021;
+  overflow: hidden;
+  color: #fafbff;
+  cursor: pointer;
+  min-width: 0;
+  padding: 4px 3px 8px;
+  font: 850 clamp(13px, 1.15vw, 20px) / 1.2 system-ui;
+}
+#roomJobs button:nth-child(4n + 2),
+#roomJobs button:nth-child(5) {
+  --hue: #ae91f5;
+}
+#roomJobs button:nth-child(4n + 3),
+#roomJobs button:nth-child(8) {
+  --hue: #fb819c;
+}
+#roomJobs button:nth-child(4),
+#roomJobs button:nth-child(10) {
+  --hue: #ffc673;
+}
+#roomJobs button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(#ffffff2b 1px, transparent 1.5px) 0 0/6px 6px;
+  mask-image: linear-gradient(150deg, black, transparent 60%);
+}
+#roomJobs .crewCut {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1;
+  justify-self: center;
+  min-height: 0;
+  filter: drop-shadow(1px 3px #08112588);
+}
+#roomJobs button small {
+  color: var(--hue);
+  font-size: clamp(11px, 0.9vw, 15px);
+  margin-top: 3px;
+}
+#roomJobs button:is(:hover, :focus-visible) {
+  border-color: white;
+  outline-offset: 2px;
+  filter: brightness(1.17);
+}
+#roomJobs button[aria-pressed='true'] {
+  border-color: var(--lime);
+  color: var(--lime);
+  box-shadow:
+    inset 0 0 0 2px var(--lime),
+    0 0 16px #caff4845;
+  background-color: #38492d;
+}
+#roomJobs button[aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--lime);
+  color: #171e31;
+  font: 1000 15px/24px system-ui;
+  width: 26px;
+  border-bottom-left-radius: 14px;
+}
+#pickSpotlight {
+  grid-area: bio;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  scrollbar-width: thin;
+}
+#pickArt {
+  container-type: size;
+  flex: 1 1 auto;
+  min-height: 125px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    linear-gradient(0deg, #101c38 0%, #15243a22 55%),
+    var(--office) center top/cover;
+}
+#pickArt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(from 15deg at 50% 64%, #ffffff23 0 9deg, transparent 9deg 20deg);
+}
+#pickArt svg {
+  position: absolute;
+  width: min(100cqw, 96cqh);
+  height: auto;
+  aspect-ratio: 1;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  filter: drop-shadow(0 4px #0c1024) drop-shadow(0 0 16px #ffe695b8);
+}
+#pickArt > span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-9deg);
+  display: grid;
+  place-items: center;
+  width: min(44cqw, 65cqh);
+  aspect-ratio: 0.86;
+  border-radius: 15%;
+  background: linear-gradient(135deg, #58469f, #15172d);
+  border: 4px solid #fff2b9;
+  box-shadow:
+    0 0 0 4px #1a162c,
+    0 9px 0 #101227;
+  color: #ffe589;
+  font: italic 1000 min(30cqw, 43cqh) / 1 system-ui;
+}
+.pickBio {
+  padding: clamp(14px, 1.45vw, 23px);
+  background: linear-gradient(110deg, #233451, #151d34);
+  border-top: 2px solid #83e6df77;
+  min-height: 39%;
+}
+#pickName {
+  font-size: clamp(20px, 1.85vw, 33px);
+  font-weight: 1000;
+  transform: skew(-5deg);
+  margin: 0 0 6px;
+}
+#pickSkill:not(:empty) {
+  font-size: clamp(14px, 1.16vw, 20px);
+  color: #ffda86;
+  display: block;
+  margin-bottom: 6px;
+}
+#jobDesc {
+  font-size: clamp(13px, 1.05vw, 18px);
+  line-height: 1.6;
+  color: #e4ebff;
+}
+.pickActions {
+  grid-area: act;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-content: center;
+}
+#readyNote {
+  grid-column: 1/-1;
+  text-align: center;
+  color: #c6d6f3;
+}
+.pickActions :is(#ready, #randomJob) {
+  margin: 0;
+  border-radius: 12px;
+  min-width: 0;
+  min-height: 52px;
+  cursor: pointer;
+  font: 850 15px system-ui;
+  padding: 8px 13px;
+}
+#randomJob {
+  background: #293557;
+  color: white;
+  border: 1px solid #7f89b7;
+}
+#randomJob[aria-pressed='true'] {
+  border-color: #ffdb93;
+  color: #ffdb93;
+}
+#selectionView #ready {
+  background: var(--lime);
+  color: #101632;
+  box-shadow: 0 4px #7b973c;
+}
+#selectionView #ready[aria-pressed='true'] {
+  background: #234958;
+  color: #afffe8;
+  box-shadow: 0 4px #11202f;
+  border: 1px solid #8affdf;
+}
+.pickActions button:hover {
+  filter: brightness(1.12);
+}
+#watchPicks {
+  display: none;
+}
+#selectionView.watching {
+  max-width: 850px;
+}
+.watching #pickLayout {
+  grid-template-areas: 'msg msg' 'roster roster' 'nick chat';
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto minmax(230px, 54dvh) auto;
+}
+.watching #watchPicks {
+  display: block;
+  grid-area: msg;
+  text-align: center;
+  color: #b9ffed;
+}
+@media (max-width: 1080px) {
+  #pickLayout {
+    grid-template-columns: minmax(204px, 1fr) minmax(0, 2fr) minmax(212px, 1.1fr);
+  }
+  #pickLayout .roomSocial button {
+    font-size: 12px;
+  }
+  #pickLayout .dayOptions button {
+    font-size: 12px;
+  }
+  #pickLayout .dayOptions span {
+    display: none;
+  }
+  .pickActions :is(#ready, #randomJob) {
+    padding: 6px;
+    font-size: 14px;
+  }
+  #roomJobs button small {
+    display: none;
+  }
+  #pickLayout .player-chip:not(.spec) {
+    grid-template-columns: 30px 1fr;
+  }
+  #pickLayout .player-chip b {
+    grid-column: 2;
+  }
+}
+@media (max-width: 880px) {
+  body:has(#selectionView:not([hidden])) > header {
+    padding: 5px 10px;
+  }
+  body:has(#selectionView:not([hidden])) > header :is(.brand, .conn-badge) {
+    display: none;
+  }
+  body:has(#selectionView:not([hidden])) > header .header-right {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  #pickLayout .pickBot {
+    display: none;
+  }
+  main:has(#selectionView:not([hidden])) {
+    padding: 8px 10px;
+    align-items: flex-start;
+  }
+  #selectionView {
+    --gap: 7px;
+    max-width: 640px;
+    margin-block: 0;
+  }
+  .pickHead {
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .pickIntro > div {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  #pickTitle {
+    font-size: clamp(17px, 4.5vw, 22px);
+  }
+  .pickMeter::before,
+  .pickMeter::after {
+    display: none;
+  }
+  #shiftSeconds {
+    width: 54px;
+    font-size: 16px;
+  }
+  .pickStatus {
+    font-size: 12px;
+  }
+  #selectionCount {
+    font-size: 16px;
+  }
+  #pickLayout,
+  .watching #pickLayout {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'roster' 'jobs' 'bio' 'agenda' 'nick' 'chat' 'act';
+    grid-template-rows: auto clamp(217px, 30dvh, 370px) auto auto auto auto auto;
+  }
+  .watching #pickLayout {
+    grid-template-areas: 'msg' 'roster' 'nick' 'chat';
+    grid-template-rows: auto auto auto auto;
+  }
+  #pickLayout .roster-box {
+    padding: 7px 9px;
+    border-radius: 11px;
+  }
+  #pickLayout .roster-title {
+    font-size: 11px;
+    margin-bottom: 5px;
+  }
+  #pickLayout .roster-list {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+  #pickLayout .roster-list .player-chip:not(.spec) {
+    flex: 1 0 calc(50% - 4px);
+    padding: 5px;
+    grid-template-columns: 29px minmax(0, 1fr) auto;
+    font-size: 12px;
+  }
+  #pickLayout .player-chip b {
+    grid-column: auto;
+  }
+  #selectionView:not(.watching) .player-chip:not(:only-child) {
+    min-width: 0;
+    grid-template-columns: 24px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    gap: 2px 5px;
+  }
+  #selectionView:not(.watching) .player-chip:not(:only-child) i {
+    grid-row: 1 / 3;
+  }
+  #selectionView:not(.watching) .player-chip:not(:only-child) b {
+    grid-column: 2;
+    font-size: 10px;
+  }
+  #selectionView:not(.watching) .player-chip:not(:only-child) :is(strong, small) {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  #selectionView:not(.watching) .player-chip.spec {
+    flex: 0 0 auto;
+    align-self: center;
+  }
+  #selectionView.watching .roster-list {
+    display: grid;
+    max-height: 54dvh;
+  }
+  #selectionView #roomJobs {
+    gap: 6px;
+  }
+  #roomJobs button {
+    font-size: clamp(11px, 3.1vw, 15px);
+    padding: 3px 2px 5px;
+    border-radius: 10px;
+  }
+  #roomJobs button[aria-pressed='true']::after {
+    font-size: 12px;
+    width: 19px;
+    line-height: 18px;
+  }
+  #pickLayout #pickSpotlight {
+    flex-direction: row;
+    border-radius: 12px;
+  }
+  #pickArt {
+    min-height: 96px;
+    flex: 0 0 29%;
+  }
+  #pickArt svg {
+    width: min(100%, 96px);
+    height: auto;
+  }
+  #pickArt > span {
+    font-size: 36px;
+    width: 58%;
+    border-width: 2px;
+  }
+  .pickBio {
+    padding: 10px 12px;
+    border: 0;
+    flex: 1;
+  }
+  #pickName {
+    display: inline;
+    font-size: 16px;
+    margin-right: 8px;
+  }
+  #pickSkill:not(:empty) {
+    display: inline;
+    font-size: 13px;
+  }
+  #jobDesc {
+    font-size: 12px;
+    line-height: 1.45;
+    margin-top: 5px;
+  }
+  #pickLayout #shiftBox {
+    padding: 7px;
+  }
+  #pickLayout .pickTitle {
+    font-size: 12px;
+  }
+  #pickLayout .dayOptions {
+    margin-top: 4px;
+    gap: 4px;
+  }
+  #pickLayout .dayOptions button {
+    min-height: 35px;
+    font-size: 12px;
+    border-radius: 8px;
+    padding: 4px 1px;
+  }
+  #pickLayout .dayOptions small {
+    display: none;
+  }
+  #pickLayout .nick-field {
+    flex-direction: row;
+    align-items: center;
+  }
+  #pickLayout .nick-field input {
+    width: 0;
+    flex: 1;
+    font-size: 16px;
+  }
+  #pickLayout .nick-row {
+    border-radius: 10px;
+  }
+  #pickLayout .roomSocial button {
+    min-height: 38px;
+    font-size: 13px;
+  }
+  #pickLayout .pickActions {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background: #10172cf7;
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -6px 15px #080b1977;
+    padding: 7px 12px max(10px, env(safe-area-inset-bottom));
+    margin: 0 -10px -8px;
+    gap: 5px 10px;
+  }
+  .pickActions :is(#ready, #randomJob) {
+    min-height: 42px;
+    font-size: 15px;
+    padding-inline: 15px;
+  }
+  #pickLayout #readyNote {
+    font-size: 12px;
+  }
+}
+@media (max-height: 720px) and (min-width: 881px) {
+  main:has(#selectionView:not([hidden])) {
+    padding-block: 8px;
+  }
+  #selectionView {
+    --gap: 10px;
+  }
+  #shiftSeconds {
+    width: 54px;
+    font-size: 16px;
+  }
+  #pickTitle {
+    font-size: 22px;
+  }
+  #pickLayout {
+    grid-template-rows: minmax(0, clamp(326px, 100dvh - 260px, 452px)) auto auto;
+  }
+  .pickBio {
+    padding: 12px;
+  }
+  #roomJobs button small {
+    display: none;
+  }
+}

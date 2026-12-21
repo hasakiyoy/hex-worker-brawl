@@ -1,0 +1,483 @@
+/* A self-contained, untimed reference sheet. Only the middle section scrolls. */
+body:has(#tutorialBasics[open]) {
+  overflow: hidden;
+}
+#tutorialBasics {
+  --edge: clamp(16px, 3vw, 28px);
+  --lime: #d9ff59;
+  width: min(850px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: auto;
+  padding: 0;
+  isolation: isolate;
+  border: 1px solid #7894b6;
+  border-radius: 21px;
+  background: #182238;
+  color: #f7faff;
+  box-shadow: 0 16px 80px #04071696;
+  text-align: left;
+  overflow: hidden;
+  font:
+    500 14px/1.5 system-ui,
+    sans-serif;
+}
+#tutorialBasics[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+#tutorialBasics::backdrop {
+  background: #040714bb;
+  backdrop-filter: blur(5px);
+}
+#tutorialBasics button {
+  color: inherit;
+  font-family: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+#tutorialBasics :is(button, summary):focus-visible {
+  outline: 3px solid #95ecff;
+  outline-offset: 2px;
+}
+.briefHeading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 20px var(--edge);
+  background:
+    linear-gradient(95deg, #10182efa 0%, #14233bdd 40%, #172c4b1c 89%),
+    url('../assets/day-office.webp') center 24% / cover;
+  border-bottom: 1px solid #758bb2;
+}
+.briefHeading .crewCut {
+  width: 174px;
+  position: absolute;
+  right: 9%;
+  bottom: -17px;
+  z-index: -1;
+  rotate: -6deg;
+  filter: drop-shadow(0 4px 1px #17112a);
+}
+.briefSteps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #c7d7eb;
+}
+.briefSteps strong {
+  color: var(--lime);
+}
+.briefSteps span {
+  color: #809bb7;
+}
+.briefHeading h2 {
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 950;
+  line-height: 1.2;
+  margin: 10px 0 6px;
+  transform: skew(-7deg);
+  text-shadow: 2px 3px #151329;
+}
+.briefHeading p {
+  color: #ecf4ff;
+  font-weight: 650;
+  max-width: 62%;
+}
+.briefClose {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  height: 36px;
+  width: 36px;
+  background: #111b30de;
+  border: 1px solid #bcd5ef80;
+  border-radius: 50%;
+  font-size: 22px;
+}
+.briefScroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  padding: 20px var(--edge) 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #657a98 transparent;
+  background: radial-gradient(ellipse at top right, #2c3b59, transparent 70%);
+}
+.briefColumns {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 28px;
+}
+.briefColumns h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+  margin: 0 0 12px;
+}
+.briefColumns h3::before {
+  content: '';
+  width: 5px;
+  height: 17px;
+  transform: skew(-12deg);
+  background: var(--lime);
+  border-radius: 2px;
+}
+.briefStats {
+  display: grid;
+  gap: 0;
+}
+.briefStats > div {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 11px 0;
+  min-height: 57px;
+}
+.briefStats > div + div {
+  border-top: 1px solid #869cbc32;
+}
+.stat-sanity {
+  --tone: #79f0c0;
+}
+.stat-guard {
+  --tone: #8edaff;
+}
+.stat-energy {
+  --tone: #d2b6ff;
+}
+.stat-cash {
+  --tone: #ffdb81;
+}
+.briefStats dt {
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--tone);
+  font-weight: 800;
+  background: color-mix(in srgb, var(--tone) 9%, #0a1424);
+  border: 1px solid color-mix(in srgb, var(--tone) 34%, transparent);
+  padding: 6px 8px;
+}
+.briefStats i {
+  font: bold 15px/1 system-ui;
+}
+.briefStats dt {
+  white-space: nowrap;
+}
+html:lang(en) .briefStats i {
+  display: none;
+}
+.briefStats dt b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.briefStats dd,
+.briefExtra dd,
+.briefTurns {
+  color: #d9e4f6;
+}
+.briefExample {
+  border: 1px solid #617599;
+  border-radius: 14px;
+  padding: 14px;
+  background: #101b2fe6;
+  box-shadow: 0 3px #0b1320;
+}
+.briefCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.briefArt {
+  flex: none;
+  position: relative;
+  width: 32%;
+  aspect-ratio: 1.17;
+  border-radius: 9px;
+  border: 2px solid #cafa73;
+  box-shadow: 0 3px #070d1c;
+}
+.briefArt b {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  background: #cafa73;
+  color: #182135;
+  border: 2px solid #131b31;
+  font: bold 19px/24px system-ui;
+  width: 27px;
+  text-align: center;
+  border-radius: 6px;
+}
+.briefCard strong {
+  display: block;
+  font-size: 17px;
+  color: #ffe096;
+  margin-bottom: 4px;
+}
+.briefCard p {
+  font-size: 13px;
+  color: #ecf4ff;
+}
+.briefShield {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 15px 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.briefShield span {
+  margin-right: auto;
+}
+.briefShield button {
+  background: #233453;
+  border: 1px solid #5e789c;
+  font-size: 15px;
+  width: 40px;
+  min-height: 35px;
+  border-radius: 8px;
+  flex: none;
+}
+#tutorialBasics .briefShield button[aria-pressed='true'] {
+  background: #8edaff;
+  color: #101933;
+  border-color: #c2ecff;
+}
+#tutorialBasics output {
+  display: block;
+  border-top: 1px solid #41536e;
+  padding-top: 11px;
+}
+#tutorialBasics output div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+#tutorialBasics output b {
+  color: #8edaff;
+}
+#tutorialBasics output strong {
+  color: #79f0c0;
+}
+#tutorialBasics output p {
+  font-size: 13px;
+  margin-top: 3px;
+  color: #c9d6ea;
+}
+.briefTurns {
+  margin-top: 20px;
+  border-block: 1px solid #748caa55;
+  padding: 13px 0;
+}
+.briefTurns b {
+  color: #b5e4ff;
+  margin-right: 8px;
+}
+.briefExtra summary {
+  cursor: pointer;
+  font-weight: 800;
+  padding-top: 13px;
+  color: #fcdf9f;
+}
+.briefExtra small {
+  font-size: 13px;
+  color: #bbcae2;
+  margin-left: 10px;
+  font-weight: 500;
+}
+.briefExtra dl {
+  margin: 8px 0 0;
+}
+.briefExtra dl div {
+  display: grid;
+  grid-template-columns: 6em 1fr;
+  gap: 8px;
+  padding: 7px 0;
+}
+.briefExtra dt {
+  color: #99e3ff;
+  font-weight: 800;
+}
+.briefFoot {
+  border-top: 1px solid #8da3c058;
+  background: #101a2d;
+  padding: 14px var(--edge) 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.briefFoot span {
+  color: #b8c9e0;
+  font-size: 13px;
+}
+#tutorialBasics #practiceStart {
+  padding: 11px 20px;
+  background: var(--lime);
+  border: 1px solid #f6ffab;
+  border-radius: 11px;
+  font-size: 16px;
+  color: #15200d;
+  box-shadow: 0 3px #819938;
+}
+#practiceStart b {
+  margin-left: 10px;
+}
+#tutorialBasics #practiceStart:hover {
+  background: #ebff96;
+}
+#tutorialBasics #practiceStart:active {
+  translate: 0 2px;
+  box-shadow: none;
+}
+#arenaView .coachBody button.reviewBasics {
+  display: inline-block;
+  vertical-align: baseline;
+  min-height: 0;
+  height: auto;
+  padding: 3px 0;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #a5e8ff;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  box-shadow: none;
+}
+@media (max-width: 760px) {
+  #tutorialBasics {
+    font-size: 13px;
+    line-height: 1.4;
+    border-radius: 16px;
+    width: min(490px, calc(100vw - 16px));
+  }
+  .briefHeading {
+    padding: 15px var(--edge);
+    background-position: center;
+  }
+  .briefHeading .crewCut {
+    width: 108px;
+    right: 1%;
+    bottom: -3px;
+  }
+  .briefHeading h2 {
+    margin: 6px 0 4px;
+  }
+  html:lang(en) .briefHeading h2 {
+    font-size: clamp(20px, 6vw, 25px);
+  }
+  .briefHeading p {
+    max-width: 70%;
+    font-size: 12px;
+    text-shadow: 0 1px 3px #14203b;
+  }
+  .briefClose {
+    top: 7px;
+    right: 7px;
+    width: 32px;
+    height: 32px;
+  }
+  .briefSteps {
+    font-size: 12px;
+    gap: 8px;
+  }
+  .briefScroll {
+    padding-block: 12px;
+  }
+  .briefColumns {
+    display: block;
+  }
+  .briefColumns h3 {
+    font-size: 15px;
+    margin-bottom: 5px;
+  }
+  .briefStats {
+    margin-bottom: 9px;
+  }
+  .briefStats > div {
+    grid-template-columns: 105px 1fr;
+    gap: 10px;
+    min-height: 45px;
+    padding: 5px 0;
+  }
+  .briefStats dt {
+    font-size: 12px;
+    gap: 3px;
+    padding: 6px;
+  }
+  .briefExample {
+    padding: 10px;
+  }
+  .briefShield {
+    margin: 10px 0;
+    gap: 5px;
+  }
+  .briefShield button {
+    width: 36px;
+    min-height: 36px;
+  }
+  .briefCard {
+    gap: 10px;
+  }
+  .briefCard strong {
+    font-size: 15px;
+  }
+  .briefArt {
+    aspect-ratio: 1;
+  }
+  #tutorialBasics output div {
+    font-size: 15px;
+  }
+  .briefTurns {
+    margin-top: 11px;
+    padding: 8px 0;
+  }
+  .briefExtra summary {
+    padding-top: 9px;
+  }
+  .briefFoot {
+    padding: 10px var(--edge) 13px;
+  }
+  .briefFoot span {
+    font-size: 11px;
+    max-width: 44%;
+  }
+  #tutorialBasics #practiceStart {
+    font-size: 14px;
+    padding: 11px;
+    white-space: nowrap;
+  }
+}
+@media (max-height: 520px) {
+  #tutorialBasics {
+    max-height: calc(100dvh - 12px);
+  }
+  .briefHeading {
+    padding-block: 8px;
+  }
+  .briefHeading .crewCut {
+    display: none;
+  }
+  .briefHeading h2 {
+    font-size: 19px;
+    margin-block: 2px;
+  }
+  .briefHeading p {
+    font-size: 12px;
+    max-width: 90%;
+  }
+  .briefFoot {
+    padding-block: 6px 9px;
+  }
+}

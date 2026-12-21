@@ -168,29 +168,6 @@
   inset: 5% 4%;
 }
 
-/* Keep the lobby focused on choosing how to play. */
-.setup .nick-row {
-  margin: 18px 0 0;
-  padding: 10px 0 0;
-  border: 0;
-  border-radius: 0;
-  border-top: 1px solid #ffffff19;
-  background: transparent;
-}
-.setup .nick-row :is(.btn, #titleShelf, #nickInput) {
-  color: #c4c5d9;
-  font-size: 12px;
-  font-weight: 600;
-}
-.setup .nick-row :is(.btn, #titleShelf) {
-  background: #ffffff05;
-  border: 1px solid #ffffff20;
-  box-shadow: none;
-}
-.setup .nick-row #nickInput:focus {
-  color: white;
-  outline: 1px solid #9ef5e6;
-}
 #arenaView .tools #battleMenu {
   position: fixed;
   margin: 0;

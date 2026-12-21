@@ -57,6 +57,7 @@ function switchDesk() {
   ui.covered = !ui.covered;
   if (ui.covered) {
     normalTitle = sourceText(document.querySelector('title'));
+    el('tutorialBasics')?.querySelector('.briefClose').click();
     el('soundDialog').close();
     el('reel').close();
     priorFocus = document.activeElement;

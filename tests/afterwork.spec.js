@@ -78,6 +78,7 @@ for (const phone of [true, false])
     async ({ page }) => {
       await page.setViewportSize(phone ? { width: 390, height: 844 } : { width: 1440, height: 900 });
       await page.click('#quickHire');
+      await page.click('#practiceStart');
       const end = phone ? '#moEnd' : '#btnEndTurn';
       const links = () =>
         page.evaluate(

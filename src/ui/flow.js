@@ -1,3 +1,4 @@
+import { openBasics } from './basics.js';
 import { endTour, syncTour } from './tour.js';
 import { coachingNote, example } from './orientation.js';
 import { motionLevel } from './motion.js';
@@ -130,9 +131,19 @@ function guide(node, s, mobile, restart = false) {
         msg +
         '</span>' +
         (note ? '<div class="coachNote">' + note + '</div>' : '') +
+        (turn && !me.auto ? '<button type="button" class="reviewBasics" data-en="Review basics">查阅基础说明</button>' : '') +
         '</div>' +
         example(r, mobile)) +
     '</section>';
+  const review = node.querySelector('.reviewBasics');
+  if (review) review.onclick = () => {
+    endTour();
+    openBasics({
+      resume: () => {
+        if (review.isConnected) syncTour(node, s, mobile, ready, folded);
+      },
+    });
+  };
   const demo = node.querySelector('details');
   if (demo)
     demo.ontoggle = () => {
@@ -142,7 +153,7 @@ function guide(node, s, mobile, restart = false) {
       } else if (demo.isConnected) syncTour(node, s, mobile, ready, folded);
       if (!mobile) el('guideSlot').scrollTop = 0;
     };
-  node.querySelector('button').onclick = () => {
+  node.querySelector('.coachLine button').onclick = () => {
     folded = !folded;
     guide(node, s, mobile, !folded);
   };

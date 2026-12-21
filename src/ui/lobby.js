@@ -10,6 +10,7 @@ import { game, net } from '../session.js';
 
 import { el, escapeHtml, showToast } from './dom.js';
 import { workday } from '../data/decks.js';
+import { botsNeeded } from '../game/seats.js';
 import { roleOf, roles } from '../data/roles.js';
 import { label, raid, side } from '../game/match.js';
 import { broadcastRoster } from '../network/messages.js';
@@ -46,11 +47,7 @@ function showDeck() {
   if (inRoom && el('myProfile').open) {
     for (const id of ['book', 'titlesDialog', 'myProfile']) el(id).close();
   }
-  // Keep the name editable, with the roster, ready and start controls together below it.
-  const nick = el('nickInput').closest('.nick-row');
-  const anchor = inRoom ? el('panelHost') : profile;
-  if (nick.nextElementSibling !== anchor) anchor.before(nick);
-  if (inRoom) {
+  if (inRoom && !net.stage) {
     const roster = el(net.mode === 'host' ? 'hostRosterBox' : 'guestRosterBox');
     if (roster.nextElementSibling !== el('preparation')) roster.after(el('preparation'));
   }
@@ -115,51 +112,87 @@ function getMyNick() {
   return (document.getElementById('nickInput').value || '').trim() || '无名打工人';
 }
 
+function pickTeam(seat) {
+  if (raid()) return seat === (game.coop ? 5 : 0) ? 2 : 1;
+  return game.size ? 1 + (seat % 2) : 0;
+}
+
+// Preview seats, never create placeholder members or include them in confirmation counts.
+function pendingBots(count) {
+  if (!net.stage || game.match) return '';
+  return Array.from({ length: botsNeeded(game.size, count) }, (_, i) => {
+    const seat = count + i;
+    const team = pickTeam(seat);
+    return `<span class="pickBot team${team}">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+        <rect x="4" y="6" width="16" height="14" rx="4"/><path d="M12 6V3M9 11v2m6-2v2m-5 3h4M2 11v4m20-4v4"/>
+      </svg>
+      <span data-en="AI fill">AI 补位</span> <span>${team ? side(team) : '自由乱斗'}</span>
+    </span>`;
+  }).join('');
+}
+
 function renderRosters() {
   showDeck();
   const badge = (m) =>
     (m.role ? ' · ' + roleOf(m).name : '') +
     (titleLabel(m.title) ? ' · ' + titleLabel(m.title) : '') +
     ' · ' +
-    (shiftOf(m)?.title ?? workday.name) +
-    (net.stage
-      ? ' <b class="' + (m.ready ? 'done' : '') + '">' + (m.ready ? '已准备' : '未准备') + '</b>'
-      : '');
+    (shiftOf(m)?.title ?? workday.name);
   const combatants = net.lobbyMembers.filter((m) => !m.isSpectator);
   const specs = net.lobbyMembers.filter((m) => m.isSpectator);
 
-  const html = net.lobbyMembers
-    .map((m) => {
-      if (m.isSpectator) return `<span class="player-chip spec">👁️ ${escapeHtml(m.name)} (观战)</span>`;
-      if (raid())
+  const html =
+    net.lobbyMembers
+      .map((m) => {
+        if (m.isSpectator)
+          return `<span class="player-chip spec">👁️ ${escapeHtml(m.name)} (观战)</span>`;
+        if (net.stage && !game.match) {
+          const seat = combatants.indexOf(m);
+          const team = pickTeam(seat);
+          const info = [
+            team && side(team),
+            m.role && roleOf(m).name,
+            titleLabel(m.title),
+            shiftOf(m)?.title ?? '自由抽牌',
+          ];
+          return `<span class="player-chip team${team}"><i>${m.role ? portrait(m) : '?'}</i>
+          <span><strong>${m.isHost ? '♛ ' : ''}<span translate="no">${escapeHtml(m.name)}</span>${m.id === net.myId ? ' (我)' : ''}</strong>
+          <small>${info
+            .filter(Boolean)
+            .map((x) => '<span>' + escapeHtml(x) + '</span>')
+            .join(' · ')}</small></span>
+          <b class="${m.ready ? 'done' : ''}">${m.ready ? '已准备' : '未准备'}</b></span>`;
+        }
+        if (raid())
+          return (
+            '<span class="player-chip team' +
+            (!game.coop && m.isHost ? 2 : 1) +
+            '">' +
+            (!game.coop && m.isHost
+              ? '♛ BOSS'
+              : '挑战队 ' + (combatants.indexOf(m) + (game.coop ? 1 : 0)) + ' 号') +
+            ' · ' +
+            escapeHtml(m.name) +
+            (m.id === net.myId ? ' (我)' : '') +
+            badge(m) +
+            '</span>'
+          );
+        const team =
+          game.match?.players.find((x) => x.id === m.id)?.team || 1 + (combatants.indexOf(m) % 2);
         return (
           '<span class="player-chip team' +
-          (!game.coop && m.isHost ? 2 : 1) +
+          (game.size ? team : 0) +
           '">' +
-          (!game.coop && m.isHost
-            ? '♛ BOSS'
-            : '挑战队 ' + (combatants.indexOf(m) + (game.coop ? 1 : 0)) + ' 号') +
-          ' · ' +
+          (game.size ? side(team) + ' ' + (Math.floor(combatants.indexOf(m) / 2) + 1) + ' 号 · ' : '') +
+          (m.isHost ? '👑 ' : '') +
           escapeHtml(m.name) +
           (m.id === net.myId ? ' (我)' : '') +
           badge(m) +
           '</span>'
         );
-      const team =
-        game.match?.players.find((x) => x.id === m.id)?.team || 1 + (combatants.indexOf(m) % 2);
-      return (
-        '<span class="player-chip team' +
-        (game.size ? team : 0) +
-        '">' +
-        (game.size ? side(team) + ' ' + (Math.floor(combatants.indexOf(m) / 2) + 1) + ' 号 · ' : '') +
-        (m.isHost ? '👑 ' : '') +
-        escapeHtml(m.name) +
-        (m.id === net.myId ? ' (我)' : '') +
-        badge(m) +
-        '</span>'
-      );
-    })
-    .join('');
+      })
+      .join('') + pendingBots(combatants.length);
 
   document.getElementById('hostRosterList').innerHTML = html;
   document.getElementById('hostCountLabel').textContent =

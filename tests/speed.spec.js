@@ -9,6 +9,7 @@ test('手机切倍速保留选牌和目标，等待中切档按剩余时间行�
   await page.setViewportSize({ width: 390, height: 844 });
   await page.clock.install();
   await page.click('#quickHire');
+  await page.click('#practiceStart');
   const pace = page.getByRole('combobox', { name: '战斗倍速' });
   await expect(pace).toHaveValue('1');
   await page.click('.moCard.playable');
