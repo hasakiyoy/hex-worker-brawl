@@ -386,3 +386,137 @@
 [data-scene='review'] #moFloor .moDesk[data-chief]::after {
   left: 7px;
 }
+
+/* The scene gallery and room settings share the available desk width. */
+#lobbyCrew {
+  display: none;
+}
+#lobbyView {
+  max-width: 1780px;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  main:has(#lobbyView:not(.hidden)) {
+    align-items: flex-start;
+    padding: clamp(14px, 1.5vw, 28px) 3vw;
+    background: linear-gradient(#10132ce8, #100f19f7), var(--office) center top / cover;
+  }
+  #lobbyView {
+    --gutter: clamp(16px, 1.6vw, 30px);
+    display: grid;
+    grid-template-columns: minmax(352px, 35%) minmax(0, 1fr);
+    border-color: #45465f;
+  }
+  #lobbyView .hero {
+    grid-column: 1 / -1;
+    padding: clamp(26px, 2.4vw, 42px) 3.2%;
+    border-bottom: 1px solid #565879;
+  }
+  #lobbyView .hero h1 {
+    font-size: clamp(42px, 3.5vw, 62px);
+    margin: 6px 0 3px;
+  }
+  #lobbyView .hero p {
+    font-size: clamp(14px, 1.1vw, 18px);
+  }
+  #lobbyView #entryActions:not([hidden]) {
+    max-width: min(58%, 710px);
+  }
+  #lobbyCrew {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    inset: 0 1% 0 auto;
+    width: 41%;
+    pointer-events: none;
+  }
+  #lobbyCrew .crewCut {
+    position: absolute;
+    width: 39%;
+    height: auto;
+    max-height: 88%;
+    bottom: -4%;
+    right: auto;
+    left: 0;
+    transform: rotate(-10deg);
+    filter: drop-shadow(0 3px 0 #fff4df) drop-shadow(0 6px 7px #0c0c2577);
+  }
+  #lobbyCrew .crewCut:nth-child(2) {
+    left: 61%;
+    transform: rotate(10deg);
+  }
+  #lobbyCrew .crewCut:last-child {
+    left: 26%;
+    width: 48%;
+    max-height: 101%;
+    transform: rotate(-2deg);
+  }
+  #lobbyView .sceneSelect,
+  #lobbyView .setup {
+    padding: var(--gutter);
+    min-width: 0;
+  }
+  #lobbyView .sceneSelect {
+    display: flex;
+    flex-direction: column;
+    background: #181a2b;
+    border-right: 1px solid #3b3e59;
+  }
+  #lobbyView .sceneHeading {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #lobbyView .sceneHeading button {
+    padding-inline: 8px;
+    margin-left: 0;
+  }
+  #lobbyView .sceneHeading small {
+    margin-right: auto;
+  }
+  #sceneChoices {
+    flex: 1 0 auto;
+    max-height: 680px;
+    margin-top: 15px;
+    grid-auto-rows: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  #sceneChoices button {
+    border-radius: 13px;
+    align-items: flex-end;
+    isolation: isolate;
+    min-height: 132px;
+    font-size: clamp(16px, 1.1vw, 20px);
+    padding: 12px 16px;
+    text-shadow: 0 1px 4px #090a18;
+  }
+  #sceneChoices i {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    aspect-ratio: auto;
+    width: 100%;
+    z-index: -1;
+    background: linear-gradient(transparent 40%, #0b0d24e8), var(--office) center 25% / cover;
+  }
+  #sceneChoices small {
+    color: #f8f7ff;
+    font: bold 14px monospace;
+  }
+  #sceneChoices [aria-pressed='true']::after {
+    top: 10px;
+    right: 10px;
+    text-shadow: none;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1250px) {
+  html:lang(en) #lobbyView .sceneHeading {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+  }
+  html:lang(en) #lobbyView .sceneHeading small {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

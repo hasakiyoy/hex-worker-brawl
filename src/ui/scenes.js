@@ -28,6 +28,9 @@ export function initScenes() {
     return (key) =>
       buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[attr] === key)));
   }
+  byId('lobbyCrew').innerHTML = ['c_storm', 'p_arc', 'p_rain']
+    .map((role) => portrait({ role }))
+    .join('');
   const mark = choices('sceneChoices', 'sceneChoice', use);
   const markDraft = choices('previewChoices', 'previewChoice', preview);
   function use(key) {
