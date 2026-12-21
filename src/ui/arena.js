@@ -1,7 +1,7 @@
 import { effectTags } from './effectTags.js';
 import { initReview } from './played.js';
 import { estimate, initBattleControls, renderBattleControls } from './battle.js';
-import { cardArt, faceArt, frame, stickerIndex, portrait } from './art.js';
+import { cardThumb, faceArt, frame, portrait } from './art.js';
 import { renderEffects } from './effects.js';
 import { bossRules, sweepDamage } from '../game/chief.js';
 import { initSpeed, renderSpeed } from './speed.js';
@@ -329,7 +329,6 @@ function renderArena(restoreAudio = false) {
     ? '上次出牌  ·  ' +
       game.match.lastActor +
       '　' +
-      (stickerIndex(c) < 0 ? c.art + ' ' : '') +
       (c.star === 2 ? c.upName : c.name) +
       '　' +
       (c.paid ?? c.cost) +
@@ -345,8 +344,8 @@ function renderArena(restoreAudio = false) {
   stage.classList.toggle('sweep', !!game.match.fx?.sweep);
   if (c?.combo) stage.textContent = '连招成功 · ' + c.combo + ' ｜ ' + stage.textContent;
   if (c?.gymLink) stage.textContent += ' · 额外 +3 护盾';
-  if (c && stickerIndex(c) >= 0 && !game.match.fx?.sweep)
-    stage.insertAdjacentHTML('afterbegin', cardArt(c));
+  if (c && !game.match.fx?.sweep)
+    stage.insertAdjacentHTML('afterbegin', cardThumb(c));
   stage.classList.toggle('linkedGym', !!c?.combo || !!c?.gymLink);
   renderFlow(el('deskFlow'), {
     g: game.match,

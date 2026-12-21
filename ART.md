@@ -33,5 +33,6 @@
 ## V0.30 · 开放工位
 
 - `assets/day-office.webp` 与 `assets/day-cards.webp` 使用 OpenAI 图像生成，参考本项目确认的办公室对战概念图与已有角色。场景未烘焙任何座位或可变数值。角色沿用 `crew12.webp`。
-- 新插画按 3 列 × 4 行排列。修改时按 `src/ui/art.js` 的 panels 顺序核对牌 ID，手牌、图鉴、出牌与详情共用 faceArt。其余牌保留原图标，演出仍用透明贴纸。
+- 首批 12 幅插画在 `day-cards.webp` 中按 3 列 × 4 行排列。新增的 197 幅同样使用 OpenAI 图像生成，沿用项目角色及首批插画风格。`assets/panels-01.webp` 至 `panels-10.webp` 每张 4 列 × 5 行，每格 280 × 224 像素，最后三格未使用。
+- `src/ui/cardPanels.js` 按行记录插画对应的卡牌 ID。图鉴 200 张和另外 9 张起手专属牌各有独立图格，升星与翻译沿用原图。手牌、图鉴、出牌和详情共用 `faceArt`，选择框等缩略图用 `cardThumb`，演出仍用透明贴纸。
 - `assets/counters.svg` 为手绘路径图标，依次是金钱、心态、护盾、咖啡因。角色、队伍、战报与倒计时由现有对局数据驱动。桌面和手机的皮肤入口为 `styles/comic.css`。

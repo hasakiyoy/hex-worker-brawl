@@ -1,9 +1,18 @@
 import { effectTags } from './effectTags.js';
-import { faceArt, frame } from './art.js';
+import { cardThumb, faceArt, frame } from './art.js';
 import { enText } from '../i18n/messages.js';
 import { categories } from '../data/decks.js';
 import { game, ui } from '../session.js';
 import { el } from './dom.js';
+
+const tabCovers = {
+  workday: 'day_off',
+  office: 'friday_req',
+  fit: 'fit_1',
+  fun: 'fun_101',
+  food: 'food_1',
+  commute: 'commute_12',
+};
 
 function deckTabs(target, selected, locked = false) {
   const box = document.getElementById(target);
@@ -19,7 +28,7 @@ function deckTabs(target, selected, locked = false) {
         '" ' +
         (locked ? 'disabled' : '') +
         '><i>' +
-        t.art +
+        cardThumb({ id: tabCovers[id], art: t.art }) +
         '</i><span>' +
         t.name +
         '<small>' +

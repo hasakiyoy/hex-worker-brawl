@@ -634,14 +634,119 @@ header .header-right button:hover {
   transform: rotate(-4deg);
   border-color: #10142c;
 }
-/* Card face illustrations share the same 3 by 4 atlas across desktop and touch. */
+/* Scale only the chosen cell, preserving the art's aspect ratio across different slots.
+   The border crop keeps neighboring ink out of the viewport on fractional display scales. */
 .comicPanel {
   display: block;
+  position: relative;
+  container-type: size;
   width: 100%;
   height: 100%;
+  overflow: hidden;
   border-radius: inherit;
-  background-image: url('../assets/day-cards.webp');
-  background-size: 300% 400%;
+  pointer-events: none;
+  --ratio: 1.25;
+  --atlas: 400% 500%;
+}
+.comicPanel[data-sheet='0'] {
+  --panel-url: url('../assets/day-cards.webp');
+  --ratio: 1.33333;
+  --atlas: 300% 400%;
+}
+.comicPanel[data-sheet='1'] {
+  --panel-url: url('../assets/panels-01.webp');
+}
+.comicPanel[data-sheet='2'] {
+  --panel-url: url('../assets/panels-02.webp');
+}
+.comicPanel[data-sheet='3'] {
+  --panel-url: url('../assets/panels-03.webp');
+}
+.comicPanel[data-sheet='4'] {
+  --panel-url: url('../assets/panels-04.webp');
+}
+.comicPanel[data-sheet='5'] {
+  --panel-url: url('../assets/panels-05.webp');
+}
+.comicPanel[data-sheet='6'] {
+  --panel-url: url('../assets/panels-06.webp');
+}
+.comicPanel[data-sheet='7'] {
+  --panel-url: url('../assets/panels-07.webp');
+}
+.comicPanel[data-sheet='8'] {
+  --panel-url: url('../assets/panels-08.webp');
+}
+.comicPanel[data-sheet='9'] {
+  --panel-url: url('../assets/panels-09.webp');
+}
+.comicPanel[data-sheet='10'] {
+  --panel-url: url('../assets/panels-10.webp');
+}
+.comicPanel::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max(102cqw, calc(102cqh * var(--ratio)));
+  height: max(102cqh, calc(102cqw / var(--ratio)));
+  background: var(--panel-url) var(--cx) var(--cy) / var(--atlas) no-repeat;
+}
+.panelThumb {
+  display: inline-block;
+  width: 2.5em;
+  height: 1.95em;
+  flex: none;
+  overflow: hidden;
+  vertical-align: middle;
+  border-radius: 5px;
+  box-shadow:
+    0 0 0 1px #c9d0ef80,
+    0 2px 0 #101124;
+}
+#choiceList .panelThumb {
+  width: 55px;
+  height: 42px;
+  margin-right: 6px;
+}
+#lastPlayedWrap .panelThumb {
+  width: 1.8em;
+  height: 1.2em;
+  margin-right: 5px;
+}
+.demoStrip .panelThumb {
+  width: 31px;
+  height: 24px;
+}
+#codexGrid .card-item[data-fee][data-frame] {
+  --art-height: 83px;
+  --title-height: 38px;
+  --card-height: 343px;
+}
+html:lang(en) #codexGrid .card-item[data-fee][data-frame] {
+  --card-height: 407px;
+}
+#codexGrid .card-art:has(.comicPanel) {
+  position: relative;
+}
+#codexGrid .card-item .card-name {
+  font-size: 14px;
+  color: #fff;
+  font-weight: 900;
+}
+#codexGrid .card-item .card-top .card-tag {
+  max-width: 72%;
+  line-height: 1.12;
+}
+#codexGrid .card-item .codexUpgrade {
+  background: linear-gradient(180deg, #ffda810b, transparent);
+}
+#codexGrid .card-item .codexUpgrade strong {
+  color: #ffe69a;
+}
+#codexGrid .card-item:hover {
+  border-color: #fff3c7;
 }
 .playedCard .playArt:has(.comicPanel) .playIcon {
   position: absolute;
@@ -901,8 +1006,7 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
 }
 [data-scene='day'] #arenaView #moFloor button.playedCard span.comicPanel {
   padding: 0;
-  background-image: url('../assets/day-cards.webp');
-  background-size: 300% 400%;
+  background: transparent;
 }
 [data-scene='day'] #arenaView #moFloor button.playedCard .playTitle {
   color: #171b38;
@@ -1120,4 +1224,153 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
 }
 [data-scene='day'] #arenaView #moFloor .moTeam .moDesk:not(.legal, .marked, .out) {
   background-clip: padding-box;
+}
+
+/* Keep the card itself readable while inspecting the illustration and receipt. */
+#cardReview {
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#playedInfo article.playedCard:has(.comicPanel) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  background: var(--stipple), linear-gradient(180deg, var(--wash), #181c37);
+}
+#playedInfo .playArt:has(.comicPanel) {
+  width: min(100%, 280px);
+  height: auto;
+  align-self: center;
+  aspect-ratio: 5/4;
+  border: 2px solid var(--pen);
+  box-shadow:
+    0 2px var(--pen),
+    0 0 0 1px var(--ink);
+}
+#playedInfo .playArt:has(.comicPanel) > b {
+  font-weight: 1000;
+  color: #14142a;
+  background: #ffdf50;
+  border: 2px solid var(--pen);
+  rotate: -5deg;
+}
+#playedInfo .playCopy {
+  width: 100%;
+}
+#playedInfo .playCopy hr {
+  border: 0;
+  border-top: 1px dashed #ffffff4d;
+  margin: 8px 0;
+}
+#playedInfo .playCopy p {
+  color: #ffe8a8;
+  font-size: 14px;
+}
+#codexModal .catalog-heading {
+  gap: 9px;
+}
+#codexModal #showReel {
+  flex: none;
+  margin-left: auto;
+}
+#codexModal .codex-modal {
+  background: var(--stipple), linear-gradient(140deg, #2e3659, #191e37 70%);
+  border: 2px solid #677398;
+}
+#codexModal .deck-tabs button {
+  border-radius: 9px;
+  background: var(--keycap);
+  color: white;
+  box-shadow: 0 2px var(--pen);
+}
+#codexModal .deck-tabs button[aria-pressed='true'] {
+  background: linear-gradient(130deg, #ffffff69, transparent), var(--tone);
+  color: var(--pen);
+  border-color: white;
+}
+#codexModal .deck-tabs button[aria-pressed='true'] small {
+  color: #20233c;
+}
+#codexModal .deck-tabs button:hover {
+  border-color: var(--tone);
+}
+#codexModal .filter-pill.active {
+  background: #c4eaff;
+  color: var(--pen);
+  border-color: white;
+}
+#codexModal #codexGrid {
+  scrollbar-color: #717da0 transparent;
+}
+@media (max-width: 620px) {
+  #codexModal .catalog-heading {
+    gap: 4px;
+  }
+  #codexModal #showReel {
+    padding-inline: 8px;
+  }
+  #codexModal .catalog-heading h2 {
+    font-size: 14px !important;
+  }
+  #codexModal .deck-tabs button {
+    padding: 5px 1px;
+  }
+}
+#codexDeck button i {
+  display: flex;
+  flex: none;
+}
+#codexDeck .panelThumb {
+  width: 40px;
+  height: 35px;
+}
+#codexDeck button {
+  gap: 6px;
+}
+
+#codexModal .catalog-heading h2 {
+  margin-right: auto;
+}
+#codexModal .catalog-heading #showReel {
+  width: auto;
+}
+#codexModal .catalog-heading {
+  flex-wrap: nowrap;
+}
+@media (max-width: 740px) {
+  #codexModal #codexDeck {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #codexModal #codexDeck i {
+    display: none;
+  }
+  #codexModal .catalog-heading h2 {
+    min-width: 0;
+    line-height: 1.2;
+  }
+  #codexModal .catalog-heading button {
+    white-space: nowrap;
+  }
+  #codexModal .catalogTools {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  #codexModal #findCard {
+    width: 100%;
+  }
+  #codexModal #codexRule {
+    margin: 0;
+    line-height: 1.25;
+  }
+}
+@media (max-width: 380px) {
+  #codexGrid .card-item .card-name {
+    font-size: 12px;
+  }
+  #codexModal .codexUpgrade strong {
+    font-size: 11px;
+  }
 }

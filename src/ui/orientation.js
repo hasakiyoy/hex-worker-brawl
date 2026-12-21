@@ -1,5 +1,5 @@
 import { shifts } from '../data/day.js';
-import { cardArt } from './art.js';
+import { cardThumb } from './art.js';
 import { escapeHtml as esc } from './dom.js';
 
 const attack = shifts.fire.cards.find((c) => c.id === 'day_task');
@@ -10,7 +10,7 @@ function copy(zh, en) {
 
 // A self-contained illustration. Opening, closing or replaying it never dispatches a game action.
 export function example(round, mobile) {
-  const task = cardArt(attack);
+  const task = cardThumb(attack);
   const rows =
     round === 1
       ? [
@@ -74,14 +74,14 @@ export function example(round, mobile) {
           ]
         : [
             [
-              cardArt(off),
+              cardThumb(off),
               '准点下班',
               'Out at Five',
               '先出这张 0 费牌。它是手牌，右下角「下班交接」才会结束回合。',
               'Play the free card first. Don’t hit Clock Out yet!',
             ],
             [
-              cardArt(gym),
+              cardThumb(gym),
               '去健身',
               'Hit the Gym',
               mobile

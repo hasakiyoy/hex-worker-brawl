@@ -74,7 +74,7 @@ export function playedCard(g, mobile = false, detail = false) {
         '<div>→ ' +
         esc(g.fx?.route || '') +
         '</div>' +
-        (!up && c.upDesc ? '<p>★ ' + esc(c.upName || c.name) + ' · ' + esc(c.upDesc) + '</p>' : '')
+        (!up && c.upDesc ? '<p>★ ' + esc((c.upName || c.name).replace(/★/g, '').trim()) + ' · ' + esc(c.upDesc) + '</p>' : '')
       : '') +
     '</div></' +
     tag +
