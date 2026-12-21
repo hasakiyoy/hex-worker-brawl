@@ -18,7 +18,7 @@
           "./src/ui/mobile.js": "./src/ui/mobile.js?v=0325",
           "./src/ui/identity.js": "./src/ui/identity.js?v=0324",
           "./src/ui/preparation.js": "./src/ui/preparation.js?v=0324",
-          "./src/ui/lobby.js": "./src/ui/lobby.js?v=0324",
+          "./src/ui/lobby.js": "./src/ui/lobby.js?v=0327",
           "./src/network/messages.js": "./src/network/messages.js?v=0324",
           "./src/ui/battle.js": "./src/ui/battle.js?v=0325",
           "./src/network/transport.js": "./src/network/transport.js?v=0323",
@@ -45,7 +45,7 @@
     <link rel="stylesheet" href="./styles/table.css" />
     <link rel="stylesheet" href="./styles/decks.css" />
     <link rel="stylesheet" href="./styles/elements.css" />
-    <link rel="stylesheet" href="./styles/identity.css" />
+    <link rel="stylesheet" href="./styles/identity.css?v=0327" />
     <link rel="stylesheet" href="./styles/day.css" />
     <link rel="stylesheet" href="./styles/mobile.css?v=0325" />
     <link rel="stylesheet" href="./styles/scenes.css?v=841d6a8" />
@@ -62,7 +62,7 @@
     <link rel="stylesheet" href="./styles/showtime.css" />
     <link rel="stylesheet" href="./styles/gifts.css?v=0325" />
     <link rel="stylesheet" href="./styles/battle-readout.css" />
-    <link rel="stylesheet" href="./styles/desk.css" />
+    <link rel="stylesheet" href="./styles/desk.css?v=0327" />
     <link rel="stylesheet" href="./styles/effect-tags.css?v=0322" />
     <link rel="stylesheet" href="./assets/driver/driver.css" />
     <link rel="stylesheet" href="./styles/tour.css" />
@@ -192,6 +192,50 @@
             <div class="pickTitle">打工人的一天<small>统一牌组</small></div>
           </section>
           <p id="deckRule"></p>
+          <div class="nick-row">
+            <div class="nick-field">
+              <label for="nickInput">工牌昵称：</label>
+              <input
+                type="text"
+                class="nick-input"
+                id="nickInput"
+                maxlength="10"
+                placeholder="输入昵称"
+              />
+            </div>
+            <button id="shuffleNick" type="button" title="随机更换昵称">
+              <svg
+                aria-hidden="true"
+                width="17"
+                height="17"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+              >
+                <path
+                  d="M2 5h2c5 0 6 10 11 10h3m-3-3 3 3-3 3M2 15h2q2 0 4-3m4-5q1-2 3-2h3m-3-3 3 3-3 3"
+                /></svg
+              >随机
+            </button>
+            <button
+              type="button"
+              id="profileOpen"
+              aria-controls="myProfile"
+              aria-haspopup="dialog"
+            >
+              <span id="badgeAvatar" hidden></span>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="3" />
+                <circle cx="9" cy="10" r="2.2" />
+                <path d="M5.5 16c1-3.4 6-3.4 7 0M15 10h4m-4 4h3" />
+              </svg>
+              <span>我的档案</span>
+            </button>
+          </div>
           <div id="shiftBox"></div>
           <div id="modes">
             <button data-size="1"><b>1v1</b>单挑</button><button data-size="2"><b>2v2</b>双人</button
@@ -277,43 +321,6 @@
             <p class="bot-note">所有模式均可观战，开局后点击「邀观战」分享房号</p>
             <button class="btn btn-primary" id="btnStartBot">立即开始多人大乱斗</button>
           </div>
-
-          <div class="nick-row">
-            <label>工牌昵称：</label>
-            <input
-              type="text"
-              class="nick-input"
-              id="nickInput"
-              maxlength="10"
-              placeholder="输入昵称"
-            /><button id="shuffleNick" type="button" title="随机更换昵称">
-              <svg
-                aria-hidden="true"
-                width="17"
-                height="17"
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linejoin="round"
-                stroke-linecap="round"
-              >
-                <path
-                  d="M2 5h2c5 0 6 10 11 10h3m-3-3 3 3-3 3M2 15h2q2 0 4-3m4-5q1-2 3-2h3m-3-3 3 3-3 3"
-                /></svg
-              >随机
-            </button>
-          </div>
-
-          <button
-            type="button"
-            class="btn btn-ghost"
-            id="profileOpen"
-            aria-controls="myProfile"
-            aria-haspopup="dialog"
-          >
-            <span id="badgeAvatar" hidden></span><span>我的档案</span>
-          </button>
 
           <!-- LOBBY PUBLIC CHAT -->
           <div class="hidden" id="lobbyChatBox">

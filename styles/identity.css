@@ -285,14 +285,95 @@
 #shuffleNick[hidden] {
   display: none;
 }
-.setup .nick-row:has(+ #panelHost) {
-  margin: 0 0 12px;
+/* Keep the badge above the agenda even when room controls change. */
+.setup .nick-row {
+  padding: 8px 10px;
+  margin: 0 0 14px;
+  border: 1px solid #ffffff19;
+  background: #12122194;
+  gap: 8px;
+}
+.nick-field {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  width: 255px;
+}
+.nick-field label {
+  color: #c8c7dc;
+}
+.nick-field input {
+  border-radius: 6px;
+  padding: 6px 4px;
+  text-overflow: ellipsis;
+}
+.nick-field input:not(:read-only):hover {
+  background: #ffffff0a;
+}
+.nick-field input:focus {
+  outline: 1px solid #9ef5e6;
+  background: #0d1020;
+}
+#profileOpen,
+.nick-row #shuffleNick {
+  flex: none;
+  border-radius: 9px;
+  font: 700 13px/1.2 system-ui, sans-serif;
+  padding: 0 12px;
+  min-height: 36px;
+  white-space: nowrap;
+  cursor: pointer;
 }
 #profileOpen {
-  min-height: 44px;
-  color: #bcffe7;
-  width: 100%;
-  margin: 10px 0 0;
+  color: #a8f5df;
+  background: #75ffe30a;
+  border: 1px solid #78ead442;
+  margin-left: auto;
+}
+#profileOpen:hover,
+#profileOpen:focus-visible {
+  color: white;
+  background: #224344;
+  border-color: #78ead4;
+}
+#badgeAvatar:not([hidden]) + svg {
+  display: none;
+}
+@media (max-width: 560px) {
+  .setup .nick-row {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  .nick-field {
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+  .nick-field label {
+    font-size: 11px;
+  }
+  .nick-field input {
+    flex: auto;
+    width: 100%;
+    padding: 3px 4px;
+    margin-left: -4px;
+    font-size: 16px;
+  }
+  .nick-row #shuffleNick,
+  .nick-row #profileOpen {
+    min-height: 40px;
+    padding-inline: 8px;
+    gap: 4px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  #profileOpen > svg,
+  #shuffleNick svg {
+    display: none;
+  }
 }
 #myProfile {
   width: min(536px, 94vw);

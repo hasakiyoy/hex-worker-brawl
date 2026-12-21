@@ -509,6 +509,28 @@ test('教程接普通 AI：关动画仍显示原文和战报实扣，点击后�
   await expect(mobile.locator('.playOutcome')).toBeInViewport();
 });
 
+test('工牌昵称固定在今日安排前，随机和档案同排且不会挤出窄屏', async ({ page }) => {
+  const nick = page.locator('#nickInput');
+  await nick.fill('项目验收测试员');
+  for (const width of [1366, 390, 320]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const mode of ['join', 'bot', 'host']) {
+      await page.click('[data-mode=' + mode + ']');
+      await expect(nick).toHaveValue('项目验收测试员');
+      await expect(page.locator('#deckRule + .nick-row + #shiftBox')).toBeVisible();
+      const field = await nick.boundingBox();
+      const roll = await page.locator('#shuffleNick').boundingBox();
+      const profile = await page.locator('#profileOpen').boundingBox();
+      const agenda = await page.locator('#shiftBox').boundingBox();
+      expect(field.x + field.width).toBeLessThanOrEqual(roll.x);
+      expect(roll.x + roll.width).toBeLessThan(profile.x);
+      expect(roll.y).toBe(profile.y);
+      expect(profile.x + profile.width).toBeLessThanOrEqual(width);
+      expect(profile.y + profile.height).toBeLessThan(agenda.y);
+    }
+  }
+});
+
 test('大厅只有档案入口，进房保留昵称、准备和聊天，离开后恢复个人功能', async ({
   page: host,
   context,
@@ -532,7 +554,8 @@ test('大厅只有档案入口，进房保留昵称、准备和聊天，离开�
     await expect(p.locator('#lobbyChatBox')).toBeVisible();
     await expect(p.locator('#profileOpen')).toBeHidden();
     await expect(p.locator('#myProfile')).toBeHidden();
-    await expect(p.locator('#nickInput')).toBeVisible();
+    await expect(p.locator('.nick-row #nickInput')).toBeVisible();
+    await expect(p.locator('.nick-row + #shiftBox')).toBeVisible();
     await expect(p.locator('.roster-box:visible + #preparation #ready')).toBeVisible();
     const name = await p.inputValue('#nickInput');
     await p.click('#shuffleNick');
