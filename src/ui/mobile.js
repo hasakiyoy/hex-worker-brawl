@@ -5,7 +5,7 @@ import { openingPrompt, playedCard } from './played.js';
 import { estimate } from './battle.js';
 import { nearArc } from './seating.js';
 import { sourceText } from '../i18n/index.js';
-import { cardArt, frame, portrait } from './art.js';
+import { faceArt, frame, portrait } from './art.js';
 import { renderFlow } from './flow.js';
 import { linked, statusOf, shiftOf, dayText } from '../data/day.js';
 import { game, ui } from '../session.js';
@@ -295,7 +295,7 @@ function drawHand(s) {
                 ? 'guard'
                 : 'other';
         return `<button data-frame="${frame(x)}" data-hand="${i}" aria-pressed="${x === c}" data-fee="${getEffectiveCost(pov,x)}" class="moCard ${kind} ${can ? 'playable' : ''} ${star ? 'star' : ''}">
-    <b>${getEffectiveCost(pov, x)}</b><em>${can ? '可出' : star ? '★' : ''}</em><i>${cardArt(x)}</i><strong>${bonusReady(pov, x) || linked(pov, x) ? '✦ ' : ''}${esc(cardTitle(x))}</strong></button>`;
+    <b>${getEffectiveCost(pov, x)}</b><em>${can ? '可出' : star ? '★' : ''}</em><i>${faceArt(x)}</i><strong>${bonusReady(pov, x) || linked(pov, x) ? '✦ ' : ''}${esc(cardTitle(x))}</strong></button>`;
       })
       .join('') || (pov?.handCount != null ? '<span>手牌仅本人可见</span>' : '<span>暂无手牌</span>');
   row.scrollLeft = offset;

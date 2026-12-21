@@ -81,6 +81,32 @@ export function stickerIndex(card) {
   }
   return card.id === 'fit_1' ? 1 : icons.indexOf(card.art);
 }
+// The full-bleed comic panels are for faces only. Action effects keep their transparent sprites.
+export const panels = [
+  'day_off',
+  'fit_1',
+  'day_push',
+  'day_clear',
+  'day_task',
+  'day_in',
+  'combo_jab',
+  'friday_req',
+  'commute_12',
+  'commute_20',
+  'commute_28',
+  'office_127',
+];
+export function faceArt(card) {
+  const i = panels.indexOf(card.id);
+  if (i < 0) return cardArt(card);
+  return (
+    '<span class="comicPanel" aria-hidden="true" style="background-position:' +
+    (i % 3) * 50 +
+    '% ' +
+    (Math.floor(i / 3) * 100) / 3 +
+    '%"></span>'
+  );
+}
 export function cardArt(card) {
   const i = stickerIndex(card);
   if (i >= icons.length) {

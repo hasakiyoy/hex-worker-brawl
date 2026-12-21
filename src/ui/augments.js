@@ -48,6 +48,9 @@ function gem(a) {
 }
 
 function drawPool() {
+  el('equippedGems').innerHTML = (getMe()?.augments ?? [])
+    .map(a => '<span data-tier="' + a.tier + '" data-tip="' + a.name + '｜' + a.desc + '">' + gem(a) + '</span>')
+    .join('');
   const pool = el('pool'),
     list = HEX_AUGMENTS;
   const owners = (a) => game.match.players.filter((p) => p.augments.some((x) => x.id === a.id));

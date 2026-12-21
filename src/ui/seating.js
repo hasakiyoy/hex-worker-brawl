@@ -1,38 +1,3 @@
-// Positions are percentages of the playfield. Leave a clear lane through the centre for effects.
-// Each arc runs from the left rail to the right rail. The BOSS sits alone at the head.
-const arcs = {
-  1: [[50, 19]],
-  2: [
-    [24, 23],
-    [76, 23],
-  ],
-  3: [
-    [13, 29],
-    [50, 18],
-    [87, 29],
-  ],
-  4: [
-    [10, 30],
-    [36, 19],
-    [64, 19],
-    [90, 30],
-  ],
-  5: [
-    [8, 31],
-    [27, 21],
-    [50, 18],
-    [73, 21],
-    [92, 31],
-  ],
-};
-const challengers = [
-  [8, 50],
-  [26, 77],
-  [50, 82],
-  [74, 77],
-  [92, 50],
-];
-
 // Rotate a copy so that UI order never changes server seat numbering.
 export function nearArc(list, self) {
   const index = list.indexOf(self);
@@ -87,8 +52,9 @@ function positionsFor(scene, n, raid, near) {
         : [[50, 19]];
     return (boardroom[n] || []).map(([x, y]) => [near ? x : 100 - x, y]);
   }
-  if (raid && near) return challengers;
-  return (arcs[n] || []).map(([x, y]) => [x, near ? 100 - y : y]);
+  // Parallel banks of desks leave the whole middle third for the play receipt.
+  const gap = Math.min(32, 98 / n);
+  return Array.from({ length: n }, (_, i) => [50 + (i - (n - 1) / 2) * gap, near ? 83 : raid ? 19 : 17]);
 }
 
 export function seatLayout(players, me, scene = 'day') {

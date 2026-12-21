@@ -31,7 +31,7 @@ function drawField(me, myTurn, observing, target) {
   el('props').hidden = !g.freeProps || observing || !!me?.managed || !!g.winnerId;
   el('buyDraw').disabled =
     !myTurn || me.gold < 3 || me.drawRound === g.roundNum || me.hand.length >= handLimit(me);
-  el('money').textContent = '◈ ' + (me?.gold || 0) + ' 金';
+  el('money').textContent = (me?.gold || 0) + ' 金';
   el('swap').disabled = !myTurn || me.swapped || !me.hand.length;
   el('shuffle').disabled = !myTurn || me.gold < 2 || !me.hand.length;
   const field = el('field');
@@ -90,6 +90,7 @@ function drawField(me, myTurn, observing, target) {
       '</span>';
     b.onclick = () => document.querySelector('.opp-seat[data-pos="' + i + '"]').click();
     b.dataset.seat = i;
+    b.classList.toggle('nearDesk', seats[i].y > 50);
     b.style.left = seats[i].x + '%';
     b.style.top = seats[i].y + '%';
     field.append(b);

@@ -1,7 +1,7 @@
 import { effectTags } from './effectTags.js';
 import { initReview } from './played.js';
 import { estimate, initBattleControls, renderBattleControls } from './battle.js';
-import { cardArt, frame, stickerIndex } from './art.js';
+import { cardArt, faceArt, frame, stickerIndex, portrait } from './art.js';
 import { renderEffects } from './effects.js';
 import { bossRules, sweepDamage } from '../game/chief.js';
 import { initSpeed, renderSpeed } from './speed.js';
@@ -78,7 +78,7 @@ function buildCardElement(card, canPlay, effCost) {
         <span class="cost-orb">${effCost}</span>${effCost < card.cost ? '<s class="was">' + card.cost + '</s>' : ''}
         <span class="card-tag ${tagCls}">${card.type}</span>
       </div>
-      <div class="card-art">${cardArt(card)}</div>
+      <div class="card-art">${faceArt(card)}</div>
       <div class="card-desc">${effectTags(isStar ? card.upDesc : card.desc)}</div>
       <div class="card-name ${isStar ? 'gold-txt' : ''}">${isStar ? card.upName.replace(/★/g, '') : card.name}</div>
     `;
@@ -169,13 +169,14 @@ function renderArena(restoreAudio = false) {
     const stHtml = renderStatusBadges(p);
     const badgeLabel = observing ? '观战中' : '目标';
     seat.innerHTML = `
+        <div class="badgePortrait">${portrait(p)}</div>
         <div class="seat-top">
           <div class="seat-name"><span class="seatNo">${slot(p)
             .replace(/^(蓝队|红队) /, '')
             .replace(
               ' 号位',
               '号位',
-            )}</span>${self ? '<b class="myTag">我</b>' : p.isBot ? '🤖 ' : ''}${escapeHtml(p.name)}${p.managed || p.auto ? ' · AI 托管' : ''}</div>
+            )}</span>${self ? '<b class="myTag">我</b>' : ''}${escapeHtml(p.name)}${p.managed || p.auto ? ' · AI 托管' : ''}</div>
           <div>
             ${isTarget ? `<span class="target-tag">${badgeLabel}</span>` : ''}
             ${isActive ? '<span class="turn-tag">行动中</span>' : ''}

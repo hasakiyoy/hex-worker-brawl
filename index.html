@@ -38,6 +38,7 @@
     <link rel="stylesheet" href="./styles/effect-tags.css" />
     <link rel="stylesheet" href="./assets/driver/driver.css" />
     <link rel="stylesheet" href="./styles/tour.css" />
+    <link rel="stylesheet" href="./styles/comic.css" />
   </head>
   <body>
     <dialog id="queueDialog" aria-labelledby="queueTitle">
@@ -351,14 +352,6 @@
                 </div>
                 <div id="battleLog" role="log"></div>
               </div>
-              <details class="perks">
-                <summary>海克斯池</summary>
-                <div id="pool"></div>
-                <div id="poolInfo"></div>
-                <small
-                  >加班上限 5 层，每回合每整层扣 1 心态，再减 1 层。蓝屏上限 2 费，生效后清除。</small
-                >
-              </details>
             </aside>
             <div class="tableau">
               <div class="turn-banner" id="turnBanner" aria-live="polite"></div>
@@ -387,6 +380,14 @@
               <div id="meName"></div>
               <div class="status-strip" id="meStatusStrip"></div>
             </section>
+            <details class="perks">
+              <summary><span>海克斯池</span><span id="equippedGems"></span></summary>
+              <div id="pool"></div>
+              <div id="poolInfo"></div>
+              <small
+                >加班上限 5 层，每回合每整层扣 1 心态，再减 1 层。蓝屏上限 2 费，生效后清除。</small
+              >
+            </details>
           </aside>
         </div>
         <aside class="chat-card hidden" id="chatDock">
