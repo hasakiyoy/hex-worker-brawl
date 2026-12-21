@@ -132,7 +132,7 @@ function triggerRoundDraftIfNeeded() {
   const key = [g.game, d.level, d.revision, me.gold, d.choices.map((a) => a.id)].join('/');
   if (!modal.classList.contains('hidden') && lastOffer === key) return;
   const rolePanel = el('openingRole');
-  rolePanel.hidden = d.level !== 0;
+  rolePanel.hidden = !!g.jobsLocked || d.level !== 0;
   if (!d.level && rolePanel.dataset.game !== g.game) {
     rolePanel.dataset.game = g.game;
     el('job').value = me.role;
@@ -196,7 +196,7 @@ function renderHexGrid(d, me) {
       sendOffer(d, me, {
         type: 'REQ_AUG',
         aug: { id: aug.id },
-        ...(d.level === 0 ? { role: chosenRole() } : {}),
+        ...(d.level === 0 && !game.match.jobsLocked ? { role: chosenRole() } : {}),
       });
     });
     card.querySelector('[data-reroll]').onclick = () => sendOffer(d, me, { type: 'REQ_REROLL', i: idx });

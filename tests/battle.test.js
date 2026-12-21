@@ -174,7 +174,7 @@ test('选完海克斯、每张合法出牌和换人都获得完整 15 秒，重�
   };
   choose(next);
   armClock(start + 3000);
-  assert.equal(g.clock.until, start + 15000);
+  assert.equal(g.clock,undefined);
   choose(p);
   armClock(start + 9000);
   assert.equal(g.clock.until, start + 24000);
@@ -209,6 +209,8 @@ test('计时只由模式和房主设置决定，重复同步不续时，过期�
   assert.equal(turnLimit('ai', 60), 15);
   const g = setup(1);
   const p = g.players[0];
+  const offer=draftFor(g,p);
+  assert(resolveOffer(p,offer,{type:"REQ_AUG",aug:offer.choices[0]}));
   g.turnSeconds = turnLimit('friends', 30);
   const start = Date.now() - 30000;
   armClock(start);

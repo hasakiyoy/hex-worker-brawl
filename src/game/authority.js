@@ -86,14 +86,28 @@ export function armClock(now = Date.now()) {
   const g = game.match;
   if (!g || g.winnerId || g.training || net.mode === 'join' || net.cloudSend) return;
   const p = g.players[g.activeIdx];
+  if (
+    g.openingPending &&
+    !g.players.some((x) => !x.isBot && !x.auto && x.hp > 0 && !x.augments.length)
+  ) {
+    g.openingPending = false;
+    if (p.isBot || p.auto) emit('bot', p.id);
+  }
   const deadlines = [];
   for (const [team, v] of Object.entries(g.votes || {})) {
     if (v.until <= now) reject(g, team);
     else deadlines.push(v.until);
   }
-  if (g.turnSeconds && g.afterTutorial !== 'waiting' && !p.isBot && p.hp > 0) {
+  if (
+    !g.openingPending &&
+    !needsAugment(g, p) &&
+    g.turnSeconds &&
+    g.afterTutorial !== 'waiting' &&
+    !p.isBot &&
+    p.hp > 0
+  ) {
     const key = g.roundNum + '-' + g.activeIdx;
-    const step = p.cardsPlayedThisTurn || (needsAugment(g, p) ? 'draft' : 0);
+    const step = p.cardsPlayedThisTurn || 0;
     if (g.clock?.key !== key || (!p.auto && g.clock.step !== step)) {
       g.clock = { key, step, until: now + g.turnSeconds * 1000 };
     } else if (p.auto) {

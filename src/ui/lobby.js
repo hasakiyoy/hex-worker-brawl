@@ -1,5 +1,4 @@
 import { portrait } from './art.js';
-import { botsNeeded } from '../game/seats.js';
 import { account } from '../ui/profile.js';
 import { t } from '../i18n/index.js';
 import { bossRules } from '../game/chief.js';
@@ -119,6 +118,7 @@ function getMyNick() {
 function renderRosters() {
   showDeck();
   const badge = (m) =>
+    (m.role ? ' · ' + roleOf(m).name : '') +
     (titleLabel(m.title) ? ' · ' + titleLabel(m.title) : '') +
     ' · ' +
     (shiftOf(m)?.title ?? workday.name) +
@@ -166,18 +166,6 @@ function renderRosters() {
   document.getElementById('hostRosterList').innerHTML = html;
   document.getElementById('hostCountLabel').textContent =
     `参战 ${combatants.length}/${game.capacity} 人` + (specs.length ? ` · 观战 ${specs.length} 人` : '');
-  const pending = combatants.filter((m) => !m.ready).length;
-  const offline = net.cloudSend && combatants.some((m) => !m.online);
-  const fill = botsNeeded(game.size, combatants.length);
-  const start = el('btnHostStartGame');
-  start.disabled = !combatants.length || !!offline || pending > 0;
-  start.textContent = offline
-    ? '等待重连'
-    : pending
-      ? '等待准备 · ' + pending + ' 人'
-      : fill > 0
-        ? '开始对局 · 补 ' + fill + ' 位 AI'
-        : '开始对局';
   document.getElementById('guestRosterList').innerHTML = html;
   document.getElementById('guestCountLabel').textContent =
     `参战 ${combatants.length}/${game.capacity} 人` + (specs.length ? ` · 观战 ${specs.length} 人` : '');

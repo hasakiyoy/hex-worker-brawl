@@ -1,0 +1,228 @@
+#preparation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px;
+  gap: 10px;
+  background: linear-gradient(145deg, #26334b, #18192c 80%);
+  border: 1px solid #546181;
+  color: white;
+  text-align: left;
+}
+.prepTop,
+.jobLine,
+.prepFoot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.prepTop b {
+  font-size: 15px;
+  color: #fbf8e7;
+}
+#selectionCount,
+#fillCount {
+  color: #9ae6dd;
+  font: 700 12px system-ui;
+}
+#shiftSeconds {
+  margin-left: auto;
+  background: #101723;
+  padding: 4px 9px;
+  border-radius: 7px;
+  color: #ffdf83;
+  font: bold 16px monospace;
+}
+#roomJobs {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+#roomJobs button,
+#randomJob {
+  border: 1px solid #495473;
+  background: linear-gradient(#37425c, #21273a);
+  color: #fff;
+  border-radius: 10px;
+  cursor: pointer;
+  padding: 5px 2px;
+  font: 700 12px system-ui;
+  min-width: 0;
+}
+#roomJobs button:hover {
+  background: #465979;
+}
+#roomJobs .crewCut {
+  display: block;
+  width: min(100%, 63px);
+  margin: auto;
+  aspect-ratio: 1;
+}
+#roomJobs button[aria-pressed='true'],
+#randomJob[aria-pressed='true'] {
+  background: linear-gradient(#52644c, #26353d);
+  border-color: #dbff54;
+  box-shadow: inset 0 0 0 1px #dcff57;
+  color: #efff87;
+}
+#randomJob {
+  flex: none;
+  padding: 9px;
+}
+#jobDesc {
+  font-size: 12px;
+  color: #ffdf92;
+  line-height: 1.5;
+}
+.prepFoot {
+  border-top: 1px dashed #ffffff33;
+  padding-top: 10px;
+  justify-content: space-between;
+}
+#preparation #ready {
+  min-height: 42px;
+  flex: none;
+  margin: 0;
+  width: auto;
+  padding: 8px 18px;
+}
+#ready[aria-pressed='true'] {
+  border: 1px solid #8ae6d6;
+  color: #aef6e0;
+}
+#workStart:not([hidden]) {
+  display: grid;
+  place-items: center;
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  background: #090918d9;
+  backdrop-filter: blur(5px);
+  text-align: center;
+  pointer-events: auto;
+}
+#workStart section {
+  padding: 20px 32px;
+  border-radius: 22px;
+  background:
+    repeating-linear-gradient(-45deg, #ffffff05 0 3px, transparent 3px 9px),
+    linear-gradient(#394669, #151931);
+  border: 3px solid #131526;
+  box-shadow:
+    0 0 0 2px #ffdc88,
+    0 7px #151320;
+}
+#workPortrait svg {
+  width: 100px;
+}
+#workRole {
+  color: #a6f9e8;
+}
+#workStart h2 {
+  margin: 10px 0;
+  color: #fff6d7;
+  font-size: clamp(18px, 4vw, 25px);
+}
+#workSeconds {
+  font: 1000 76px/1 system-ui;
+  color: #e2ff68;
+  text-shadow: 3px 4px #100e22;
+}
+#waitAug:not([hidden]) {
+  position: fixed;
+  top: 19%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #17192ef7;
+  border: 1px solid #eed68d;
+  border-radius: 10px;
+  padding: 10px;
+  color: #fff6dc;
+  z-index: 500;
+  font-size: 13px;
+  text-align: center;
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  #preparation {
+    padding: 8px;
+  }
+  #roomJobs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  #roomJobs button {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  #roomJobs .crewCut {
+    width: 43px;
+  }
+  .prepTop b {
+    font-size: 13px;
+  }
+  .prepTop {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  #preparation #ready {
+    min-width: 0;
+    padding-inline: 10px;
+  }
+  #readyNote {
+    display: block;
+    font-size: 11px;
+  }
+}
+/* A shallow desk pad sits behind the play receipt and the employees. */
+[data-scene] #arenaView .conference .workRail {
+  display: block;
+  position: absolute;
+  inset: 34% 18% 33%;
+  width: auto;
+  height: auto;
+  transform: none;
+  pointer-events: none;
+  background: linear-gradient(130deg, #253f52dd, #234358ab);
+  border: 2px solid #1722399c;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 3px #ffffff10,
+    0 3px 0 #100b2530;
+}
+[data-scene='night'] #arenaView .conference .workRail {
+  background: linear-gradient(135deg, #181c3cdd, #36305cb8);
+  border-color: #656bb3;
+}
+[data-scene='review'] #arenaView .conference .workRail {
+  background: linear-gradient(135deg, #511f25e0, #6d3131c9);
+  border-color: #c38753;
+}
+#arenaView .workRail .stitches {
+  position: absolute;
+  inset: 4px;
+  border-radius: 7px;
+  border: 1px dashed #fff6dc56;
+}
+#arenaView .workRail .keypad {
+  position: absolute;
+  width: 21%;
+  bottom: -5%;
+  left: 3%;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 2px 1px #0f102795);
+}
+#arenaView .workRail .memoPad {
+  position: absolute;
+  width: 12%;
+  right: 4%;
+  top: 11%;
+  transform: rotate(9deg);
+  filter: drop-shadow(0 3px 1px #15142766);
+}
+#arenaView #moSpace .conference .workRail {
+  inset: 35% 6%;
+  opacity: 0.9;
+}
+#moSpace:has(.playedCard) .workRail svg {
+  visibility: hidden;
+}

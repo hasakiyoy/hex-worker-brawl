@@ -108,16 +108,15 @@ try {
   await joinRoom(guest);
   await joinRoom(ally);
   await guest.click('#ready');
-  await expect(guest.locator('#ready')).toHaveText('Unready');
+  await expect(guest.locator('#ready')).toHaveText('Undo pick');
   for (const p of [host, guest, ally]) {
     await expect(p.locator('#profileOpen')).toBeHidden();
     await expect(p.locator('#shuffleNick')).toBeVisible();
   }
   await guest.click('[data-shift=team]');
-  await expect(guest.locator('#ready')).toHaveText('Ready');
+  await expect(guest.locator('#ready')).toHaveText('Confirm pick');
   await Promise.all([host, guest, ally].map((p) => p.click('#ready')));
-  await expect(host.locator('#btnHostStartGame')).toContainText('补 3 位 AI');
-  await host.click('#btnHostStartGame');
+  await expect(host.locator('#workStart')).toBeVisible();
   await until(() => host.state.match);
   assert.equal(host.state.match.players[0].maxHp, 180);
   await host.click('[data-reroll="0"]');
@@ -277,7 +276,6 @@ try {
   await y.selectOption('#language', 'en');
   await joinRoom(y);
   for (const p of [x, y]) await p.click('#ready');
-  await x.click('#btnHostStartGame');
   for (const p of [x, y]) await p.click('[data-pick="0"]');
   await x.selectOption('#moPace', '3');
   await x.click('#moMore');
@@ -312,7 +310,7 @@ try {
   assert.deepEqual(final.reports, g(y).reports);
   console.log('PASS two live rooms, matching winner + SQLite', final.roundNum, final.reports.length);
   await x.click('#btnRematch');
-  await expect(y.locator('#ready')).toHaveText('Ready');
+  await expect(y.locator('#ready')).toHaveText('Confirm pick');
   await expect(y.locator('#profileOpen')).toBeHidden();
   await y.click('#exitRoom');
   await expect(y.locator('#profileOpen')).toBeVisible();

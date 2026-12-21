@@ -1,3 +1,4 @@
+import { deskPad } from './deskPad.js';
 import { seatStats } from './seatStats.js';
 import { openingPrompt, playedCard } from './played.js';
 import { cup } from './props.js';
@@ -45,7 +46,7 @@ function drawField(me, myTurn, observing, target) {
   field.dataset.count = players.length;
   field.innerHTML = `<div class="conference" aria-hidden="true">
     <div class="felt"><div class="inlay"></div></div>
-    <div class="workRail"></div><div class="tableKit"><div class="officeNotes"></div>${card || prompt ? '' : '<div class="centreDeck"><i></i></div>'}${cup}</div>
+    ${deskPad}<div class="tableKit"><div class="officeNotes"></div>${card || prompt ? '' : '<div class="centreDeck"><i></i></div>'}${cup}</div>
   </div>${prompt || playedCard(g)}`;
   const turn = game.match.game + '-' + game.match.roundNum + '-' + game.match.activeIdx;
   players.forEach((p, i) => {

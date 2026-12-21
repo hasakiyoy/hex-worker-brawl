@@ -36,9 +36,9 @@ export function lessonSteps({ g, me, need, c, turn }, mobile, ready, intro) {
     add(
       end,
       (g.training.linked ? '联动成功，额外 +3 护盾！' : '') +
-        (ready ? '还可以出牌，准备好再交接。' : '点「下班交接」才轮到陪练。'),
+        (ready ? '还可以出牌，准备好再交接。' : '点「交接工作」才轮到陪练。'),
       (g.training.linked ? 'Combo! +3 extra Shield. ' : '') +
-        (ready ? 'Play on or Clock Out when ready.' : 'Clock Out to pass to your rival.'),
+        (ready ? 'Play on or Hand Off when ready.' : 'Hand Off to pass to your rival.'),
     );
     return steps;
   }
@@ -63,7 +63,7 @@ export function lessonSteps({ g, me, need, c, turn }, mobile, ready, intro) {
       'Now play Hit the Gym this turn for 3 extra Shield.',
     );
   else if (round === 3)
-    add(pick, '先打 0 费「准点下班」。别急着交接！', 'Play Out at Five for free. Don’t Clock Out yet!');
+    add(pick, '先打出下面的『准点下班』和『去健身』，再点『交接工作』。', 'Play Out at Five and Hit the Gym below, then tap Hand Off.');
   else if (round === 2 && g.training.merged)
     add(
       pick,

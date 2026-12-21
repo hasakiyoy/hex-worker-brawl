@@ -45,7 +45,7 @@ test('Bilingual catalog, mobile switch with a selected target, persisted locale 
     await expect(at('moPlay')).toBeEnabled();
   }
   await at('moPlay').tap();
-  await expect(at('mobileFlow')).toContainText('Clock Out');
+  await expect(at('mobileFlow')).toContainText('Hand Off');
   await at('moEnd').tap();
   await play('Break It Down');
   await page.tap('.moDesk.legal');

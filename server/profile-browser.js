@@ -163,10 +163,9 @@ try {
   for (const p of [a, b]) {
     await expect(p.locator('#profileOpen')).toBeHidden();
     await expect(p.locator('#nickInput[readonly]')).toBeVisible();
+    await p.click(p===a?'[data-room-role=c_storm]':'[data-room-role=p_rain]');
     await p.click('#ready');
   }
-  await a.click('#btnHostStartGame');
-  await a.click('[data-job-id=c_storm]');
   for (const p of [a, b]) await p.click('[data-pick="0"]');
   const match = () => a.state.match;
   const aTurn = () => match().players[match().activeIdx].id === seat;

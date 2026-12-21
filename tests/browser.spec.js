@@ -76,7 +76,6 @@ test('房主、玩家及观战页同步牌组和手牌操作', async ({ page: ho
   const guest = await join('#btnJoinRoom');
   await host.click('#ready');
   await guest.click('#ready');
-  await host.click('#btnHostStartGame');
   for (const tab of [host, guest]) await tab.click('[data-pick="0"]');
   const viewer = await join('#btnSpecRoom');
   await expect(viewer.locator('#spectatorBar')).toBeVisible();
@@ -209,8 +208,8 @@ test.describe('触摸屏', () => {
     await page.tap('#quickHire');
     const body = page.locator('#mobileFlow .coachBody');
     const end = page.locator('#moEnd');
-    await expect(end).toHaveText('下班交接');
-    const noCard = (mana) => `还剩 ${mana} 点咖啡因，当前没有可出的牌。点『下班交接』让对手行动。`;
+    await expect(end).toHaveText('交接工作');
+    const noCard = (mana) => `还剩 ${mana} 点咖啡因，当前没有可出的牌。点『交接工作』让对手行动。`;
     for (const remaining of [0, 1]) {
       await page.tap('.moCard.playable');
       await page.tap('.moDesk.legal');
@@ -223,7 +222,7 @@ test.describe('触摸屏', () => {
     }
     await page.locator('.moCard.playable', { hasText: '准点下班' }).tap();
     await page.tap('#moPlay');
-    await expect(body).toContainText('还剩 3 点咖啡因，可以再出一张。想结束就点『下班交接』。');
+    await expect(body).toContainText('还剩 3 点咖啡因，可以再出一张。想结束就点『交接工作』。');
     await expect(body).toContainText('去健身');
     await expect(page.locator('.moCard.playable')).toHaveCount(1);
     await page.tap('.moCard.playable');
@@ -278,7 +277,7 @@ test.describe('触摸屏', () => {
     ).toBeAttached();
     await expect(page.locator('.guideBox')).toHaveCount(0);
     await page.tap('[data-pick="0"]');
-    await expect(page.locator('#moEnd')).toHaveText('结束回合');
+    await expect(page.locator('#moEnd')).toHaveText('交接工作');
     await expect(page.locator('#mobileFlow .orderBox li')).toHaveCount(2);
     await expect(page.locator('#moFloor')).not.toContainText('陪练小周');
     await expect(page.locator('#moFloor .openingPrompt')).toContainText('亮起的牌可以打，点对手可换目标');
@@ -330,24 +329,21 @@ test.describe('触摸屏', () => {
     }
     await seat('房主甲');
     const guest = await seat('队员乙', '#btnJoinRoom');
-    const start = host.locator('#btnHostStartGame');
-    await host.tap('#ready');
+    const count=host.locator('#selectionCount');
     await guest.tap('#ready');
-    await expect(start).toBeEnabled();
+    await expect(count).toHaveText('1 / 2');
     await expect(host.locator('#hostRosterList')).toContainText('准点下班侠');
     await guest.tap('[data-shift=team]');
-    await expect(start).toBeDisabled();
+    await expect(count).toHaveText('0 / 2');
     await expect(host.locator('#hostRosterList')).toContainText('协作流');
     await guest.tap('#ready');
-    await expect(start).toBeEnabled();
     await expect(guest.locator('#profileOpen')).toBeHidden();
     await expect(host.locator('#hostRosterList')).toContainText('PPT 战神');
-    await expect(start).toBeEnabled();
     await expect(guest.locator('[data-shift=team]')).toHaveAttribute('aria-pressed', 'true');
     await host.tap('[data-shift=fire]');
     await expect(host.locator('#ready')).toHaveAttribute('aria-pressed', 'false');
     await host.tap('#ready');
-    await start.tap();
+    await expect(host.locator('#workStart')).toBeVisible();
     for (const tab of [host, guest]) {
       await expect(tab.locator('.dayTip')).toHaveCount(3);
       await tab.tap('[data-pick="0"]');
@@ -439,7 +435,7 @@ test('Driver.js 只引导入职操作，允许跳过、恢复和直接操作', a
   await page.click('#moPlay');
   await expect(tip).toHaveCount(0);
   await page.click('#mobileFlow .coachLine button');
-  await expect(tip).toContainText('下班交接');
+  await expect(tip).toContainText('交接工作');
   await page.click('#moEnd');
   await expect(tip).toContainText('合成');
   await page.click('#moMore');
@@ -526,9 +522,9 @@ test('大厅只有档案入口，进房保留昵称、准备和聊天，离开�
     const name = await p.inputValue('#nickInput');
     await p.click('#shuffleNick');
     await expect(p.locator('#nickInput')).not.toHaveValue(name);
-    await p.click('#ready');
+    if(p===guest) await p.click('#ready');
   }
-  await expect(host.locator('#btnHostStartGame')).toBeEnabled();
+  await expect(host.locator('#selectionCount')).toHaveText('1 / 2');
   await guest.fill('#lobbyChatInput', 'hello');
   await guest.click('#btnLobbyChatSend');
   await expect(host.locator('#lobbyChatMsgs')).toContainText('hello');

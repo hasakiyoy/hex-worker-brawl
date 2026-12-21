@@ -67,6 +67,7 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   const b = await client({ type: 'join', code, deck: 'fit', name: '挑战者' });
   const bad = await client({ type: 'resume', code, key: 'invalid' });
   assert.equal(bad.messages[0].type, 'expired');
+  a.tx('REQ_JOB',{role:'c_storm'});
   a.tx('REQ_READY', { ready: true });
   a.tx('start');
   await a.until(() => a.messages.some((msg) => msg.type === 'error'));
@@ -88,15 +89,17 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   }
   a.tx('REQ_AUG', { aug: { id: 'invalid' }, role:'qa' });
   a.tx('REQ_PLAY', { cardUid: card.uid, targetId: b.s.id });
-  a.tx('REQ_AUG', { aug: { ...a.s.draft.choices[0], name: 'fake' }, role:'c_storm' });
+  a.tx('REQ_AUG', { aug: { ...a.s.draft.choices[0], name: 'fake' } });
   await a.until((s) => !s.draft);
   assert.notEqual(me(a).augments[0].name, 'fake');
   assert.equal(me(a).role, 'c_storm');
   await b.until(s=>s.match.players.find(p=>p.id===a.s.id).role==='c_storm');
   assert.equal(me(a).cardsPlayedThisTurn, 0);
-  const firstDeadline = a.s.match.clock.until;
+  assert.equal(a.s.match.clock,undefined);
   b.tx('REQ_AUG', { aug: b.s.draft.choices[0] });
   await b.until((s) => !s.draft);
+  await a.until(s=>s.match.clock);
+  const firstDeadline = a.s.match.clock.until;
   for (const w of [b, v]) {
     w.tx('REQ_DESK', { action: 'egg', targetId: b.s.id, playerId: a.s.id, gen: 0 });
     w.tx('REQ_END', { playerId: a.s.id, gen: 0 });
@@ -177,6 +180,7 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   const enter = () => client({ type: 'join', code: h.s.code });
   const rival = await enter(),
     mate = await enter();
+  h.tx('REQ_LIMIT',{turnSeconds:30});
   for (const w of [h, rival, mate]) w.tx('REQ_READY', { ready: true });
   await h.until((s) => s.members.length === 3 && s.members.every((x) => x.ready));
   mate.tx('start', { turnSeconds: 90 });
@@ -196,6 +200,8 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   assert.equal(me(h).gold, opening);
   assert.equal(h.s.draft.revision, 0);
   assert.equal(h.s.match.turnSeconds, 30);
+  for (const w of [h,rival,mate]) w.tx('REQ_AUG',{aug:w.s.draft.choices[0]});
+  await h.until(s=>s.match.clock);
   const until = h.s.match.clock.until;
   const team = me(h).team;
   assert.equal(team, me(mate).team);
@@ -253,7 +259,9 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   intro.tx('rematch');
   await intro.until((s) => s.match?.game !== first.game && s.draft);
   assert.equal(intro.s.match.afterTutorial, undefined);
-  assert.ok(intro.s.match.clock);
+  assert.equal(intro.s.match.clock, undefined);
+  intro.tx('REQ_AUG', { aug: intro.s.draft.choices[0] });
+  await intro.until(s=>s.match.clock);
   const exit = once(child, 'exit');
   child.kill();
   await exit;

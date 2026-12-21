@@ -1,3 +1,4 @@
+import { deskPad } from './deskPad.js';
 import { effectTags } from './effectTags.js';
 import { seatStats } from './seatStats.js';
 import { cup } from './props.js';
@@ -84,7 +85,7 @@ function current() {
   // A guest can receive the confirmed pick before the previous modal is hidden.
   // Read the same pending offer as the draft UI, independent of render order.
   const pendingOffer = net.cloudSend ? net.cloudDraft : me?.offer;
-  const turn = !watching && !g.winnerId && !pendingOffer && actor === me && !me.auto;
+  const turn = !g.openingPending && !watching && !g.winnerId && !pendingOffer && actor === me && !me.auto;
   const playable = (c) => turn && me.mana >= getEffectiveCost(me, c);
   const hand = pov?.hand || [],
     c = hand.find((c) => c.uid === selected);
@@ -326,7 +327,7 @@ function drawHand(s) {
   el('moHint').textContent = describe(s);
   el('moPlay').hidden = el('moEnd').hidden = watching;
   el('moPlay').disabled = s.g.afterTutorial === 'waiting' || !c || !playable(c) || !!s.need;
-  el('moEnd').textContent = s.g.training ? '下班交接' : '结束回合';
+  el('moEnd').textContent = '交接工作';
   el('moEnd').disabled = !turn || s.g.afterTutorial === 'waiting';
 }
 function drawMenu(s) {
@@ -439,9 +440,9 @@ export function initMobile() {
     `<div id="openOffice">
  <div class="moTop"><strong>${monitor}<span id="moSceneTitle">开放工位</span></strong><select class="battleSpeed" id="moPace" aria-label="战斗倍速"></select><button data-action="effects">状态</button><button id="mobileChat" aria-controls="chatDock">${chatIcon}公屏<b></b></button><button data-action="btnMute" id="moSound" aria-label="影音设置">⚙</button><button id="moMore">更多</button></div>
  <div class="flowHead"><div id="moTurn"><small id="moRound"></small><b id="moActor" aria-live="polite"></b><span id="moMode"></span></div><div id="mobileFlow" hidden></div></div>
- <div id="moSpace"><div aria-hidden="true" class="conference"><div class="felt"><div class="inlay"></div></div>${cup}</div><div id="moFloor"></div><div id="moMenu" hidden></div></div>
+ <div id="moSpace"><div aria-hidden="true" class="conference"><div class="felt"><div class="inlay"></div></div>${deskPad}${cup}</div><div id="moFloor"></div><div id="moMenu" hidden></div></div>
  <div id="moDock"><div class="moTools"><span id="moWallet"></span><div id="moActions"></div></div>
- <div id="moCards"></div><div id="moDetails"></div><div class="moCommands"><strong id="moHint" aria-live="polite"></strong><button id="moPlay">出牌</button><button id="moEnd">结束回合</button></div></div>
+ <div id="moCards"></div><div id="moDetails"></div><div class="moCommands"><strong id="moHint" aria-live="polite"></strong><button id="moPlay">出牌</button><button id="moEnd">交接工作</button></div></div>
  </div>`,
   );
   el('openOffice').addEventListener('click', interact);

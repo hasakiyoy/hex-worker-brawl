@@ -97,7 +97,9 @@ function renderArena(restoreAudio = false) {
   const me = getMe();
   collectTitles(me);
   const observing = isObservingMode();
+  el('waitAug').hidden = !game.match.openingPending || observing || !!(net.cloudSend ? net.cloudDraft : me?.offer) || !!game.match.winnerId;
   const isMyTurn =
+    !game.match.openingPending &&
     !me?.auto &&
     !observing &&
     game.match.players[game.match.activeIdx]?.id === net.myId &&

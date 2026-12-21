@@ -1,3 +1,10 @@
+import { applyInstantAugBonus, rollSingleAugment } from '../src/game/cards.js';
+import {
+  newSelection,
+  chooseJob,
+  advanceSelection,
+  scheduleSelection,
+} from '../src/game/preparation.js';
 import { isGift } from '../src/game/gifts.js';
 import { matchmaking } from './matching.js';
 import { turnLimit, armClock, surrender, expireTurn } from '../src/game/authority.js';
@@ -96,6 +103,16 @@ function project(g, id) {
   };
 }
 function sync(r) {
+  if (r.stage && !r.game.match) {
+    scheduleSelection(r, null);
+    if (active(r).some((m) => m.ws)) {
+      if (advanceSelection(r.stage, r.members)) return start(r, r.turnSeconds);
+      const phase = r.stage;
+      scheduleSelection(r, phase, () => {
+        if (rooms.get(r.code) === r && r.stage === phase && !r.game.match) sync(r);
+      });
+    }
+  }
   armClock();
   const { match: g, size, coop, capacity } = r.game;
   if (g?.winnerId && !active(r).some((x) => x.isHost && x.ws)) {
@@ -128,6 +145,7 @@ function sync(r) {
     send(m.ws, {
       type: 'state',
       quick: r.quick,
+      stage: r.stage && { ...r.stage, now: Date.now(), matched: !!r.matched },
       code: r.code,
       key: m.key,
       id: m.id,
@@ -143,6 +161,9 @@ function sync(r) {
 on('bot', runBotStep);
 on('change', () => sync(scope.getStore()));
 function start(r, seconds, afterTutorial = false) {
+  if (r.game.match) return;
+  r.stage = null;
+  scheduleSelection(r, null);
   const { size } = r.game;
   // Freeze the private account mapping at kickoff, including seats later taken over by AI.
   r.seats = new Map(
@@ -166,6 +187,17 @@ function start(r, seconds, afterTutorial = false) {
   if (!r.quick && size && size !== 6 && Math.random() < 0.5)
     g.players = g.players.map((_, i, all) => all[i ^ 1]);
   if (size !== 6) g.players.forEach((p, i) => (p.mana = p.maxMana = i ? 0 : 1));
+  if (!r.quick) {
+    g.jobsLocked = true;
+    g.openingPending = true;
+    for (const p of g.players) {
+      if (p.isBot || active(r).some((m) => m.id === p.id && m.ws)) continue;
+      p.auto = true;
+      const bonus = rollSingleAugment([]);
+      p.augments.push(bonus);
+      applyInstantAugBonus(p, bonus);
+    }
+  }
   if (r.matched) g.matched = true;
   // Single-use option on quick creation only. Rematches never inherit the pause.
   if (afterTutorial && r.quick && !r.matched && size === 1) g.afterTutorial = 'waiting';
@@ -175,7 +207,7 @@ function start(r, seconds, afterTutorial = false) {
   const first = g.players[0];
   broadcastLog('云端对局开始，轮到 ' + first.name + ' 出牌', 'turn');
   sync(r);
-  if (first.isBot) runBotStep(first.id);
+  if (first.isBot && !g.openingPending) runBotStep(first.id);
 }
 function bind(ws, r, m, msg, defer = false) {
   clearTimeout(disconnectTimers.get(m));
@@ -217,10 +249,10 @@ const queue = matchmaking({
         true,
       );
       room = ws.r;
-      ws.m.ready = true;
+      ws.m.ready = false;
     }
     room.matched = true;
-    scope.run(room, () => start(room));
+    scope.run(room, () => sync(room));
   },
 });
 function enter(ws, msg, matching = false) {
@@ -250,6 +282,8 @@ function enter(ws, msg, matching = false) {
       ...context(),
       createdAt: Date.now(),
       quick: msg.quick === true,
+      stage: msg.quick ? null : newSelection(),
+      turnSeconds: turnLimit('friends', msg.turnSeconds),
       limit: chatLimit(),
       members: [],
       code,
@@ -266,7 +300,13 @@ function enter(ws, msg, matching = false) {
     });
     rooms.set(code, r);
   } else if (msg.type !== 'join' || !r) return fail(ws, '房号不存在');
-  const isSpectator = !host && (!!msg.watch || !!r.game.match);
+  const isSpectator =
+    !host &&
+    (!!msg.watch ||
+      !!r.game.match ||
+      !!r.stage?.startsAt ||
+      !!r.matched ||
+      Date.now() >= r.stage?.until);
   if (r.members.length >= 24 || (!isSpectator && active(r).length >= r.game.capacity))
     return fail(ws, '席位已满');
   if (id && !isSpectator && active(r).some((m) => owners.get(m) === id)) return fail(ws, '席位已满');
@@ -281,7 +321,7 @@ function enter(ws, msg, matching = false) {
     title: profile ? profile.worn : validTitle(msg.title) ? msg.title : '',
     shift: shiftKeys.includes(msg.shift) ? msg.shift : 'free',
     deck: deckId,
-    role: roleOf({ role: clean(msg.role) }).id,
+    role: r.quick ? roleOf({ role: clean(msg.role) }).id : '',
   };
   if (id) owners.set(m, id);
   r.members.push(m);
@@ -293,18 +333,19 @@ function startQuick(r, m, afterTutorial = false) {
   scope.run(r, () => start(r, undefined, afterTutorial));
 }
 function lobby(r, m, a) {
-  if (m.isSpectator) return;
-  if (a.type === 'start' && m.isHost) {
-    if (active(r).some((x) => !x.ready || !x.ws)) return fail(m.ws, '请等待全部玩家准备');
-    return start(r, a.turnSeconds);
+  if (m.isSpectator || !r.stage || r.stage.startsAt) return;
+  if (Date.now() >= r.stage.until) return sync(r);
+  if (a.type === 'start') return fail(m.ws, '请等待全部玩家准备');
+  if (a.type === 'REQ_LIMIT' && m.isHost && !r.matched) {
+    r.turnSeconds = turnLimit('friends', a.turnSeconds);
+    return sync(r);
   }
   if (owners.has(m) && (a.type === 'REQ_NICK' || (a.type === 'REQ_SELECT' && a.field === 'title')))
     return;
   if (a.type === 'REQ_NICK') m.name = clean(a.name) || m.name;
   else if (a.type === 'REQ_READY') m.ready = a.ready === true;
   else if (a.type === 'REQ_JOB') {
-    m.role = roleOf({ role: clean(a.role) }).id;
-    m.ready = false;
+    if (!chooseJob(m, a.role)) return;
   } else if (a.type === 'REQ_SELECT') {
     const { field, value } = a;
     if (
@@ -345,7 +386,11 @@ function act(ws, a) {
         x.name = profile.nickname;
       }
     if (r.quick) return startQuick(r, m);
-    for (const x of r.members) x.ready = false;
+    r.stage = newSelection();
+    for (const x of r.members) {
+      x.ready = false;
+      x.role = '';
+    }
     return sync(r);
   }
   if (a.type === 'speed' && m.isHost && setBattleSpeed(a.value)) return sync(r);
@@ -355,11 +400,13 @@ function act(ws, a) {
   if (p === g.players[g.activeIdx] && expireTurn()) return;
   const d = draft(r, p);
   if (d && ['reroll', 'REQ_REROLL', 'REQ_AUG'].includes(a.type)) {
+    if (g.jobsLocked && a.role !== undefined) return;
     if (resolveOffer(p, d, a)) sync(r);
     return;
   }
-  if (a.type === 'REQ_DESK' && (a.action === 'auto' || isGift(a.action))) return deskAction({ ...a, playerId: p.id });
-  if (d || p.auto || p !== g.players[g.activeIdx] || a.turn !== g.roundNum) return;
+  if (a.type === 'REQ_DESK' && (a.action === 'auto' || isGift(a.action)))
+    return deskAction({ ...a, playerId: p.id });
+  if (g.openingPending || d || p.auto || p !== g.players[g.activeIdx] || a.turn !== g.roundNum) return;
   if (a.type === 'REQ_DESK') deskAction({ ...a, playerId: p.id });
   if (a.type === 'REQ_PLAY' && g.players.some((x) => x.id === a.targetId && x.hp > 0 && enemy(p, x)))
     executeCardPlay(p.id, a.cardUid, a.targetId, a.healId);
@@ -383,6 +430,7 @@ function disconnect(ws, leaving = false) {
       }
       if (!g || m.isSpectator || leaving || next) r.members = r.members.filter((x) => x !== m);
       if (!active(r).length) {
+        scheduleSelection(r, null);
         rooms.delete(r.code);
         clearTimeout(r.net.pending?.timer);
         clearTimeout(r.net.alarm);

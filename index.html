@@ -39,6 +39,7 @@
     <link rel="stylesheet" href="./assets/driver/driver.css" />
     <link rel="stylesheet" href="./styles/tour.css" />
     <link rel="stylesheet" href="./styles/comic.css" />
+    <link rel="stylesheet" href="./styles/shift.css" />
   </head>
   <body>
     <dialog id="queueDialog" aria-labelledby="queueTitle">
@@ -175,7 +176,10 @@
 
           <!-- HOST PANEL -->
           <div class="hidden" id="preparation">
-            <button id="ready" class="btn">准备</button><span id="readyNote" aria-live="polite"></span>
+            <div class="prepTop"><b>选择本局角色</b><span id="selectionCount"></span><span id="fillCount"></span><time id="shiftSeconds"></time></div>
+            <div id="roomJobs"></div>
+            <div class="jobLine"><button type="button" id="randomJob">随机角色</button><span id="jobDesc"></span></div>
+            <div class="prepFoot"><span id="readyNote" aria-live="polite"></span><button id="ready" class="btn">确认选择</button></div>
           </div>
           <div id="panelHost" class="room-box">
             <div id="hostHint">点击创建房间，邀请好友一起参战</div>
@@ -200,11 +204,6 @@
                 <span>当前房间工位与观战席</span><span id="hostCountLabel">1 / 10 人</span>
               </div>
               <div class="roster-list" id="hostRosterList"></div>
-            </div>
-            <div class="btn-row room-actions">
-              <button class="btn btn-green hidden" id="btnHostStartGame" disabled>
-                全员就绪 · 立即开战！
-              </button>
             </div>
           </div>
 
@@ -425,7 +424,7 @@
               <button class="btn btn-ghost" id="shuffle">洗牌 · 2 金</button
               ><button class="btn btn-ghost" id="swap">弃 1 补 1</button
               ><button class="btn btn-ghost" id="btnForgeCard">🔨 升星手牌 (1☕)</button>
-              <button class="btn btn-primary" id="btnEndTurn">下班交接 ⏭️</button>
+              <button class="btn btn-primary" id="btnEndTurn">交接工作</button>
             </div>
           </div>
           <div class="cards-row" id="handRow"></div>
@@ -667,6 +666,10 @@
       <form method="dialog"><button class="btn btn-ghost">关闭</button> 工位状态</form>
       <div id="statusList"></div>
     </dialog>
+    <div id="workStart" hidden role="status"><section>
+      <div id="workPortrait"></div><b id="workRole"></b><h2>今日工作即将开始</h2><strong id="workSeconds"></strong>
+    </section></div>
+    <div id="waitAug" hidden role="status">等待其他同事选择海克斯</div>
     <dialog id="myProfile" aria-labelledby="profileHeading">
       <div class="titleTop">
         <h2 id="profileHeading">我的档案</h2>
