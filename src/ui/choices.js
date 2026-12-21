@@ -5,7 +5,7 @@ import { deskAction } from '../game/hand.js';
 import { executeForgeCard } from '../game/actions.js';
 import { executeCardPlay } from '../game/combat.js';
 import { el, escapeHtml } from './dom.js';
-import { forgePlan, getEffectiveCost } from '../game/cards.js';
+import { forgePlan, getEffectiveCost, promotion } from '../game/cards.js';
 import { Sound } from '../audio.js';
 import { executeEndTurn } from '../game/turns.js';
 
@@ -55,6 +55,7 @@ function choose(title, hint, options) {
     list.appendChild(btn);
   }
   el('choiceModal').classList.remove('hidden');
+  list.closest('.choiceBox').scrollTop = 0;
 }
 
 function chooseAid(card, amount) {
@@ -108,11 +109,11 @@ function initChoices() {
     const me = getMe(),
       plan = forgePlan(me);
     if (!plan || el('btnForgeCard').disabled) return;
-    const forge = (uid) => {
+    const forge = (uid, promote = false) => {
       Sound.play('hex');
       if (net.cloudSend || net.mode === 'join')
-        sendToHost({ type: 'REQ_FORGE', playerId: net.myId, uid });
-      else executeForgeCard(net.myId, uid);
+        sendToHost({ type: 'REQ_FORGE', playerId: net.myId, uid, promote });
+      else executeForgeCard(net.myId, uid, false, promote);
     };
     const opts = me.hand
       .filter((c) => c.star === 1)
@@ -129,13 +130,25 @@ function initChoices() {
           '</small></span><b>升星</b>',
         go: () => forge(c.uid),
       }));
-    opts.push({
-      label: '<b>🎲 随机升星</b><small>从以上 ' + opts.length + ' 张中随机选择</small>',
-      go: () => forge(null),
-    });
+    if (opts.length)
+      opts.push({
+        label: '<b>🎲 随机升星</b><small>从以上 ' + opts.length + ' 张中随机选择</small>',
+        go: () => forge(null),
+      });
+    const baseCount = opts.length;
+    for (const c of me.hand) {
+      const next = promotion(c);
+      if (!next) continue;
+      opts.push({
+        label: `<span>${c.star === 2 ? c.upName : c.name} <small>${c.cost} 费</small> → ${next.art} ${next.upName} <small>${next.cost} 费</small><br><small>${next.upDesc}</small></span><b>升费升星</b>`,
+        go: () => forge(c.uid, true),
+      });
+    }
     choose(
       plan.cost ? '升星手牌 · 1 ☕' : '免费升星',
-      '点击一张自己的普通手牌指定升星，或选择随机升星。',
+      opts.length > baseCount
+        ? '升费升星会换成下一档的星级牌，与普通升星共用次数。'
+        : '点击一张自己的普通手牌指定升星，或选择随机升星。',
       opts,
     );
   };

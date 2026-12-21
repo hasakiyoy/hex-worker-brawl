@@ -1,3 +1,4 @@
+import { highCost } from './highCost.js';
 import food from './food.js';
 import leisure from './leisure.js';
 import fitness from './fitness.js';
@@ -62,8 +63,10 @@ const themeEffects = {
 
 function compileDeck(key, rows) {
   const theme = themes[key];
-  theme.cards = rows.map(([art, name, cost, stats, bonus = false], i) => {
-    const card = { art, name, cost, id: key + '_' + (i + 1), upName: name + '★', deck: key };
+  const existing = theme.cards ?? [];
+  const offset = existing.length;
+  const compiled = rows.map(([art, name, cost, stats, bonus = false], i) => {
+    const card = { art, name, cost, id: key + '_' + (offset + i + 1), upName: name + '★', deck: key };
     if (stats.options) {
       const { rarity, options } = stats,
         prism = rarity === 'prism';
@@ -122,6 +125,7 @@ function compileDeck(key, rows) {
     );
     return card;
   });
+  theme.cards = existing.concat(compiled);
 }
 
 compileDeck('fit', fitness);
@@ -129,6 +133,7 @@ compileDeck('fit', fitness);
 compileDeck('fun', leisure);
 
 compileDeck('food', food);
+for (const [deck, rows] of Object.entries(highCost)) compileDeck(deck, rows);
 
 const validDeck = (k) => (Object.hasOwn(themes, k) ? k : 'office');
 

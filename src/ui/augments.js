@@ -1,6 +1,6 @@
 import { suggest } from './workday.js';
 import { el, escapeHtml } from './dom.js';
-import { HEX_AUGMENTS, odds } from '../data/augments.js';
+import { HEX_AUGMENTS } from '../data/augments.js';
 import { game, net, ui } from '../session.js';
 import { getMe } from '../game/match.js';
 import { hideTip } from './tooltips.js';
@@ -62,9 +62,6 @@ function drawPool() {
         t +
         '"><span>' +
         group[0].tierName.slice(0, 2) +
-        ' ' +
-        odds[t] +
-        '%' +
         '</span>' +
         group
           .map((a) => {

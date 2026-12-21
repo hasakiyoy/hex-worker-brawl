@@ -327,7 +327,7 @@ function act(ws, a) {
   if (a.type === 'REQ_PLAY' && g.players.some((x) => x.id === a.targetId && x.hp > 0 && enemy(p, x)))
     executeCardPlay(p.id, a.cardUid, a.targetId, a.healId);
   if (a.type === 'REQ_END') executeEndTurn(p.id);
-  if (a.type === 'REQ_FORGE') executeForgeCard(p.id, a.uid);
+  if (a.type === 'REQ_FORGE') executeForgeCard(p.id, a.uid, false, a.promote === true);
 }
 function disconnect(ws, leaving = false) {
   const { m, r } = ws;

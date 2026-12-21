@@ -14,7 +14,7 @@ test('Bilingual catalog, mobile switch with a selected target, persisted locale 
   await at('btnOpenCodex').click();
   for (const deck of ['office', 'fit', 'food', 'fun']) {
     await page.click('#codexDeck [data-deck=' + deck + ']');
-    await expect(at('codexGrid').locator('.card-item')).toHaveCount(deck === 'office' ? 112 : 100);
+    await expect(at('codexGrid').locator('.card-item')).toHaveCount(deck === 'office' ? 127 : 115);
     await expect(at('codexGrid')).not.toContainText(/\p{Script=Han}/u);
   }
   await page.click('#codexDeck [data-deck=office]');

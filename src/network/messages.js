@@ -239,7 +239,7 @@ function handleHostIncoming(msg, incomingConn = null) {
   } else if (msg.type === 'REQ_PLAY') {
     executeCardPlay(msg.playerId, msg.cardUid, msg.targetId, msg.healId);
   } else if (msg.type === 'REQ_FORGE') {
-    executeForgeCard(msg.playerId, msg.uid);
+    executeForgeCard(msg.playerId, msg.uid, false, msg.promote === true);
   } else if (msg.type === 'REQ_END') {
     executeEndTurn(msg.playerId);
   } else if (msg.type === 'REQ_AUG') {

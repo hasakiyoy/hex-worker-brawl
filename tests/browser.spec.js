@@ -11,7 +11,7 @@ test('手机图鉴可搜索各主题', async ({ page }) => {
   await page.click('#btnOpenCodex');
   for (const key of ['office', 'fit', 'fun', 'food']) {
     await page.click('#codexDeck [data-deck="' + key + '"]');
-    await expect(page.locator('#codexGrid .card-item')).toHaveCount(key === 'office' ? 112 : 100);
+    await expect(page.locator('#codexGrid .card-item')).toHaveCount(key === 'office' ? 127 : 115);
   }
   await page.fill('#findCard', '光盘');
   await expect(page.locator('#codexGrid')).toContainText('最后一只煎饺');
@@ -119,14 +119,14 @@ test.describe('触摸屏', () => {
     await page.tap('#mobileChat');
     await expect(page.locator('#chatDock')).toBeVisible();
     await page.tap('#mobileChat');
-    // Both training seats are project managers. Each earns 2 shield on its own first play.
+    // Both training seats are project managers. Each first play grants 2 Shield and applies 1 Overtime.
     for (let i = 1; i <= 2; i++) {
       if (i === 2) await expect(hint).toContainText('自动合成');
       await page.locator('.moCard.playable', { hasText: '拆分需求' }).tap();
       await expect(page.locator('#moPlay')).toBeDisabled();
       await page.tap('.moDesk.legal');
       await page.tap('#moPlay');
-      await expect(page.locator('[data-desk="1"] .moStats strong')).toContainText(i === 1 ? '39' : '36');
+      await expect(page.locator('[data-desk="1"] .moStats strong')).toContainText(i === 1 ? '39' : '35');
       await page.tap('#moEnd');
     }
     for (const name of ['准点下班', '去健身']) {
@@ -136,7 +136,7 @@ test.describe('触摸屏', () => {
     await expect(hint).toContainText('联动成功');
     await expect(page.locator('[data-desk="0"] .moStats small')).toHaveText('8');
     await page.tap('#moEnd');
-    await expect(page.locator('#endDesc')).toContainText('40 比 36');
+    await expect(page.locator('#endDesc')).toContainText('38 比 33');
     await expect(page.locator('#titleReward')).toContainText('准点下班侠');
     await page.tap('#btnRematch');
     await expect(hint).toContainText('打出第一张牌');
@@ -187,7 +187,7 @@ test.describe('触摸屏', () => {
     await expect(page.locator('#moActor')).toHaveText('你的回合');
     await end.tap();
     await expect(body).toContainText('陪练行动中');
-    await expect(page.locator('#endDesc')).toContainText('40 比 36');
+    await expect(page.locator('#endDesc')).toContainText('38 比 33');
     await page.tap('#btnBackLobby');
     await expect(page.locator('#quickHire')).toBeVisible();
   });
