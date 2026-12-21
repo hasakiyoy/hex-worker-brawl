@@ -68,8 +68,8 @@ test('All modes start only with a complete human roster', () => {
   }
 });
 test('Unified workday draw includes every category and legacy deck names cannot restrict it', () => {
-  assert.equal(workday.cards.length, 472);
-  assert.equal(new Set(workday.cards.map((c) => c.id)).size, 472);
+  assert.equal(workday.cards.length, 500);
+  assert.equal(new Set(workday.cards.map((c) => c.id)).size, 500);
   for (const t of Object.values(themes)) {
     const pick = t.cards.find((c) => !c.rarity && c.cost < 6);
     const exclude = workday.cards.filter((c) => c !== pick).map((c) => c.id);

@@ -19,7 +19,7 @@ function start(deck = 'office') {
 }
 
 const ids = new Set();
-for (const [key, count] of Object.entries({ office: 127, fit: 115, fun: 115, food: 115 })) {
+for (const [key, count] of Object.entries({ office: 127, fit: 115, fun: 115, food: 115, commute: 28 })) {
   test(key + ' 普通牌与升星牌均可结算', () => {
     const cards = themes[key].cards;
     assert.equal(cards.length, count);
@@ -31,7 +31,13 @@ for (const [key, count] of Object.entries({ office: 127, fit: 115, fun: 115, foo
           [me, target] = players;
         const card = makeCard(c, star);
         me.hand = [card, ...cards.slice(0, 2).map((x) => makeCard(x))];
-        Object.assign(me, { mana: 10, cardsPlayedThisTurn: 1, shield: 5, hp: 32 });
+        Object.assign(me, {
+          mana: 10,
+          cardsPlayedThisTurn: 1,
+          lastPlayedDeck: 'office',
+          shield: 5,
+          hp: 32,
+        });
         if (card.bonus) assert.ok(bonusReady(me, card));
         executeCardPlay(me.id, card.uid, target.id, me.id);
         assert.equal(game.match.lastCard?.uid, card.uid, c.name);

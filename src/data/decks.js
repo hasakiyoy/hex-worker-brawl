@@ -1,4 +1,5 @@
 import { highCost } from './highCost.js';
+import commute from './commute.js';
 import food from './food.js';
 import leisure from './leisure.js';
 import fitness from './fitness.js';
@@ -33,6 +34,13 @@ const themes = {
     color: '#ffc376',
     tag: '光盘',
     tip: '打出后剩余手牌不超过 2 张，补牌前触发「光盘」效果。',
+  },
+  commute: {
+    name: '交通出行',
+    art: '🚇',
+    color: '#80dcff',
+    tag: '换乘',
+    tip: '同一回合，紧接非出行牌打出「换乘」牌，触发额外效果。',
   },
 };
 
@@ -133,6 +141,7 @@ compileDeck('fit', fitness);
 compileDeck('fun', leisure);
 
 compileDeck('food', food);
+compileDeck('commute', commute);
 for (const [deck, rows] of Object.entries(highCost)) compileDeck(deck, rows);
 
 // Theme keys identify a card's origin (bonuses and upgrade paths), never a player choice.
@@ -140,7 +149,7 @@ export const workday = {
   name: '打工人的一天',
   art: '🌤️',
   color: '#d7ff52',
-  tip: '职场、养生健身、休闲娱乐、吃喝拉撒共用一个抽牌池，保留各自的连招。',
+  tip: '职场、养生健身、休闲娱乐、吃喝拉撒、交通出行共用一个抽牌池，保留各自的连招。',
   cards: Object.values(themes).flatMap((t) => t.cards),
 };
 export const categories = { workday, ...themes };
@@ -148,6 +157,7 @@ export const deckId = 'workday';
 
 function bonusReady(p, c, played = false) {
   if (!p || !c.bonus) return false;
+  if (c.deck === 'commute') return !!p.lastPlayedDeck && p.lastPlayedDeck !== 'commute';
   if (c.deck === 'fit') return p.shield >= 4;
   if (c.deck === 'fun') return p.cardsPlayedThisTurn > 0;
   return p.hand.length <= (played ? 2 : 3);

@@ -171,6 +171,7 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
   const boosted = bonusReady(activePlayer, card, true);
   const isFirst = activePlayer.cardsPlayedThisTurn === 0;
   activePlayer.cardsPlayedThisTurn++;
+  activePlayer.lastPlayedDeck = card.deck ?? 'office';
 
   const isStar = card.star === 2;
   const cName =

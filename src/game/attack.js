@@ -194,6 +194,7 @@ export function forecast(g, actor, card, target) {
     ...(p.id === actor.id
       ? {
           cardsPlayedThisTurn: p.cardsPlayedThisTurn,
+          lastPlayedDeck: p.lastPlayedDeck,
           role: p.role,
           todo: p.todo,
           augments: p.augments,

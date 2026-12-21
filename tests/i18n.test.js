@@ -13,9 +13,9 @@ const check = (s) => {
   assert.ok(english?.trim(), s);
   assert.doesNotMatch(english, /\p{Script=Han}|undefined|NaN/u, s);
 };
-test('Office, Wellness, Off Duty and Food & Flush retain both tiers, including embedded tips', () => {
+test('Office, Wellness, Off Duty, Food & Flush and Commute retain both tiers, including embedded tips', () => {
   const cards = Object.values(themes).flatMap((t) => t.cards);
-  assert.equal(cards.length, 472);
+  assert.equal(cards.length, 500);
   for (const c of cards) {
     const [base, up = base + '★'] = names[c.id];
     assert.equal(enText(c.name), base);

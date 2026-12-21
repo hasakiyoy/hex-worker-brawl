@@ -117,6 +117,7 @@ function executeEndTurn(actorId) {
   const nextPlayer = game.match.players[nextIdx];
   startDay(nextPlayer);
   nextPlayer.cardsPlayedThisTurn = 0;
+  nextPlayer.lastPlayedDeck = null;
   nextPlayer.swapped = false;
   nextPlayer.gold += game.match.roundNum > 1 ? 2 : 0;
   nextPlayer.forgedThisTurn = false;
