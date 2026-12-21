@@ -17,8 +17,8 @@
           "./src/ui/giftPicker.js": "./src/ui/giftPicker.js?v=0325",
           "./src/ui/mobile.js": "./src/ui/mobile.js?v=0325",
           "./src/ui/identity.js": "./src/ui/identity.js?v=0324",
-          "./src/ui/preparation.js": "./src/ui/preparation.js?v=0324",
-          "./src/ui/lobby.js": "./src/ui/lobby.js?v=0327",
+          "./src/ui/preparation.js": "./src/ui/preparation.js?v=0328",
+          "./src/ui/lobby.js": "./src/ui/lobby.js?v=0328",
           "./src/network/messages.js": "./src/network/messages.js?v=0324",
           "./src/ui/battle.js": "./src/ui/battle.js?v=0325",
           "./src/network/transport.js": "./src/network/transport.js?v=0323",
@@ -67,9 +67,10 @@
     <link rel="stylesheet" href="./assets/driver/driver.css" />
     <link rel="stylesheet" href="./styles/tour.css" />
     <link rel="stylesheet" href="./styles/comic.css?v=0323" />
-    <link rel="stylesheet" href="./styles/shift.css?v=0324" />
+    <link rel="stylesheet" href="./styles/shift.css?v=0328" />
     <link rel="stylesheet" href="./styles/social.css?v=0325" />
     <link rel="stylesheet" href="./styles/basics.css?v=0326" />
+    <link rel="stylesheet" href="./styles/selection.css?v=0328" />
   </head>
   <body>
     <dialog id="queueDialog" aria-labelledby="queueTitle">
@@ -260,10 +261,20 @@
               <button class="btn btn-primary" id="startSelection" type="button" hidden>开始对局</button>
             </div>
             <div id="roleSelection" hidden>
-              <div class="prepTop"><b>选择本局角色</b><span id="selectionCount"></span><span id="fillCount"></span><time id="shiftSeconds"></time></div>
               <div id="roomJobs"></div>
-              <div class="jobLine"><button type="button" id="randomJob">随机角色</button><span id="jobDesc"></span></div>
-              <div class="prepFoot"><span id="readyNote" aria-live="polite"></span><button id="ready" class="btn">确认选择</button></div>
+              <section id="pickSpotlight" aria-live="polite">
+                <div id="pickArt"></div>
+                <div class="pickBio">
+                  <h2 id="pickName"></h2>
+                  <strong id="pickSkill"></strong>
+                  <p id="jobDesc"></p>
+                </div>
+              </section>
+              <div class="pickActions">
+                <span id="readyNote" aria-live="polite"></span>
+                <button type="button" id="randomJob">随机角色</button>
+                <button id="ready" class="btn">确认选择</button>
+              </div>
             </div>
           </div>
           <div id="panelHost" class="room-box">
@@ -359,6 +370,25 @@
           </div>
         </div>
       </div>
+      <!-- Live role selection shares the room session with the lobby and arena. -->
+      <section id="selectionView" aria-labelledby="pickTitle" hidden>
+        <div class="pickHead">
+          <div class="pickIntro">
+            <div><span data-en="ROOM">房间</span> <b id="pickCode"></b>　/　<span id="pickMode"></span></div>
+            <h1 id="pickTitle" tabindex="-1">选择本局角色</h1>
+          </div>
+          <div class="pickMeter">
+            <time id="shiftSeconds"></time>
+          </div>
+          <div class="pickStatus">
+            <div><span data-en="Confirmed">已确认</span> <strong id="selectionCount"></strong></div>
+            <span id="fillCount"></span>
+          </div>
+        </div>
+        <div id="pickLayout">
+          <p id="watchPicks" data-en="Spectating · Waiting for players to confirm">观战中 · 等待玩家确认角色</p>
+        </div>
+      </section>
       <!-- ARENA VIEW -->
       <div class="arena hidden" id="arenaView">
         <div class="board">
