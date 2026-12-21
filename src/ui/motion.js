@@ -1,9 +1,26 @@
+import { clearGift } from './gifts.js';
 import { el } from './dom.js';
 const key = 'hex.visuals.v1';
 const levels = ['full', 'lite', 'off'];
 export const motionLevel = () => document.documentElement.dataset.motion || 'full';
 
 export function initMotion() {
+  const toggle = el('giftToggle');
+  const pref = 'hex.gifts.v1';
+  try {
+    toggle.checked = localStorage.getItem(pref) !== 'off';
+  } catch {}
+  function applyGifts() {
+    document.documentElement.toggleAttribute('data-hide-gifts', !toggle.checked);
+    if (!toggle.checked) clearGift();
+  }
+  toggle.onchange = () => {
+    try {
+      localStorage.setItem(pref, toggle.checked ? 'on' : 'off');
+    } catch {}
+    applyGifts();
+  };
+  applyGifts();
   const select = el('motionLevel'),
     system = matchMedia('(prefers-reduced-motion: reduce)');
   try {

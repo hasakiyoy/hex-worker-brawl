@@ -1,0 +1,498 @@
+/* Effects lead on both the played card and the hand. */
+#arenaView #field button.playedCard .playRules,
+#moFloor .playedCard .playRules,
+#playedInfo .playRules {
+  color: #fffee9;
+  font-size: clamp(14px, 1.27em, 21px);
+  font-weight: 900;
+  line-height: 1.25;
+  text-shadow: 0 2px 3px #06081b;
+  margin: 0.2em 0;
+  text-wrap: pretty;
+}
+#arenaView #field button.playedCard .playTitle,
+#moFloor .playedCard .playTitle,
+#playedInfo .playTitle {
+  color: var(--ink, #b8d5ff);
+  font-size: 0.95em;
+  font-weight: 750;
+  margin: 0;
+}
+#arenaView #field .playedCard .byline {
+  margin-right: 0;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#arenaView #field button.playedCard .playCopy {
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+@container (max-width:620px) or (max-height:350px) {
+  #arenaView #field button.playedCard .playRules {
+    margin: 0.11em 0;
+    font-size: clamp(13px, 1.16em, 15px);
+  }
+}
+#arenaView :is(#handRow, #specHandRow) .card-desc {
+  font-weight: 850;
+  font-size: clamp(13px, 1vw, 15px);
+  line-height: 1.28;
+  color: #fffde9;
+  text-wrap: balance;
+  text-shadow: 0 1px 3px #080518;
+}
+#arenaView :is(#handRow, #specHandRow) .card-name {
+  font-size: clamp(11px, 0.91vw, 13px);
+  line-height: 1.23;
+}
+#moDetails:has(+ .moCommands) {
+  font-weight: 700;
+}
+#moDetails .ruleText {
+  color: #fffde9;
+  font-weight: 900;
+}
+#moDetails .ruleName {
+  color: #babeda;
+  font-weight: 600;
+  font-size: 0.92em;
+}
+
+/* Avoid toggling the window's scrollbar on hand hover. Inner lists still scroll. */
+html:has(#arenaView:not(.hidden)),
+#arenaView
+  :is(
+    #battleLog,
+    #moFloor,
+    #moDetails,
+    #leftSeats,
+    .ranking,
+    .hand-buttons,
+    .augments-strip,
+    #moWallet
+  ) {
+  scrollbar-width: none;
+}
+html:has(#arenaView:not(.hidden))::-webkit-scrollbar,
+#arenaView
+  :is(
+    #battleLog,
+    #moFloor,
+    #moDetails,
+    #leftSeats,
+    .ranking,
+    .hand-buttons,
+    .augments-strip,
+    #moWallet
+  )::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 901px) and (min-height: 650px) {
+  body:not(.working):has(#arenaView:not(.hidden):not([data-phone])) {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+  main:has(#arenaView:not(.hidden):not([data-phone])),
+  #arenaView:not([data-phone]) .battlefield {
+    min-height: 0;
+  }
+}
+body:has(#arenaView.hidden) #btnMute {
+  display: none;
+}
+#arenaView .hand-controls {
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+#arenaView .deskReadout,
+.deskReadout .vitals,
+.deskReadout #meAugmentsStrip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+#arenaView .deskReadout {
+  flex: 1 1 0;
+  flex-flow: row nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  --read-height: 32px;
+  --read-size: 13px;
+  --read-pad: 8px;
+}
+.deskReadout .vitals {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.deskReadout .vitals > *,
+.deskReadout #meAugmentsStrip .aug-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: 4px;
+  height: var(--read-height);
+  flex: none;
+  padding: 0 var(--read-pad);
+  font-size: var(--read-size);
+  font-weight: 750;
+  line-height: 1.3;
+  border-radius: 7px;
+}
+.deskReadout .vitals > * {
+  border: 1px solid transparent;
+}
+.deskReadout #money,
+#moWallet > * {
+  background: #ffc54416;
+  border: 1px solid #ffc54450;
+  border-radius: 7px;
+  color: #ffda7b;
+}
+.deskReadout .vitals strong {
+  font-size: inherit;
+  color: inherit;
+}
+#arenaView :is(.vitals, #moWallet) .sanity {
+  color: #82f6c7;
+  background: #60fcca13;
+  border-color: #6af5c341;
+}
+#arenaView :is(.vitals, #moWallet) .armor {
+  color: #91dbff;
+  background: #6daeff17;
+  border-color: #7dcaff47;
+}
+#arenaView :is(.vitals, #moWallet) .energy {
+  color: #d8baff;
+  background: #a579ff1c;
+  border-color: #bc94ff54;
+}
+.deskReadout #meAugmentsStrip {
+  flex-wrap: nowrap;
+  flex: none;
+  padding: 0;
+  margin: 0;
+}
+.deskReadout .myTalent {
+  background: #282b4a;
+  border: 1px solid #7872aa;
+  color: #e2ddff;
+}
+#meStatusStrip:empty {
+  display: none;
+}
+#arenaView .hand-buttons {
+  flex: none;
+}
+@media (max-width: 1340px) {
+  #arenaView .hand-controls .hand-buttons {
+    gap: 4px;
+  }
+  #arenaView .hand-controls .hand-buttons .btn {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  #arenaView .deskReadout {
+    --read-size: 12px;
+    --read-pad: 6px;
+    --read-height: 29px;
+  }
+}
+@media (max-width: 1180px) {
+  #arenaView .deskReadout,
+  .deskReadout .vitals,
+  .deskReadout #meAugmentsStrip {
+    gap: 4px;
+    --read-pad: 4px;
+  }
+  #arenaView .hand-controls .hand-buttons {
+    max-width: 60%;
+    overflow: auto;
+  }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  #arenaView .hand-controls {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  #arenaView .deskReadout {
+    flex-basis: 100%;
+  }
+  #arenaView .hand-controls .hand-buttons {
+    margin-left: auto;
+    max-width: 100%;
+  }
+}
+#openOffice .moTop {
+  gap: 4px;
+}
+#openOffice .moTop #moSound {
+  font-size: 17px;
+  padding-inline: 6px;
+}
+#openOffice .moTop strong {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#openOffice .moTools {
+  flex-wrap: wrap;
+  gap: 3px;
+}
+#moWallet {
+  overflow: auto;
+  flex: 1 1 210px;
+  min-width: 0;
+  white-space: nowrap;
+  gap: 3px;
+}
+#moWallet > * {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 21px;
+  font-weight: 750;
+  font-size: 11px;
+  padding: 2px 4px;
+  border-radius: 5px;
+}
+#moWallet span {
+  background: #383456;
+  color: #efeaff;
+  border-color: #665887;
+}
+#moActions {
+  margin-left: auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+@media (max-width: 510px) {
+  #moWallet {
+    flex-basis: 100%;
+  }
+  #moActions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #moActions button {
+    flex: 1;
+    white-space: nowrap;
+  }
+}
+#arenaView #field .pawn[data-seat].myStation.lit::before,
+#moFloor .moDesk.myStation.onTurn .moName:before {
+  content: none;
+}
+#arenaView #field .pawn[data-seat].aim::before,
+#moFloor .moDesk.inScope .moScene::after {
+  content: '';
+  position: absolute;
+  display: block;
+  z-index: 3;
+  left: auto;
+  right: 6%;
+  top: 10%;
+  width: 24px;
+  height: 24px;
+  box-shadow: none;
+  border: none;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cg fill='none' stroke='%23ffda67' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='14' cy='14' r='10' fill='%23351422' fill-opacity='.88'/%3E%3Cpath d='M14 1v7m0 12v7M1 14h7m12 0h7'/%3E%3C/g%3E%3Ccircle cx='14' cy='14' r='2.5' fill='%23ff6453'/%3E%3C/svg%3E")
+    center/contain no-repeat;
+  filter: drop-shadow(0 1px 2px #160a21);
+}
+#moFloor .moDesk.inScope .moScene::after {
+  width: 18px;
+  height: 18px;
+  right: -5%;
+  top: -2px;
+}
+
+/* Local, non-interactive exchange layer, sized from the visible card slots. */
+.battleFx.handExchange {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  height: auto;
+  overflow: hidden;
+  contain: strict;
+  z-index: 32;
+  pointer-events: none;
+}
+.handExchange > strong {
+  position: absolute;
+  translate: -50% -50%;
+  white-space: nowrap;
+  border: 1px solid #89ffe4;
+  background: #16152b;
+  color: #9dffe6;
+  padding: 4px 14px;
+  font-size: 14px;
+  border-radius: 20px;
+  box-shadow: 0 2px 16px #52ffcc55;
+  z-index: 10;
+}
+/* Round boundaries and attributed, signed results. */
+#battleLog > * {
+  flex-shrink: 0;
+}
+#battleLog .roundRule {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  color: #b4c4e7;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  margin: 5px 0;
+}
+.roundRule:before,
+.roundRule:after {
+  content: '';
+  width: 30%;
+  height: 1px;
+  background: #8695bf54;
+}
+#battleLog .playReport {
+  padding: 9px;
+  background: linear-gradient(115deg, #22314a, #191c32);
+  border: 1px solid #485371;
+  border-radius: 10px;
+  color: #ebeefe;
+  font-size: 14px;
+  line-height: 1.38;
+  margin: 4px 0;
+}
+#battleLog .playReport.ko {
+  border-color: #ff9579;
+}
+#battleLog .playReport .livePlay {
+  color: inherit;
+  margin: 0;
+  font-size: inherit;
+}
+.livePlay summary {
+  display: block;
+  list-style: none;
+  cursor: pointer;
+}
+.livePlay summary::-webkit-details-marker {
+  display: none;
+}
+.livePlay summary:hover .liveCard {
+  text-decoration: underline;
+}
+.playRoute,
+.liveMain,
+.impactLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  overflow-wrap: anywhere;
+}
+.playRoute {
+  font-size: 1.04em;
+  font-weight: 850;
+}
+.playRoute i {
+  color: #ffad72;
+  font-size: 1.24em;
+  line-height: 1;
+  font-style: normal;
+}
+.playRoute > span {
+  text-align: right;
+}
+.livePlay .who.blue {
+  color: #91deff;
+}
+.livePlay .who.red {
+  color: #ff98a6;
+}
+.liveMain {
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.liveCard {
+  font-weight: 700;
+  color: #fff5d4;
+}
+.liveCard small,
+.impactLine small {
+  font-weight: 650;
+  color: #c2c8df;
+  white-space: nowrap;
+}
+.impactLine {
+  margin-top: 4px;
+  font-size: 0.94em;
+}
+.liveMain .impactLine {
+  margin-top: 0;
+  margin-left: auto;
+  font-size: 1em;
+}
+.impactLine > span {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  justify-content: end;
+}
+.impactLine em {
+  font-style: normal;
+  font-weight: 900;
+  white-space: nowrap;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.impactLine .loss {
+  background: #fe627632;
+  color: #ffa19c;
+}
+.impactLine .heal {
+  background: #4bf7b41f;
+  color: #90ffcb;
+}
+.impactLine .guard {
+  background: #56baff2b;
+  color: #a0e1ff;
+}
+.impactLine .status {
+  background: #ffcc6b24;
+  color: #ffda93;
+}
+.reportDetail {
+  display: block;
+  border-top: 1px solid #ffffff2b;
+  padding-top: 6px;
+  margin-top: 7px;
+  font-size: 12px;
+  color: #ccd4eb;
+  overflow-wrap: anywhere;
+}
+
+#moTurn.myMove #moActor:before {
+  content: none;
+}
+#openOffice #moFloor {
+  overflow-x: hidden;
+}
+
+.handExchange .cardReverse {
+  border-radius: 10px;
+}
+#battleLog .playReport.ko .playRoute:before {
+  content: '✕';
+  color: #ffa390;
+}

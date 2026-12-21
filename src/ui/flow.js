@@ -1,3 +1,4 @@
+import { coachingNote, example } from './orientation.js';
 import { motionLevel } from './motion.js';
 import { net } from '../session.js';
 import { el, escapeHtml as esc } from './dom.js';
@@ -89,15 +90,30 @@ function guide(node, s, mobile) {
     );
   }
   const finish = mobile ? 'moEnd' : 'btnEndTurn';
-  el(finish).classList.toggle('coachPick', !folded && turn && !ready);
+  el(finish).classList.toggle('coachPick', !folded && turn && !ready && !me.auto);
   if (mobile) el('moMode').textContent = '入职短局 · 3 轮';
-  const art = ['📋　→　−3 心态', '📋 ＋ 📋　→　📋★', '🔕 下班　→　🌞 健身'][r - 1];
+  const guideActive = !folded && turn && !me.auto;
+  if (mobile) {
+    const wrongOrder = s.c?.id === 'fit_1' && !me.offDuty && me.hand.some((x) => x.id === 'day_off');
+    for (const target of el('moFloor').querySelectorAll('.moDesk')) {
+      target.classList.toggle(
+        'coachPick',
+        !!(guideActive && s.need && target.classList.contains('legal')),
+      );
+    }
+    el('moPlay').classList.toggle(
+      'coachPick',
+      !!(guideActive && s.c && !s.need && s.playable(s.c) && !wrongOrder),
+    );
+  }
+  const note = coachingNote(s, mobile);
   node.innerHTML =
     '<section class="guideBox"><div class="coachLine"><strong>' +
+    '<span class="lessonIcon" aria-hidden="true">' +
     icon +
-    '　' +
+    '</span>' +
     r +
-    ' / 3　' +
+    ' / 3 · ' +
     step +
     '</strong><button type="button" aria-expanded="' +
     !folded +
@@ -107,13 +123,21 @@ function guide(node, s, mobile) {
     (folded
       ? ''
       : '<div class="coachBody" aria-live="polite">' +
-        (!mobile ? '<div class="coachArt">' + art + '</div>' : '') +
         '<b>' +
         title +
         '</b> <span>' +
         msg +
-        '</span></div>') +
+        '</span>' +
+        (note ? '<div class="coachNote">' + note + '</div>' : '') +
+        '</div>' +
+        example(r, mobile)) +
     '</section>';
+  const demo = node.querySelector('details');
+  if (demo)
+    demo.ontoggle = () => {
+      if (demo.open) demo.querySelector('.demoSheet').scrollTop = 0;
+      if (!mobile) el('guideSlot').scrollTop = 0;
+    };
   node.querySelector('button').onclick = () => {
     folded = !folded;
     guide(node, s, mobile);
@@ -129,7 +153,10 @@ export function renderFlow(node, s) {
   const guideOn = g.training && !watching && !g.winnerId;
   if (!mobile) el('arenaView').toggleAttribute('data-training', !!g.training);
   node.hidden = !!g.winnerId || (!!g.training && !guideOn);
-  if (!guideOn) el(mobile ? 'moEnd' : 'btnEndTurn').classList.remove('coachPick');
+  if (!guideOn) {
+    el(mobile ? 'moEnd' : 'btnEndTurn').classList.remove('coachPick');
+    if (mobile) el('moPlay').classList.remove('coachPick');
+  }
   if (node.hidden) {
     node.replaceChildren();
     return;

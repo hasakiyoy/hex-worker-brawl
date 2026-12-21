@@ -1,3 +1,4 @@
+import { isGift } from './gifts.js';
 import { handLimit } from './chief.js';
 import { emit } from './events.js';
 import { game } from '../session.js';
@@ -32,7 +33,7 @@ function deskAction(m) {
   } else {
     const g = game.match;
     if (!active || p.auto || g.roundNum !== m.round) return;
-    if (m.action === 'draw' || m.action === 'coffee' || m.action === 'paper') {
+    if (m.action === 'draw' || isGift(m.action)) {
       if (g.training || p.offer || p.augments.length < (g.roundNum >= 4 ? 2 : 1)) return;
       if (m.action === 'draw') {
         if (p.drawRound === g.roundNum || p.gold < 3 || p.hand.length >= handLimit(p)) return;
@@ -42,8 +43,7 @@ function deskAction(m) {
         broadcastLog(p.name + ' · 花 3 金加抽 1 张', 'gain');
       } else {
         const target = g.players.find((x) => x.id === m.targetId && x.hp > 0 && x !== p);
-        if (!target || p.propRound === g.roundNum || p.gold < 1) return;
-        p.gold--;
+        if (!target || p.propRound === g.roundNum) return;
         p.propRound = g.roundNum;
         g.gesture = {
           seq: (g.gesture?.seq || 0) + 1,
@@ -51,10 +51,6 @@ function deskAction(m) {
           to: g.players.indexOf(target),
           kind: m.action,
         };
-        broadcastLog(
-          p.name + (m.action === 'coffee' ? ' 送咖啡给 ' : ' 扔纸团给 ') + target.name + ' · −1 金',
-          'note',
-        );
       }
       return emit('change');
     }
@@ -75,6 +71,8 @@ function deskAction(m) {
       broadcastLog(p.name + ' 弃掉 ' + p.hand[i].name + '，随机补 1 张');
       p.hand[i] = makeCard(drawBase(ids, p.maxMana));
     } else return;
+    // Identify accepted exchanges only. The owner finds the changed slots from their own hand.
+    p.exchange = { seq: (p.exchange?.seq ?? 0) + 1, kind: m.action };
   }
   emit('change');
 }

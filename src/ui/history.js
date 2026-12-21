@@ -1,3 +1,4 @@
+import { livePlay } from './liveReport.js';
 import { account } from '../ui/profile.js';
 import { enText, playLabel } from '../i18n/messages.js';
 import { el, escapeHtml } from './dom.js';
@@ -93,10 +94,28 @@ function listRows() {
 
 let importantOnly = false;
 
+// Append in match order. Follow new events only while the reader is at the end.
+function atEnd(log) {
+  return log.scrollHeight - log.clientHeight - log.scrollTop < 6;
+}
 function addLog(text, kind = 'note', round = game.match?.roundNum, details = '', event) {
+  const log = el('battleLog');
+  const follow = atEnd(log);
+  appendReport(log, text, kind, round, details, event);
+  if (follow) log.scrollTop = log.scrollHeight;
+}
+
+function restoreLog(rows) {
+  const log = el('battleLog');
+  const fragment = document.createDocumentFragment();
+  for (const r of rows) appendReport(fragment, r.text, r.kind, r.round, r.details, r.event);
+  log.replaceChildren(fragment);
+  log.scrollTop = log.scrollHeight;
+}
+
+function appendReport(log, text, kind = 'note', round = game.match?.roundNum, details = '', event) {
   saveReport({ text, kind, round, details, event });
-  const log = el('battleLog'),
-    row = document.createElement('div');
+  const row = document.createElement('div');
   row.className = 'report ' + kind;
   const tag =
     {
@@ -109,17 +128,27 @@ function addLog(text, kind = 'note', round = game.match?.roundNum, details = '',
       note: '提示',
       net: '托管',
     }[kind] || '提示';
-  row.innerHTML =
-    '<b>R' +
-    (round || 1) +
-    ' ' +
-    tag +
-    '</b> ' +
-    reportTitle(text, event) +
-    (details ? '<div>' + escapeHtml(details) + '</div>' : '');
-  log.prepend(row);
-  if (log.childElementCount > 80) log.lastElementChild.remove();
-  log.scrollTop = 0;
+  row.dataset.round = String(round || 1);
+  const rich = livePlay(event, game.match?.players || [], details);
+  if (rich) {
+    row.classList.add('playReport');
+    row.innerHTML = rich;
+  } else
+    row.innerHTML =
+      '<b>R' +
+      (round || 1) +
+      ' ' +
+      tag +
+      '</b> ' +
+      reportTitle(text, event) +
+      (details ? '<div>' + escapeHtml(details) + '</div>' : '');
+  if (log.lastElementChild?.dataset.round !== row.dataset.round) {
+    const divider = document.createElement('div');
+    divider.className = 'roundRule';
+    divider.textContent = 'R' + row.dataset.round;
+    log.append(divider);
+  }
+  log.append(row);
 }
 
 function initHistory() {
@@ -146,8 +175,11 @@ function initHistory() {
   el('filterLog').onclick = () => {
     importantOnly = !importantOnly;
     el('filterLog').setAttribute('aria-pressed', importantOnly);
-    el('battleLog').classList.toggle('keyOnly', importantOnly);
+    const log = el('battleLog');
+    const follow = atEnd(log);
+    log.classList.toggle('keyOnly', importantOnly);
+    if (follow) log.scrollTop = log.scrollHeight;
   };
   el('reviewMatch').onclick = () => el('records').click();
 }
-export { addLog, archive, initHistory };
+export { addLog, archive, initHistory, restoreLog };

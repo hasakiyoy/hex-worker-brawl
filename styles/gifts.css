@@ -1,0 +1,205 @@
+/* Desk deliveries. The local preference also covers the mirrored phone menu. */
+html[data-hide-gifts] :is(#props, button[data-action='props']),
+#props[hidden] {
+  display: none !important;
+}
+#giftToggle {
+  appearance: none;
+  margin: 0;
+  width: 47px;
+  height: 26px;
+  border-radius: 16px;
+  background: #514e63;
+  cursor: pointer;
+  padding: 3px;
+  border: 0;
+}
+#giftToggle:checked {
+  background: var(--accent);
+}
+#giftToggle:before {
+  content: '';
+  display: block;
+  background: white;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px #0c0a2277;
+}
+#giftToggle:checked:before {
+  transform: translateX(21px);
+  background: #19142c;
+}
+#soundDialog {
+  max-height: 92dvh;
+  overflow: auto;
+}
+#choiceList.giftGrid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#choiceList.giftGrid button {
+  padding: 0;
+  overflow: hidden;
+  text-align: center;
+  justify-content: center;
+}
+.propIcon {
+  --h: 181;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 2px;
+  background: radial-gradient(ellipse at 50% 20%, hsl(var(--h) 67% 52% / 0.26), transparent 90%);
+  font-weight: 750;
+  line-height: 1.2;
+}
+.propIcon:is(.pan, .paper) {
+  --h: 245;
+}
+.propIcon:is(.award, .egg, .brief) {
+  --h: 40;
+}
+.propIcon:is(.flowers, .envelope) {
+  --h: 341;
+}
+.propIcon svg {
+  width: clamp(42px, 12vw, 55px);
+  height: clamp(42px, 12vw, 55px);
+  filter: drop-shadow(0 3px 2px #0b0a20aa);
+}
+#choiceList.giftTargets button {
+  padding: 7px 12px;
+}
+#choiceList.giftTargets span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+#choiceList.giftTargets small {
+  display: block;
+  font-weight: 500;
+}
+#choiceList.giftTargets svg {
+  width: 40px;
+  height: 40px;
+  display: block;
+}
+#choiceList.giftTargets b svg {
+  width: 32px;
+  height: 32px;
+}
+@media (max-width: 520px) {
+  .choiceBox:has(.giftGrid, .giftTargets) {
+    padding: 14px;
+  }
+  #choiceList.giftGrid {
+    gap: 6px;
+  }
+  .propIcon {
+    font-size: 12px;
+  }
+}
+.deskGift.battleFx {
+  position: fixed;
+  inset: 0;
+  z-index: 33;
+  overflow: hidden;
+  contain: strict;
+}
+.deskGift > div {
+  position: absolute;
+  translate: -50% -50%;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 3px 2px #130e2999);
+}
+.deskGift svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.deskGift .fishLeft svg {
+  scale: -1 1;
+}
+.deskGift .deskRibbon {
+  width: max-content;
+  max-width: 50vw;
+  aspect-ratio: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: #1b1833;
+  color: #fff2bd;
+  border: 1px solid #ffda69;
+  padding: 3px 9px 3px 4px;
+  border-radius: 7px;
+  font: 800 12px/1.25 system-ui;
+  white-space: nowrap;
+}
+.deskGift .deskRibbon svg {
+  width: 24px;
+  height: 24px;
+}
+.deskGift .bestEmployee {
+  background: linear-gradient(135deg, #fff8a7, #ffbd39);
+  border-color: #fff3b0;
+  color: #502000;
+  box-shadow: 0 0 12px #ffb144ab;
+}
+#reelStage .deskGift {
+  position: absolute;
+}
+#reelStage.giftStage .crewCut {
+  width: clamp(82px, min(16vw, 19vh), 150px);
+}
+#reel #giftReel {
+  margin-left: auto;
+  flex: 0 0 auto;
+  width: auto;
+  color: #ccff7a;
+  padding: 6px 12px;
+}
+#giftReel[hidden] {
+  display: none;
+}
+#reelCards.giftStrip {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+#reelCards.giftStrip svg {
+  width: 42px;
+  height: 42px;
+}
+@media (max-width: 900px) {
+  #reelCards.giftStrip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #reelCards.giftStrip button {
+    flex-direction: row;
+    min-height: 50px;
+    font-size: 12px;
+  }
+  #reelCards.giftStrip svg {
+    width: 32px;
+    height: 34px;
+    flex-shrink: 0;
+  }
+  #reel #giftReel,
+  #reel #closeReel {
+    padding: 6px 7px;
+    font-size: 12px;
+  }
+  #reel h2 {
+    font-size: 15px;
+  }
+}
+@media (max-width: 400px) {
+  #reelCards.giftStrip button {
+    flex-direction: column;
+    font-size: 11px;
+  }
+}

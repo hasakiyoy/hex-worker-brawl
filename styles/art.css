@@ -299,7 +299,7 @@ body .card-item[data-fee][data-frame]:not([data-frame='standard']),
   border-radius: 10px;
   background: linear-gradient(150deg, #ffd74d80, #ff9c00d9);
 }
-.ultimateCall {
+.ultimateCall:not(.cineName) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -314,7 +314,7 @@ body .card-item[data-fee][data-frame]:not([data-frame='standard']),
   font: 900 italic clamp(14px, 2vw, 22px) / 1.2 system-ui;
   text-align: center;
 }
-.ultimateCall .inkSticker {
+.ultimateCall:not(.cineName) .inkSticker {
   width: 2.1em;
   height: 2.1em;
   flex-shrink: 0;

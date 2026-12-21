@@ -132,6 +132,11 @@ function desk(p, s) {
   const mine = p === s.me,
     marked = s.marked(p),
     legal = s.legal(p);
+  const focused =
+    !s.watching &&
+    alive &&
+    !mine &&
+    (s.victim ? p === s.victim : !s.c && game.selectedTargetId === p.id && enemy(s.me, p));
   const badge = !alive
     ? '已淘汰'
     : marked
@@ -141,7 +146,9 @@ function desk(p, s) {
       : legal
         ? '◎ 可选'
         : active
-          ? '▶ 行动中'
+          ? mine
+            ? ''
+            : '行动中'
           : s.watching && p === s.pov
             ? '观战中'
             : p.auto
@@ -158,7 +165,7 @@ function desk(p, s) {
     p.nextManaLoss ? '蓝屏 ' + p.nextManaLoss : '',
     p.trapDmg ? '陷阱' : '',
   ].filter(Boolean);
-  return `<button ${p.boss ? 'data-chief' : ''} data-desk="${idx}" class="moDesk ${mine && !s.watching ? 'myStation' : ''} ${p.rage ? 'rage' : ''} ${active ? 'onTurn' : ''} ${marked ? 'marked' : ''} ${legal ? 'legal' : ''} ${alive ? '' : 'out'}" ${legal || (s.watching && alive) ? '' : 'disabled'}>
+  return `<button ${p.boss ? 'data-chief' : ''} data-desk="${idx}" class="moDesk ${focused ? 'inScope' : ''} ${mine && !s.watching ? 'myStation' : ''} ${p.rage ? 'rage' : ''} ${active ? 'onTurn' : ''} ${marked ? 'marked' : ''} ${legal ? 'legal' : ''} ${alive ? '' : 'out'}" ${legal || (s.watching && alive) ? '' : 'disabled'}>
  <span class="moName">${p.boss ? '♛ BOSS · ' : ''}${mine && !s.watching ? '<b class="myTag">我</b> ' : ''}${esc(p.name)}</span>
  <span class="moScene"><span class="moAvatar">${portrait(p)}</span><i></i><b>${badge}</b></span>
  <span class="moId">${p.rage ? '🔥 狂暴 · ' : p.boss ? '♛ ' : ''}${titleLabel(p.title) || roleOf(p).name}</span>
@@ -266,7 +273,9 @@ function drawHand(s) {
   const { pov, hand, c, watching, turn, playable } = s;
   const row = el('moCards'),
     offset = row.scrollLeft;
-  el('moWallet').innerHTML = pov ? `<b>☕ ${pov.mana}/${pov.maxMana}</b><b>◈ ${pov.gold} 金</b>` : '';
+  el('moWallet').innerHTML = pov
+    ? `<b>◈ ${pov.gold} 金</b><b class="sanity">♥ ${pov.hp}</b><b class="armor">◇ ${pov.shield}</b><b class="energy">☕ ${pov.mana}/${pov.maxMana}</b><span>${roleOf(pov).skill}</span>${pov.augments.map((a) => '<span>' + esc(a.name) + '</span>').join('')}`
+    : '';
   el('moActions').innerHTML = watching
     ? '点击工位切换视角'
     : ['shuffle', 'swap', 'btnForgeCard'].map(button).join('');
@@ -294,12 +303,15 @@ function drawHand(s) {
       ? estimate(s.g, s.me, c, s.victim || s.g.players.find((p) => p.id === game.selectedTargetId))
       : '';
   el('moDetails').classList.toggle('predicted', !!prediction);
-  el('moDetails').textContent = c
-    ? (prediction ? prediction + ' ｜ ' : '') +
-      cardTitle(c) +
-      ' · ' +
-      dayText(pov, c) +
-      (c.bonus ? ' ' + themes[c.deck ?? game.deck].tip : '')
+  el('moDetails').innerHTML = c
+    ? '<span class="ruleText">' +
+      esc(dayText(pov, c)) +
+      '</span>' +
+      (prediction ? ' ｜ ' + esc(prediction) : '') +
+      (c.bonus ? ' ' + esc(themes[c.deck ?? game.deck].tip) : '') +
+      ' · <span class="ruleName">' +
+      esc(cardTitle(c)) +
+      '</span>'
     : '手牌 ' +
       (pov?.handCount ?? hand.length) +
       (s.pov?.boss ? '/9' : '') +
@@ -322,7 +334,6 @@ function drawMenu(s) {
     'autoPlay',
     'records',
     'btnOpenCodex',
-    'btnMute',
     'watchInvite',
     'concede',
     s.watching ? 'btnSpecLeave' : 'quit',
@@ -422,7 +433,7 @@ export function initMobile() {
   arena.insertAdjacentHTML(
     'beforeend',
     `<div id="openOffice">
- <div class="moTop"><strong>${monitor}<span id="moSceneTitle">开放工位</span></strong><select class="battleSpeed" id="moPace" aria-label="战斗倍速"></select><button data-action="effects">状态</button><button id="mobileChat" aria-controls="chatDock">${chatIcon}公屏<b></b></button><button id="moMore">更多</button></div>
+ <div class="moTop"><strong>${monitor}<span id="moSceneTitle">开放工位</span></strong><select class="battleSpeed" id="moPace" aria-label="战斗倍速"></select><button data-action="effects">状态</button><button id="mobileChat" aria-controls="chatDock">${chatIcon}公屏<b></b></button><button data-action="btnMute" id="moSound" aria-label="影音设置">⚙</button><button id="moMore">更多</button></div>
  <div class="flowHead"><div id="moTurn"><small id="moRound"></small><b id="moActor" aria-live="polite"></b><span id="moMode"></span></div><div id="mobileFlow" hidden></div></div>
  <div id="moSpace"><div aria-hidden="true" class="conference"><div class="felt"><div class="inlay"></div></div>${cup}</div><div id="moFloor"></div><div id="moMenu" hidden></div></div>
  <div id="moDock"><div class="moTools"><span id="moWallet"></span><div id="moActions"></div></div>

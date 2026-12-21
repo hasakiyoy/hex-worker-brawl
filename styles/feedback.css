@@ -143,13 +143,13 @@
 .battleFx.impactNote .lessOT {
   color: #93fddc;
 }
-.ultimateCall.powerCall {
+.ultimateCall:not(.cineName).powerCall {
   background: linear-gradient(115deg, #115374, #10233d 50%, #0e6671);
   color: #ccfaff;
   border-color: #80eeff;
   box-shadow: 0 0 22px #00d8ff45;
 }
-.ultimateCall.epicCall {
+.ultimateCall:not(.cineName).epicCall {
   background: linear-gradient(115deg, #7445ab, #271c45 50%, #7445ab);
   color: #f2e0ff;
   border-color: #cba0ff;

@@ -95,6 +95,7 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   b.tx('REQ_AUG', { aug: b.s.draft.choices[0] });
   await b.until((s) => !s.draft);
   for (const w of [b, v]) {
+    w.tx('REQ_DESK', { action: 'egg', targetId: b.s.id, playerId: a.s.id, gen: 0 });
     w.tx('REQ_END', { playerId: a.s.id, gen: 0 });
     w.tx('speed', { value: 3 });
     w.tx('REQ_PLAY', { playerId: a.s.id, cardUid: card.uid, targetId: b.s.id, gen: 0 });
@@ -114,10 +115,13 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   a.tx('REQ_DESK', { action: 'shuffle' });
   await a.until(() => me(a).gold === gold - 2);
   assert.equal(me(a).cardsPlayedThisTurn, 1);
+  assert.equal(a.s.match.freeProps, true);
+  assert.equal(a.s.match.gesture, undefined);
   a.tx('REQ_DESK', { action: 'coffee', targetId: b.s.id });
+  a.tx('REQ_DESK', { action: 'award', targetId: b.s.id });
   await b.until((s) => s.match.gesture?.kind === 'coffee');
   await a.until((s) => s.match.gesture?.seq === 1);
-  assert.equal(me(a).gold, gold - 3);
+  assert.equal(me(a).gold, gold - 2);
   assert.deepEqual(a.s.match.gesture, b.s.match.gesture);
   const games = [];
   for (const [size, coop, n] of [
@@ -140,6 +144,10 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
     games.push(c);
   }
   await Promise.all(games.map((c) => c.until((s) => s.match.activeIdx >= 2)));
+  a.tx('speed', { value: 2 });
+  await Promise.all([a, b, v].map((w) => w.until((s) => s.match.speed === 2)));
+  for (const w of [a, b, v])
+    assert.deepEqual(w.s.match.gesture, { seq: 1, from: 0, to: 1, kind: 'coffee' });
   assert.equal(a.s.match.activeIdx, 0);
   assert.equal(a.s.match.roundNum, 1);
   const id = a.s.match.game;

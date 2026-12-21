@@ -75,6 +75,7 @@ function buildMatchState(participants, localRole, publicKey = '') {
     game: net.myId + '-' + Date.now() + '-' + Math.random(),
     roundNum: 1,
     speed: 1,
+    freeProps: true,
     activeIdx: 0,
     players,
     lastCard: null,

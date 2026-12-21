@@ -1,16 +1,17 @@
+import { expression } from './expressions.js';
 import { roleOf, roles } from '../data/roles.js';
 import { escapeHtml } from './dom.js';
 
 const crew = new URL('../../assets/crew12.webp', import.meta.url).href;
 
-export function portrait(player) {
+export function portrait(player, mood = player.hp <= 0 ? 'loss' : '') {
   const i = roles.indexOf(roleOf(player));
   const x = -(i % 4) * 100,
     y = -Math.floor(i / 4) * 100;
   const crown = player.boss
     ? '<path d="M27 6l12 7 11-11 11 11 12-7-5 17H32Z" fill="#ffda53" stroke="#381c28" stroke-width="3" stroke-linejoin="round"/>'
     : '';
-  return `<svg class="crewCut" viewBox="0 0 100 100" aria-hidden="true"><image href="${crew}" x="${x}" y="${y}" width="400" height="300"/>${crown}</svg>`;
+  return `<svg class="crewCut" data-role="${roles[i].id}" data-index="${i}" viewBox="0 0 100 100" aria-hidden="true"><g class="crewBody"><image href="${crew}" x="${x}" y="${y}" width="400" height="300"/>${mood ? expression(i, mood) : ''}${crown}</g></svg>`;
 }
 
 // Cell order in stickers.webp. Preserve original art in match data and reports.
@@ -69,11 +70,23 @@ const icons = [
   '📢',
   '🔥',
 ];
+// Row-major cells of transit.webp, one-based commute card numbers.
+const transit = [
+  0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 11, 2, 5, 2, 10, 11, 13, 3, 9, -1, 4, 13, 14, 2, 15,
+];
 export function stickerIndex(card) {
+  if (card.deck === 'commute') {
+    const cell = transit[Number(card.id?.split('_')[1]) - 1];
+    if (cell >= 0) return icons.length + cell;
+  }
   return card.id === 'fit_1' ? 1 : icons.indexOf(card.art);
 }
 export function cardArt(card) {
   const i = stickerIndex(card);
+  if (i >= icons.length) {
+    const n = i - icons.length;
+    return `<span aria-hidden="true" class="inkSticker transit" style="background-position:${((n % 4) * 100) / 3}% ${(Math.floor(n / 4) * 100) / 3}%"></span>`;
+  }
   const side = i < 16 ? 4 : 6,
     slot = i < 16 ? i : i - 16;
   return i < 0

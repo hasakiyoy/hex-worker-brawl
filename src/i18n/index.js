@@ -28,7 +28,7 @@ export function sourceText(element) {
   }).join('');
 }
 const namesIn =
-  '.playedCard,#playedInfo,.report,.player-chip,.seat-name,.pawn small,.moName,#moActor,#meName,#turnBanner,#moHint,#endTitle,#endDesc,#lastPlayedWrap,.moLast,#statusList strong,#statusList .source,#poolInfo div,#choiceList button span,#mobileFlow span,#desktopFlow span,#toast,.chatPicker,.chatTag,.sys,li,.statusPlayer,#specName';
+  '.cineName,.playedCard,#playedInfo,.report,.player-chip,.seat-name,.pawn small,.moName,#moActor,#meName,#turnBanner,#moHint,#endTitle,#endDesc,#lastPlayedWrap,.moLast,#statusList strong,#statusList .source,#poolInfo div,#choiceList button span,#mobileFlow span,#desktopFlow span,#toast,.chatPicker,.chatTag,.sys,li,.statusPlayer,#specName';
 function localize(node, attr, people) {
   const parent = attr ? node : node.parentElement;
   if (!parent || parent.closest('script,style,textarea,[translate=no]')) return;
