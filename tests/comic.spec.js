@@ -69,3 +69,28 @@ for (const [width, height, size, scene = 'day'] of [
     },
   );
 }
+
+test('手机先手的海克斯确认先于弹窗关闭时也能交接', async ({ page }) => {
+  await page.route('https://unpkg.com/**', (route) => route.abort());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  await page.click('[data-scene-choice="night"]');
+  await page.click('[data-mode="bot"]');
+  await page.click('[data-size="1"]');
+  await page.click('#btnStartBot');
+  await expect(page.locator('[data-pick="0"]')).toBeVisible();
+  await expect(page.locator('#moEnd')).toBeDisabled();
+  await page.click('[data-pick="0"]');
+  // Reproduce the guest's render order without changing the match or its first player.
+  await page.evaluate(async () => {
+    const { syncMobile } = await import('/src/ui/mobile.js');
+    const modal = document.getElementById('hexModal');
+    modal.classList.remove('hidden');
+    syncMobile();
+    modal.classList.add('hidden');
+  });
+  await expect(page.locator('#moActor')).toContainText('轮到你了');
+  await expect(page.locator('#moEnd')).toBeEnabled();
+  await page.click('#moEnd');
+  await expect(page.locator('#moEnd')).toBeDisabled();
+});

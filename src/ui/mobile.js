@@ -8,7 +8,7 @@ import { sourceText } from '../i18n/index.js';
 import { faceArt, frame, portrait } from './art.js';
 import { renderFlow } from './flow.js';
 import { linked, statusOf, shiftOf, dayText } from '../data/day.js';
-import { game, ui } from '../session.js';
+import { game, net, ui } from '../session.js';
 import { enemy, getMe, isObservingMode, side } from '../game/match.js';
 import { getEffectiveCost } from '../game/cards.js';
 import { roleOf } from '../data/roles.js';
@@ -81,8 +81,10 @@ function current() {
     actor = g.players[g.activeIdx];
   const live = g.players.filter((p) => p.hp > 0);
   const pov = watching ? live.find((p) => p.id === game.selectedTargetId) || live[0] : me;
-  const turn =
-    !watching && !g.winnerId && el('hexModal').classList.contains('hidden') && actor === me && !me.auto;
+  // A guest can receive the confirmed pick before the previous modal is hidden.
+  // Read the same pending offer as the draft UI, independent of render order.
+  const pendingOffer = net.cloudSend ? net.cloudDraft : me?.offer;
+  const turn = !watching && !g.winnerId && !pendingOffer && actor === me && !me.auto;
   const playable = (c) => turn && me.mana >= getEffectiveCost(me, c);
   const hand = pov?.hand || [],
     c = hand.find((c) => c.uid === selected);
