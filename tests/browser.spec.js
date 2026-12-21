@@ -23,9 +23,11 @@ test('手机和桌面的随机匹配都紧邻好友开黑右侧', async ({ page 
 test('手机图鉴可搜索各主题', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click('#btnOpenCodex');
-  for (const key of ['office', 'fit', 'fun', 'food']) {
+  for (const key of ['office', 'commute', 'fit', 'fun', 'food']) {
     await page.click('#codexDeck [data-deck="' + key + '"]');
-    await expect(page.locator('#codexGrid .card-item')).toHaveCount(key === 'office' ? 127 : 115);
+    await expect(page.locator('#codexGrid .card-item')).toHaveCount(
+      key === 'office' ? 127 : key === 'commute' ? 28 : 115,
+    );
   }
   await page.fill('#findCard', '光盘');
   await expect(page.locator('#codexGrid')).toContainText('最后一只煎饺');

@@ -2,8 +2,8 @@
 export const english = {
   打工人的一天: 'A Day on the Clock',
   统一牌组: 'Shared deck',
-  '职场、养生健身、休闲娱乐、吃喝拉撒共用一个抽牌池，保留各自的连招。':
-    'Work, wellness, downtime and snack breaks now share a draw pool. Their combos still work.',
+  '职场、养生健身、休闲娱乐、吃喝拉撒、交通出行共用一个抽牌池，保留各自的连招。':
+    'Work, wellness, downtime, snack breaks and commuting now share a draw pool. Their combos still work.',
   按卡牌来源筛选: 'Filter by card category',
   全天: 'All day',
   随机匹配: 'Find a match',

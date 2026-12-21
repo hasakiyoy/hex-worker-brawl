@@ -46,6 +46,7 @@ function buildMatchState(participants, localRole, publicKey = '') {
       hand: [],
       augments: [],
       cardsPlayedThisTurn: 0,
+      lastPlayedDeck: null,
       forgedThisTurn: false,
       trapDmg: 0,
       poisonStacks: 0,

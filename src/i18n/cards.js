@@ -8,6 +8,11 @@ const decks = {
   office: ['Office Brawl', 'Classic Office deck. Any role, any Augment. HR never has to know.'],
   fit: ['Wellness', 'Have 4+ Shield before playing a Charge card to trigger its bonus.', 'Charge'],
   fun: ['Off Duty', 'Encore bonuses kick in from the second card you play each turn.', 'Encore'],
+  commute: [
+    'Commute',
+    'Play a Transfer card right after a non-Commute card on the same turn for a bonus.',
+    'Transfer',
+  ],
   food: [
     'Food & Flush',
     'Clean Plate triggers at 2 or fewer cards left after play, before drawing.',

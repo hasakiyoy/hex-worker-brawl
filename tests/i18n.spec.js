@@ -12,9 +12,11 @@ test('Bilingual catalog, mobile switch with a selected target, persisted locale 
   await expect(at('language')).toHaveValue('auto');
   await expect(at('quickHire')).toContainText('Get Hired');
   await at('btnOpenCodex').click();
-  for (const deck of ['office', 'fit', 'food', 'fun']) {
+  for (const deck of ['office', 'commute', 'fit', 'food', 'fun']) {
     await page.click('#codexDeck [data-deck=' + deck + ']');
-    await expect(at('codexGrid').locator('.card-item')).toHaveCount(deck === 'office' ? 127 : 115);
+    await expect(at('codexGrid').locator('.card-item')).toHaveCount(
+      deck === 'office' ? 127 : deck === 'commute' ? 28 : 115,
+    );
     await expect(at('codexGrid')).not.toContainText(/\p{Script=Han}/u);
   }
   await page.click('#codexDeck [data-deck=office]');
