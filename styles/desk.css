@@ -1,0 +1,456 @@
+/* Public seat counters use the same order on both layouts. */
+#field .pawn[data-seat] > strong.seatStats,
+#moFloor .moStats.seatStats {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(2px, 0.54cqw, 7px);
+  font: 850 clamp(10px, 1.6cqw, 13px) / 1.1 system-ui;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.25px;
+}
+#moFloor .moStats.seatStats {
+  gap: 4px;
+  font-size: clamp(10px, 3vw, 13px);
+}
+:is(#field, #moFloor) .seatStats > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font: inherit;
+  color: #86ffd6;
+  white-space: nowrap;
+  overflow: visible;
+}
+:is(#field, #moFloor) .seatStats .seatShield {
+  color: #94d6ff;
+}
+:is(#field, #moFloor) .seatStats .seatHand,
+#arenaView .handPill {
+  color: #ffdc89;
+  background: #392b24;
+  box-shadow: inset 0 0 0 1px #cf995d73;
+  padding: 1px 3px;
+  border-radius: 4px;
+}
+:is(#field, #moFloor) .seatStats svg {
+  height: 0.95em;
+  width: 1em;
+  flex: none;
+}
+@container (max-width: 620px) {
+  #field .pawn[data-seat] > strong.seatStats {
+    gap: 2px;
+    font-size: 10px;
+    padding-inline: 0;
+  }
+}
+@media (max-width: 360px) {
+  #moFloor .moStats.seatStats {
+    gap: 2px;
+  }
+}
+#arenaView .turnClock:not([hidden]),
+#hexModal .turnClock:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 7px;
+  padding: 4px 6px;
+  font-weight: 900;
+  background: #342b28;
+  box-shadow: inset 0 0 0 1px #ffda804a;
+  min-width: 3.7em;
+  justify-content: center;
+}
+#arenaView .turnClock.urgent:not([hidden]),
+#hexModal .turnClock.urgent:not([hidden]) {
+  color: #ffb5bf;
+  background: #501e30;
+  box-shadow: inset 0 0 0 1px #ff7b8d;
+}
+/* Day shift: maple workbench, stitched writing pad and recessed cable ports.
+   The central lane stays clear for the last card and all targeting overlays. */
+[data-scene='day'] #arenaView .conference,
+[data-art='day'] .tableSample {
+  inset: 6% 2.5% 7%;
+  border-radius: clamp(12px, 2cqw, 26px);
+  background:
+    linear-gradient(
+      106deg,
+      #fff5ce42 12%,
+      transparent 12.4% 29%,
+      #fff5ce31 29.5% 40%,
+      transparent 40.5%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      #8841160d 0 1px,
+      transparent 1px 4px,
+      #ffecd02e 5px,
+      transparent 6px 11px
+    ),
+    url('../assets/desk-grain.svg') 0 0/ 390px 110px,
+    linear-gradient(168deg, #f5d6a0, #dca269 82%, #edbf82);
+  border: 2px solid #fff0c4;
+  box-shadow:
+    inset 0 0 0 2px #8e583d55,
+    inset 0 -4px 0 #88573433,
+    0 2px #b47a51,
+    0 6px #815036,
+    0 8px #513328,
+    0 14px 22px #11162899;
+}
+[data-scene='day'] #arenaView .conference .felt,
+[data-art='day'] .tableSample:after {
+  content: '';
+  position: absolute;
+  inset: 12% 10%;
+  border-radius: 16px;
+  border: 2px solid #27565b;
+  background:
+    repeating-linear-gradient(55deg, transparent 0 2px, #071f210d 2px 3px),
+    linear-gradient(155deg, #437c77, #25575b 65%, #204750);
+  box-shadow:
+    inset 0 1px #8cb9a6,
+    0 2px 1px #172f36,
+    0 6px 8px #66361744;
+}
+[data-scene='day'] #arenaView .conference .inlay {
+  inset: 5px;
+  border-radius: 11px;
+  border: 1px dashed #bfebd180;
+}
+[data-scene='day'] .conference .inlay:after {
+  display: none;
+}
+[data-scene='day'] #arenaView .conference:before,
+[data-scene='day'] #arenaView .conference:after {
+  content: '';
+  position: absolute;
+  top: 5%;
+  left: 4%;
+  width: clamp(14px, 2.4cqw, 26px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 30%, #1d2832 22%, transparent 25%), linear-gradient(#86959e, #425061);
+  box-shadow:
+    inset 0 0 0 2px #35424e,
+    0 2px #ffe4b4;
+}
+[data-scene='day'] #arenaView .conference:after {
+  left: auto;
+  right: 4%;
+}
+[data-scene='day'] #field .workRail {
+  position: absolute;
+  inset: 0;
+  background: url('../assets/workstation.svg') center / 100% 100% no-repeat;
+}
+[data-scene='day'] #field .tableKit .officeNotes,
+[data-scene='day'] #field .tableKit .takeaway {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  font-size: 0.86em;
+}
+[data-scene='day'] #field .tableKit .officeNotes {
+  left: 15%;
+}
+[data-scene='day'] #field .tableKit .takeaway {
+  right: 15%;
+}
+[data-scene='day'] #arenaView #moSpace .conference {
+  inset: 4% 1%;
+}
+[data-scene='day'] #arenaView #moSpace .conference .felt {
+  inset: 5% 4%;
+}
+
+/* Keep the lobby focused on choosing how to play. */
+.setup .nick-row {
+  margin: 18px 0 0;
+  padding: 10px 0 0;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid #ffffff19;
+  background: transparent;
+}
+.setup .nick-row :is(.btn, #titleShelf, #nickInput) {
+  color: #c4c5d9;
+  font-size: 12px;
+  font-weight: 600;
+}
+.setup .nick-row :is(.btn, #titleShelf) {
+  background: #ffffff05;
+  border: 1px solid #ffffff20;
+  box-shadow: none;
+}
+.setup .nick-row #nickInput:focus {
+  color: white;
+  outline: 1px solid #9ef5e6;
+}
+#arenaView .tools #battleMenu {
+  position: fixed;
+  margin: 0;
+  inset: auto;
+  color: #cbcadf;
+  background: #1b1c31;
+  border: 1px solid #53546c;
+  box-shadow: 0 10px 35px #06030ec4;
+  border-radius: 13px;
+  width: max-content;
+  min-width: 184px;
+  max-width: calc(100vw - 16px);
+  max-height: 60dvh;
+  padding: 8px;
+}
+#arenaView .tools #battleMenu:popover-open {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  text-align: center;
+}
+#arenaView .tools #battleMenu button {
+  height: auto;
+  padding: 9px 12px;
+  text-align: left;
+}
+#battleMenu :is(#concede, #quit) {
+  color: #ffb5bd;
+}
+#arenaView[data-training] #specOnlineTag {
+  display: none;
+}
+/* Top-level match controls only. Menu items, votes and coaching keep their layout. */
+#arenaView .tools > :is(button, select),
+#arenaView .tools #deskFlow .orderToggle {
+  flex: none;
+  box-sizing: border-box;
+  height: 34px;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #49465f;
+  background-color: #29273e;
+  color: #f2f0ff;
+  font: 700 13px/1.2 system-ui, sans-serif;
+  box-shadow: inset 0 1px #ffffff08;
+  white-space: nowrap;
+  transform: none;
+  transition: background-color 120ms, border-color 120ms;
+}
+#arenaView .tools > button,
+#arenaView .tools #deskFlow .orderToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+#arenaView .tools #deskFlow .orderToggle :is(strong, span) {
+  font: inherit;
+  color: inherit;
+}
+#arenaView .tools > :is(button, select):enabled:hover,
+#arenaView .tools #deskFlow .orderToggle:hover {
+  border-color: #8984a8;
+  background-color: #393650;
+}
+#arenaView .tools > :is(button, select):focus-visible,
+#arenaView .tools #deskFlow .orderToggle:focus-visible {
+  outline: 2px solid #cfff72;
+  outline-offset: 2px;
+}
+#arenaView .tools > :is(#pace, #battleMore) {
+  appearance: none;
+  padding-right: 26px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' stroke='%23ccc9e1' stroke-width='1.7' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+}
+#arenaView .tools #autoPlay.lit {
+  animation: none;
+  background-color: #403424;
+  border-color: #edc87d;
+  color: #ffe195;
+}
+#arenaView .tools:has(#battleMenu:popover-open) #battleMore,
+#arenaView .tools #deskFlow .orderToggle[aria-expanded='true'],
+#arenaView .tools #chatSwitch[aria-expanded='true'] {
+  border-color: #88d6fd;
+  color: #b8ebff;
+  background-color: #25384c;
+}
+#arenaView .tools #chatSwitch.hasUnread {
+  color: #ebdcff;
+  background-color: #483566;
+  border-color: #9278be;
+}
+#arenaView .tools #battleMore {
+  order: 10;
+}
+#hexModal .hex-modal:has(#openingRole:not([hidden])) {
+  max-width: 940px;
+  position: relative;
+  overscroll-behavior: contain;
+}
+#openingRole[hidden] {
+  display: none;
+}
+#openingRole {
+  text-align: left;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #ffffff27;
+  padding-bottom: 10px;
+}
+.jobHeading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.jobHeading strong {
+  color: #dcff6d;
+  font-size: 17px;
+}
+.jobHeading small {
+  color: #bdc4dd;
+  font-size: 12px;
+}
+#hexModal .turnClock:not([hidden]) {
+  float: right;
+  position: sticky;
+  z-index: 4;
+  top: 0;
+}
+#openingRole #crewPicker {
+  margin: 10px 0;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+}
+#openingRole #crewPicker button {
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  padding: 4px 1px;
+}
+#openingRole #crewPicker .crewCut {
+  width: min(5vw, 52px);
+  height: auto;
+}
+#openingRole #crewPicker span {
+  font-size: 11px;
+  white-space: normal;
+}
+#openingRole .jobs {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #dfdef2;
+}
+#openingRole .jobs label {
+  flex-shrink: 0;
+}
+#openingRole #talent {
+  color: #f8d989;
+  line-height: 1.45;
+}
+@media (max-width: 840px) {
+  #openingRole #crewPicker {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  #openingRole #crewPicker .crewCut {
+    width: min(8vw, 42px);
+  }
+  #openingRole .jobs {
+    flex-wrap: wrap;
+  }
+  #openingRole .jobs label {
+    display: none;
+  }
+  #hexModal .hex-modal:has(#openingRole:not([hidden])) {
+    padding: 12px;
+  }
+}
+@media (max-width: 480px) {
+  #openingRole #crewPicker button {
+    font-size: 10px;
+  }
+  #openingRole #crewPicker span {
+    font-size: 10px;
+    line-height: 1.1;
+  }
+  html:lang(en) #openingRole #crewPicker {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Reserve the midpoint above the cards even while a bot is acting. */
+.playTimer {
+  display: none;
+}
+#arenaView[data-timed] .playTimer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  pointer-events: none;
+  position: relative;
+  z-index: 10;
+}
+#arenaView[data-timed] .hand-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
+  gap: 8px;
+}
+#arenaView[data-timed] .hand-controls .hand-buttons {
+  justify-self: end;
+  max-width: 100%;
+  min-width: 0;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  overflow: visible;
+}
+#arenaView .playTimer .turnClock:not([hidden]) {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 96px;
+  padding: 3px 6px 5px;
+  font-size: 15px;
+  line-height: 18px;
+}
+.playTimer .turnClock::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: currentColor;
+  transform: scaleX(var(--remaining, 1));
+  transform-origin: left;
+}
+@media (max-width: 1150px) {
+  #arenaView[data-timed] .hand-controls {
+    grid-template-columns: minmax(0, 1fr) 68px minmax(0, 1fr);
+    gap: 4px;
+  }
+  #arenaView[data-timed] .hand-controls .hand-buttons .btn {
+    font-size: 11px;
+    padding-inline: 4px;
+  }
+}
+#arenaView[data-timed] #moDock .playTimer {
+  margin-top: 3px;
+  min-height: 19px;
+}
+#arenaView #moDock .playTimer .turnClock:not([hidden]) {
+  padding: 1px 4px 3px;
+  font-size: 13px;
+  line-height: 15px;
+}
+#arenaView[data-timed] #moCards {
+  padding-top: 5px;
+}

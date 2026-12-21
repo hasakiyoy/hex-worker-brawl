@@ -138,7 +138,6 @@ try {
   for (const p of [a, b]) await p.click('#profileClose');
   await a.click('[data-size="1"]');
   await a.click('[data-shift=fire]');
-  await a.selectOption('#job', 'c_storm');
   await a.click('#btnCreateRoom');
   await until(() => a.state?.code);
   const { code, key, id: seat } = a.state;
@@ -162,6 +161,7 @@ try {
   await until(() => b.state?.id);
   for (const p of [a, b]) await p.click('#ready');
   await a.click('#btnHostStartGame');
+  await a.selectOption('#job', 'c_storm');
   for (const p of [a, b]) await p.click('[data-pick="0"]');
   const match = () => a.state.match;
   const aTurn = () => match().players[match().activeIdx].id === seat;

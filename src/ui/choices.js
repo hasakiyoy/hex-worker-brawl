@@ -6,6 +6,7 @@ import { enemy, getMe, slot } from '../game/match.js';
 import { sendToHost } from '../network/transport.js';
 import { deskAction } from '../game/hand.js';
 import { executeForgeCard } from '../game/actions.js';
+import { expireTurn } from '../game/authority.js';
 import { executeCardPlay } from '../game/combat.js';
 import { el, escapeHtml } from './dom.js';
 import { forgePlan, getEffectiveCost, promotion } from '../game/cards.js';
@@ -36,10 +37,12 @@ function playOwn(uid, healId) {
       targetId: game.selectedTargetId,
       healId,
     });
-  else executeCardPlay(net.myId, uid, game.selectedTargetId, healId);
+  else if (!getMe()?.auto && !expireTurn())
+    executeCardPlay(net.myId, uid, game.selectedTargetId, healId);
 }
 
-function closeChoice() {
+function closeChoice(keepGifts = false) {
+  if (keepGifts === true && el('choiceList').matches('.giftGrid,.giftTargets')) return;
   el('choiceModal').classList.add('hidden');
 }
 
@@ -95,11 +98,10 @@ function initChoices() {
     ]);
   el('props').onclick = () => {
     if (!el('giftToggle').checked || !game.match?.freeProps) return;
-    const match = game.match.game,
-      round = game.match.roundNum;
+    const match = game.match.game;
     choose(
       '工位互动',
-      '全部免费，每回合共用 1 次。只播动画，不改变战局。',
+      '全程免费，随时可用。所有道具共用 5 秒冷却，不影响战局。',
       Object.entries(gifts).map(([kind, title]) => ({
         label:
           '<span class="propIcon ' + kind + '">' + giftArt[kind] + '<span>' + title + '</span></span>',
@@ -120,12 +122,7 @@ function initChoices() {
                   giftArt[kind] +
                   '</b>',
                 go: () => {
-                  if (
-                    game.match?.game === match &&
-                    game.match.roundNum === round &&
-                    el('giftToggle').checked &&
-                    !el('props').disabled
-                  )
+                  if (game.match?.game === match && el('giftToggle').checked && !el('props').disabled)
                     requestDesk(kind, null, p.id);
                 },
               })),

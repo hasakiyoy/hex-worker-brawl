@@ -1,4 +1,4 @@
-import { themes } from '../data/decks.js';
+import { cardArchive, themes } from '../data/decks.js';
 import { shifts } from '../data/day.js';
 import { luckEffects } from '../data/effects.js';
 import { names } from './cardNames.js';
@@ -22,7 +22,7 @@ const decks = {
 const types = {
   单体: 'Strike',
   单体核爆: 'Nuke',
-  穿透真伤: 'Pierce',
+  无视护盾: 'Pierce',
   斩杀收割: 'Execute',
   '攻击＋治疗': 'Hit & heal',
   破盾克星: 'Shatter',
@@ -52,8 +52,8 @@ const types = {
   陷阱反甲: 'Counter',
   持续折磨: 'DoT',
   弃牌破坏: 'Discard',
-  高伤陷阱: 'Trap',
-  爆发毒伤: 'Detonate',
+  反击陷阱: 'Trap',
+  引爆加班: 'Detonate',
   沉默干扰: 'Disrupt',
   群体诅咒: 'Curse',
   精神威慑: 'Intimidate',
@@ -107,19 +107,19 @@ export function describe(c, star) {
   add('aoeManaLock', (n) => 'Lock ' + n + ' Caffeine next turn');
   add('poison', (n) => '+' + n + ' Overtime');
   add('aoePoison', (n) => '+' + n + ' Overtime');
-  add('detonatePoison', (n) => n + ' true damage per Overtime (max 5)');
+  add('detonatePoison', (n) => 'Bypass Shield, −' + n + ' Sanity per Overtime (max 5)');
   add('trap', (n) => 'Counter trap ' + n);
   add(
     'shieldBash',
-    (n) => n + '× Shield damage. ' + (stat('keepHalfShield') ? 'Keep half' : 'Spend all') + ' Shield',
+    (n) => 'Sanity loss = ' + n + '× Shield. ' + (stat('keepHalfShield') ? 'Keep half' : 'Spend all') + ' Shield',
   );
-  add('pierce', (n) => n + ' true damage');
-  add('dmg', (n) => n + (stat('multiHit') ? ' × ' + stat('multiHit') : '') + ' damage');
+  add('pierce', (n) => 'Bypass Shield, −' + n + ' Sanity');
+  add('dmg', (n) => '−' + n + (stat('multiHit') ? ' × ' + stat('multiHit') : '') + ' Sanity');
   add('execHp', (n) => 'Double at ≤' + n + ' Sanity');
   add('comboDmg', (n) => n + ' instead if not first play');
   add('fullHpDmg', (n) => n + ' instead vs full Sanity');
   add('vampPerTarget', (n) => 'Heal ' + n + ' per target');
-  add('chaos', (n) => 'Roll ×' + n + ': heal 8 / AoE 4 / draw 3 / +2 Caffeine');
+  add('chaos', (n) => 'Roll ×' + n + ': +8 Sanity / all rivals −4 Sanity / draw 3 / +2 Caffeine');
   add('heal', (n) => 'Heal ' + n);
   add('groupHeal', (n) => 'Team heals ' + n);
   add('shield', (n) => 'Gain ' + n + ' Shield');
@@ -128,7 +128,7 @@ export function describe(c, star) {
   if (c.bonus)
     parts.push(
       decks[c.deck][2] +
-        (c.bonus === 'ward' ? ' +3 Shield' : c.isAoe ? ' +1 damage each' : ' +2 damage'),
+        (c.bonus === 'ward' ? ' +3 Shield' : c.isAoe ? ' −1 more Sanity each' : ' −2 more Sanity'),
     );
   return (c.isAoe ? 'All rivals: ' : '') + parts.join('. ');
 }
@@ -138,7 +138,7 @@ for (const [id, t] of Object.entries(themes)) {
   cardText[t.name] = name;
   cardText[t.tip] = tip;
   if (tag) cardText[t.tag] = tag;
-  for (const c of t.cards) {
+  for (const c of cardArchive[id]) {
     const [base, up = base + '★'] = names[c.id];
     cardText[c.name] = base;
     cardText[c.upName] = up;

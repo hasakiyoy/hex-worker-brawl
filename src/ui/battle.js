@@ -1,3 +1,4 @@
+import { sourceText } from '../i18n/index.js';
 import { game, net } from '../session.js';
 import { getMe, isObservingMode } from '../game/match.js';
 import { electorate, surrender, requiredVotes } from '../game/authority.js';
@@ -36,20 +37,28 @@ function updateClock() {
   const remaining = (until) => Math.max(0, Math.ceil((until - Date.now() + offset) / 1000));
   const active = g.players[g.activeIdx];
   const on = !!g.clock && !active.auto;
+  el('arenaView').toggleAttribute('data-timed', !!g.turnSeconds && !g.training);
   for (const node of document.querySelectorAll('.turnClock')) {
     node.hidden = !on;
     if (on) {
       const n = remaining(g.clock.until);
       const text = '◷ ' + n + 's';
       if (node.textContent !== text) node.textContent = text;
-      node.classList.toggle('urgent', n <= 10);
+      node.style.setProperty('--remaining', Math.min(1, n / g.turnSeconds));
+      node.classList.toggle('urgent', n <= 5);
     }
+  }
+  const cooldown = remaining(getMe()?.giftUntil || 0);
+  for (const button of document.querySelectorAll('#props, [data-action="props"]')) {
+    button.disabled = cooldown > 0;
+    const label = cooldown ? '互动 · ' + cooldown + 's' : '互动 · 免费';
+    if (sourceText(button) !== label) button.textContent = label;
   }
   const ballot = g.votes?.[getMe()?.team];
   if (ballot)
     for (const span of document.querySelectorAll('.voteTime'))
       span.textContent = remaining(ballot.until) + 's';
-  if (on || ballot) alarm = setTimeout(updateClock, 250);
+  if (on || ballot || cooldown) alarm = setTimeout(updateClock, 250);
 }
 
 function sendVote(g, yes, ballot) {
@@ -72,6 +81,7 @@ export function renderBattleControls() {
     me = getMe();
   const enabled = !g.winnerId && !g.training && !isObservingMode() && !me?.managed;
   const vote = enabled && g.votes?.[me.team];
+  if (g.winnerId) el('battleMenu').hidePopover();
   const btn = el('concede');
   const auto = el('autoPlay');
   auto.disabled = !!(
@@ -124,26 +134,38 @@ export function renderBattleControls() {
   }
   if (me?.auto || g.winnerId || me?.hp <= 0) {
     el('hexModal').classList.add('hidden');
-    el('choiceModal').classList.add('hidden');
+    if (g.winnerId || me?.hp <= 0 || !el('choiceList').matches('.giftGrid,.giftTargets'))
+      el('choiceModal').classList.add('hidden');
   }
   updateClock();
 }
 
 export function initBattleControls() {
+  const menu = el('battleMenu');
+  menu.addEventListener('beforetoggle', (e) => {
+    if (e.newState !== 'open') return;
+    const bounds = el('battleMore').getBoundingClientRect();
+    menu.style.top = bounds.bottom + 6 + 'px';
+    menu.style.right = Math.max(8, innerWidth - bounds.right) + 'px';
+  });
+  menu.addEventListener(
+    'click',
+    (e) => {
+      if (e.target.closest('button')) menu.hidePopover();
+    },
+    true,
+  );
+  window.addEventListener('resize', () => menu.hidePopover());
   el('confirmConcede').onclick = () => {
     el('concedeDialog').close();
     if (game.match && game.match.game === el('concedeDialog').dataset.game) sendVote(game.match, true);
   };
-  for (const container of [
-    el('arenaView').querySelector('.tools'),
-    el('moTurn'),
-    el('hexModalTitle').parentElement,
-  ]) {
-    container.insertAdjacentHTML(
-      'afterbegin',
-      '<span class="turnClock" hidden title="超时由 AI 托管"></span>',
-    );
-  }
+  const clock = '<span class="turnClock" role="timer" hidden title="超时由 AI 托管"></span>';
+  const slot = '<div class="playTimer">' + clock + '</div>';
+  el('arenaView').querySelector('.hand-buttons').insertAdjacentHTML('beforebegin', slot);
+  el('moCards').insertAdjacentHTML('beforebegin', slot);
+  el('specHandRow').insertAdjacentHTML('beforebegin', slot);
+  el('hexModalTitle').parentElement.insertAdjacentHTML('afterbegin', clock);
   for (const row of [
     el('arenaView').querySelector('.tools'),
     el('openOffice').querySelector('.flowHead'),

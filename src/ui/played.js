@@ -1,3 +1,4 @@
+import { effectTags } from './effectTags.js';
 import { el, escapeHtml as esc } from './dom.js';
 import { game } from '../session.js';
 import { cardArt, frame } from './art.js';
@@ -7,7 +8,7 @@ export function playedCard(g, mobile = false, detail = false) {
   if (!c) return '';
   const up = c.star === 2,
     sweep = g.fx?.sweep;
-  const desc = sweep ? '敌方全体 ' + g.fx.amount + ' 伤' : up ? c.upDesc : c.desc;
+  const desc = sweep ? '敌方全体心态 −' + g.fx.amount : up ? c.upDesc : c.desc;
   const title = up ? c.upName : c.name;
   const combo = c.gymLink ? '下班去健身 · 额外 +3 护盾' : c.combo;
   const cls =
@@ -39,7 +40,7 @@ export function playedCard(g, mobile = false, detail = false) {
       : '') +
     '</div>' +
     '<div class="playRules">' +
-    esc(desc || c.desc || '') +
+    (detail ? esc(desc || c.desc || '') : effectTags(desc || c.desc)) +
     '</div>' +
     '<div class="playTitle">' +
     (up && !title?.includes('★') ? '★ ' : '') +

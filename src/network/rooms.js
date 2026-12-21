@@ -1,3 +1,4 @@
+import { endTour } from '../ui/tour.js';
 import { peerOffers } from '../game/offers.js';
 import { turnLimit, armClock } from '../game/authority.js';
 import { fillSeats } from '../game/seats.js';
@@ -365,6 +366,8 @@ function startBotBrawl() {
   ];
   const seats = fillSeats(participants, game, net.botTotalPlayers);
   game.match = buildMatchState(seats, chosenRole(), publicKey);
+  game.match.turnSeconds = turnLimit('ai');
+  armClock();
   peerOffers(game.match);
   broadcastToGuests({ type: 'START_GAME', state: game.match });
   setConnStatus(true, 'AI · ' + label());
@@ -374,6 +377,7 @@ function startBotBrawl() {
 }
 
 export function returnToSetup() {
+  endTour();
   game.match = null;
   for (const id of ['arenaView', 'endModal', 'hexModal']) el(id).classList.add('hidden');
   el('lobbyView').classList.remove('hidden');
@@ -391,6 +395,7 @@ export function prepareRematch() {
   broadcastRoster();
 }
 function leaveRoom() {
+  endTour();
   if (net.cloudSend) closeCloud();
   if (net.mode === 'join' && net.joinHandshakeDone) sendToHost({ type: 'LEAVE' });
   if (net.mode === 'bot') broadcastToGuests({ type: 'CLOSED' });

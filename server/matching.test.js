@@ -75,7 +75,7 @@ test('真人排队、取消、分模式、手牌隔离、投降票数和战报�
     }
     await wait(() => peers.every((w) => w.state?.match));
     const g = peers[0].state.match;
-    assert.equal(g.turnSeconds, 60);
+    assert.equal(g.turnSeconds, 15);
     assert(g.matched);
     assert.equal(g.players.length, total);
     assert.equal(g.players.filter((p) => p.boss).length, Number(size === 6));

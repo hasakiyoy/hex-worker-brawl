@@ -69,9 +69,6 @@
   height: auto;
   min-height: 234px;
 }
-#codexGrid .card-desc span {
-  font-size: 12px !important;
-}
 #handRow .ready .card-tag {
   color: #12191b;
   background: #aff8d2;

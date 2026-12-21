@@ -77,6 +77,6 @@ test('played effects precede the title in desktop, mobile and expanded view', ()
   g.lastActor = 'Jinx';
   g.lastCard = { ...g.players[0].hand[0], star: 2, upName: '★强拍', upDesc: '获得护盾' };
   for (const html of [playedCard(g), playedCard(g, true), playedCard(g, false, true)]) {
-    assert.match(html, /Jinx.*playRules">获得护盾.*playTitle">★强拍/);
+    assert.match(html, /Jinx.*playRules">.*获得护盾.*playTitle">★强拍/);
   }
 });

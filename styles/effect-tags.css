@@ -1,0 +1,269 @@
+/* All cards share the same top rail, illustration, effect window and title baseline. */
+:is(#handRow, #specHandRow, #codexGrid) .card-item[data-fee][data-frame] {
+  --card-height: 201px;
+  --art-height: 56px;
+  --title-height: 31px;
+  --edge: linear-gradient(145deg, var(--ink), var(--wash) 66%, var(--ink));
+  --face: linear-gradient(
+    154deg,
+    color-mix(in srgb, var(--wash) 78%, var(--ink)) 0%,
+    var(--wash) 21%,
+    color-mix(in srgb, var(--wash) 36%, #15192e) 54%,
+    #101321 97%
+  );
+  background:
+    var(--face) padding-box,
+    var(--edge) border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 28px var(--art-height) minmax(0, 1fr) var(--title-height);
+  grid-template-areas: 'fee' 'icon' 'effects' 'title';
+  align-items: center;
+  justify-items: stretch;
+  height: var(--card-height);
+  min-height: var(--card-height);
+  padding: 6px 7px;
+  gap: 0;
+}
+:is(#handRow, #specHandRow, #codexGrid) .card-item[data-frame]:not([data-frame='standard']) {
+  --edge: linear-gradient(
+    145deg,
+    var(--endfoil),
+    #fff 23%,
+    var(--foil) 40%,
+    var(--endfoil) 70%,
+    var(--foil)
+  );
+}
+:is(#handRow, #specHandRow, #codexGrid) .card-item[data-fee]:before {
+  inset: 0;
+  mask-image: linear-gradient(165deg, #000c, transparent 82%);
+}
+:is(#handRow, #specHandRow, #codexGrid) .card-top {
+  grid-area: fee;
+  align-self: start;
+  min-width: 0;
+  gap: 3px;
+}
+:is(#handRow, #specHandRow, #codexGrid) .cost-orb {
+  flex-shrink: 0;
+}
+:is(#handRow, #specHandRow, #codexGrid) .card-tag {
+  font: 800 10px/1.13 system-ui;
+  text-align: center;
+  color: color-mix(in srgb, var(--ink) 58%, white);
+  background: #0a0c1be8;
+  padding: 3px 5px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+:is(#handRow, #specHandRow, #codexGrid) .card-art {
+  grid-area: icon;
+  justify-self: center;
+  width: calc(var(--art-height) * 0.78);
+  height: calc(var(--art-height) * 0.78);
+  margin: 0;
+  font-size: calc(var(--art-height) * 0.62);
+  line-height: 1;
+}
+:is(#handRow, #specHandRow, #codexGrid) .card-desc {
+  grid-area: effects;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  align-content: safe center;
+  text-align: center;
+  margin: 0;
+  padding: 1px 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+:is(#handRow, #specHandRow, #codexGrid) .card-name {
+  grid-area: title;
+  align-self: stretch;
+  display: block;
+  align-content: center;
+  margin: 0;
+  padding: 2px 0 0;
+  text-align: center;
+  font-weight: 850;
+  line-height: 1.12;
+  text-wrap: balance;
+  color: color-mix(in srgb, var(--ink) 66%, white);
+  text-shadow: 0 1px 3px #050712;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 21%, transparent);
+}
+:is(#handRow, #specHandRow) .card-item.upgraded .card-name {
+  color: #ffdf85;
+}
+:is(#handRow, #specHandRow) .card-item.disabled {
+  opacity: 1;
+  border-color: #555871;
+  box-shadow: none;
+}
+:is(#handRow, #specHandRow) .disabled :is(.card-art, .card-top) {
+  filter: saturate(0.38);
+}
+:is(#handRow, #specHandRow) .disabled .card-name {
+  color: #d7dbea;
+}
+#codexGrid .card-item[data-fee][data-frame] {
+  --card-height: 316px;
+  grid-template-rows: 28px var(--art-height) minmax(0, 1fr) var(--title-height) 109px;
+  grid-template-areas: 'fee' 'icon' 'effects' 'title' 'upgrade';
+  padding: 6px 8px;
+}
+#codexGrid .codexUpgrade {
+  grid-area: upgrade;
+  align-self: stretch;
+  display: grid;
+  grid-template-rows: 30px minmax(0, 1fr);
+  text-align: center;
+  border-top: 1px dashed #e6bc6254;
+  min-height: 0;
+}
+.codexUpgrade strong {
+  align-self: center;
+  font: 800 12px/1.14 system-ui;
+  color: #ffda89;
+  text-wrap: balance;
+}
+#codexGrid .codexUpgrade .effectList {
+  align-content: safe center;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.effectList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  font:
+    750 12px/1.32 system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+}
+.effectList .effectTag {
+  --label: #eee6ff;
+  display: inline-block;
+  box-sizing: border-box;
+  max-width: 100%;
+  border-radius: 5px;
+  padding: 2px 5px;
+  letter-spacing: 0;
+  background: color-mix(in srgb, var(--label) 9%, #080d1e);
+  color: var(--label);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--label) 28%, transparent);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.effectList .loss {
+  --label: #ffb9c4;
+}
+.effectList .gain {
+  --label: #95ffcf;
+}
+.effectList .guard {
+  --label: #abe3ff;
+}
+.effectList .trigger {
+  --label: #ffe29c;
+}
+#arenaView :is(#handRow, #specHandRow) .effectList {
+  font-size: clamp(11px, 0.93vw, 14px);
+}
+/* Keep four single-line effects visible even in the compact desktop hand. */
+#arenaView :is(#handRow, #specHandRow) .effectList:has(> :nth-child(3)),
+#codexGrid .effectList:has(> :nth-child(4)) {
+  font-size: 11px;
+  line-height: 13px;
+  gap: 1px 3px;
+}
+#arenaView :is(#handRow, #specHandRow) .effectList:has(> :nth-child(3)) .effectTag,
+#codexGrid .effectList:has(> :nth-child(4)) .effectTag {
+  padding: 1px 3px;
+}
+/* Reserve a fifth line for wrapped conditions on narrow hands. */
+#arenaView :is(#handRow, #specHandRow) .effectList:has(> :nth-child(4)) .effectTag {
+  line-height: 12px;
+  padding-block: 0.5px;
+}
+html:lang(en) :is(#handRow, #specHandRow, #codexGrid) .card-name {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+html:lang(en) #codexGrid .card-item[data-fee][data-frame] {
+  --card-height: 366px;
+  grid-template-rows: 28px var(--art-height) minmax(0, 1fr) var(--title-height) 134px;
+}
+#arenaView #field button.playedCard[data-fee],
+#moFloor button.playedCard[data-fee],
+#playedInfo article.playedCard[data-fee] {
+  background: linear-gradient(145deg, var(--wash, #243865), #14172a 96%);
+}
+#arenaView #field button.playedCard .playArt,
+#moFloor .playedCard .playArt {
+  background: linear-gradient(155deg, var(--wash, #273b57), #191b2a);
+}
+.playRules .effectList,
+#moDetails .effectList {
+  justify-content: flex-start;
+  font-size: 0.92em;
+}
+#moDetails .effectList {
+  display: inline-flex;
+  vertical-align: middle;
+}
+#moFloor .playRules .effectList {
+  font-size: 11px;
+  gap: 2px;
+}
+#moFloor .effectList .effectTag,
+#moDetails .effectList .effectTag {
+  padding: 1px 4px;
+}
+@media (max-height: 850px), (max-width: 1130px) {
+  #arenaView :is(#handRow, #specHandRow) .card-item[data-fee] {
+    --art-height: 38px;
+    --card-height: 174px;
+    --title-height: 27px;
+    padding: 4px 6px;
+  }
+  #arenaView :is(#handRow, #specHandRow) .effectList {
+    font-size: 11px;
+    gap: 2px;
+  }
+  #arenaView :is(#handRow, #specHandRow) .effectTag {
+    padding: 1px 4px;
+  }
+}
+#arenaView #field button.playedCard .playTitle,
+#moFloor .playedCard .playTitle {
+  color: color-mix(in srgb, var(--ink, #c7daff) 62%, white);
+  text-shadow: 0 1px 3px #070a16;
+}
+#moCards .moCard[data-fee] {
+  background: linear-gradient(160deg, var(--wash), #141629 97%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 22px minmax(0, 1fr) 29px;
+  padding: 0;
+  justify-items: center;
+}
+#moCards .moCard i {
+  grid-row: 2;
+  top: 0;
+  margin: 0;
+  font-size: clamp(22px, 3.9dvh, 32px);
+}
+#moCards .moCard strong {
+  grid-row: 3;
+  color: #fbfcff;
+  text-shadow: 0 1px 2px #090b1c;
+  background: none;
+  line-height: 1.12;
+  padding: 2px;
+  min-height: 0;
+}

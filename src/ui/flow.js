@@ -1,3 +1,4 @@
+import { endTour, syncTour } from './tour.js';
 import { coachingNote, example } from './orientation.js';
 import { motionLevel } from './motion.js';
 import { net } from '../session.js';
@@ -51,13 +52,13 @@ function advice({ g, me, turn, c, need, playable }, mobile, ready) {
     return ['联动条件', '同回合先下班再健身，额外 +3 护盾。手牌已变，可继续出牌或点「下班交接」。'];
   }
   if (r === 2 && lesson.merged && me.hand.some((x) => x.id === 'day_task' && x.star === 2))
-    return ['同名牌自动合成', '两张「拆分需求」合成一张★，伤害从 3 升到 5。点这张牌试试。'];
+    return ['同名牌自动合成', '两张「拆分需求」合成一张★，心态扣减从 3 升到 5。点这张牌试试。'];
   if (r === 1 && find('day_task'))
     return [
       '打出第一张牌',
       mobile
         ? '点下方「拆分需求」，选对手，再点「出牌」。'
-        : '已锁定对手。点击底部「拆分需求」，打出 3 点伤害。',
+        : '已锁定对手。点击底部「拆分需求」，让对手扣 3 点心态。',
     ];
   return [
     r === 2 ? '自动合成' : '自由出牌',
@@ -66,7 +67,7 @@ function advice({ g, me, turn, c, need, playable }, mobile, ready) {
       : '点亮起的手牌即可出牌，也可以点「下班交接」。',
   ];
 }
-function guide(node, s, mobile) {
+function guide(node, s, mobile, restart = false) {
   const { g, me, turn } = s;
   const r = g.roundNum;
   // Use the same decision as the active hand, including discounts and turn restrictions.
@@ -135,13 +136,17 @@ function guide(node, s, mobile) {
   const demo = node.querySelector('details');
   if (demo)
     demo.ontoggle = () => {
-      if (demo.open) demo.querySelector('.demoSheet').scrollTop = 0;
+      if (demo.open) {
+        endTour();
+        demo.querySelector('.demoSheet').scrollTop = 0;
+      } else if (demo.isConnected) syncTour(node, s, mobile, ready, folded);
       if (!mobile) el('guideSlot').scrollTop = 0;
     };
   node.querySelector('button').onclick = () => {
     folded = !folded;
-    guide(node, s, mobile);
+    guide(node, s, mobile, !folded);
   };
+  syncTour(node, s, mobile, ready, folded, restart);
 }
 export function renderFlow(node, s) {
   const { g, watching, turn } = s,
@@ -154,6 +159,7 @@ export function renderFlow(node, s) {
   if (!mobile) el('arenaView').toggleAttribute('data-training', !!g.training);
   node.hidden = !!g.winnerId || (!!g.training && !guideOn);
   if (!guideOn) {
+    endTour();
     el(mobile ? 'moEnd' : 'btnEndTurn').classList.remove('coachPick');
     if (mobile) el('moPlay').classList.remove('coachPick');
   }

@@ -22,10 +22,10 @@ export const english = {
   开始匹配: 'Start search',
   对战模式: 'Game mode',
   '10 人乱斗': '10-player free-for-all',
-  '沿用当前角色和今日安排。真人到齐自动开局，BOSS 随机分配。':
-    'Keep your job and agenda. Play starts with a full human roster. The boss is picked at random.',
-  '每回合 60 秒，超时由 AI 接管。排队满 2 分钟自动取消。':
-    '60 seconds per turn, then AI takes over. The search ends after 2 minutes.',
+  '沿用今日安排。匹配成功后选择角色，BOSS 随机分配。':
+    'Keep your agenda. Pick a role after matching. The boss is picked at random.',
+  '每次出牌限时 15 秒，成功出牌后重新计时。超时由 AI 接管，排队满 2 分钟自动取消。':
+    'You get 15 seconds per play. Each card you play resets the timer. AI takes over at zero. Matchmaking ends after 2 minutes.',
   '正在寻找对手，到时自动取消': 'Looking for coworkers. Search stops at zero.',
   正在取消匹配: 'Canceling search…',
   '匹配已超时，已自动取消。': 'No match in 2 minutes. Search canceled.',
@@ -46,10 +46,10 @@ export const english = {
   '花 3 金加抽 1 张': 'Drew a card for 3 gold',
   确认加抽: 'Buy one card',
   '每回合限一次，同名普通牌自动合成。': 'Once a turn. Matching base cards merge automatically.',
-  '全部免费，每回合共用 1 次。只播动画，不改变战局。':
-    'All free. One per turn across all props. Just for fun, no combat effects.',
+  '全程免费，随时可用。所有道具共用 5 秒冷却，不影响战局。':
+    'Free on any turn. All props share a 5s cooldown. No combat effects.',
   '互动 · 免费': 'Props · Free',
-  '互动 · 下回合': 'Props · Next turn',
+  互动: 'Props',
   显示工位互动: 'Show desk interactions',
   请喝咖啡: 'Coffee break',
   甩锅: 'Pass the buck',
@@ -81,9 +81,10 @@ export const english = {
   顶班协作: 'Shift cover',
   下班去健身: 'Gym after work',
   延后压力: 'Deferred stress',
-  回合限时: 'Turn timer',
+  每次出牌限时: 'Time per play',
   不限时: 'Off',
   '超时由 AI 托管': 'AI takes over on timeout',
+  '出牌超时，AI 接管': 'Time’s up. AI takes over',
   '回合超时，AI 接管': 'Time’s up. AI takes over',
   超时托管中: 'AI finishing turn',
   投降: 'Concede',
@@ -171,8 +172,7 @@ export const english = {
   打工人的: 'A Day at ',
   一整天: 'the Office',
   '早上救火，午后搭把手，傍晚准点走。': 'Fight fires. Cover a friend. Catch the elevator at five.',
-  一键入职: 'Get Hired',
-  '1v1 AI · 3 轮短局': '1v1 AI · 3 rounds',
+  新手教程: 'Tutorial',
   好友开黑: 'Play with Friends',
   选择牌桌场景: 'Choose a board',
   牌桌场景: 'Board',
@@ -186,6 +186,8 @@ export const english = {
   成就称号: 'Titles',
   对局历史: 'History',
   角色: 'Role',
+  选择本局角色: 'Pick your role',
+  选定海克斯后锁定角色: 'Pick an Augment to lock your role',
   创建房间: 'Host',
   '加入 / 观战': 'Join / Watch',
   'AI 对战': 'Play AI',
@@ -403,21 +405,21 @@ export const english = {
   '用一次「集中救火」清空至少 2 件待办。试试先打「接下急单」。':
     'Clear at least 2 tasks with one Fire Drill. Try Rush Order first.',
   准点下班侠: 'Clock-Out Hero',
-  '同回合依次打出「准点下班」和「去健身」。入职教学第 3 轮也能完成。':
-    'Play Out at Five, then Hit the Gym on the same turn. Try round 3 of Get Hired.',
+  '同回合依次打出「准点下班」和「去健身」。新手教程第 3 轮也能完成。':
+    'Play Out at Five, then Hit the Gym on the same turn. Try round 3 of the tutorial.',
   // effects
-  随机一敌受伤: 'Random enemy takes',
-  敌方全体受伤: 'All enemies take',
+  '随机一敌心态 −': 'Random enemy Sanity −',
+  '敌方全体心态 −': 'All enemies Sanity −',
   自己加盾: 'Gain Shield',
   抽牌: 'Draw',
   '咖啡因+': 'Caffeine +',
-  目标真伤: 'True damage',
+  '无视护盾，目标心态 −': 'Bypass Shield, Sanity −',
   '目标加班+': 'Overtime +',
   敌方全体锁费: 'Lock all foes’ Caffeine',
   己方全体恢复心态: 'Heal team',
-  获得反伤陷阱: 'Set counter trap',
+  '反击陷阱，心态 −': 'Counter trap, Sanity −',
   随机手牌升星: 'Upgrade random cards',
-  随机一敌真伤: 'True damage to random foe',
+  '无视护盾，随机一敌心态 −': 'Bypass Shield, random foe Sanity −',
   // augments
   棱彩海克斯: 'Prismatic Augment',
   '996 永动机': 'The 996 Engine',
@@ -485,19 +487,19 @@ export const english = {
   '自己 +2 盾，待办 +3': '+2 Shield, +3 tasks',
   '本回合接过急单，待办 +1': '+1 task after Rush Order this turn',
   拆分需求: 'Break It Down',
-  '单体 3 伤，待办 +1': '3 damage, +1 task',
-  '单体 5 伤，待办 +2': '5 damage, +2 tasks',
+  '单体心态 −3，待办 +1': '3 Sanity loss, +1 task',
+  '单体心态 −5，待办 +2': '5 Sanity loss, +2 tasks',
   集中救火: 'Fire Drill',
-  '单体 2 伤，清空待办，每件 +2 伤': '2 damage. Clear all tasks for +2 damage each.',
-  '单体 4 伤，清空待办，每件 +2 伤': '4 damage. Clear all tasks for +2 damage each.',
+  '单体心态 −2，清空待办，每件额外扣 2 心态': '2 Sanity loss. Clear all tasks for +2 Sanity loss each.',
+  '单体心态 −4，清空待办，每件额外扣 2 心态': '4 Sanity loss. Clear all tasks for +2 Sanity loss each.',
   协作流: 'Teamwork',
   '我来顶班 → 共享进度 → 耳机一戴': 'Cover My Shift → Sync Up → Headphones On',
   '顶班替队友接下一击，先扣自己的盾。没有队友时改为给自己加盾。':
     'Take the next hit for a teammate. Your Shield goes first. Flying solo? Get extra Shield.',
   我来顶班: 'Cover My Shift',
-  '自己 +2 盾，替队友挡下一击最多 3 伤。单人额外 +2 盾':
+  '自己 +2 盾，替队友挡下一击最多 3 点心态损失。单人额外 +2 盾':
     '+2 Shield. Take up to 3 of the next hit for an ally. Solo +2 more Shield.',
-  '自己 +3 盾，替队友挡下一击最多 4 伤。单人额外 +2 盾':
+  '自己 +3 盾，替队友挡下一击最多 4 点心态损失。单人额外 +2 盾':
     '+3 Shield. Take up to 4 of the next hit for an ally. Solo +2 more Shield.',
   共享进度: 'Sync Up',
   '全队 +3 盾。本回合顶班后再抽 1 张': 'Team +3 Shield. Draw 1 after Cover My Shift this turn.',
@@ -505,8 +507,8 @@ export const english = {
   '本回合共享进度后，队友 +2 盾，无队友则自己额外 +2 盾':
     'After Sync Up this turn, teammates gain 2 Shield. Solo gain 2 more.',
   双人复核: 'Peer Review',
-  '单体 3 伤。自己有 3 盾时全队 +1 盾': '3 damage. At 3+ Shield, team +1 Shield.',
-  '单体 5 伤。自己有 3 盾时全队 +2 盾': '5 damage. At 3+ Shield, team +2 Shield.',
+  '单体心态 −3。自己有 3 盾时全队 +1 盾': '3 Sanity loss. At 3+ Shield, team +1 Shield.',
+  '单体心态 −5。自己有 3 盾时全队 +2 盾': '5 Sanity loss. At 3+ Shield, team +2 Shield.',
   准点下班流: 'Clock Watcher',
   '准点下班 → 去健身 → 明早再办': 'Out at Five → Hit the Gym → Tomorrow’s Problem',
   '免打扰挡一次蓝屏。压力到自己下回合结束才扣，届时可用盾抵扣。':
@@ -517,10 +519,10 @@ export const english = {
   '本回合准点下班后额外 +3 盾': '+3 extra Shield after Out at Five this turn',
   去健身: 'Hit the Gym',
   明早再办: 'Tomorrow’s Problem',
-  '单体 3 伤。下次受击延后最多 3 伤，免打扰时上限 +2':
-    '3 damage. Defer up to 3 on the next hit, +2 with DND.',
-  '单体 5 伤。下次受击延后最多 4 伤，免打扰时上限 +2':
-    '5 damage. Defer up to 4 on the next hit, +2 with DND.',
+  '单体心态 −3。下次受击延后最多 3 点心态损失，免打扰时上限 +2':
+    '3 Sanity loss. Defer up to 3 on the next hit, +2 with DND.',
+  '单体心态 −5。下次受击延后最多 4 点心态损失，免打扰时上限 +2':
+    '5 Sanity loss. Defer up to 4 on the next hit, +2 with DND.',
   消化压力: 'Decompress',
   '自己 +1 盾，清掉 3 点已延后压力': '+1 Shield. Clear 3 deferred Stress.',
   '自己 +2 盾，清掉 4 点已延后压力': '+2 Shield. Clear 4 deferred Stress.',
@@ -623,7 +625,7 @@ export const english = {
   等待连接恢复后再接回: 'Wait for the connection to recover',
   '身份校验失败，请在原标签页接回': 'Seat check failed. Return to the original tab.',
   取消准备: 'Unready',
-  '已准备 · 换角色或安排需重新准备': 'Ready · Changing job or shift resets readiness',
+  '已准备 · 进入对局后选择角色': 'Ready · Pick your role in the match',
   '选好后点击准备 · 每人独立选择': 'Choose your own setup, then tap Ready',
   '新称号 ·': 'New title ·',
   仅本页有效: 'This tab only',
@@ -882,11 +884,11 @@ export const english = {
   '同回合先下班再健身，额外 +3 护盾。手牌已变，可继续出牌或点「下班交接」。':
     'Clock out before the gym in one turn for +3 bonus Shield. Hand changed? Play on or tap Clock Out.',
   同名牌自动合成: 'Duplicates merge',
-  '两张「拆分需求」合成一张★，伤害从 3 升到 5。点这张牌试试。':
+  '两张「拆分需求」合成一张★，心态扣减从 3 升到 5。点这张牌试试。':
     'Two copies of Break It Down make a ★ card. Damage goes from 3 to 5. Give it a try.',
   打出第一张牌: 'Play your first card',
   '点下方「拆分需求」，选对手，再点「出牌」。': 'Tap Break It Down, pick your rival, then tap Play.',
-  '已锁定对手。点击底部「拆分需求」，打出 3 点伤害。':
+  '已锁定对手。点击底部「拆分需求」，让对手扣 3 点心态。':
     'Target locked. Tap Break It Down below to deal 3 damage.',
   自动合成: 'Auto-merge',
   自由出牌: 'Your call',
@@ -1170,7 +1172,7 @@ export const english = {
   '费）': 'cost)',
   // training
   陪练小周: 'Coach Zhou',
-  '合成成功 · 两张拆分需求自动合成拆分需求★，伤害从 3 提高到 5。':
+  '合成成功 · 两张拆分需求自动合成拆分需求★，心态扣减从 3 提高到 5。':
     'Merged! Two copies of Break It Down made Break It Down ★. Damage went from 3 to 5.',
   '职场 × 生活 · 同回合先准点下班，再去健身，可以额外获得 3 盾。':
     'Work × Life · Play Out at Five then Hit the Gym in one turn for +3 bonus Shield.',

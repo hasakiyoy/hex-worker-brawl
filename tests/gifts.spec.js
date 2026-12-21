@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 for (const width of [390, 1280]) {
   test(
-    'Free desk props, turn cooldown, local preference and reduced effects · ' + width,
+    'Free desk props, wall-clock cooldown, local preference and reduced effects · ' + width,
     async ({ page, context }) => {
       await context.route('https://unpkg.com/**', (r) => r.abort());
       await page.setViewportSize({ width, height: 844 });
@@ -39,6 +39,7 @@ for (const width of [390, 1280]) {
         }));
         const g = (game.match = buildMatchState(seats, 'p_rain'));
         const [p, q] = g.players;
+        g.activeIdx = 1;
         p.gold = 0;
         p.augments = [rollSingleAugment([])];
         p.augments.push(rollSingleAugment([p.augments[0].id]));
@@ -67,7 +68,7 @@ for (const width of [390, 1280]) {
           verify(one('#props').disabled && p.gold === 0 && g.gesture.kind === kind, 'free+cooldown');
           renderArena(true);
           verify(!one('.deskGift'), 'restore');
-          g.roundNum++;
+          p.giftUntil = Date.now() - 1;
           renderArena();
         }
         toggle.click();
@@ -86,19 +87,19 @@ for (const width of [390, 1280]) {
         toggle.click();
         renderArena();
         verify(!has('.deskGift'), 'unmute');
-        g.roundNum++;
+        p.giftUntil = Date.now() - 1;
         mode('lite');
         send();
         verify(has('.bestEmployee') && one('.deskGift').children.length === 1, 'lite');
         toggle.click();
         verify(!has('.deskGift'), 'cancel');
         toggle.click();
-        g.roundNum++;
+        p.giftUntil = Date.now() - 1;
         mode('off');
         send();
         verify(!has('.deskGift'), 'off');
         mode('full');
-        g.roundNum++;
+        p.giftUntil = Date.now() - 1;
         renderArena();
         open();
 

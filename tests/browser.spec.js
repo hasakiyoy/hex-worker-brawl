@@ -6,13 +6,20 @@ test.beforeEach(async ({ context, page }) => {
   });
   await page.goto('./');
 });
-test('手机和桌面的随机匹配都紧邻好友开黑右侧', async ({ page }) => {
+test('手机和桌面的好友开黑、随机匹配和新手教程同排等高', async ({ page }) => {
   for (const width of [390, 1366]) {
     await page.setViewportSize({ width, height: 844 });
     const button = page.locator('#entryActions #friends + #randomMatch');
     await expect(button).toBeInViewport();
     const friends = await page.locator('#friends').boundingBox();
     const queue = await button.boundingBox();
+    const tutorial = page.locator('#entryActions #randomMatch + #quickHire');
+    await expect(tutorial).toHaveText('新手教程');
+    const guide = await tutorial.boundingBox();
+    expect(guide.x).toBeGreaterThan(queue.x + queue.width);
+    expect(guide.y).toBe(queue.y);
+    expect(guide.height).toBe(queue.height);
+    expect(friends.height).toBe(queue.height);
     expect(queue.x).toBeGreaterThan(friends.x + friends.width);
     expect(Math.abs(queue.y - friends.y)).toBeLessThan(2);
     await button.click();
@@ -26,7 +33,7 @@ test('手机图鉴可搜索各主题', async ({ page }) => {
   for (const key of ['office', 'commute', 'fit', 'fun', 'food']) {
     await page.click('#codexDeck [data-deck="' + key + '"]');
     await expect(page.locator('#codexGrid .card-item')).toHaveCount(
-      key === 'office' ? 127 : key === 'commute' ? 28 : 115,
+      key === 'office' ? 58 : key === 'commute' ? 28 : 38,
     );
   }
   await page.fill('#findCard', '光盘');
@@ -44,6 +51,7 @@ test('AI 托管、收回、交接与对局历史', async ({ page }) => {
   await page.click('#autoPlay');
   await page.click('#btnEndTurn');
   await expect(page.locator('#btnEndTurn')).toBeEnabled({ timeout: 15000 });
+  await page.click('#battleMore');
   await page.click('#records');
   await expect(page.locator('#book')).toContainText('收回操作');
   await page.reload();
@@ -129,7 +137,7 @@ test.describe('触摸屏', () => {
       await page.tap('#moMenu [data-action=quit]');
     }
   });
-  test('手机一键入职：打牌、合成、下班健身，退出恢复原选择', async ({ page }) => {
+  test('手机新手教程：打牌、合成、下班健身，退出恢复原选择', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator('[data-identity]')).toHaveCount(0);
     await page.tap('#titleShelf');
@@ -155,7 +163,9 @@ test.describe('触摸屏', () => {
       await expect(page.locator('#moPlay')).toBeDisabled();
       await page.tap('.moDesk.legal');
       await page.tap('#moPlay');
-      await expect(page.locator('[data-desk="1"] .moStats strong')).toContainText(i === 1 ? '39' : '35');
+      await expect(page.locator('[data-desk="1"] .moStats .seatSanity')).toContainText(
+        i === 1 ? '39' : '35',
+      );
       await page.tap('#moEnd');
     }
     for (const name of ['准点下班', '去健身']) {
@@ -163,7 +173,7 @@ test.describe('触摸屏', () => {
       await page.tap('#moPlay');
     }
     await expect(hint).toContainText('联动成功');
-    await expect(page.locator('[data-desk="0"] .moStats small')).toHaveText('8');
+    await expect(page.locator('[data-desk="0"] .moStats .seatShield')).toHaveText('8');
     await page.tap('#moEnd');
     await expect(page.locator('#endDesc')).toContainText('38 比 33');
     await expect(page.locator('#titleReward')).toContainText('准点下班侠');
@@ -171,7 +181,7 @@ test.describe('触摸屏', () => {
     await expect(hint).toContainText('打出第一张牌');
     await page.tap('#moMore');
     await page.tap('#moMenu [data-action=quit]');
-    const talent = await page.innerText('#talent');
+    const talent = await page.textContent('#talent');
     await page.tap('#titleShelf');
     await expect(page.locator('#titlesCount')).toContainText('1 / 3');
     await page.tap('[data-wear=clock]');
@@ -247,8 +257,8 @@ test.describe('触摸屏', () => {
     await expect(page.locator('#moRound')).toHaveText('第 1 轮');
     await expect(page.locator('#moMode')).toHaveText('打工人的一天');
     await expect(page.locator('.moDesk')).toHaveCount(2);
-    await expect(page.locator('[data-desk="0"] .moStats strong')).toContainText('42');
-    await expect(page.locator('[data-desk="0"] .moStats small')).toHaveText('0');
+    await expect(page.locator('[data-desk="0"] .moStats .seatSanity')).toContainText('42');
+    await expect(page.locator('[data-desk="0"] .moStats .seatShield')).toHaveText('0');
     await expect(page.locator('[data-desk="0"] .moStatus')).toHaveCount(0);
     await expect(page.locator('#moWallet')).toContainText('1/1');
     await expect(page.locator('#moWallet')).toContainText('3 金');
@@ -391,6 +401,34 @@ test('桌面端三种棋盘保留目标、手牌与交接操作，含 5v5 和总
     await page.keyboard.press('Escape');
     await page.click('#btnEndTurn');
     await expect(page.locator('#btnEndTurn')).toBeDisabled();
+    await page.click('#battleMore');
     await page.click('#quit');
   }
+});
+
+test('Driver.js 只引导入职操作，允许跳过、恢复和直接操作', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.click('#quickHire');
+  const tip = page.locator('.shiftTour');
+  await expect(tip).toContainText('咖啡因');
+  await tip.getByText('下一步 →').click();
+  await expect(tip).toContainText('心态高');
+  await tip.getByText('下一步 →').click();
+  await expect(tip).toContainText('拆分需求');
+  await page.click('.moCard.playable');
+  await expect(tip).toContainText('锁定本次目标');
+  await page.click('.moDesk.legal');
+  await expect(tip).toContainText('确认');
+  await tip.locator('.driver-popover-close-btn').click();
+  await expect(tip).toHaveCount(0);
+  await page.click('#moPlay');
+  await expect(tip).toHaveCount(0);
+  await page.click('#mobileFlow .coachLine button');
+  await expect(tip).toContainText('下班交接');
+  await page.click('#moEnd');
+  await expect(tip).toContainText('合成');
+  await page.click('#moMore');
+  await page.click('#moMenu [data-action=quit]');
+  await expect(tip).toHaveCount(0);
+  await expect(page.locator('#quickHire')).toBeVisible();
 });

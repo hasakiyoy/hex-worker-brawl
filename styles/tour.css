@@ -1,0 +1,64 @@
+.driver-popover.shiftTour {
+  --tip-bg: #1b2038;
+  box-sizing: border-box;
+  width: min(276px, calc(100vw - 28px));
+  min-width: 0;
+  color: #f5f6ff;
+  background: var(--tip-bg);
+  border: 1px solid #9aadc6;
+  border-radius: 14px;
+  box-shadow: 0 10px 35px #090c2490;
+  padding: 13px 16px;
+  font-family: system-ui, sans-serif;
+}
+.shiftTour .driver-popover-title {
+  font: 800 13px/1.25 system-ui;
+  color: #dafe69;
+}
+.shiftTour .driver-popover-description {
+  font: 600 14px/1.5 system-ui;
+  margin: 7px 0 0;
+}
+.shiftTour .driver-popover-close-btn {
+  color: #dae2f4;
+  width: 36px;
+  height: 36px;
+}
+.shiftTour .driver-popover-footer {
+  margin-top: 9px;
+}
+.shiftTour .driver-popover-footer button {
+  text-shadow: none;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: #353b55;
+  color: white;
+  font: 700 13px system-ui;
+}
+.shiftTour .driver-popover-footer .driver-popover-next-btn {
+  background: #dcff60;
+  color: #17201b;
+}
+.shiftTour .driver-popover-arrow-side-top {
+  border-top-color: var(--tip-bg);
+}
+.shiftTour .driver-popover-arrow-side-bottom {
+  border-bottom-color: var(--tip-bg);
+}
+.shiftTour .driver-popover-arrow-side-left {
+  border-left-color: var(--tip-bg);
+}
+.shiftTour .driver-popover-arrow-side-right {
+  border-right-color: var(--tip-bg);
+}
+@media (max-width: 760px) {
+  .driver-popover.shiftTour {
+    width: min(244px, 80vw);
+    padding: 9px 12px;
+  }
+  .shiftTour .driver-popover-description {
+    font-size: 13px;
+    margin-top: 4px;
+  }
+}

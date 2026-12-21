@@ -25,7 +25,7 @@ test('手机切倍速保留选牌和目标，等待中切档按剩余时间行�
   await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 2000));
   await page.locator('#moEnd').evaluate((b) => b.click());
   await page.clock.runFor(800);
-  const hp = page.locator('[data-desk="0"] .moStats strong');
+  const hp = page.locator('[data-desk="0"] .moStats .seatSanity');
   await expect(hp).toContainText('42');
   await pace.selectOption('2');
   await page.clock.runFor(190);
