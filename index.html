@@ -265,33 +265,15 @@
             </button>
           </div>
 
-          <div class="profileTools">
-            <button type="button" class="btn btn-ghost" id="profileOpen" aria-haspopup="dialog">
-              <span id="badgeAvatar" hidden></span><span>我的档案</span>
-            </button>
-            <button type="button" id="titleShelf" aria-haspopup="dialog">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                width="19"
-                height="19"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linejoin="round"
-              >
-                <path d="M5 2h5l3 6m6-6h-5l-3 6" />
-                <circle cx="12" cy="14" r="7.5" />
-                <path
-                  fill="currentColor"
-                  stroke="none"
-                  d="m12 9 1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5Z"
-                />
-              </svg>
-              成就称号 <span id="wornTitle"></span>
-            </button>
-            <button class="btn btn-ghost" id="past">对局历史</button>
-          </div>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            id="profileOpen"
+            aria-controls="myProfile"
+            aria-haspopup="dialog"
+          >
+            <span id="badgeAvatar" hidden></span><span>我的档案</span>
+          </button>
 
           <!-- LOBBY PUBLIC CHAT -->
           <div class="chat-card hidden" id="lobbyChatBox">
@@ -694,6 +676,51 @@
         <h3>游客模式</h3>
         <p>称号与历史只保存在本机，不会同步到账号。</p>
         <p id="profileHelp" hidden>用终端中的测试链接登录。两位玩家请使用不同浏览器。</p>
+        <div class="profileTools">
+          <button type="button" id="titleShelf" aria-controls="titlesDialog" aria-haspopup="dialog">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            >
+              <path d="M5 2h5l3 6m6-6h-5l-3 6" />
+              <circle cx="12" cy="14" r="7.5" />
+              <path
+                fill="currentColor"
+                stroke="none"
+                d="m12 9 1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5Z"
+              />
+            </svg>
+            成就称号 <span id="wornTitle"></span>
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            id="past"
+            aria-controls="book"
+            aria-haspopup="dialog"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v5l3 2" />
+            </svg>
+            对局历史
+          </button>
+        </div>
       </div>
       <div id="profileDetails" hidden>
         <section class="profileBadge">
@@ -729,7 +756,7 @@
           <div><small>总胜率</small><b id="careerRate"></b></div>
           <div><small>对局时长</small><b id="careerTime"></b></div>
         </div>
-        <h3>当前称号 <span id="profileWorn"></span></h3>
+        <h3>成就称号 <span id="profileWorn"></span></h3>
         <div id="profileTitles"></div>
         <details id="titleRules">
           <summary>怎样解锁称号？</summary>
@@ -740,7 +767,7 @@
             角色统计
           </button>
           <button type="button" id="historyTab" aria-controls="profileHistory" aria-pressed="false">
-            历史战绩
+            对局历史
           </button>
         </div>
         <section id="roleStats">
@@ -758,6 +785,15 @@
           <small>胜率按胜场除以全部场次计算，含平局。</small>
         </section>
         <section id="profileHistory" hidden>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            id="sessionReports"
+            aria-controls="book"
+            aria-haspopup="dialog"
+          >
+            查看本页战报
+          </button>
           <ul id="profileRecent"></ul>
           <button type="button" id="olderMatches" class="btn btn-ghost" hidden>查看更多战绩</button>
         </section>

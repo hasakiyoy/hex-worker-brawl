@@ -55,6 +55,7 @@ test('AI 托管、收回、交接与对局历史', async ({ page }) => {
   await page.click('#records');
   await expect(page.locator('#book')).toContainText('收回操作');
   await page.reload();
+  await page.click('#profileOpen');
   await page.click('#past');
   await expect(page.locator('#book')).toContainText('打工人的一天');
 });
@@ -140,9 +141,11 @@ test.describe('触摸屏', () => {
   test('手机新手教程：打牌、合成、下班健身，退出恢复原选择', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.locator('[data-identity]')).toHaveCount(0);
+    await page.tap('#profileOpen');
     await page.tap('#titleShelf');
     await expect(page.locator('[data-wear]:disabled')).toHaveCount(3);
     await page.tap('#closeTitles');
+    await page.tap('#profileClose');
     await page.tap('[data-shift=team]');
     await page.tap('#showScene');
     await page.tap('[data-preview-choice=night]');
@@ -182,18 +185,22 @@ test.describe('触摸屏', () => {
     await page.tap('#moMore');
     await page.tap('#moMenu [data-action=quit]');
     const talent = await page.textContent('#talent');
+    await page.tap('#profileOpen');
     await page.tap('#titleShelf');
     await expect(page.locator('#titlesCount')).toContainText('1 / 3');
     await page.tap('[data-wear=clock]');
     await expect(page.locator('[data-wear=clock]')).toHaveText('摘下');
     await page.tap('#closeTitles');
+    await page.tap('#profileClose');
     await expect(page.locator('#talent')).toHaveText(talent);
     await expect(page.locator('[data-shift=team]')).toHaveAttribute('aria-pressed', 'true');
     await page.reload();
     await expect(page.locator('#wornTitle')).toHaveText('准点下班侠');
+    await page.tap('#profileOpen');
     await page.tap('#titleShelf');
     await page.tap('[data-wear=clock]');
     await page.tap('#closeTitles');
+    await page.tap('#profileClose');
     await page.reload();
     await expect(page.locator('#wornTitle')).toHaveText('1 / 3');
   });
@@ -304,9 +311,13 @@ test.describe('触摸屏', () => {
         await tab.evaluate(() => {
           for (const key of ['clock', 'ppt']) localStorage.setItem('hex.titles.v1.' + key, '1');
         });
+      }
+      if (btn !== '#btnSpecRoom') {
+        await tab.tap('#profileOpen');
         await tab.tap('#titleShelf');
-        await tab.tap('[data-wear=clock]');
+        await tab.tap(btn ? '[data-wear=ppt]' : '[data-wear=clock]');
         await tab.tap('#closeTitles');
+        await tab.tap('#profileClose');
       }
       if (btn) {
         await tab.fill('#joinCodeInput', await host.innerText('#roomCodeText'));
@@ -323,15 +334,13 @@ test.describe('触摸屏', () => {
     await host.tap('#ready');
     await guest.tap('#ready');
     await expect(start).toBeEnabled();
-    await expect(host.locator('#hostRosterList .player-chip', { hasText: '准点下班侠' })).toHaveCount(2);
+    await expect(host.locator('#hostRosterList')).toContainText('准点下班侠');
     await guest.tap('[data-shift=team]');
     await expect(start).toBeDisabled();
     await expect(host.locator('#hostRosterList')).toContainText('协作流');
     await guest.tap('#ready');
     await expect(start).toBeEnabled();
-    await guest.tap('#titleShelf');
-    await guest.tap('[data-wear=ppt]');
-    await guest.tap('#closeTitles');
+    await expect(guest.locator('#profileOpen')).toBeHidden();
     await expect(host.locator('#hostRosterList')).toContainText('PPT 战神');
     await expect(start).toBeEnabled();
     await expect(guest.locator('[data-shift=team]')).toHaveAttribute('aria-pressed', 'true');
@@ -489,4 +498,51 @@ test('教程接普通 AI：关动画仍显示原文和战报实扣，点击后�
   await expect(mobile.locator('.playRules')).toHaveText('单体心态 −5，待办 +2');
   await expect(mobile.locator('.playOutcome strong')).toHaveText('护盾 −2｜心态 −3');
   await expect(mobile.locator('.playOutcome')).toBeInViewport();
+});
+
+test('大厅只有档案入口，进房保留昵称、准备和聊天，离开后恢复个人功能', async ({
+  page: host,
+  context,
+}) => {
+  await host.setViewportSize({ width: 390, height: 844 });
+  const guest = await context.newPage();
+  await guest.goto('./');
+  await guest.selectOption('#language', 'en');
+  for (const p of [host, guest]) {
+    await expect(p.locator('#profileOpen')).toBeVisible();
+    await expect(p.locator('#titleShelf')).toBeHidden();
+    await expect(p.locator('#past')).toBeHidden();
+  }
+  await host.click('#btnCreateRoom');
+  await guest.click('[data-mode=join]');
+  await guest.fill('#joinCodeInput', await host.innerText('#roomCodeText'));
+  await guest.click('#btnJoinRoom');
+  for (const p of [host, guest]) {
+    await expect(p.locator('#lobbyChatBox')).toBeVisible();
+    await expect(p.locator('#profileOpen')).toBeHidden();
+    await expect(p.locator('#myProfile')).toBeHidden();
+    await expect(p.locator('#nickInput')).toBeVisible();
+    await expect(p.locator('.roster-box:visible + #preparation #ready')).toBeVisible();
+    const name = await p.inputValue('#nickInput');
+    await p.click('#shuffleNick');
+    await expect(p.locator('#nickInput')).not.toHaveValue(name);
+    await p.click('#ready');
+  }
+  await expect(host.locator('#btnHostStartGame')).toBeEnabled();
+  await guest.fill('#lobbyChatInput', 'hello');
+  await guest.click('#btnLobbyChatSend');
+  await expect(host.locator('#lobbyChatMsgs')).toContainText('hello');
+  for (const p of [guest, host]) {
+    await p.click('#exitRoom');
+    await expect(p.locator('#lobbyChatBox')).toBeHidden();
+    await p.click('#profileOpen');
+    await expect(p.locator('#titleShelf')).toContainText(p === host ? '成就称号' : 'Titles');
+    await p.click('#titleShelf');
+    await p.click('#closeTitles');
+    await expect(p.locator('#past')).toHaveText(p === host ? '对局历史' : 'History');
+    await p.click('#past');
+    await expect(p.locator('#book')).toBeVisible();
+    await p.click('#book form button');
+    await p.click('#profileClose');
+  }
 });

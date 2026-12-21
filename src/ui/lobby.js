@@ -41,8 +41,22 @@ const DEFAULT_NICKS = [
 ];
 
 function showDeck() {
-  el('entryActions').hidden = !!net.currentRoomCode;
-  el('randomMatch').hidden = !!net.currentRoomCode;
+  const inRoom = !!net.currentRoomCode;
+  const profile = el('profileOpen');
+  profile.classList.toggle('hidden', inRoom);
+  if (inRoom && el('myProfile').open) {
+    for (const id of ['book', 'titlesDialog', 'myProfile']) el(id).close();
+  }
+  // Keep the name editable, with the roster, ready and start controls together below it.
+  const nick = el('nickInput').closest('.nick-row');
+  const anchor = inRoom ? el('panelHost') : profile;
+  if (nick.nextElementSibling !== anchor) anchor.before(nick);
+  if (inRoom) {
+    const roster = el(net.mode === 'host' ? 'hostRosterBox' : 'guestRosterBox');
+    if (roster.nextElementSibling !== el('preparation')) roster.after(el('preparation'));
+  }
+  el('entryActions').hidden = inRoom;
+  el('randomMatch').hidden = inRoom;
   renderShifts((value) => select('shift', value));
   paintSetup();
   el('deckRule').textContent = workday.tip;

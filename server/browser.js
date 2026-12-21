@@ -75,6 +75,8 @@ try {
   const host = await make(0, true, '总监甲');
   await host.click('[data-size="6"]');
   await host.click('#beBoss');
+  // This room waits on the ally while a separate duel plays to completion.
+  await host.selectOption('#turnLimit', '0');
   await host.click('[data-shift=fire]');
   await host.click('#btnCreateRoom');
   await until(() => host.state?.code);
@@ -91,23 +93,28 @@ try {
     viewer = await make(1, true, '观战丁');
   await guest.selectOption('#language', 'en');
   await viewer.selectOption('#language', 'en');
-  await joinRoom(guest);
-  await joinRoom(ally);
-  await guest.click('#ready');
-  await expect(guest.locator('#ready')).toHaveText('Unready');
   // Seed browser-local awards only. All lobby updates use the actual room protocol.
   async function wear(page, key) {
     await page.evaluate((k) => localStorage.setItem('hex.titles.v1.' + k, '1'), key);
+    await page.click('#profileOpen');
     await page.click('#titleShelf');
     await page.click('[data-wear=' + key + ']');
     await expect(page.locator('[data-wear=' + key + ']')).toHaveText(page === ally ? '摘下' : 'Remove');
     await page.click('#closeTitles');
+    await page.click('#profileClose');
   }
   await wear(guest, 'ppt');
+  await wear(ally, 'ppt');
+  await joinRoom(guest);
+  await joinRoom(ally);
+  await guest.click('#ready');
   await expect(guest.locator('#ready')).toHaveText('Unready');
+  for (const p of [host, guest, ally]) {
+    await expect(p.locator('#profileOpen')).toBeHidden();
+    await expect(p.locator('#shuffleNick')).toBeVisible();
+  }
   await guest.click('[data-shift=team]');
   await expect(guest.locator('#ready')).toHaveText('Ready');
-  await wear(ally, 'ppt');
   await Promise.all([host, guest, ally].map((p) => p.click('#ready')));
   await expect(host.locator('#btnHostStartGame')).toContainText('补 3 位 AI');
   await host.click('#btnHostStartGame');
@@ -306,8 +313,12 @@ try {
   console.log('PASS two live rooms, matching winner + SQLite', final.roundNum, final.reports.length);
   await x.click('#btnRematch');
   await expect(y.locator('#ready')).toHaveText('Ready');
+  await expect(y.locator('#profileOpen')).toBeHidden();
+  await y.click('#exitRoom');
+  await expect(y.locator('#profileOpen')).toBeVisible();
   await wear(y, 'clock');
-  await until(() => x.state.members.find((m) => m.id === y.state.id).title === 'clock');
+  await joinRoom(y);
+  await until(() => x.state.members.find((m) => m.id === y.state.id)?.title === 'clock');
   console.log('PASS rematch + wear title');
   const solo = await make(1, false, '联合演练');
   await solo.click('[data-mode=bot]');
