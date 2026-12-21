@@ -18,6 +18,7 @@ export function visualTracker() {
         surrendered: p.surrendered,
       })),
       owner: me?.id,
+      exchange: me?.exchange?.seq ?? 0,
       hand: me?.hand.map((c) => ({ uid: c.uid, star: c.star })) ?? [],
     };
     const same = old?.game === next.game && !!old;
@@ -47,14 +48,27 @@ export function visualTracker() {
           rage,
         });
     });
-    const stars = [];
+    const stars = [],
+      draws = [];
     if (me && old.owner === me.id)
       next.hand.forEach((c, i) => {
+        if (c.star === 1 && !old.hand.some((x) => x.uid === c.uid)) draws.push(i);
         if (c.star === 2 && !old.hand.some((x) => x.uid === c.uid && x.star === 2)) stars.push(i);
       });
+    const exchange =
+      old.owner === next.owner && next.exchange > old.exchange && draws.length && !play
+        ? me.exchange.kind
+        : null;
     const gesture = next.gesture > old.gesture ? g.gesture : null;
-    return play || gesture || changes.length || stars.length
-      ? { play, changes, stars, ...(gesture ? { gesture } : {}) }
+    return play || gesture || changes.length || stars.length || draws.length
+      ? {
+          play,
+          changes,
+          stars,
+          draws,
+          ...(exchange ? { exchange } : {}),
+          ...(gesture ? { gesture } : {}),
+        }
       : null;
   };
 }

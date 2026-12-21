@@ -33,7 +33,7 @@ import { forgePlan, getEffectiveCost, promotion } from '../game/cards.js';
 import { bonusReady, themes, deckId } from '../data/decks.js';
 import { drawField } from './board.js';
 import { now, seen } from '../network/transport.js';
-import { addLog, archive } from './history.js';
+import { restoreLog, archive } from './history.js';
 
 const roleTag = (p) =>
   '<span class="aug-badge" data-tip="' +
@@ -78,8 +78,8 @@ function buildCardElement(card, canPlay, effCost) {
         <span class="card-tag ${tagCls}">${card.type}</span>
       </div>
       <div class="card-art">${cardArt(card)}</div>
-      <div class="card-name ${isStar ? 'gold-txt' : ''}">${isStar ? card.upName.replace(/★/g, '') : card.name}</div>
       <div class="card-desc">${isStar ? card.upDesc : card.desc}</div>
+      <div class="card-name ${isStar ? 'gold-txt' : ''}">${isStar ? card.upName.replace(/★/g, '') : card.name}</div>
     `;
   return div;
 }
@@ -87,7 +87,10 @@ function buildCardElement(card, canPlay, effCost) {
 function renderArena(restoreAudio = false) {
   if (!game.match) return;
   renderSpeed();
-  if (game.match.winnerId) el('cardReview').close();
+  if (game.match.winnerId) {
+    el('cardReview').close();
+    el('reel').close();
+  }
   renderBattleControls();
   hideTip();
   const me = getMe();
@@ -242,7 +245,7 @@ function renderArena(restoreAudio = false) {
     document.getElementById('meMana').textContent = `${me.mana}/${me.maxMana}`;
     document.getElementById('meStatusStrip').innerHTML = renderStatusBadges(me);
     document.getElementById('meAugmentsStrip').innerHTML =
-      roleTag(me) +
+      `<span class="aug-badge myTalent" tabindex="0" data-tip="${roleOf(me).name} · ${roleOf(me).skill}｜${roleOf(me).desc}">${roleOf(me).icon} ${roleOf(me).skill}</span>` +
       me.augments
         .map(
           (a) =>
@@ -372,11 +375,10 @@ function enterArenaView(restoring = false) {
   document.getElementById('lobbyView').classList.add('hidden');
   document.getElementById('endModal').classList.add('hidden');
   document.getElementById('arenaView').classList.remove('hidden');
-  document.getElementById('battleLog').innerHTML = '';
   ui.restoring = archive.some((g) => g.id === game.match.game);
   ui.focusedAug = '';
   toggleChat(false);
-  for (const r of game.match.reports || []) addLog(r.text, r.kind, r.round, r.details, r.event);
+  restoreLog(game.match.reports || []);
   ui.restoring = false;
   game.selectedTargetId = null;
   el('hexModal').classList.add('hidden');

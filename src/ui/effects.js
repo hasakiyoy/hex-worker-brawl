@@ -1,4 +1,7 @@
-import { cup, paper } from './props.js';
+import { exchangeHand, clearExchange } from './exchange.js';
+import { callouts, drawHand, react, opening, shake } from './performance.js';
+import { runShot, cutShot, sceneFor } from './cinematics.js';
+import { interact, clearGift } from './gifts.js';
 import { battleTime } from '../game/speed.js';
 import { el } from './dom.js';
 import { cardArt } from './art.js';
@@ -92,63 +95,6 @@ function burst(target, color, count, delay) {
     );
   }
 }
-function interact(field, seats, event, full) {
-  const from = seats[event.from],
-    to = seats[event.to];
-  if (!from || !to) return;
-  const coffee = event.kind === 'coffee';
-  if (!full) return stamp(to, coffee ? '咖啡送达' : '纸团命中', 'giftLabel', 0);
-  const face = to.querySelector('.crewCut') || to;
-  const [x, y] = center(from.querySelector('.crewCut') || from),
-    [u, v] = center(face);
-  const bounds = field.getBoundingClientRect();
-  const prop = piece(field, 'flyingGift');
-  prop.innerHTML = coffee ? cup : paper;
-  prop.style.left = x - bounds.left + field.scrollLeft + 'px';
-  prop.style.top = y - bounds.top + field.scrollTop + 'px';
-  const dx = u - x,
-    dy = v - y;
-  const pose = (x, y, r, k = 1) => ({
-    transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + r + 'deg) scale(' + k + ')',
-  });
-  const arc = Math.min(86, (Math.min(y, v) - bounds.top) * 0.66);
-  animate(
-    prop,
-    [
-      { ...pose(0, 0, -14, 0.5), opacity: 0 },
-      { ...pose(dx * 0.5, dy * 0.5 - arc, coffee ? 12 : 185, 1.3), opacity: 1, offset: 0.29 },
-      { ...pose(dx + (coffee ? 20 : 0), dy - (coffee ? 20 : 3), coffee ? -18 : 360), offset: 0.53 },
-      {
-        ...pose(dx + (coffee ? 19 : 0), dy - (coffee ? 20 : 3), coffee ? -99 : 365),
-        opacity: 1,
-        offset: 0.72,
-      },
-      { ...pose(dx + 18, dy + 18, coffee ? -8 : 455, 0.5), opacity: 0 },
-    ],
-    1150,
-    0,
-    true,
-  );
-  if (coffee) {
-    for (let i = 0; i < 5; i++) {
-      const drop = piece(field, 'coffeeDrop');
-      drop.style.left = u - bounds.left + field.scrollLeft + 'px';
-      drop.style.top = v - bounds.top + field.scrollTop - 19 + 'px';
-      animate(
-        drop,
-        [pose(0, 0, 22), { ...pose(-6 + i, 28, 0, 0.7), opacity: 0 }],
-        350,
-        730 + 45 * i,
-        true,
-      );
-    }
-  } else {
-    burst(to, '#fffbd9', 8, 610);
-    animate(face, [pose(0, 0, 0), pose(0, 6, 15, 0.86), pose(0, -2, -8), pose(0, 0, 0)], 345, 605);
-  }
-  stamp(to, coffee ? '咖啡送达' : '纸团命中', 'giftLabel', 880);
-}
-
 function flare(node, hp, shield, delay) {
   const color = hp < 0 ? '#ff733b' : hp > 0 ? '#39ffab' : '#33dcff';
   const orbit = piece(node, 'orbitFx');
@@ -243,6 +189,7 @@ function impact(node, change, full, delay, mobile, sweep) {
   if (full) {
     flare(node, hp, shield, delay);
     const sprite = node.querySelector('.crewCut');
+    if (sprite && hp < 0) react(sprite, delay);
     if (sprite && (hp < 0 || shield < 0))
       animate(
         sprite,
@@ -285,15 +232,27 @@ function impact(node, change, full, delay, mobile, sweep) {
 export function renderEffects(g, me, restore) {
   const events = changesSince(g, me, restore);
   const level = motionLevel();
-  if (!events || level === 'off' || document.hidden) return;
-  const { play, changes, stars } = events;
+  if (restore) cutShot();
+  if (restore || events?.play || g.winnerId) clearExchange();
+  if (restore || g.winnerId || !g.gesture) clearGift();
+  if (level === 'off' || document.hidden || document.body.classList.contains('working')) return;
+  const full = level === 'full';
+  if (!events && (!full || g.fx?.seq)) return;
   const mobile = !!el('moFloor')?.getClientRects().length,
     field = el(mobile ? 'moFloor' : 'field');
   const seats = g.players.map((_, i) =>
     field.querySelector(mobile ? `[data-desk="${i}"]` : `[data-seat="${i}"]`),
   );
-  const full = level === 'full';
-  if (events.gesture) interact(field, seats, events.gesture, full);
+  if (full) opening(g, me, field, seats, restore);
+  if (!events) return;
+  const { play, changes, stars, draws } = events;
+  const row = el(mobile ? 'moCards' : 'handRow');
+  if (events.exchange) exchangeHand(row, draws, events.exchange, full);
+  else if (full && draws.length) drawHand(row, draws);
+  const kind = play && full && sceneFor(g.lastCard);
+  const delay = kind === 'rail' ? 590 : kind === 'saucer' ? 840 : play && full ? 300 : 0;
+  if (full) shake(field, changes, delay);
+  if (events.gesture && !g.winnerId) interact(field, seats, events.gesture, full);
   if (full && changes.some((c) => c.rage)) {
     const curtain = piece(field, 'rageCurtain');
     curtain.style.top = field.scrollTop + 'px';
@@ -306,9 +265,15 @@ export function renderEffects(g, me, restore) {
     );
   }
   if (play && g.lastCard) {
-    if (full)
+    callouts(play, seats, g.players, full);
+    if (full) {
+      cutShot();
+      if (kind && !el('reel').open)
+        runShot({ field, seats, players: g.players, card: g.lastCard, play, changes });
+    }
+    if (full && (!kind || kind === 'power' || kind === 'closing'))
       for (const i of play.to) launch(field, seats[play.from], seats[i], g.lastCard, play.sweep, mobile);
-    if (g.lastCard.cost >= 6) {
+    if (g.lastCard.cost >= 6 && !full) {
       const ultimate = g.lastCard.cost === 10;
       const banner = piece(
         field,
@@ -333,11 +298,18 @@ export function renderEffects(g, me, restore) {
         0,
         true,
       );
-      if (full) burst(banner, ultimate ? '#ffde71' : '#9ceaff', g.lastCard.cost, 100);
     }
   }
   for (const c of changes)
-    if (seats[c.i]) impact(seats[c.i], c, full, play && full ? 300 : 0, mobile, play?.sweep);
+    if (seats[c.i])
+      impact(
+        seats[c.i],
+        kind === 'airport' && c.overtime > 0 ? { ...c, overtime: 0 } : c,
+        full,
+        delay,
+        mobile,
+        play?.sweep,
+      );
   for (const i of stars) {
     const card = el(mobile ? 'moCards' : 'handRow').children[i];
     if (!card) continue;

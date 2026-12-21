@@ -1,5 +1,6 @@
-import { cup, paper } from './props.js';
-import { cardArt } from './art.js';
+import { gifts } from '../game/gifts.js';
+import { giftArt } from './props.js';
+import { cardArt, portrait } from './art.js';
 import { game, net } from '../session.js';
 import { enemy, getMe, slot } from '../game/match.js';
 import { sendToHost } from '../network/transport.js';
@@ -42,10 +43,11 @@ function closeChoice() {
   el('choiceModal').classList.add('hidden');
 }
 
-function choose(title, hint, options) {
+function choose(title, hint, options, layout = '') {
   el('choiceTitle').textContent = title;
   el('choiceHint').textContent = hint;
   const list = el('choiceList');
+  list.className = layout;
   list.innerHTML = '';
   for (const o of options) {
     const btn = document.createElement('button');
@@ -91,35 +93,48 @@ function initChoices() {
     choose('加抽 · 3 金', '每回合限一次，同名普通牌自动合成。', [
       { label: '确认加抽', go: () => requestDesk('draw') },
     ]);
-  el('props').onclick = () =>
+  el('props').onclick = () => {
+    if (!el('giftToggle').checked || !game.match?.freeProps) return;
+    const match = game.match.game,
+      round = game.match.roundNum;
     choose(
       '工位互动',
-      '每回合限一次，只播放互动，不影响战斗。',
-      [
-        ['coffee', cup, '送咖啡'],
-        ['paper', paper, '扔纸团'],
-      ].map(([kind, icon, title]) => ({
-        label: '<span class="propIcon">' + icon + title + '</span><b>1 金</b>',
+      '全部免费，每回合共用 1 次。只播动画，不改变战局。',
+      Object.entries(gifts).map(([kind, title]) => ({
+        label:
+          '<span class="propIcon ' + kind + '">' + giftArt[kind] + '<span>' + title + '</span></span>',
         go: () =>
           choose(
-            title + ' · 1 金',
+            title,
             '选择互动对象',
             game.match.players
               .filter((p) => p !== getMe() && p.hp > 0)
               .map((p) => ({
                 label:
-                  '<span>' +
+                  portrait(p) +
+                  '<span><small>' +
                   escapeHtml(slot(p)) +
-                  ' · ' +
+                  '</small>' +
                   escapeHtml(p.name) +
                   '</span><b>' +
-                  title +
+                  giftArt[kind] +
                   '</b>',
-                go: () => requestDesk(kind, null, p.id),
+                go: () => {
+                  if (
+                    game.match?.game === match &&
+                    game.match.roundNum === round &&
+                    el('giftToggle').checked &&
+                    !el('props').disabled
+                  )
+                    requestDesk(kind, null, p.id);
+                },
               })),
+            'giftTargets',
           ),
       })),
+      'giftGrid',
     );
+  };
   el('autoPlay').onclick = () => requestDesk('auto');
   el('shuffle').onclick = () =>
     choose('整手重抽 · 2 金', '包括升星牌在内，全部换成同样数量的新普通牌。', [

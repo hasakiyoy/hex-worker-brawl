@@ -1,31 +1,38 @@
+import { scorePlay } from './highlights.js';
 import { game } from '../session.js';
 import { enemy, side } from '../game/match.js';
 import { emit } from './events.js';
 
 function logCard(before, actor, cardName, cost, summary, card, recipient, primary) {
-  const changes = [];
+  const changes = [],
+    impacts = [];
   let hit = false,
     gain = false,
     ko = false;
   game.match.players.forEach((p, i) => {
     const old = before[i],
-      effects = [];
+      effects = [],
+      delta = {};
     const diff = (key, name) => {
       const d = Math.round((p[key] - old[key]) * 10) / 10;
+      if (d) delta[key] = d;
       if (d) effects.push(name + (d > 0 ? '+' : '') + d);
     };
+    if (p.hp !== old.hp) delta.hp = p.hp - old.hp;
     if (p.hp !== old.hp)
       effects.push(
         '心态 ' + old.hp + '→' + p.hp + '（' + (p.hp > old.hp ? '+' : '') + (p.hp - old.hp) + '）',
       );
     diff('shield', '盾');
     const blocked = (p.absorbed || 0) - (old.absorbed || 0);
+    if (blocked) delta.absorbed = blocked;
     if (blocked) effects.push('护盾吸收 ' + blocked);
     diff('poisonStacks', '加班');
     diff('todo', '待办');
     diff('cover', '顶班');
     diff('defer', '可延后');
     diff('debt', '压力');
+    if (p.quiet !== old.quiet) delta.quiet = p.quiet ? 1 : -1;
     if (p.quiet !== old.quiet) effects.push(p.quiet ? '开启免打扰' : '免打扰消耗');
     diff('nextManaLoss', '锁费');
     if (old.handCount !== p.hand.length) effects.push('手牌 ' + old.handCount + '→' + p.hand.length);
@@ -35,6 +42,7 @@ function logCard(before, actor, cardName, cost, summary, card, recipient, primar
       ko = true;
       effects.push('已淘汰');
     }
+    if (Object.keys(delta).length) impacts.push({ id: p.id, delta });
     if (effects.length)
       changes.push((game.size ? side(p.team) + ' ' : '') + p.name + ' ' + effects.join(' '));
   });
@@ -88,7 +96,13 @@ function logCard(before, actor, cardName, cost, summary, card, recipient, primar
           : affected.length > 1
             ? '多目标 · '
             : '') + affected.map((p) => (p === actor ? '自己' : p.name)).join('、');
+  scorePlay(actor, game.match.players, before);
   game.match.fx = {
+    aim: game.match.players.indexOf(
+      card.groupHeal && !card.isAoe ? actor : card.heal && !card.dmg ? recipient : primary,
+    ),
+    chain: actor.cardsPlayedThisTurn,
+    talent: actor.cardsPlayedThisTurn === 1 && actor.hp > 0,
     seq: (game.match.fx?.seq || 0) + 1,
     from: game.match.players.indexOf(actor),
     to: affected.map((p) => game.match.players.indexOf(p)),
@@ -101,6 +115,7 @@ function logCard(before, actor, cardName, cost, summary, card, recipient, primar
   const event = {
     type: 'card.play',
     actor: person(actor),
+    impacts,
     side: game.size ? side(actor.team) : '',
     cardId: card.id,
     card: cardName,

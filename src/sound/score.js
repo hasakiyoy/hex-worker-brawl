@@ -130,6 +130,12 @@ export function effect(id) {
     );
   };
   switch (id) {
+    case 'punch':
+      click(0, 156, 0.47);
+      click(0.067, 332, 0.38);
+      note(0.104, 78, 0.3, 0.14);
+      note(0.27, 83, 0.26, 0.26);
+      break;
     case 'tap':
       click(0, 540, 0.23);
       break;

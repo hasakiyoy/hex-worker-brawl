@@ -31,6 +31,9 @@
     <link rel="stylesheet" href="./styles/feedback.css" />
     <link rel="stylesheet" href="./styles/crew.css" />
     <link rel="stylesheet" href="./styles/workday.css" />
+    <link rel="stylesheet" href="./styles/showtime.css" />
+    <link rel="stylesheet" href="./styles/gifts.css" />
+    <link rel="stylesheet" href="./styles/battle-readout.css" />
   </head>
   <body>
     <dialog id="queueDialog" aria-labelledby="queueTitle">
@@ -70,6 +73,7 @@
             <option translate="no" value="en">English</option>
           </select>
         </label>
+        <button class="btn btn-ghost" id="btnMute" aria-haspopup="dialog">影音设置</button>
         <button class="btn btn-ghost" id="deskKey" title="F8 或 B 切换工作页">老板键 · B</button>
         <button class="btn btn-ghost" id="btnOpenCodex">📖 卡牌图鉴</button>
         <div class="conn-badge">
@@ -381,17 +385,7 @@
             </section>
             <section id="meBar" class="player-bar">
               <div id="meName"></div>
-              <div class="p-stats">
-                <div class="stat-pill hp-pill"><span>心态</span><strong id="meHp"></strong></div>
-                <div class="stat-pill shield-pill">
-                  <span>甩锅盾</span><strong id="meShield"></strong>
-                </div>
-                <div class="stat-pill mana-pill"><span>咖啡因</span><strong id="meMana"></strong></div>
-              </div>
-              <div class="myBadges">
-                <div class="status-strip" id="meStatusStrip"></div>
-                <div class="augments-strip" id="meAugmentsStrip"></div>
-              </div>
+              <div class="status-strip" id="meStatusStrip"></div>
             </section>
           </aside>
         </div>
@@ -431,16 +425,23 @@
         <!-- Hand Cards (Hidden in pure spectator mode) -->
         <div class="hand-area" id="selfHandArea">
           <div class="hand-controls">
-            <span class="hand-info"
-              ><b id="money"></b>　<span id="handTip">每轮 +2 金 · 手牌上限 6</span></span
-            >
+            <div class="deskReadout">
+              <div class="vitals">
+                <b id="money" tabindex="0"></b>
+                <span class="sanity"><span>心态</span> <strong id="meHp"></strong></span>
+                <span class="armor"
+                  ><span data-en="Shield">护盾</span> <strong id="meShield"></strong
+                ></span>
+                <span class="energy"><span>咖啡因</span> <strong id="meMana"></strong></span>
+              </div>
+              <div class="augments-strip" id="meAugmentsStrip"></div>
+            </div>
             <div class="hand-buttons">
               <button class="btn btn-ghost" id="buyDraw">加抽 · 3 金</button>
-              <button class="btn btn-ghost" id="props">互动 · 1 金</button>
+              <button class="btn btn-ghost" id="props">互动 · 免费</button>
               <button class="btn btn-ghost" id="shuffle">洗牌 · 2 金</button
               ><button class="btn btn-ghost" id="swap">弃 1 补 1</button
               ><button class="btn btn-ghost" id="btnForgeCard">🔨 升星手牌 (1☕)</button>
-              <button class="btn btn-ghost" id="btnMute" aria-haspopup="dialog">影音设置</button>
               <button class="btn btn-primary" id="btnEndTurn">下班交接 ⏭️</button>
             </div>
           </div>
@@ -458,11 +459,25 @@
       </div>
     </div>
 
+    <dialog id="reel" aria-labelledby="reelTitle">
+      <header>
+        <h2 id="reelTitle">演出预览</h2>
+        <button id="giftReel" class="btn btn-ghost" aria-pressed="false">互动道具</button>
+        <button id="closeReel" class="btn btn-ghost">关闭 ✕</button>
+      </header>
+      <div id="reelStage"></div>
+      <nav id="reelCards"></nav>
+      <footer>
+        <button class="btn btn-primary" id="playReel">重播</button
+        ><button class="btn btn-ghost" id="freezeReel">定格</button><span id="reelHint"></span>
+      </footer>
+    </dialog>
     <!-- CARD CODEX MODAL -->
     <div class="modal-backdrop hidden" id="codexModal">
       <div class="codex-modal">
         <div class="catalog-heading">
           <h2><span id="catalogTitle">卡牌图鉴</span></h2>
+          <button class="btn btn-ghost" id="showReel">▶ 演出预览</button>
           <button class="btn btn-ghost" id="btnCloseCodex">关闭 ✕</button>
         </div>
         <div class="deck-tabs" id="codexDeck" aria-label="按卡牌来源筛选"></div>
@@ -520,6 +535,9 @@
         </select></label
       >
       <p id="systemMotion" hidden>已跟随系统减少动态效果</p>
+      <label class="motionField giftPref"
+        ><span>显示工位互动</span><input id="giftToggle" type="checkbox" role="switch" checked
+      /></label>
       <button id="trySound" class="btn btn-ghost">试听订书机</button>
       <button id="doneSound" class="btn btn-primary">完成</button>
     </dialog>
@@ -543,6 +561,7 @@
       <div class="modal-box">
         <div id="endIcon">🏆</div>
         <h2 id="endTitle">大乱斗胜出！</h2>
+        <section id="spotlight" hidden></section>
         <section id="afterChat" aria-label="同事群短评">
           <div class="chatFrom">
             <svg viewBox="0 0 32 32" aria-hidden="true">

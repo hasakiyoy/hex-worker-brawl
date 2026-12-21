@@ -1,3 +1,7 @@
+import { spotlight } from '../game/highlights.js';
+import { portrait } from './art.js';
+import { roleOf } from '../data/roles.js';
+import { escapeHtml } from './dom.js';
 import { game, net } from '../session.js';
 import { enemy, getMe, label, side } from '../game/match.js';
 import { collectTitles } from './identity.js';
@@ -9,6 +13,9 @@ export function showResults(alive) {
     won = champ && getMe() && !enemy(getMe(), champ);
   el('hexModal').classList.add('hidden');
   el('endIcon').textContent = !champ ? '🤝' : won ? '🏆' : net.isSpectator ? '👁️' : '💼';
+  if (champ && getMe() && !net.isSpectator)
+    el('endIcon').innerHTML =
+      portrait(getMe(), won ? 'win' : 'loss') + '<span>' + (won ? '🏆' : '💼') + '</span>';
   el('endTitle').textContent = !champ
     ? '本局平局'
     : (game.size ? side(champ.team) : champ.name) + '获胜！';
@@ -63,11 +70,22 @@ export function showResults(alive) {
       return tag;
     }),
   );
+  const hero = spotlight(game.match.players, champ);
+  const pane = el('spotlight');
+  pane.hidden = !hero;
+  pane.replaceChildren();
+  if (hero) {
+    const { seat, damage, healing, blocked } = hero;
+    pane.innerHTML =
+      portrait(seat, 'win') +
+      `<div><small>MVP　<span>${roleOf(seat).name}</span></small><strong${seat.isBot ? '' : ' translate="no"'}>${escapeHtml(seat.name)}</strong><div class="mvpStats"><span>输出</span> ${damage}　<span>治疗</span> ${healing}　<span>吸收</span> ${blocked}</div></div>`;
+  }
   const modal = el('endModal');
   modal.dataset.outcome = !champ ? 'draw' : net.isSpectator ? 'watch' : won ? 'win' : 'loss';
   modal.dataset.linked = String(!net.isSpectator && !!getMe()?.shiftNotes?.links);
   modal.classList.remove('hidden');
   modal.onpointerdown = modal.onkeydown = () => {
-    for (const animation of modal.getAnimations({ subtree: true })) animation.finish();
+    for (const animation of modal.getAnimations({ subtree: true }))
+      if (Number.isFinite(animation.effect?.getComputedTiming().endTime)) animation.finish();
   };
 }

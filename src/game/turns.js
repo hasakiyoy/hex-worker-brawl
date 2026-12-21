@@ -1,3 +1,4 @@
+import { scorePlay } from './highlights.js';
 import { bossRules, damage, enrage, sweepBase } from './chief.js';
 import { finishTraining, trainingDraw } from './training.js';
 import { startDay, endDay } from './day.js';
@@ -48,6 +49,11 @@ function executeEndTurn(actorId) {
             (t.hp <= 0 ? ' 淘汰' : ''),
         );
       }
+      scorePlay(
+        current,
+        g.players,
+        prev.map((hp) => ({ hp })),
+      );
       g.fx = {
         seq: (g.fx?.seq || 0) + 1,
         sweep: true,

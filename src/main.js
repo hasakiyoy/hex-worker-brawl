@@ -1,3 +1,4 @@
+import { initReel } from './ui/reel.js';
 import { initProfile } from './ui/profile.js';
 import { initLanguage, t } from './i18n/index.js';
 import { cloudEnabled, initCloud, initMatchmaking } from './network/cloud.js';
@@ -48,6 +49,7 @@ initLanguage();
 initLobby();
 initProfile();
 initCatalog();
+initReel();
 initChat();
 initArena();
 initScenes();

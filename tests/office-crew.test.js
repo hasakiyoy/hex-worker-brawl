@@ -78,7 +78,7 @@ test('Desk actions reject invalid targets and replay, gestures do not mutate com
   assert.equal(p.gold, 3);
   act('paper', t.id);
   act('coffee', t.id);
-  assert.equal(p.gold, 2);
+  assert.equal(p.gold, 3);
   assert.deepEqual(watch(g, p).gesture, { from: 0, to: 1, seq: 1, kind: 'paper' });
   assert.equal(watch(g, p), null);
   assert.equal(t.hp, 42);
@@ -88,6 +88,7 @@ test('Desk actions reject invalid targets and replay, gestures do not mutate com
   assert.equal(watch(g, p, true), null);
   assert.equal(watch(g, p), null);
   p.hand = [];
+  p.gold = 2;
   act('draw');
   assert.equal(p.hand.length, 0);
   p.gold = 6;
@@ -111,5 +112,42 @@ test('Latest play shows real cost, escaped actor and upgraded rules', () => {
     assert.match(html, /Two hits/);
     assert.match(html, /data-fee="1"/);
     assert.match(html, /<b>1<\/b>/);
+  }
+});
+
+test('All desk gifts work at zero gold, share a cooldown, and change only presentation metadata', () => {
+  const [p, enemy, mate, out] = setup();
+  const g = game.match;
+  p.augments = [{ id: 'one' }, { id: 'two' }];
+  p.gold = 0;
+  p.hand = [];
+  out.hp = 0;
+  const send = (action, targetId = enemy.id, data = {}) =>
+    deskAction({
+      action,
+      targetId,
+      playerId: p.id,
+      game: g.game,
+      gen: p.generation,
+      round: g.roundNum,
+      ...data,
+    });
+  const initial = structuredClone(g);
+  for (const action of ['__proto__', 'constructor', 'money', ['egg'], null]) send(action);
+  for (const target of [p.id, out.id, 'unknown']) send('pan', target);
+  for (const data of [{ round: 0 }, { gen: 21 }, { game: 'old' }, { playerId: mate.id }])
+    send('egg', enemy.id, data);
+  assert.deepEqual(g, initial);
+  const ids = ['coffee', 'pan', 'brief', 'flowers', 'egg', 'envelope', 'fish', 'award', 'paper'];
+  for (const [i, kind] of ids.entries()) {
+    const target = i % 2 ? mate : enemy;
+    const before = structuredClone(g);
+    send(kind, target.id);
+    send('coffee');
+    send('pan');
+    before.players[0].propRound = before.roundNum;
+    before.gesture = { kind, from: 0, to: i % 2 ? 2 : 1, seq: i + 1 };
+    assert.deepEqual(g, before);
+    g.roundNum++;
   }
 });

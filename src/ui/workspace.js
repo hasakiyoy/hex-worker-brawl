@@ -58,6 +58,7 @@ function switchDesk() {
   if (ui.covered) {
     normalTitle = sourceText(document.querySelector('title'));
     el('soundDialog').close();
+    el('reel').close();
     priorFocus = document.activeElement;
     Sound.pause(true);
     document.title = '迭代进度跟踪表 · 协作空间';

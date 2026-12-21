@@ -19,14 +19,18 @@ function drawField(me, myTurn, observing, target) {
       ? '收回托管'
       : 'AI 托管';
   el('autoPlay').classList.toggle('lit', !!me?.auto);
-  el('handTip').textContent = me?.boss
+  el('money').dataset.tip = me?.boss
     ? '总监特权 · 手牌 ' + me.hand.length + '/9'
     : '每轮 +2 金 · 手牌上限 6';
   const g = game.match;
-  el('buyDraw').hidden = el('props').hidden = !!g.training || observing;
+  el('buyDraw').hidden = !!g.training || observing;
+  // Older hosts bill coffee and paper. Never offer a free action against a paid host.
+  el('props').hidden = !g.freeProps || !!g.training || observing;
   el('buyDraw').disabled =
     !myTurn || me.gold < 3 || me.drawRound === g.roundNum || me.hand.length >= handLimit(me);
-  el('props').disabled = !myTurn || me.gold < 1 || me.propRound === g.roundNum;
+  const cooling = me?.propRound === g.roundNum;
+  el('props').disabled = !myTurn || cooling;
+  el('props').textContent = cooling ? '互动 · 下回合' : '互动 · 免费';
   el('money').textContent = '◈ ' + (me?.gold || 0) + ' 金';
   el('swap').disabled = !myTurn || me.swapped || !me.hand.length;
   el('shuffle').disabled = !myTurn || me.gold < 2 || !me.hand.length;
@@ -51,7 +55,7 @@ function drawField(me, myTurn, observing, target) {
       'pawn team' +
       (p.team || 1 + (i % 2)) +
       (p.hp <= 0 ? ' out' : '') +
-      (p === target ? ' aim' : '') +
+      (p === target && p !== me ? ' aim' : '') +
       (i === game.match.activeIdx ? ' lit' : '');
     if (p === me && !observing) b.classList.add('myStation');
     if (p.rage) b.classList.add('rage');

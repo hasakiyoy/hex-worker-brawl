@@ -34,13 +34,16 @@ export function playedCard(g, mobile = false, detail = false) {
     esc(g.lastActor) +
     '</b> · ' +
     esc(sweep ? 'BOSS' : c.type || '出牌') +
+    (g.fx?.to?.length === 1 && g.players?.[g.fx.to[0]] && g.fx.from !== g.fx.to[0]
+      ? ' → ' + esc(g.players[g.fx.to[0]].name)
+      : '') +
+    '</div>' +
+    '<div class="playRules">' +
+    esc(desc || c.desc || '') +
     '</div>' +
     '<div class="playTitle">' +
     (up && !title?.includes('★') ? '★ ' : '') +
     esc(title || c.name) +
-    '</div>' +
-    '<div class="playRules">' +
-    esc(desc || c.desc || '') +
     '</div>' +
     (combo ? '<div class="playCombo">' + esc(combo) + '</div>' : '') +
     (detail

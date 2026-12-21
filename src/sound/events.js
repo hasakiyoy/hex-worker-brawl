@@ -31,7 +31,8 @@ export function cueTracker() {
     if (!old || old.game !== state.game || state.id !== old.id)
       return turn && !state.seq && state.round === 1 ? ['turn'] : [];
     const cues = [];
-    if (state.seq > old.seq) cues.push(g.fx.sweep ? 'sweep' : 'card');
+    if (state.seq > old.seq)
+      cues.push(g.fx.sweep ? 'sweep' : g.lastCard?.id === 'office_127' ? 'punch' : 'card');
     if (state.hp < old.hp) cues.push('hit');
     if (state.merges > old.merges) cues.push('merge');
     if (
