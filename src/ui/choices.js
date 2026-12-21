@@ -1,3 +1,4 @@
+import { cardArt } from './art.js';
 import { game, net } from '../session.js';
 import { enemy, getMe, slot } from '../game/match.js';
 import { sendToHost } from '../network/transport.js';
@@ -95,7 +96,7 @@ function initChoices() {
       '每回合一次，点选要弃掉的牌，新牌不继承星级。',
       getMe().hand.map((c) => ({
         label:
-          c.art +
+          cardArt(c) +
           ' ' +
           (c.star === 2 ? c.upName : c.name) +
           ' · ' +
@@ -120,7 +121,7 @@ function initChoices() {
       .map((c) => ({
         label:
           '<span>' +
-          c.art +
+          cardArt(c) +
           ' ' +
           c.name +
           ' <small>' +
@@ -140,7 +141,7 @@ function initChoices() {
       const next = promotion(c);
       if (!next) continue;
       opts.push({
-        label: `<span>${c.star === 2 ? c.upName : c.name} <small>${c.cost} 费</small> → ${next.art} ${next.upName} <small>${next.cost} 费</small><br><small>${next.upDesc}</small></span><b>升费升星</b>`,
+        label: `<span>${c.star === 2 ? c.upName : c.name} <small>${c.cost} 费</small> → ${cardArt(next)} ${next.upName} <small>${next.cost} 费</small><br><small>${next.upDesc}</small></span><b>升费升星</b>`,
         go: () => forge(c.uid, true),
       });
     }

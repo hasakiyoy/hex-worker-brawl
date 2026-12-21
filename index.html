@@ -26,6 +26,7 @@
     <link rel="stylesheet" href="./styles/afterwork.css" />
     <link rel="stylesheet" href="./styles/chief.css" />
     <link rel="stylesheet" href="./styles/i18n.css" />
+    <link rel="stylesheet" href="./styles/art.css" />
   </head>
   <body>
     <header>
@@ -89,7 +90,7 @@
                 stroke-linecap="round"
               >
                 <path d="M2 9v2m4-6v10m4-13v16m4-12v8m4-6v4" /></svg
-              >声音
+              >影音
             </button>
             <button type="button" id="showScene">
               <svg
@@ -161,6 +162,7 @@
             </button>
             <button class="btn btn-ghost" id="past">对局历史</button>
           </div>
+          <div id="crewPicker"></div>
           <div class="jobs">
             <label
               >角色
@@ -395,7 +397,7 @@
               <button class="btn btn-ghost" id="shuffle">洗牌 · 2 金</button
               ><button class="btn btn-ghost" id="swap">弃 1 补 1</button
               ><button class="btn btn-ghost" id="btnForgeCard">🔨 升星手牌 (1☕)</button>
-              <button class="btn btn-ghost" id="btnMute" aria-haspopup="dialog">声音设置</button>
+              <button class="btn btn-ghost" id="btnMute" aria-haspopup="dialog">影音设置</button>
               <button class="btn btn-primary" id="btnEndTurn">下班交接 ⏭️</button>
             </div>
           </div>
@@ -452,8 +454,8 @@
 
     <dialog id="soundDialog" aria-labelledby="soundTitle">
       <div class="soundHead">
-        <h2 id="soundTitle">声音设置</h2>
-        <button id="closeSound" aria-label="关闭声音设置">×</button>
+        <h2 id="soundTitle">影音设置</h2>
+        <button id="closeSound" aria-label="关闭影音设置">×</button>
       </div>
       <p id="trackName"></p>
       <div class="soundRow">
@@ -466,6 +468,15 @@
         <button id="effectsMute" aria-label="动作音效静音"></button>
         <input id="effectsVol" type="range" min="0" max="100" />
       </div>
+      <label class="motionField" for="motionLevel"
+        ><span>战斗动画</span>
+        <select id="motionLevel">
+          <option value="full">完整演出</option>
+          <option value="lite">低配置</option>
+          <option value="off">关闭动画</option>
+        </select></label
+      >
+      <p id="systemMotion" hidden>已跟随系统减少动态效果</p>
       <button id="trySound" class="btn btn-ghost">试听订书机</button>
       <button id="doneSound" class="btn btn-primary">完成</button>
     </dialog>

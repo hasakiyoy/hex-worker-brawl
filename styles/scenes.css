@@ -305,7 +305,7 @@
   box-shadow: 0 0 0 3px #11192ef5;
   border-radius: 4px;
 }
-#moFloor .moLast span {
+#moFloor .moLast span:not(.inkSticker) {
   color: #fff;
   background: var(--ink);
   box-shadow:

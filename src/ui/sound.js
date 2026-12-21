@@ -1,3 +1,4 @@
+import { initMotion } from './motion.js';
 import { Sound } from '../audio.js';
 import { tracks } from '../sound/score.js';
 import { cueTracker } from '../sound/events.js';
@@ -12,6 +13,7 @@ export function playChanges(g, me, turn, restore) {
   }
 }
 export function initSound() {
+  initMotion();
   const modal = el('soundDialog');
   const settings = Sound.settings;
   document.addEventListener(

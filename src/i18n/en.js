@@ -1,5 +1,16 @@
 // Source messages are the Simplified Chinese fallback. Preserve the original keys in saved games.
 export const english = {
+  影音: 'A/V',
+  影音设置: 'Audio & Visuals',
+  关闭影音设置: 'Close audio & visuals',
+  战斗动画: 'Battle effects',
+  完整演出: 'Full',
+  低配置: 'Low',
+  关闭动画: 'Off',
+  已跟随系统减少动态效果: 'System reduced motion is on',
+  终审狂暴: 'BOSS ENRAGED',
+  护盾破碎: 'Shield broken',
+  升星成功: 'Promoted!',
   我的档案: 'My Profile',
   换头像: 'Edit photo',
   上传图片: 'Upload image',

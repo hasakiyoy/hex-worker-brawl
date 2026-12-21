@@ -1,3 +1,4 @@
+import { portrait } from './art.js';
 import { botsNeeded } from '../game/seats.js';
 import { account } from '../ui/profile.js';
 import { t } from '../i18n/index.js';
@@ -58,6 +59,8 @@ const chosenRole = () => el('job').value;
 
 export function jobTip() {
   const r = roleOf({ role: chosenRole() });
+  for (const button of el('crewPicker').children)
+    button.setAttribute('aria-pressed', String(button.dataset.jobId === r.id));
   el('talent').textContent = '天赋 · ' + r.skill + ' · ' + r.desc;
 }
 
@@ -190,6 +193,18 @@ function initLobby() {
     if (suggested && !net.currentRoomCode && !game.match) nickBox.value = t(suggested);
   });
   roles.forEach((r) => el('job').add(new Option(r.icon + ' ' + r.name, r.id)));
+  el('crewPicker').innerHTML = roles
+    .map(
+      (r) =>
+        `<button type="button" data-job-id="${r.id}">${portrait({ role: r.id })}<span>${r.name}</span></button>`,
+    )
+    .join('');
+  el('crewPicker').onclick = (e) => {
+    const role = e.target.closest('button')?.dataset.jobId;
+    if (!role || el('job').disabled || role === chosenRole()) return;
+    el('job').value = role;
+    el('job').dispatchEvent(new Event('change', { bubbles: true }));
+  };
   jobTip();
   el('job').onchange = () => {
     jobTip();

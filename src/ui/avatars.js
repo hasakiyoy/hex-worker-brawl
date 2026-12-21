@@ -1,6 +1,6 @@
 import { roles } from '../data/roles.js';
 import { avatarSide as side, avatarLength } from '../data/avatars.js';
-import { portrait } from './board.js';
+import { portrait } from './art.js';
 import { el } from './dom.js';
 
 function canvas() {

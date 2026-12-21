@@ -1,3 +1,4 @@
+import { cardArt } from './art.js';
 import { shifts, shiftOf } from '../data/day.js';
 import { game, net } from '../session.js';
 import { el, escapeHtml } from './dom.js';
@@ -23,7 +24,7 @@ export function renderShifts(select) {
    current
      ? `<details style="--tone:${current.tone}" ${expanded ? 'open' : ''}><summary><span>${current.cue}</span> <b>牌效</b></summary>
  <p>${current.brief} 开局发下列 4 张，每个偶数轮的常规摸牌按顺序轮到其中一张。洗牌、弃补和其他摸牌仍走职场原池。</p>
- ${current.cards.map((c) => `<div><strong>${c.art} ${c.name} · ${c.cost} 费</strong> ${c.desc}</div>`).join('')}
+ ${current.cards.map((c) => `<div><strong>${cardArt(c)} ${c.name} · ${c.cost} 费</strong> ${c.desc}</div>`).join('')}
  <p>顶班、免打扰、延后机会到自己下回合开始失效。顶班和延后只处理普通攻击伤害，每次最多生效一次。</p></details>`
      : '<p>按原职场牌池随机起手和摸牌。</p>'
  }`;

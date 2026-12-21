@@ -1,3 +1,4 @@
+import { motionLevel } from './motion.js';
 import { net } from '../session.js';
 import { el, escapeHtml as esc } from './dom.js';
 
@@ -145,8 +146,9 @@ export function renderFlow(node, s) {
     const id = g.game + '/' + g.roundNum + '/' + g.activeIdx;
     if (banner.dataset.lastCue !== id) {
       banner.dataset.lastCue = id;
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      if (motionLevel() === 'full')
         banner.animate([{ filter: 'brightness(1.8)' }, { filter: 'brightness(1)' }], {
+          id: 'battle',
           duration: 800,
           iterations: 2,
         });
