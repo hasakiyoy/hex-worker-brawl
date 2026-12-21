@@ -39,7 +39,7 @@
 #moMenu .languagePicker {
   grid-column: 1/-1;
 }
-:lang(en) [data-scene='review'] :is(#field .pawn, #moFloor .moDesk)[data-chief]::after {
+html:lang(en)[data-scene='review'] :is(#field .pawn, #moFloor .moDesk)[data-chief]::after {
   content: 'Boss';
 }
 html:lang(en)

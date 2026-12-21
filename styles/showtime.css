@@ -339,19 +339,7 @@ body:has(#arenaView:not(.hidden)) #showReel {
   height: clamp(265px, 49vh, 520px);
   background:
     linear-gradient(#130e3122, #130e3177),
-    url('../assets/scenery.webp') center top / 100% 300%;
-}
-#reelStage:before {
-  content: '';
-  position: absolute;
-  inset: 12% 5%;
-  border: 7px double #b9a37c;
-  border-radius: 45%;
-  background: radial-gradient(ellipse, #365c77, #20233d 69%, #141928);
-  box-shadow:
-    inset 0 0 0 9px #181a31,
-    inset 0 0 0 11px #7894a5,
-    0 12px 0 #100f28bc;
+    var(--office) center / cover;
 }
 .reelSeat {
   position: absolute;

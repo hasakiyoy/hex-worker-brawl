@@ -3,7 +3,6 @@
   --pen: #0c1023;
   --sheet: #fff3d7;
   --zip: #dbff39;
-  --office: url('../assets/day-office.webp');
   --stipple: radial-gradient(#080e2352 0.9px, transparent 1px) 0 0 / 5px 5px;
   --keycap: linear-gradient(#42496b, #252b4b);
 }
@@ -401,18 +400,13 @@ header .header-right button:hover {
 #battleLog .playReport:not(:has(~ .playReport)) .who.red {
   color: #ff9a99;
 }
-/* Day only: the same painted set for the preview, mobile and desktop. */
-[data-scene='day'] #lobbyView .hero {
+/* Painted sets share a comic frame and readable seat and card geometry. */
+[data-scene] #lobbyView .hero {
   background:
     linear-gradient(90deg, #121735f7, #171b39aa 43%, transparent 90%),
     var(--office) center 19% / cover;
 }
-.sceneChoices [data-art='day'] i,
-#sceneDialog[data-art='day'] #scenePanorama {
-  background: var(--office) center 25% / cover;
-}
-#sceneDialog[data-art='day'] .tableSample,
-[data-scene='day']
+[data-scene]
   #arenaView
   :is(
     .conference .felt,
@@ -421,62 +415,62 @@ header .header-right button:hover {
     .tableKit .takeaway,
     .conference > .takeaway
   ),
-[data-scene='day'] #arenaView .conference:before,
-[data-scene='day'] #arenaView .conference:after,
-[data-scene='day'] #arenaView .tableau::before {
+[data-scene] #arenaView .conference:before,
+[data-scene] #arenaView .conference:after,
+[data-scene] #arenaView .tableau::before {
   display: none;
 }
-[data-scene='day'] #arenaView .tableau,
-[data-scene='day'] #arenaView #openOffice #moSpace {
+[data-scene] #arenaView .tableau,
+[data-scene] #arenaView #openOffice #moSpace {
   background:
-    linear-gradient(#fff6dc0a, #ffefe024),
+    var(--office-light, linear-gradient(#fff6dc0a, #ffefe024)),
     var(--office) center / 100% 100% no-repeat;
   padding: 0;
   border: 2px solid #656c90;
   box-shadow: 0 2px var(--pen);
 }
-[data-scene='day'] #arenaView .conference,
-[data-scene='day'] #arenaView #moSpace .conference {
+[data-scene] #arenaView .conference,
+[data-scene] #arenaView #moSpace .conference {
   inset: 0;
   background: none;
   box-shadow: none;
   border: 0;
 }
-[data-scene='day'] #arenaView #turnBanner {
+[data-scene] #arenaView #turnBanner {
   font-weight: 900;
   color: #fcffdc;
   border: 2px solid var(--pen);
-  background: #1e2947;
+  background: var(--banner, #1e2947);
   padding: 4px 17px;
   font-size: clamp(12px, 0.95vw, 16px);
   border-top: 0;
   box-shadow: inset 0 -2px var(--zip);
 }
-[data-scene='day'] #arenaView #turnBanner.enemy {
+[data-scene] #arenaView #turnBanner.enemy {
   box-shadow: inset 0 -2px #ff838d;
 }
-[data-scene='day'] #arenaView #lastPlayedWrap {
-  background: #231e33e8;
+[data-scene] #arenaView #lastPlayedWrap {
+  background: var(--banner, #231e33e8);
   color: #fff9da;
   border: none;
   min-height: 19px;
   font-size: 12px;
   padding: 2px;
 }
-[data-scene='day'] #arenaView #field .pawn[data-seat]:not([data-chief]) {
+[data-scene] #arenaView #field .pawn[data-seat]:not([data-chief]) {
   width: min(24cqw, 225px);
   height: 31cqh;
   --face: min(23cqh, 14cqw, 159px, calc(32cqh - 47px));
   grid-template-rows: minmax(0, 1fr) auto auto;
   filter: drop-shadow(0 3px 1px #23142d50);
 }
-[data-scene='day']
+[data-scene]
   #arenaView
   #field:is([data-count='7'], [data-count='8'], [data-count='9'], [data-count='10'], .directorTable)
   .pawn[data-seat]:not([data-chief]) {
   width: 18.5cqw;
 }
-[data-scene='day'] #arenaView #field .pawn[data-seat]:not([data-chief]) i {
+[data-scene] #arenaView #field .pawn[data-seat]:not([data-chief]) i {
   position: relative;
   outline: none;
   border: none;
@@ -487,25 +481,25 @@ header .header-right button:hover {
   border-radius: 0;
   isolation: isolate;
 }
-[data-scene='day'] #arenaView #field .pawn.nearDesk:not([data-chief]) i:before {
+[data-scene] #arenaView #field .pawn.nearDesk:not([data-chief]) i:before {
   content: '';
   position: absolute;
   inset: 24% -13% 0;
   z-index: -1;
-  background: linear-gradient(90deg, #36334b, #55526b, #2c2e46);
+  background: var(--chair, linear-gradient(90deg, #36334b, #55526b, #2c2e46));
   border: 2px solid #151329;
   border-radius: 18% 18% 4% 4%;
   box-shadow: inset 0 2px #afafbd;
 }
-[data-scene='day'] #arenaView #field .pawn[data-seat] i .crewCut {
+[data-scene] #arenaView #field .pawn[data-seat] i .crewCut {
   filter: drop-shadow(1px 2px 0 #14112699);
   scale: 1.02;
   transform-origin: center bottom;
 }
-[data-scene='day'] #arenaView #field .pawn.myStation i .crewCut {
+[data-scene] #arenaView #field .pawn.myStation i .crewCut {
   filter: drop-shadow(2px 1px var(--zip)) drop-shadow(-2px -1px var(--zip)) drop-shadow(0 -2px #0f1326);
 }
-[data-scene='day'] #arenaView #field .pawn[data-seat]:not([data-chief]) > small {
+[data-scene] #arenaView #field .pawn[data-seat]:not([data-chief]) > small {
   grid-area: 2/1/3/3;
   border: 2px solid #121329;
   background: linear-gradient(135deg, color-mix(in srgb, var(--t) 48%, #131731), #161832 78%);
@@ -518,20 +512,16 @@ header .header-right button:hover {
   font-weight: 900;
   line-height: 1.1;
 }
-[data-scene='day']
-  #arenaView
-  #field
-  .pawn[data-seat]:is(.myStation, .lit, .aim):not([data-chief])
-  > small {
+[data-scene] #arenaView #field .pawn[data-seat]:is(.myStation, .lit, .aim):not([data-chief]) > small {
   color: #121225;
   background: var(--zip);
   text-shadow: none;
   box-shadow: inset 0 2px white;
 }
-[data-scene='day'] #arenaView #field .pawn[data-seat].aim:not([data-chief]) > small {
+[data-scene] #arenaView #field .pawn[data-seat].aim:not([data-chief]) > small {
   background: #ffce52;
 }
-[data-scene='day'] #arenaView #field .pawn[data-seat]:not([data-chief]) > span {
+[data-scene] #arenaView #field .pawn[data-seat]:not([data-chief]) > span {
   grid-area: 3/1/4/2;
   border: 2px solid #121329;
   border-right: 0;
@@ -541,12 +531,12 @@ header .header-right button:hover {
   font-size: clamp(10px, 1.3cqw, 15px);
   padding: 1px 2px 7px 5px;
   align-content: center;
-  background: #171a34;
+  background: var(--nameplate, #171a34);
 }
-[data-scene='day'] #arenaView #field .pawn[data-seat]:not([data-chief]) > strong.seatStats {
+[data-scene] #arenaView #field .pawn[data-seat]:not([data-chief]) > strong.seatStats {
   grid-area: 3/2/4/3;
   align-self: stretch;
-  background: #171a34;
+  background: var(--nameplate, #171a34);
   box-shadow: none;
   padding: 1px 6px 7px 2px;
   gap: 4px;
@@ -556,29 +546,29 @@ header .header-right button:hover {
   border-radius: 0 0 8px;
   font-size: clamp(11px, 1.38cqw, 16px);
 }
-[data-scene='day'] #arenaView #field .pawn:not([data-chief]) meter {
+[data-scene] #arenaView #field .pawn:not([data-chief]) meter {
   grid-area: 3/1/4/3;
   height: 8px;
   margin-bottom: 2px;
   width: 90%;
 }
 @container (max-width:790px) or (max-height:330px) {
-  [data-scene='day'] #arenaView #field .pawn[data-seat]:not([data-chief]) > span {
+  [data-scene] #arenaView #field .pawn[data-seat]:not([data-chief]) > span {
     display: none;
   }
-  [data-scene='day'] #arenaView #field .pawn[data-seat]:not([data-chief]) > strong.seatStats {
+  [data-scene] #arenaView #field .pawn[data-seat]:not([data-chief]) > strong.seatStats {
     grid-column: 1/3;
     border-radius: 0 0 8px 8px;
   }
-  [data-scene='day'] #arenaView #field .pawn[data-seat]:not([data-chief]) {
+  [data-scene] #arenaView #field .pawn[data-seat]:not([data-chief]) {
     --face: min(20cqh, 14cqw, calc(33cqh - 40px));
   }
 }
-[data-scene='day'] #arenaView #field button.playedCard[data-fee],
-[data-scene='day'] #moFloor button.playedCard[data-fee] {
+[data-scene] #arenaView #field button.playedCard[data-fee],
+[data-scene] #moFloor button.playedCard[data-fee] {
   background:
     repeating-linear-gradient(transparent 0 21px, #cd995b19 21px 22px),
-    linear-gradient(98deg, #fff8e4, #ffefce);
+    var(--play-paper, linear-gradient(98deg, #fff8e4, #ffefce));
   box-shadow:
     0 3px 0 #201932,
     0 5px 9px #54273a4a,
@@ -587,7 +577,7 @@ header .header-right button:hover {
   color: #191a34;
   text-shadow: none;
 }
-[data-scene='day'] #arenaView #field button.playedCard[data-fee] {
+[data-scene] #arenaView #field button.playedCard[data-fee] {
   width: 57cqw;
   max-width: 655px;
   min-width: 0;
@@ -596,40 +586,40 @@ header .header-right button:hover {
   gap: 1.6cqw;
   font-size: clamp(12px, 1.72cqw, 20px);
 }
-[data-scene='day'] #arenaView #field button.playedCard .playCopy {
+[data-scene] #arenaView #field button.playedCard .playCopy {
   max-height: 26cqh;
   overflow: auto;
 }
-[data-scene='day'] #arenaView :is(#field, #moFloor) button.playedCard .playRules {
+[data-scene] #arenaView :is(#field, #moFloor) button.playedCard .playRules {
   font-size: 1.06em;
   margin: 2px 0;
   text-shadow: none;
   color: #16142f;
 }
-[data-scene='day'] #arenaView :is(#field, #moFloor) button.playedCard .playTitle {
+[data-scene] #arenaView :is(#field, #moFloor) button.playedCard .playTitle {
   color: #202142;
   font-size: 1.32em;
   font-weight: 950;
   line-height: 1.12;
   margin: 0;
 }
-[data-scene='day'] #arenaView :is(#field, #moFloor) .playedCard :is(.byline, .byline b, .playCombo) {
+[data-scene] #arenaView :is(#field, #moFloor) .playedCard :is(.byline, .byline b, .playCombo) {
   color: #253251;
   font-weight: 800;
 }
-[data-scene='day'] #arenaView :is(#field, #moFloor) .playedCard .byline b {
-  color: #005285;
+[data-scene] #arenaView :is(#field, #moFloor) .playedCard .byline b {
+  color: var(--signature, #005285);
 }
-[data-scene='day'] #arenaView :is(#field, #moFloor) .playedCard .playOutcome {
+[data-scene] #arenaView :is(#field, #moFloor) .playedCard .playOutcome {
   width: fit-content;
-  background: #18213a;
+  background: var(--banner, #18213a);
   padding: 1px 9px;
   border-radius: 4px;
   margin: 2px 0;
   font-size: 1em;
   line-height: 1.26;
 }
-[data-scene='day'] #arenaView #field button.playedCard .playArt {
+[data-scene] #arenaView #field button.playedCard .playArt {
   width: calc(var(--cardH) * 1.2);
   transform: rotate(-4deg);
   border-color: #10142c;
@@ -834,13 +824,13 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
   background: linear-gradient(160deg, #282948ea, #15182f);
   box-shadow: 0 3px 0 #14162c;
 }
-[data-scene='day'] #arenaView #openOffice #moSpace {
+[data-scene] #arenaView #openOffice #moSpace {
   background-size: cover;
 }
-[data-scene='day'] #moFloor .moScene i {
+[data-scene] #moFloor .moScene i {
   display: none;
 }
-[data-scene='day'] #moFloor .moAvatar .crewCut {
+[data-scene] #moFloor .moAvatar .crewCut {
   scale: 1.12;
 }
 #arenaView #moCards .moCard:has(.comicPanel) i {
@@ -986,41 +976,41 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
     --read-size: 15px;
   }
 }
-[data-scene='day'] #arenaView :is(#field, #moFloor) button.playedCard .playTitle {
+[data-scene] #arenaView :is(#field, #moFloor) button.playedCard .playTitle {
   text-shadow: none;
   order: -1;
 }
-[data-scene='day'] #arenaView :is(#field, #moFloor) button.playedCard .byline {
+[data-scene] #arenaView :is(#field, #moFloor) button.playedCard .byline {
   order: -2;
 }
-[data-scene='day'] #arenaView :is(#field, #moFloor) button.playedCard .playCopy {
+[data-scene] #arenaView :is(#field, #moFloor) button.playedCard .playCopy {
   display: flex;
   flex-direction: column;
   gap: 1px;
 }
-[data-scene='day'] #arenaView :is(#field, #moFloor) button.playedCard .playCopy > * {
+[data-scene] #arenaView :is(#field, #moFloor) button.playedCard .playCopy > * {
   flex: none;
 }
-[data-scene='day'] #arenaView :is(#field, #moFloor) button.playedCard .playOutcome {
+[data-scene] #arenaView :is(#field, #moFloor) button.playedCard .playOutcome {
   margin: 1px 0;
 }
-[data-scene='day'] #arenaView #moFloor button.playedCard span.comicPanel {
+[data-scene] #arenaView #moFloor button.playedCard span.comicPanel {
   padding: 0;
   background: transparent;
 }
-[data-scene='day'] #arenaView #moFloor button.playedCard .playTitle {
+[data-scene] #arenaView #moFloor button.playedCard .playTitle {
   color: #171b38;
 }
-[data-scene='day'] #arenaView #moFloor button.playedCard .playOutcome span {
+[data-scene] #arenaView #moFloor button.playedCard .playOutcome span {
   color: inherit;
   background: transparent;
 }
-[data-scene='day'] #arenaView #moFloor .moTeam .moDesk:not(.legal, .marked, .out) {
+[data-scene] #arenaView #moFloor .moTeam .moDesk:not(.legal, .marked, .out) {
   background: linear-gradient(to top, #171b37 0 28%, #171b3700 29%);
   border: 1px solid transparent;
   box-shadow: none;
 }
-[data-scene='day'] #arenaView #moFloor .moDesk .moName {
+[data-scene] #arenaView #moFloor .moDesk .moName {
   color: white;
   background: #191d38;
   border-radius: 6px;
@@ -1028,31 +1018,31 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
   padding: 3px;
   z-index: 1;
 }
-[data-scene='day'] #arenaView #moFloor .moDesk:is(.myStation, .onTurn) .moName {
+[data-scene] #arenaView #moFloor .moDesk:is(.myStation, .onTurn) .moName {
   background: var(--zip);
   color: var(--pen);
 }
-[data-scene='day'] #arenaView #moFloor .moDesk .moScene:before {
+[data-scene] #arenaView #moFloor .moDesk .moScene:before {
   display: none;
 }
-[data-scene='day'] #arenaView #moFloor .moDesk .moScene {
+[data-scene] #arenaView #moFloor .moDesk .moScene {
   grid-row: 1;
 }
-[data-scene='day'] #arenaView #moFloor .moDesk .moId {
+[data-scene] #arenaView #moFloor .moDesk .moId {
   color: #fff;
-  background: #171b37;
+  background: var(--nameplate, #171b37);
 }
-[data-scene='day'] #arenaView #moFloor .moDesk .moStatus {
+[data-scene] #arenaView #moFloor .moDesk .moStatus {
   color: #ffe894;
   background: #191d38;
 }
-[data-scene='day'] #moFloor .moScene b:not(:empty) {
+[data-scene] #moFloor .moScene b:not(:empty) {
   z-index: 2;
 }
-[data-scene='day'] #moFloor .moScene {
+[data-scene] #moFloor .moScene {
   isolation: auto;
 }
-[data-scene='day'] #moFloor .moAvatar {
+[data-scene] #moFloor .moAvatar {
   z-index: 1;
 }
 
@@ -1075,17 +1065,17 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
 #arenaView #field .pawn[data-seat]:not([data-chief]) .seatStats {
   font-weight: 900;
 }
-[data-scene='day'] #arenaView #field button.playedCard .playOutcome {
+[data-scene] #arenaView #field button.playedCard .playOutcome {
   padding-right: 1.25em;
   clip-path: polygon(0 0, calc(100% - 0.65em) 0, 100% 50%, calc(100% - 0.65em) 100%, 0 100%);
 }
-[data-scene='day'] #arenaView #field button.playedCard .playArt {
+[data-scene] #arenaView #field button.playedCard .playArt {
   align-self: center;
 }
-[data-scene='day'] #arenaView #field button.playedCard .byline {
+[data-scene] #arenaView #field button.playedCard .byline {
   line-height: 1.18;
 }
-[data-scene='day'] #arenaView #field button.playedCard .playCopy:has(.playCombo) {
+[data-scene] #arenaView #field button.playedCard .playCopy:has(.playCombo) {
   font-size: 0.9em;
 }
 @media (min-width: 1151px) {
@@ -1101,7 +1091,7 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
 }
 
 /* Leave room for a played card between the two teams on touch screens. */
-[data-scene='day'] #arenaView #moFloor {
+[data-scene] #arenaView #moFloor {
   padding-block: 4px;
   gap: 4px;
   .moTeam,
@@ -1123,7 +1113,7 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
       padding: 2px 3px;
     }
     .moStats {
-      background: #171b37;
+      background: var(--nameplate, #171b37);
       color: #79ffe0;
       line-height: 17px;
     }
@@ -1189,7 +1179,7 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
   }
 }
 @container office (max-height:395px) {
-  [data-scene='day'] #arenaView #moFloor .moTeam .moDesk:not([data-chief]) .moScene {
+  [data-scene] #arenaView #moFloor .moTeam .moDesk:not([data-chief]) .moScene {
     height: 30px;
   }
 }
@@ -1202,7 +1192,7 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
     margin-top: 2px;
   }
 }
-[data-scene='day'] #arenaView #field .pawn[data-chief][data-seat] {
+[data-scene] #arenaView #field .pawn[data-chief][data-seat] {
   grid-template-rows: 1fr auto auto 1fr;
   > small,
   > span {
@@ -1222,7 +1212,7 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
     grid-row: 4;
   }
 }
-[data-scene='day'] #arenaView #moFloor .moTeam .moDesk:not(.legal, .marked, .out) {
+[data-scene] #arenaView #moFloor .moTeam .moDesk:not(.legal, .marked, .out) {
   background-clip: padding-box;
 }
 
@@ -1372,5 +1362,207 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
   }
   #codexModal .codexUpgrade strong {
     font-size: 11px;
+  }
+}
+
+/* Midnight shift — two rows of backlit stations and a blue graph-paper ticket. */
+[data-scene='night'] #arenaView {
+  --office-light: linear-gradient(#140f3914, #0a153928);
+  --banner: #191943;
+  --chair: linear-gradient(105deg, #19255c, #3541a4 55%, #21214b);
+  --nameplate: #13183b;
+  --play-paper:
+    repeating-linear-gradient(90deg, #4390d415 0 1px, transparent 1px 22px),
+    linear-gradient(102deg, #f6fdff, #d3eaff);
+}
+[data-scene='night'] #arenaView :is(#field, #moFloor) button.playedCard[data-fee] {
+  border-color: #141333;
+  box-shadow:
+    inset 0 0 0 2px #fff,
+    0 0 0 2px #7be2ff,
+    0 4px 0 2px #0a1243,
+    0 0 20px #639fff;
+}
+[data-scene='night'] #arenaView #field .pawn[data-seat]:not([data-chief]) i:before {
+  content: '';
+  position: absolute;
+  inset: 30% -10% 0;
+  z-index: -1;
+  border-radius: 12px 12px 2px 2px;
+  border: 2px solid #10152d;
+  background: var(--chair);
+  box-shadow:
+    inset 0 2px #8de5ff,
+    0 -3px 14px #76ccff99;
+}
+[data-scene='night'] #arenaView #field .pawn[data-seat]:not([data-chief]) {
+  max-width: 21cqw;
+}
+/* A portrait crop of the wide office would discard both lamps. */
+[data-scene='night'] #arenaView #openOffice #moSpace {
+  --office: url('../assets/night-mobile.webp');
+  background-size: 100% 100%;
+}
+[data-scene='night'] #arenaView #turnBanner {
+  border-color: #655eaf;
+}
+[data-scene='night'] #arenaView #moFloor .moDesk:not([data-chief]) {
+  border-radius: 7px;
+}
+[data-scene='night'] #arenaView #moFloor .moDesk .moName {
+  border-radius: 4px;
+}
+/* Boardroom — keep the middle lane clear between the side seats and the head chair. */
+[data-scene='review'] #arenaView {
+  --office-light: linear-gradient(#420e260a, #390a1833);
+  --banner: #431628;
+  --nameplate: #291527;
+  --signature: #902044;
+  --chair: linear-gradient(95deg, #451328, #98263d 48%, #531329);
+  --play-paper: linear-gradient(108deg, #fffaf0, #ffe6b6);
+}
+[data-scene='review'] #arenaView #turnBanner {
+  border-color: #ffcf81;
+}
+[data-scene='review'] #arenaView :is(#field, #moFloor) button.playedCard[data-fee] {
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 2px #ffefd8,
+    inset 0 0 0 3px #c57a3e,
+    0 3px #461626,
+    0 7px 12px #310f2399;
+}
+[data-scene='review'] #arenaView #field .pawn[data-seat]:not([data-chief]) {
+  width: 16cqw;
+  max-width: 16cqw;
+}
+[data-scene='review'] #arenaView #field[data-count='2'] .pawn[data-seat] {
+  width: 22cqw;
+  max-width: 22cqw;
+}
+[data-scene='review'] #arenaView #field .pawn[data-seat]:not([data-chief]) i:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 19% -9% 0;
+  border-radius: 48% 48% 4px 4px;
+  border: 2px solid #331422;
+  background: var(--chair);
+  box-shadow: inset 0 2px #ffc87b;
+}
+[data-scene='review'] #arenaView #field .pawn[data-seat]:not([data-chief]) > small {
+  border-radius: 11px 11px 0 0;
+}
+[data-scene='review'] #arenaView #field .pawn[data-chief][data-seat] > span {
+  background: #381426;
+  padding: 2px;
+  font-size: clamp(11px, 3.3cqh, 14px);
+  z-index: 1;
+}
+[data-scene='review'] #arenaView #field .pawn[data-chief]:not(.rage) {
+  background: linear-gradient(135deg, #330f20, #872138 55%, #30142a);
+  border-color: #ffda8a;
+}
+[data-scene='review'] #arenaView #moFloor .moDesk .moName {
+  border-radius: 10px 10px 2px 2px;
+}
+@container (max-width: 980px) {
+  [data-scene='review'] #arenaView #field .pawn[data-seat]:not([data-chief]) > span {
+    display: none;
+  }
+  [data-scene='review'] #arenaView #field .pawn[data-seat]:not([data-chief]) > strong.seatStats {
+    grid-column: 1/3;
+    border-radius: 0 0 8px 8px;
+  }
+}
+/* Keep the seat at either end clear of a long play receipt. */
+[data-scene='review'] #arenaView #field[data-count='2'] button.playedCard[data-fee] {
+  width: 48cqw;
+}
+@media (min-height: 501px), (max-width: 529px) {
+  #arenaView[data-phone] #openOffice {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 430px) {
+  html:lang(en) #openOffice .moTop {
+    padding-inline: 5px;
+    gap: 3px;
+  }
+  html:lang(en) #openOffice .moTop strong {
+    font-size: 12px;
+    white-space: normal;
+    line-height: 1.05;
+  }
+  html:lang(en) #openOffice .moTop button,
+  html:lang(en) #openOffice .moTop #moPace {
+    padding-inline: 4px;
+    font-size: 11px;
+  }
+  html:lang(en) #openOffice #moTurn {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 6px;
+    padding: 3px 6px;
+  }
+  html:lang(en) #openOffice #moRound {
+    grid-row: 1 / span 2;
+  }
+  html:lang(en) #openOffice #moActor {
+    font-size: 14px;
+    line-height: 16px;
+  }
+  html:lang(en) #openOffice #moMode {
+    margin-left: 0;
+    line-height: 14px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+}
+/* Small phones have a shorter table between the turn bar and the hand. */
+@container office (max-height: 405px) {
+  [data-scene] #arenaView #moFloor {
+    padding-block: 2px;
+    gap: 2px;
+    .moTeam,
+    .moDesks {
+      row-gap: 2px;
+    }
+    .moTeamTitle {
+      line-height: 14px;
+    }
+    button.playedCard {
+      margin-block: 2px;
+      padding-block: 3px;
+    }
+    .moDesks:has(> :nth-child(4)) .moDesk:not([data-chief]) {
+      padding-block: 1px;
+      grid-template-rows: auto auto auto auto;
+      .moScene {
+        height: 24px;
+      }
+      .moName,
+      .moId {
+        line-height: 12px;
+        padding-block: 0;
+      }
+    }
+    .moDesks:not(:has(> :nth-child(4))) .moDesk:not([data-chief]) .moScene {
+      height: clamp(28px, calc(50cqh - 145px), 52px);
+    }
+    .moDesk[data-chief]:only-child {
+      grid-template-columns: 32% minmax(0, 1fr);
+      padding: 4px 8px 4px 22px;
+      gap: 1px;
+      .moScene {
+        grid-area: 1/1/6/2;
+        height: 61px;
+        align-self: center;
+      }
+      > :not(.moScene) {
+        grid-column: 2;
+      }
+    }
   }
 }

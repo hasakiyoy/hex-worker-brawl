@@ -72,7 +72,7 @@ npm run dev
 | 房间、消息、身份验证和重连 | `src/network/` |
 | 称号、职场安排与连招 | `src/data/identities.js`、`src/data/day.js`、`src/game/day.js` |
 | 教学短局与行动顺序 | `src/game/training.js`、`src/ui/flow.js` |
-| 触摸操作与场景 | `src/ui/mobile.js`、`src/ui/scenes.js`、`assets/scenery.webp` |
+| 触摸操作与场景 | `src/ui/mobile.js`、`src/ui/scenes.js`、`assets/*-office.webp`、`assets/night-mobile.webp` |
 | 音效 | `src/audio.js` |
 | 页面样式和响应式布局 | `styles/`，按 HTML 中的引用顺序加载 |
 

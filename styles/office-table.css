@@ -371,7 +371,7 @@
   background:
     linear-gradient(#0c162344, #0c14267a),
     var(--table-veil),
-    var(--artwork) center var(--strip) / auto 304% no-repeat,
+    var(--office) center / cover no-repeat,
     var(--ink);
 }
 #arenaView #moSpace::before {
