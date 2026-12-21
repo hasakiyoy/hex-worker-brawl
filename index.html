@@ -16,16 +16,17 @@
           "./src/ui/choices.js": "./src/ui/choices.js?v=0325",
           "./src/ui/giftPicker.js": "./src/ui/giftPicker.js?v=0325",
           "./src/ui/mobile.js": "./src/ui/mobile.js?v=0325",
-          "./src/ui/identity.js": "./src/ui/identity.js?v=0324",
-          "./src/ui/preparation.js": "./src/ui/preparation.js?v=0328",
-          "./src/ui/lobby.js": "./src/ui/lobby.js?v=0328",
+          "./src/ui/identity.js": "./src/ui/identity.js?v=0329",
+          "./src/ui/preparation.js": "./src/ui/preparation.js?v=0329",
+          "./src/ui/lobby.js": "./src/ui/lobby.js?v=0329",
+          "./src/network/cloud.js": "./src/network/cloud.js?v=0329",
           "./src/network/messages.js": "./src/network/messages.js?v=0324",
-          "./src/ui/battle.js": "./src/ui/battle.js?v=0325",
+          "./src/ui/battle.js": "./src/ui/battle.js?v=0329",
           "./src/network/transport.js": "./src/network/transport.js?v=0323",
           "./src/network/rooms.js": "./src/network/rooms.js?v=0324",
           "./src/game/authority.js": "./src/game/authority.js?v=0323",
           "./src/ui/catalog.js": "./src/ui/catalog.js?v=0322",
-          "./src/ui/augments.js": "./src/ui/augments.js?v=0323",
+          "./src/ui/augments.js": "./src/ui/augments.js?v=0329",
           "./src/game/offers.js": "./src/game/offers.js?v=0325",
           "./src/ui/scenes.js": "./src/ui/scenes.js?v=841d6a8",
           "./src/i18n/en.js": "./src/i18n/en.js?v=0325"
@@ -42,7 +43,7 @@
     <link rel="stylesheet" href="./styles/battlefield.css" />
     <link rel="stylesheet" href="./styles/controls.css" />
     <link rel="stylesheet" href="./styles/layout.css" />
-    <link rel="stylesheet" href="./styles/table.css" />
+    <link rel="stylesheet" href="./styles/table.css?v=0329" />
     <link rel="stylesheet" href="./styles/decks.css" />
     <link rel="stylesheet" href="./styles/elements.css" />
     <link rel="stylesheet" href="./styles/identity.css?v=0327" />
@@ -54,15 +55,15 @@
     <link rel="stylesheet" href="./styles/afterwork.css" />
     <link rel="stylesheet" href="./styles/chief.css" />
     <link rel="stylesheet" href="./styles/i18n.css" />
-    <link rel="stylesheet" href="./styles/art.css" />
+    <link rel="stylesheet" href="./styles/art.css?v=0329" />
     <link rel="stylesheet" href="./styles/office-table.css" />
     <link rel="stylesheet" href="./styles/feedback.css" />
-    <link rel="stylesheet" href="./styles/crew.css" />
+    <link rel="stylesheet" href="./styles/crew.css?v=0329" />
     <link rel="stylesheet" href="./styles/workday.css" />
     <link rel="stylesheet" href="./styles/showtime.css" />
     <link rel="stylesheet" href="./styles/gifts.css?v=0325" />
     <link rel="stylesheet" href="./styles/battle-readout.css" />
-    <link rel="stylesheet" href="./styles/desk.css?v=0327" />
+    <link rel="stylesheet" href="./styles/desk.css?v=0329" />
     <link rel="stylesheet" href="./styles/effect-tags.css?v=0322" />
     <link rel="stylesheet" href="./assets/driver/driver.css" />
     <link rel="stylesheet" href="./styles/tour.css" />
@@ -70,7 +71,7 @@
     <link rel="stylesheet" href="./styles/shift.css?v=0328" />
     <link rel="stylesheet" href="./styles/social.css?v=0325" />
     <link rel="stylesheet" href="./styles/basics.css?v=0326" />
-    <link rel="stylesheet" href="./styles/selection.css?v=0328" />
+    <link rel="stylesheet" href="./styles/selection.css?v=0329" />
   </head>
   <body>
     <dialog id="queueDialog" aria-labelledby="queueTitle">
@@ -370,22 +371,36 @@
           </div>
         </div>
       </div>
-      <!-- Live role selection shares the room session with the lobby and arena. -->
+      <!-- Shared role selection for room preparation and the opening AI draft. -->
       <section id="selectionView" aria-labelledby="pickTitle" hidden>
         <div class="pickHead">
           <div class="pickIntro">
-            <div><span data-en="ROOM">房间</span> <b id="pickCode"></b>　/　<span id="pickMode"></span></div>
+            <div>
+              <span class="roomOnly"><span data-en="ROOM">房间</span> <b id="pickCode"></b></span>
+              <span class="soloOnly" data-en="Play AI">AI 对战</span> / <span id="pickMode"></span>
+            </div>
             <h1 id="pickTitle" tabindex="-1">选择本局角色</h1>
           </div>
           <div class="pickMeter">
-            <time id="shiftSeconds"></time>
+            <time class="roomOnly" id="shiftSeconds"></time>
           </div>
-          <div class="pickStatus">
+          <div class="pickStatus roomOnly">
             <div><span data-en="Confirmed">已确认</span> <strong id="selectionCount"></strong></div>
             <span id="fillCount"></span>
           </div>
+          <button type="button" class="btn btn-ghost soloOnly" id="leaveSolo">返回大厅</button>
         </div>
         <div id="pickLayout">
+          <div id="soloBrief" class="soloOnly">
+            <strong id="soloSide"></strong>
+            <span>打工人的一天</span> · <span id="soloShift"></span>
+            <small id="soloBoss" hidden>
+              <span id="soloBossLabel"></span> · <b id="soloBossHp"></b> <span>心态</span> ·
+              <span data-en="Executive perks">总监特权</span> ·
+              <span data-en="Immune to Blue Screen and forced discards. Draw 3 each turn.">免疫蓝屏和强制弃牌，每回合抽 3 张</span> ·
+              <span>护盾</span> +<b id="soloBossBudget"></b> · <span>心态减半永久狂暴</span>
+            </small>
+          </div>
           <p id="watchPicks" data-en="Spectating · Waiting for players to confirm">观战中 · 等待玩家确认角色</p>
         </div>
       </section>
@@ -527,16 +542,7 @@
           <strong role="timer" id="draftTime"></strong>
           <span data-en="Auto-picks the first Augment at zero.">超时自动选择第一项海克斯</span>
         </div>
-        <section id="openingRole" hidden>
-          <div class="jobHeading"><strong>选择本局角色</strong><small>选定海克斯后锁定角色</small></div>
-          <div id="crewPicker"></div>
-          <div class="jobs">
-            <label
-              >角色
-              <select id="job"></select></label
-            ><span id="talent"></span>
-          </div>
-        </section>
+        <button id="editRole" type="button" class="btn btn-ghost" hidden><span id="draftRoleName"></span> · <span data-en="Change role">改选角色</span></button>
         <div class="hex-title" id="hexModalTitle">✨ 海克斯职场强化 · 三选一</div>
         <div class="offerTools">
           <div class="hex-sub" id="hexModalSub" aria-live="polite"></div>
@@ -737,7 +743,7 @@
     <div id="fastTip" class="hidden" role="tooltip"></div>
     <div id="toast" class="hidden"></div>
 
-    <script type="module" src="./src/main.js?v=0326"></script>
+    <script type="module" src="./src/main.js?v=0329"></script>
     <dialog id="sceneDialog" aria-labelledby="sceneTitle">
       <div class="sceneHeading">
         <h2 id="sceneTitle"></h2>

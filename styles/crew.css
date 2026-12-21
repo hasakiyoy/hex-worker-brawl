@@ -238,24 +238,6 @@ button.playedCard:focus-visible {
     letter-spacing: 0;
   }
 }
-#crewPicker button:nth-child(7) {
-  --spot: #ffad69;
-}
-#crewPicker button:nth-child(8) {
-  --spot: #92bbff;
-}
-#crewPicker button:nth-child(9) {
-  --spot: #55e6ba;
-}
-#crewPicker button:nth-child(10) {
-  --spot: #ff89b3;
-}
-#crewPicker button:nth-child(11) {
-  --spot: #e893ff;
-}
-#crewPicker button:nth-child(12) {
-  --spot: #f5d16c;
-}
 .battleFx.orbitFx {
   width: 100px;
   height: 100px;

@@ -6,15 +6,16 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('./');
-    await expect(page.locator('#crewPicker .crewCut')).toHaveCount(12);
     for (const selector of [
       '[data-mode=bot]',
       '[data-size="6"]',
       '#beBoss',
       '#btnStartBot',
+      '#ready',
       '[data-pick="0"]',
     ])
       await page.click(selector);
+    await expect(page.locator('#roomJobs .crewCut')).toHaveCount(12);
     // Check immediately after each real render so animation speed does not affect assertions.
     const effects = await page.evaluate(async () => {
       const { game } = await import('/src/session.js');

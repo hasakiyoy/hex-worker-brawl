@@ -86,6 +86,7 @@ test('手机普通 AI 局可横向查看并收起行动顺序，中英文切换�
   await page.click('[data-mode=bot]');
   await page.click('[data-size="5"]');
   await page.click('#btnStartBot');
+  await page.click('#ready');
   await page.click('[data-pick="0"]');
   const flow = page.locator('#mobileFlow');
   await expect(flow.locator('ol')).toBeHidden();

@@ -1,4 +1,25 @@
 import { test, expect } from '@playwright/test';
+async function tutorialExit(page, touch = false) {
+  const deck = () => page.evaluate(async () => {
+    const me = (await import('/src/game/match.js')).getMe();
+    return [me.deck, me.shift];
+  });
+  const previous = await deck();
+  const act = (selector) => touch ? page.tap(selector) : page.click(selector);
+  await act('#continueWithDeck');
+  await expect(page.locator('#selectionView.solo #roomJobs button')).toHaveCount(12);
+  await expect(page.locator('#hexModal')).toBeHidden();
+  await expect(page.locator('#selectionCount')).toBeHidden();
+  await expect(page.locator('#soloShift')).toHaveText('自由抽牌');
+  expect(await deck()).toEqual(previous);
+  await act('[data-room-role=qa]');
+  await expect(page.locator('#pickSkill')).toHaveText('回归测试');
+  await act('#ready');
+  await expect(page.locator('#hexGrid [data-pick]')).toHaveCount(3);
+  await expect(page.locator('#draftRoleName')).toHaveText('测试工程师');
+  expect(await deck()).toEqual(previous);
+}
+
 test.beforeEach(async ({ context, page }) => {
   await context.route('https://unpkg.com/**', (route) => route.abort());
   context.on('weberror', (error) => {
@@ -44,6 +65,7 @@ test('AI 托管、收回、交接与对局历史', async ({ page }) => {
   await page.click('[data-shift=team]');
   await page.click('[data-size="1"]');
   await page.click('#btnStartBot');
+  await page.click('#ready');
   await page.click('[data-pick="0"]');
   await expect(page.locator('#score')).toContainText('打工人的一天');
   await page.click('#autoPlay');
@@ -113,6 +135,7 @@ test.describe('触摸屏', () => {
       await page.tap('[data-size="' + size + '"]');
       await page.tap('[data-shift=fire]');
       await page.tap('#btnStartBot');
+      await page.tap('#ready');
       await page.tap('[data-pick="0"]');
       await expect(page.locator('.moDesk')).toHaveCount(n);
       await expect(page.locator('.moDesk.myStation .myTag')).toHaveText('我');
@@ -186,7 +209,8 @@ test.describe('触摸屏', () => {
     await expect(hint).toContainText('打出第一张牌');
     await page.tap('#moMore');
     await page.tap('#moMenu [data-action=quit]');
-    const talent = await page.textContent('#talent');
+    const role = () => page.evaluate(async () => (await import('/src/ui/lobby.js')).chosenRole());
+    const beforeTitle = await role();
     await page.tap('#profileOpen');
     await page.tap('#titleShelf');
     await expect(page.locator('#titlesCount')).toContainText('1 / 3');
@@ -194,7 +218,7 @@ test.describe('触摸屏', () => {
     await expect(page.locator('[data-wear=clock]')).toHaveText('摘下');
     await page.tap('#closeTitles');
     await page.tap('#profileClose');
-    await expect(page.locator('#talent')).toHaveText(talent);
+    expect(await role()).toEqual(beforeTitle);
     await expect(page.locator('[data-shift=team]')).toHaveAttribute('aria-pressed', 'true');
     await page.reload();
     await expect(page.locator('#wornTitle')).toHaveText('准点下班侠');
@@ -267,7 +291,7 @@ test.describe('触摸屏', () => {
     await page.tap('#moEnd');
     const go = page.getByRole('button', { name: '用这套牌挑战 AI' });
     await expect(go).toBeInViewport();
-    await go.tap();
+    await tutorialExit(page, true);
     // Check the fresh deal before any ordinary augment can change HP, mana or hand.
     await expect(page.locator('#hexModal')).toBeVisible();
     await expect(page.locator('#moRound')).toHaveText('第 1 轮');
@@ -413,6 +437,7 @@ test('桌面端三种棋盘保留目标、手牌与交接操作，含 5v5 和总
     await page.click('[data-size="' + size + '"]');
     await page.click('[data-shift=fire]');
     await page.click('#btnStartBot');
+    await page.click('#ready');
     await page.click('[data-pick="0"]');
     await expect(page.locator('.pawn')).toHaveCount(n);
     if (size === 6) await expect(page.locator('.pawn[data-chief]')).toHaveCount(1);
@@ -468,7 +493,7 @@ test('教程接普通 AI：关动画仍显示原文和战报实扣，点击后�
     if (name !== '准点下班') await page.click('#btnEndTurn');
     if (name === '拆分需求') await expect(page.locator('#btnEndTurn')).toBeEnabled({ timeout: 8000 });
   }
-  await page.click('#continueWithDeck');
+  await tutorialExit(page);
   await expect(page.locator('#hexModal')).toBeVisible();
   await expect(page.locator('.turnClock:visible')).toHaveCount(0);
   await page.click('[data-pick="0"]');

@@ -211,7 +211,7 @@ export const english = {
   对局历史: 'History',
   角色: 'Role',
   选择本局角色: 'Pick your role',
-  选定海克斯后锁定角色: 'Pick an Augment to lock your role',
+  选角与海克斯共用倒计时: 'One timer for role and Augment picks.',
   创建房间: 'Host',
   '加入 / 观战': 'Join / Watch',
   'AI 对战': 'Play AI',

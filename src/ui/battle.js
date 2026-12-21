@@ -1,3 +1,4 @@
+import { endSoloSelection } from './preparation.js';
 import { syncGiftPicker } from './giftPicker.js';
 import { sourceText } from '../i18n/index.js';
 import { game, net } from '../session.js';
@@ -39,7 +40,11 @@ function updateClock() {
   const draft = net.cloudSend ? net.cloudDraft : getMe()?.offer;
   const timer = el('draftTimer');
   timer.hidden = !draft?.until;
-  if (!draft) el('hexModal').classList.add('hidden');
+  if (!draft) {
+    el('hexModal').classList.add('hidden');
+    // A local timeout settles the offer without a click or a network message.
+    endSoloSelection();
+  }
   if (draft?.until) {
     const seconds = remaining(draft.until);
     const label = seconds + 's';

@@ -58,6 +58,7 @@ for (const [width, height, locale] of [
         '[data-size="3"]',
         '[data-shift=fire]',
         '#btnStartBot',
+        '#ready',
         '[data-pick="0"]',
       ])
         await page.click(sel);

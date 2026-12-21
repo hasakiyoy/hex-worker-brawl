@@ -328,6 +328,7 @@ try {
   await solo.click('[data-size="6"]');
   await solo.click('#raidBoss');
   await solo.click('#btnStartBot');
+  await solo.click('#ready');
   await solo.click('[data-pick="0"]');
   await until(() => g(solo)?.players[5].boss);
   assert(g(solo).players[5].isBot);

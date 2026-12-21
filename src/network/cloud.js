@@ -2,7 +2,7 @@ import { account } from '../ui/profile.js';
 import { game, net } from '../session.js';
 import { getMe } from '../game/match.js';
 import { el, setConnStatus, showToast } from '../ui/dom.js';
-import { chosenRole, getMyNick, renderRosters, setMode, jobTip } from '../ui/lobby.js';
+import { chosenRole, getMyNick, renderRosters, setMode, rememberRole } from '../ui/lobby.js';
 import { enterArenaView, renderArena } from '../ui/arena.js';
 import { showResults } from '../ui/results.js';
 import { triggerRoundDraftIfNeeded } from '../ui/augments.js';
@@ -128,10 +128,7 @@ function state(msg, restoring) {
     if (previous) returnToSetup();
     el('roomCodeText').textContent = el('joinCodeInput').value = msg.code;
     if (document.activeElement !== el('nickInput')) el('nickInput').value = mine.name;
-    if (mine.role) {
-      el('job').value = mine.role;
-      jobTip();
-    }
+    if (mine.role) rememberRole(mine.role);
     el('btnCopyRoom').disabled = false;
     el('btnCreateRoom').textContent = '重置房号';
     el('hostHint').textContent = '云端房间 · 全员准备后，空位由 AI 补齐';

@@ -56,7 +56,6 @@ export function select(field, value) {
 
 export function paintSetup() {
   const mine = net.lobbyMembers.find((m) => m.id === net.myId);
-  const inRoom = !!mine && !game.match && net.mode !== 'bot';
   if (!net.currentRoomCode && !game.match) game.title = savedTitle();
   el('titleShelf').hidden = net.isSpectator;
   el('wornTitle').textContent =
@@ -64,13 +63,7 @@ export function paintSetup() {
   if (game.match || net.isSpectator) el('titlesDialog').close();
   else if (el('titlesDialog').open) paintShelf();
   for (const id of ['deckHeading', 'deckRule']) el(id).classList.toggle('hidden', net.isSpectator);
-  el('preparation').classList.toggle('hidden', !inRoom || net.isSpectator);
-  const ready = el('ready');
-  ready.disabled = !inRoom || net.isSpectator || !net.stage || !!net.stage.startsAt;
   renderSelection(mine, request);
-  ready.textContent = mine?.ready ? '取消确认' : '确认选择';
-  ready.setAttribute('aria-pressed', !!mine?.ready);
-  ready.onclick = () => request('REQ_READY', { ready: !mine.ready });
 }
 
 // Cosmetic collection belongs to this browser. Individual flags prevent

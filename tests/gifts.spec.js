@@ -123,6 +123,7 @@ for (const mobile of [false, true]) {
       await page.click('[data-mode=bot]');
       await page.click('[data-size="2"]');
       await page.click('#btnStartBot');
+      await page.click('#ready');
       await page.click('[data-pick="0"]');
       const trigger = page.locator(mobile ? '#moActions [data-action=props]' : '#props');
       const state = () =>

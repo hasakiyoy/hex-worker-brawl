@@ -36,6 +36,7 @@ for (const [width, height, size, scene = 'day'] of [
       await page.click('[data-size="' + size + '"]');
       await page.click('[data-shift="clock"]');
       await page.click('#btnStartBot');
+      await page.click('#ready');
       await page.click('[data-pick="0"]');
       const mobile = width < 760;
       const hand = page.locator(mobile ? '.moCard.playable' : '#handRow .card-item:not(.disabled)');
@@ -94,6 +95,7 @@ test('手机先手的海克斯确认先于弹窗关闭时也能交接', async ({
   await page.click('[data-mode="bot"]');
   await page.click('[data-size="1"]');
   await page.click('#btnStartBot');
+  await page.click('#ready');
   await expect(page.locator('[data-pick="0"]')).toBeVisible();
   await expect(page.locator('#moEnd')).toBeDisabled();
   await page.click('[data-pick="0"]');
