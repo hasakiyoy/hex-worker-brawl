@@ -1,3 +1,4 @@
+import { cup, paper } from './props.js';
 import { cardArt } from './art.js';
 import { game, net } from '../session.js';
 import { enemy, getMe, slot } from '../game/match.js';
@@ -10,12 +11,13 @@ import { forgePlan, getEffectiveCost, promotion } from '../game/cards.js';
 import { Sound } from '../audio.js';
 import { executeEndTurn } from '../game/turns.js';
 
-function requestDesk(action, uid) {
+function requestDesk(action, uid, targetId) {
   const m = {
     type: 'REQ_DESK',
     playerId: net.myId,
     action,
     uid,
+    targetId,
     round: game.match.roundNum,
     game: game.match.game,
     gen: getMe().generation,
@@ -64,7 +66,7 @@ function chooseAid(card, amount) {
   const targets = game.match.players.filter((p) => p.hp > 0 && !enemy(me, p));
   choose(
     '选择治疗对象 · +' + amount + ' 心态',
-    '只转移回血效果，护盾、抽牌和其他增益仍归出牌者。',
+    '只转移心态恢复效果，护盾、抽牌和其他增益仍归出牌者。',
     targets.map((p) => ({
       label:
         '<span>' +
@@ -85,6 +87,39 @@ function chooseAid(card, amount) {
 }
 
 function initChoices() {
+  el('buyDraw').onclick = () =>
+    choose('加抽 · 3 金', '每回合限一次，同名普通牌自动合成。', [
+      { label: '确认加抽', go: () => requestDesk('draw') },
+    ]);
+  el('props').onclick = () =>
+    choose(
+      '工位互动',
+      '每回合限一次，只播放互动，不影响战斗。',
+      [
+        ['coffee', cup, '送咖啡'],
+        ['paper', paper, '扔纸团'],
+      ].map(([kind, icon, title]) => ({
+        label: '<span class="propIcon">' + icon + title + '</span><b>1 金</b>',
+        go: () =>
+          choose(
+            title + ' · 1 金',
+            '选择互动对象',
+            game.match.players
+              .filter((p) => p !== getMe() && p.hp > 0)
+              .map((p) => ({
+                label:
+                  '<span>' +
+                  escapeHtml(slot(p)) +
+                  ' · ' +
+                  escapeHtml(p.name) +
+                  '</span><b>' +
+                  title +
+                  '</b>',
+                go: () => requestDesk(kind, null, p.id),
+              })),
+          ),
+      })),
+    );
   el('autoPlay').onclick = () => requestDesk('auto');
   el('shuffle').onclick = () =>
     choose('整手重抽 · 2 金', '包括升星牌在内，全部换成同样数量的新普通牌。', [

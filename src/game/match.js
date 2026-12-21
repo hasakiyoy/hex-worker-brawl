@@ -3,22 +3,14 @@ import { freshNotes } from './recap.js';
 import { shiftOf } from '../data/day.js';
 import { validTitle } from '../data/identities.js';
 import { game, net } from '../session.js';
-import { themes, validDeck } from '../data/decks.js';
-import {
-  makeCard,
-  applyInstantAugBonus,
-  drawCardIntoHand,
-  randomPick,
-  rollSingleAugment,
-} from './cards.js';
+import { workday, deckId } from '../data/decks.js';
+import { dealOpening, applyInstantAugBonus, randomPick, rollSingleAugment } from './cards.js';
 import { roleOf, roles } from '../data/roles.js';
 
 const raid = () => game.size === 6;
 
 const label = () =>
-  themes[game.deck].name +
-  ' · ' +
-  (raid() ? 'BOSS 1v5' : game.size ? game.size + 'v' + game.size : '自由乱斗');
+  workday.name + ' · ' + (raid() ? 'BOSS 1v5' : game.size ? game.size + 'v' + game.size : '自由乱斗');
 
 const side = (t) => (raid() ? (t === 1 ? '挑战队' : 'BOSS') : t === 1 ? '蓝队' : '红队');
 
@@ -41,7 +33,7 @@ function buildMatchState(participants, localRole, publicKey = '') {
       debt: 0,
       due: 0,
       title: validTitle(p.title) ? p.title : '',
-      deck: validDeck(p.deck ?? game.deck),
+      deck: deckId,
       isBot: !!p.isBot,
       auto: false,
       gold: 3,
@@ -67,9 +59,7 @@ function buildMatchState(participants, localRole, publicKey = '') {
       obj.rage = false;
       obj.mana = obj.maxMana = idx === 0 ? 4 : 2;
     }
-    const plan = shiftOf(obj);
-    if (plan) obj.hand = plan.cards.map((c) => makeCard(c));
-    for (let i = obj.hand.length; i < (obj.boss ? 8 : 4); i++) drawCardIntoHand(obj);
+    dealOpening(obj, shiftOf(obj));
     if (obj.isBot) {
       const aug = rollSingleAugment([]);
       obj.augments.push(aug);
@@ -80,7 +70,7 @@ function buildMatchState(participants, localRole, publicKey = '') {
   });
 
   return {
-    deck: game.deck,
+    deck: deckId,
     game: net.myId + '-' + Date.now() + '-' + Math.random(),
     roundNum: 1,
     speed: 1,

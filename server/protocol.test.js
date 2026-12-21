@@ -78,7 +78,7 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   const v = await client({ type: 'join', code });
   const me = (w) => w.s.match.players.find((p) => p.id === w.s.id);
   assert.equal(a.s.match.players.filter((x) => x.isBot).length, 4);
-  assert.equal(me(b).deck, 'fit');
+  assert.equal(me(b).deck, 'workday');
   assert(!v.s.draft);
   assert(v.s.match.players.every((x) => !x.hand.length));
   const card = me(a).hand.find((c) => c.id === 'day_task');
@@ -114,6 +114,11 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   a.tx('REQ_DESK', { action: 'shuffle' });
   await a.until(() => me(a).gold === gold - 2);
   assert.equal(me(a).cardsPlayedThisTurn, 1);
+  a.tx('REQ_DESK', { action: 'coffee', targetId: b.s.id });
+  await b.until((s) => s.match.gesture?.kind === 'coffee');
+  await a.until((s) => s.match.gesture?.seq === 1);
+  assert.equal(me(a).gold, gold - 3);
+  assert.deepEqual(a.s.match.gesture, b.s.match.gesture);
   const games = [];
   for (const [size, coop, n] of [
     [5, false, 10],
@@ -122,6 +127,7 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   ]) {
     const c = await client({ type: 'create', quick: true, size, coop, total: 4 });
     await c.until((s) => s.match);
+    assert.equal(c.s.match.turnSeconds, 0);
     assert.equal(c.s.match.players.length, n);
     if (coop) {
       const chief = c.s.match.players[5];
@@ -138,12 +144,60 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   assert.equal(a.s.match.roundNum, 1);
   const id = a.s.match.game;
   const rows = a.s.match.reports;
+
+  const h = await client({ type: 'create', size: 2 });
+  const enter = () => client({ type: 'join', code: h.s.code });
+  const rival = await enter(),
+    mate = await enter();
+  for (const w of [h, rival, mate]) w.tx('REQ_READY', { ready: true });
+  await h.until((s) => s.members.length === 3 && s.members.every((x) => x.ready));
+  mate.tx('start', { turnSeconds: 90 });
+  h.tx('start', { turnSeconds: 30 });
+  await mate.until((s) => s.match);
+  const spectator = await enter();
+  assert(!spectator.s.draft);
+  const opening = me(mate).gold;
+  const reroll = { level: 0, i: 1, playerId: h.s.id };
+  mate.tx('REQ_REROLL', { ...reroll, revision: 0 });
+  await mate.until((s) => s.draft.revision === 1);
+  assert.equal(me(mate).gold, opening);
+  for (let i = 0; i < 2; i++) mate.tx('REQ_REROLL', { ...reroll, revision: 1 });
+  mate.tx('REQ_REROLL', { ...reroll, revision: 2, i: 2 });
+  await mate.until((s) => s.draft.revision === 3);
+  assert.equal(me(mate).gold, opening - 2);
+  assert.equal(me(h).gold, opening);
+  assert.equal(h.s.draft.revision, 0);
+  assert.equal(h.s.match.turnSeconds, 30);
+  const until = h.s.match.clock.until;
+  const team = me(h).team;
+  assert.equal(team, me(mate).team);
+  assert.notEqual(team, me(rival).team);
+  h.tx('REQ_SURRENDER', { yes: true });
+  await mate.until((s) => s.match.votes?.[team]);
+  const ballot = mate.s.match.votes[team].id;
+  for (const w of [h, spectator, rival]) {
+    w.tx('REQ_SURRENDER', { playerId: mate.s.id, gen: 0, yes: true, ballot });
+  }
+  mate.tx('REQ_SURRENDER', { yes: true, ballot, game: 'old' });
+  mate.tx('REQ_SURRENDER', { yes: true, ballot, gen: 7 });
+  h.tx('speed', { value: 2 });
+  await Promise.all([mate, rival, spectator].map((w) => w.until((s) => s.match.speed === 2)));
+  assert.equal(rival.s.match.votes, undefined);
+  assert.equal(spectator.s.match.votes, undefined);
+  assert.deepEqual(mate.s.match.votes[team].yes, [h.s.id]);
+  assert.equal(mate.s.match.clock.until, until);
+  mate.tx('REQ_SURRENDER', { yes: true, ballot });
+  await Promise.all([h, rival, mate, spectator].map((w) => w.until((s) => s.match.winnerId)));
+  for (const w of [h, rival, mate, spectator]) {
+    assert.equal(w.s.match.winnerId, h.s.match.winnerId);
+    assert.ok(w.s.match.players.filter((p) => p.team === team).every((p) => p.surrendered));
+  }
   const exit = once(child, 'exit');
   child.kill();
   await exit;
   const db = new DatabaseSync(file);
   try {
-    assert.equal(db.prepare('select count(*) n from matches').get().n, 4);
+    assert.equal(db.prepare('select count(*) n from matches').get().n, 5);
     const entry = JSON.parse(db.prepare('select snapshot from matches where id=?').get(id).snapshot);
     assert.deepEqual(entry.reports, rows);
     assert(entry.players.every((p) => !p.hand.length));

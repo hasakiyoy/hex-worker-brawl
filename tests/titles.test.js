@@ -34,7 +34,7 @@ test('有无称号均保留角色专属首牌天赋、牌组与待办结算', ()
   for (const title of ['', 'ppt', 'fire', 'clock']) {
     const { me, foe, play } = setup(title);
     assert.equal(me.role, 'p_arc');
-    assert.equal(me.deck, 'fit');
+    assert.equal(me.deck, 'workday');
     play('day_in');
     assert.equal(foe.hp, 38);
     assert.equal(me.todo, 2);

@@ -135,7 +135,16 @@ compileDeck('fun', leisure);
 compileDeck('food', food);
 for (const [deck, rows] of Object.entries(highCost)) compileDeck(deck, rows);
 
-const validDeck = (k) => (Object.hasOwn(themes, k) ? k : 'office');
+// Theme keys identify a card's origin (bonuses and upgrade paths), never a player choice.
+export const workday = {
+  name: '打工人的一天',
+  art: '🌤️',
+  color: '#d7ff52',
+  tip: '职场、养生健身、休闲娱乐、吃喝拉撒共用一个抽牌池，保留各自的连招。',
+  cards: Object.values(themes).flatMap((t) => t.cards),
+};
+export const categories = { workday, ...themes };
+export const deckId = 'workday';
 
 function bonusReady(p, c, played = false) {
   if (!p || !c.bonus) return false;
@@ -143,4 +152,4 @@ function bonusReady(p, c, played = false) {
   if (c.deck === 'fun') return p.cardsPlayedThisTurn > 0;
   return p.hand.length <= (played ? 2 : 3);
 }
-export { bonusReady, themes, validDeck };
+export { bonusReady, themes };

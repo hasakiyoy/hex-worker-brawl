@@ -1,3 +1,5 @@
+import { matchmaking } from './matching.js';
+import { turnLimit, armClock, surrender, expireTurn } from '../src/game/authority.js';
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, randomInt } from 'node:crypto';
@@ -8,7 +10,7 @@ import { sessions } from './sessions.js';
 import { DatabaseSync } from './storage.js';
 import { WebSocketServer } from 'ws';
 import { bindSessions } from '../src/session.js';
-import { validDeck } from '../src/data/decks.js';
+import { deckId } from '../src/data/decks.js';
 import { roleOf } from '../src/data/roles.js';
 import { validTitle } from '../src/data/identities.js';
 import { shiftKeys } from '../src/data/day.js';
@@ -24,7 +26,7 @@ import { deskAction } from '../src/game/hand.js';
 import { executeCardPlay } from '../src/game/combat.js';
 import { executeEndTurn } from '../src/game/turns.js';
 import { executeForgeCard } from '../src/game/actions.js';
-import { applyInstantAugBonus, rollSingleAugment } from '../src/game/cards.js';
+import { draftFor, resolveOffer } from '../src/game/offers.js';
 import { broadcastLog } from '../src/game/reports.js';
 const scope = new AsyncLocalStorage();
 // Callbacks scheduled by the shared combat engine inherit the originating room.
@@ -71,22 +73,19 @@ const send = (ws, data) => {
 const fail = (ws, text) => send(ws, { type: 'error', text });
 const active = (r) => r.members.filter((m) => !m.isSpectator);
 function draft(r, p) {
-  const g = r.game.match;
-  if (!p || p.auto || p.hp <= 0 || g.winnerId || p.augments.length >= (g.roundNum >= 4 ? 2 : 1))
-    return null;
-  let d = r.drafts[p.id];
-  if (!d || d.level !== p.augments.length) {
-    d = r.drafts[p.id] = { level: p.augments.length, choices: [], used: [false, false, false] };
-    for (let i = 0; i < 3; i++)
-      d.choices.push(rollSingleAugment([...p.augments, ...d.choices].map((x) => x.id)));
-  }
-  return d;
+  if (!p) return null;
+  return (r.drafts[p.id] = draftFor(r.game.match, p, r.drafts[p.id]));
 }
 // Keep hidden cards out of the wire format and SQLite. Never serialize sockets,
 // recovery credentials, private offers, or team chat with the public roster.
 function project(g, id) {
+  // Keep ongoing team ballots out of the public report and rival/spectator snapshots.
+  const { votes, votedAt, ...state } = g;
+  const team = g.players.find((p) => p.id === id && p.hp > 0)?.team;
   return {
-    ...g,
+    ...state,
+    ...(votes?.[team] ? { votes: { [team]: votes[team] } } : {}),
+    ...(votedAt?.[team] ? { votedAt: { [team]: votedAt[team] } } : {}),
     players: g.players.map((p) => {
       if (p.id === id && p.hp > 0) return p;
       const { earnedTitles, hand, ...visible } = p;
@@ -96,6 +95,7 @@ function project(g, id) {
   };
 }
 function sync(r) {
+  armClock();
   const { match: g, size, coop, capacity } = r.game;
   if (g?.winnerId && !active(r).some((x) => x.isHost && x.ws)) {
     const next = active(r).find((x) => x.ws);
@@ -141,7 +141,7 @@ function sync(r) {
 }
 on('bot', runBotStep);
 on('change', () => sync(scope.getStore()));
-function start(r) {
+function start(r, seconds) {
   const { size } = r.game;
   // Freeze the private account mapping at kickoff, including seats later taken over by AI.
   r.seats = new Map(
@@ -165,6 +165,8 @@ function start(r) {
   if (!r.quick && size && size !== 6 && Math.random() < 0.5)
     g.players = g.players.map((_, i, all) => all[i ^ 1]);
   if (size !== 6) g.players.forEach((p, i) => (p.mana = p.maxMana = i ? 0 : 1));
+  if (r.matched) g.matched = true;
+  g.turnSeconds = turnLimit(r.matched ? 'matchmaking' : r.quick ? 'ai' : 'friends', seconds);
   r.startedAt = Date.now();
   r.endedAt = null;
   const first = g.players[0];
@@ -172,7 +174,7 @@ function start(r) {
   sync(r);
   if (first.isBot) runBotStep(first.id);
 }
-function bind(ws, r, m, msg) {
+function bind(ws, r, m, msg, defer = false) {
   clearTimeout(disconnectTimers.get(m));
   const old = m.ws;
   m.chatKey = validPublicKey(msg.chatKey) ? msg.chatKey : null;
@@ -180,11 +182,52 @@ function bind(ws, r, m, msg) {
   ws.m = m;
   m.ws = ws;
   old?.close(4001);
-  scope.run(r, () => sync(r));
+  if (!defer) scope.run(r, () => sync(r));
 }
-function enter(ws, msg) {
+const queue = matchmaking({
+  notify: send,
+  eligible: (ws) => ws.readyState === 1 && !ws.r && auth.valid(ws.session),
+  launch(tickets, size) {
+    if (rooms.size >= 16) {
+      for (const { ws } of tickets) send(ws, { type: 'unqueue', reason: 'full' });
+      return;
+    }
+    // Shuffle seats on the server. In a six-seat game the first seat is the BOSS.
+    for (let i = tickets.length - 1; i > 0; i--) {
+      const j = randomInt(i + 1);
+      [tickets[i], tickets[j]] = [tickets[j], tickets[i]];
+    }
+    let room;
+    for (const { ws, msg } of tickets) {
+      enter(
+        ws,
+        {
+          ...msg,
+          type: room ? 'join' : 'create',
+          code: room?.code,
+          quick: false,
+          watch: false,
+          coop: false,
+          total: tickets.length,
+          size,
+        },
+        true,
+      );
+      room = ws.r;
+      ws.m.ready = true;
+    }
+    room.matched = true;
+    scope.run(room, () => start(room));
+  },
+});
+function enter(ws, msg, matching = false) {
   const id = ws.session?.id;
   if ((msg.profileSession || undefined) !== ws.session?.tab) return send(ws, { type: 'expired' });
+  if (!matching) {
+    if (msg.type === 'cancelQueue') return queue.cancel(ws);
+    if (queue.has(ws)) return;
+    if (msg.type === 'queue') return queue.join(ws, msg);
+  }
   let r = rooms.get(msg.code);
   if (msg.type === 'resume') {
     const m = r?.members.find((x) => x.key === msg.key);
@@ -216,7 +259,7 @@ function enter(ws, msg) {
       size,
       coop,
       capacity: size === 6 ? (coop ? 5 : 6) : size * 2 || 10,
-      deck: validDeck(clean(msg.deck)),
+      deck: deckId,
     });
     rooms.set(code, r);
   } else if (msg.type !== 'join' || !r) return fail(ws, '房号不存在');
@@ -234,12 +277,12 @@ function enter(ws, msg) {
     ready: false,
     title: profile ? profile.worn : validTitle(msg.title) ? msg.title : '',
     shift: shiftKeys.includes(msg.shift) ? msg.shift : 'free',
-    deck: validDeck(clean(msg.deck)),
+    deck: deckId,
     role: roleOf({ role: clean(msg.role) }).id,
   };
   if (id) owners.set(m, id);
   r.members.push(m);
-  bind(ws, r, m, msg);
+  bind(ws, r, m, msg, matching);
   if (host && r.quick) startQuick(r, m);
 }
 function startQuick(r, m) {
@@ -250,7 +293,7 @@ function lobby(r, m, a) {
   if (m.isSpectator) return;
   if (a.type === 'start' && m.isHost) {
     if (active(r).some((x) => !x.ready || !x.ws)) return fail(m.ws, '请等待全部玩家准备');
-    return start(r);
+    return start(r, a.turnSeconds);
   }
   if (owners.has(m) && (a.type === 'REQ_NICK' || (a.type === 'REQ_SELECT' && a.field === 'title')))
     return;
@@ -265,7 +308,6 @@ function lobby(r, m, a) {
       typeof value !== 'string' ||
       !(
         (field === 'title' && (value === '' || validTitle(value))) ||
-        (field === 'deck' && validDeck(value) === value) ||
         (field === 'shift' && (value === 'free' || shiftKeys.includes(value)))
       )
     )
@@ -289,7 +331,7 @@ function act(ws, a) {
   if (['REQ_CHAT', 'REQ_TEAM_CHAT'].includes(a.type)) return relay(r, m, a, send);
   if (!g) return lobby(r, m, a);
   if (m.isSpectator || a.game !== g.game) return;
-  if (a.type === 'rematch' && m.isHost && g.winnerId) {
+  if (a.type === 'rematch' && !r.matched && m.isHost && g.winnerId) {
     r.game.match = null;
     r.drafts = {};
     r.members = r.members.filter((x) => x.ws);
@@ -306,20 +348,12 @@ function act(ws, a) {
   if (a.type === 'speed' && m.isHost && setBattleSpeed(a.value)) return sync(r);
   const p = g.players.find((x) => x.id === m.id);
   if (!p || p.hp <= 0 || g.winnerId || a.gen !== p.generation) return;
+  if (a.type === 'REQ_SURRENDER') return surrender(m.id, a);
+  if (p === g.players[g.activeIdx] && expireTurn()) return;
   const d = draft(r, p);
-  if (a.type === 'reroll' && d && [0, 1, 2].includes(a.i) && !d.used[a.i]) {
-    d.used[a.i] = true;
-    d.choices[a.i] = rollSingleAugment([...p.augments, ...d.choices].map((x) => x.id));
-    return sync(r);
-  }
-  if (a.type === 'REQ_AUG' && d) {
-    const aug = d.choices.find((x) => x.id === a.aug?.id);
-    if (aug) {
-      p.augments.push(aug);
-      applyInstantAugBonus(p, aug);
-      broadcastLog(p.name + ' 激活了【' + aug.name + '】');
-    }
-    return sync(r);
+  if (d && ['reroll', 'REQ_REROLL', 'REQ_AUG'].includes(a.type)) {
+    if (resolveOffer(p, d, a)) sync(r);
+    return;
   }
   if (a.type === 'REQ_DESK' && a.action === 'auto') return deskAction({ ...a, playerId: p.id });
   if (d || p.auto || p !== g.players[g.activeIdx] || a.turn !== g.roundNum) return;
@@ -348,12 +382,14 @@ function disconnect(ws, leaving = false) {
       if (!active(r).length) {
         rooms.delete(r.code);
         clearTimeout(r.net.pending?.timer);
+        clearTimeout(r.net.alarm);
         r.game.match = null;
         for (const x of r.members) send(x.ws, { type: 'expired' });
         return;
       }
     }
     const p = g?.players.find((x) => x.id === m.id);
+    if (leaving && p && !g.winnerId) p.left = true;
     if (p && p.hp > 0 && !p.auto && !g.winnerId)
       return deskAction({ playerId: m.id, action: 'auto', gen: p.generation, game: g.game });
     sync(r);
@@ -462,7 +498,10 @@ wss.on('connection', (ws, req) => {
   ws.alive = true;
   ws.on('pong', () => (ws.alive = true));
   ws.on('error', () => ws.terminate());
-  ws.on('close', () => disconnect(ws));
+  ws.on('close', () => {
+    queue.cancel(ws, null);
+    disconnect(ws);
+  });
   let t = 0,
     n = 0;
   ws.on('message', (buf) => {
@@ -492,6 +531,7 @@ setInterval(() => {
   }
   for (const r of rooms.values())
     if (!r.members.some((x) => x.ws) && Date.now() - r.empty > 600000) {
+      clearTimeout(r.net.alarm);
       r.game.match = null;
       rooms.delete(r.code);
     }

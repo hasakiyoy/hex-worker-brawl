@@ -1,12 +1,12 @@
 import { cardArt, frame } from './art.js';
 import { enText } from '../i18n/messages.js';
-import { themes, validDeck } from '../data/decks.js';
+import { categories } from '../data/decks.js';
 import { game, ui } from '../session.js';
 import { el } from './dom.js';
 
 function deckTabs(target, selected, locked = false) {
   const box = document.getElementById(target);
-  box.innerHTML = Object.entries(themes)
+  box.innerHTML = Object.entries(categories)
     .map(
       ([id, t]) =>
         '<button type="button" style="--tone:' +
@@ -31,7 +31,7 @@ function deckTabs(target, selected, locked = false) {
 function renderCodexGrid() {
   const grid = document.getElementById('codexGrid');
   grid.innerHTML = '';
-  const group = themes[ui.catalog],
+  const group = categories[ui.catalog],
     q = el('findCard').value.trim().toLowerCase();
   deckTabs('codexDeck', ui.catalog);
   el('codexRule').textContent = group.tip;
@@ -71,7 +71,7 @@ function renderCodexGrid() {
 }
 
 function resetCatalog(id) {
-  ui.catalog = validDeck(id);
+  ui.catalog = Object.hasOwn(categories, id) ? id : 'workday';
   el('findCard').value = '';
   ui.codexCategory = 'ALL';
   el('codexFilters')

@@ -6,10 +6,10 @@ const raidDirector = { hp: 215, shield: 10, budget: 5, sweep: 4 };
 export const bossRules = (coop) => (coop ? raidDirector : director);
 export const handLimit = (player) => (player.boss ? 9 : 6);
 
-export function enrage(p) {
+export function enrage(p, log = broadcastLog) {
   if (p.boss && !p.rage && p.hp > 0 && p.hp <= p.maxHp / 2) {
     p.rage = true;
-    broadcastLog(p.name + ' · 终审狂暴！永久增伤 30% · 减伤 20%', 'hit');
+    log(p.name + ' · 终审狂暴！永久增伤 30% · 减伤 20%', 'hit');
   }
 }
 

@@ -1,16 +1,16 @@
 import { roleOf, roles } from '../data/roles.js';
 import { escapeHtml } from './dom.js';
 
-const crew = new URL('../../assets/crew.webp', import.meta.url).href;
+const crew = new URL('../../assets/crew12.webp', import.meta.url).href;
 
 export function portrait(player) {
   const i = roles.indexOf(roleOf(player));
-  const x = -(i % 3) * 100,
-    y = -Math.floor(i / 3) * 100;
+  const x = -(i % 4) * 100,
+    y = -Math.floor(i / 4) * 100;
   const crown = player.boss
     ? '<path d="M27 6l12 7 11-11 11 11 12-7-5 17H32Z" fill="#ffda53" stroke="#381c28" stroke-width="3" stroke-linejoin="round"/>'
     : '';
-  return `<svg class="crewCut" viewBox="0 0 100 100" aria-hidden="true"><image href="${crew}" x="${x}" y="${y}" width="300" height="200"/>${crown}</svg>`;
+  return `<svg class="crewCut" viewBox="0 0 100 100" aria-hidden="true"><image href="${crew}" x="${x}" y="${y}" width="400" height="300"/>${crown}</svg>`;
 }
 
 // Cell order in stickers.webp. Preserve original art in match data and reports.

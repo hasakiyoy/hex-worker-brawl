@@ -2,7 +2,7 @@
 export const titles = Object.freeze({
   ppt: {
     name: 'PPT 战神',
-    goal: '职场牌组中，打出「底层逻辑对齐PPT」或「全员月度述职答辩」，升星版也算。',
+    goal: '打出「底层逻辑对齐PPT」或「全员月度述职答辩」，升星版也算。',
   },
   fire: { name: '救火队长', goal: '用一次「集中救火」清空至少 2 件待办。试试先打「接下急单」。' },
   clock: {

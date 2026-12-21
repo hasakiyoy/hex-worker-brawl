@@ -20,8 +20,8 @@ const HEX_AUGMENTS = [
     tier: 'prism',
     tierName: '棱彩海克斯',
     icon: '🧛',
-    name: 'KPI 吸血鬼',
-    desc: '每次造成伤害后，恢复等同于总伤害 40% 的心态血量。',
+    name: 'KPI 心态收割机',
+    desc: '每次造成伤害后，恢复等同于总伤害 40% 的心态。',
   },
   {
     id: 'blame_reflect',

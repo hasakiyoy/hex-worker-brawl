@@ -74,6 +74,12 @@ async function claimSeat(msg, id) {
     generation !== p.generation
   )
     return;
+  const ballot = game.match.votes?.[p.team];
+  if (ballot)
+    for (const list of [ballot.ids, ballot.yes, ballot.no]) {
+      const index = list.indexOf(p.id);
+      if (index !== -1) list[index] = id;
+    }
   p.id = id;
   p.isBot = p.managed = false;
   p.generation++;

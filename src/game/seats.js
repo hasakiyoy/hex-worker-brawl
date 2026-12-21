@@ -8,7 +8,7 @@ const names = [
   'AI 跨部门对齐专员',
   'AI 薪水小偷',
   'AI 绩效考评官',
-  'AI 钉钉狂魔',
+  'AI 消息轰炸机',
 ];
 
 export function botsNeeded(size, humans, total = 2) {

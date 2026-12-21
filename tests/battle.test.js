@@ -1,0 +1,223 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { game, net } from '../src/session.js';
+import { themes } from '../src/data/decks.js';
+import { shifts } from '../src/data/day.js';
+import { buildMatchState } from '../src/game/match.js';
+import { makeCard } from '../src/game/cards.js';
+import { executeCardPlay } from '../src/game/combat.js';
+import { forecast } from '../src/game/attack.js';
+import { visualTracker } from '../src/ui/visualEvents.js';
+import { surrender, turnLimit, armClock, expireTurn } from '../src/game/authority.js';
+import { deskAction } from '../src/game/hand.js';
+import { on } from '../src/game/events.js';
+import { enText } from '../src/i18n/messages.js';
+
+function setup(size = 2, count = size * 2) {
+  game.size = size;
+  game.coop = false;
+  game.match = buildMatchState(
+    Array.from({ length: count }, (_, i) => ({
+      id: 'seat' + i,
+      name: 'P' + i,
+      role: 'c_storm',
+      shift: 'fire',
+    })),
+  );
+  return game.match;
+}
+
+test('预估不抽随机、不触发反击或日志，顶班、延后、护盾、狂暴和多段结算逐人相符', () => {
+  const g = setup(),
+    [me, foe, , guard] = g.players;
+  const c = makeCard({ id: 'fixed', cost: 1, dmg: 9, multiHit: 3, name: 'test' });
+  Object.assign(me, { hand: [c], hp: 24, boss: true, maxHp: 42 });
+  Object.assign(foe, { cover: 0, defer: 1, shield: 4, trapDmg: 6, hp: 23, boss: true });
+  Object.assign(guard, { cover: 2, shield: 2, sources: { shield: 'test' } });
+  const old = structuredClone(g);
+  const random = Math.random;
+  let preview;
+  try {
+    Math.random = () => assert.fail('forecast rolled RNG');
+    preview = forecast(g, me, c, foe);
+  } finally {
+    Math.random = random;
+  }
+  assert.deepEqual(g, old);
+  assert.equal(preview.rows[0].deferred, 1);
+  assert.equal(preview.rows[1].blocked, 2);
+  executeCardPlay(me.id, c.uid, foe.id);
+  assert.ok(me.rage && foe.rage);
+  for (const row of preview.rows) {
+    const prev = old.players.find((x) => x.id === row.id),
+      now = g.players.find((x) => x.id === row.id);
+    assert.equal(prev.hp - now.hp, row.loss);
+    assert.equal(now.absorbed, row.blocked);
+  }
+});
+
+test('所有牌组及职场开局牌普通、升星版的确定伤害逐一比对', () => {
+  const cards = [...Object.values(themes), ...Object.values(shifts)].flatMap((d) => d.cards);
+  let n = 0;
+  for (const card of cards)
+    for (const star of [1, 2]) {
+      if (card.options || card.chaos || card.upChaos) continue;
+      const g = setup(),
+        [me, foe, , other] = g.players;
+      const c = makeCard(card, star);
+      Object.assign(me, {
+        mana: 20,
+        hand: [c],
+        todo: 4,
+        shield: 6,
+        cardsPlayedThisTurn: 1,
+        augments: [{ id: 'deadline_boom' }, { id: 'ot_king' }],
+      });
+      Object.assign(foe, { shield: 4, poisonStacks: 3 });
+      Object.assign(other, { shield: 2, defer: 2 });
+      const info = forecast(g, me, c, foe);
+      executeCardPlay(me.id, c.uid, foe.id);
+      for (const p of [foe, other]) {
+        const row = info?.rows.find((r) => r.id === p.id);
+        assert.equal(row?.loss ?? 0, 42 - p.hp, card.id + ' ' + star);
+        assert.equal(row?.blocked ?? 0, p.absorbed ?? 0, card.id + ' ' + star);
+      }
+      n++;
+    }
+  assert.ok(n > 500);
+});
+test('破盾和偷盾不算吸收，加班增减各一次，恢复快照不重播', () => {
+  const g = setup(),
+    [me, foe] = g.players;
+  foe.shield = 5;
+  const track = visualTracker();
+  track(g, me);
+  foe.shield = 0;
+  foe.poisonStacks = 2;
+  const event = track(g, me).changes[0];
+  assert.equal(event.overtime, 2);
+  assert.equal(event.absorbed, undefined);
+  foe.poisonStacks--;
+  assert.equal(track(g, me).changes[0].overtime, -1);
+  foe.absorbed = 2;
+  assert.equal(track(g, me, true), null);
+  assert.equal(track(g, me), null);
+});
+test('实际连招触发后才显示，下一张普通牌不沿用', () => {
+  const g = setup(),
+    [me, foe] = g.players;
+  me.mana = 20;
+  me.todo = 3;
+  const c = me.hand.find((c) => c.id === 'day_fire');
+  executeCardPlay(me.id, c.uid, foe.id);
+  assert.equal(g.lastCard.combo, '集中救火');
+  executeCardPlay(me.id, me.hand.find((c) => c.id === 'day_task').uid, foe.id);
+  assert.equal(g.lastCard.combo, undefined);
+});
+function vote(g, i, ballot, yes = true, when = 1000) {
+  const p = g.players[i];
+  surrender(p.id, { gen: p.generation, game: g.game, turn: g.roundNum, ballot, yes }, when);
+}
+test('投降按真人严格过半，反对、过期、重复请求和每轮限次', () => {
+  const g = setup(3);
+  g.players[4].isBot = true;
+  vote(g, 0);
+  assert.equal(g.votes[1].needed, 2);
+  vote(g, 2, 1, false);
+  vote(g, 2);
+  assert.equal(g.votes[1], undefined);
+  g.roundNum++;
+  vote(g, 0);
+  vote(g, 2, 2, true, 31000);
+  armClock(31000);
+  assert.equal(g.votes[1], undefined);
+  g.roundNum++;
+  vote(g, 0);
+  vote(g, 2, 2);
+  assert.equal(g.winnerId, null);
+  let finished = 0;
+  const off = on('finished', () => finished++);
+  vote(g, 2, 3);
+  vote(g, 2, 3);
+  off();
+  assert.equal(finished, 1);
+  assert.equal(g.winnerId, g.players[1].id);
+  assert.equal(g.players[4].surrendered, true);
+});
+test('单挑投降、乱斗仅本人离场、教学关闭投降', () => {
+  const duel = setup(1);
+  vote(duel, 1);
+  assert.equal(duel.winnerId, duel.players[0].id);
+  const ffa = setup(0, 4);
+  vote(ffa, 0);
+  assert.equal(ffa.activeIdx, 1);
+  assert.equal(ffa.winnerId, null);
+  assert.equal(ffa.players.filter((p) => p.hp > 0).length, 3);
+  const lesson = setup(1);
+  lesson.training = {};
+  vote(lesson, 0);
+  assert.equal(lesson.winnerId, null);
+});
+test('计时只由模式和房主设置决定，重复同步不续时，过期只托管一次', () => {
+  assert.equal(turnLimit('friends'), 0);
+  assert.equal(turnLimit('friends', 2), 0);
+  assert.equal(turnLimit('matchmaking', 0), 60);
+  assert.equal(turnLimit('ai', 60), 0);
+  const g = setup(1);
+  const p = g.players[0];
+  g.turnSeconds = turnLimit('friends', 30);
+  const start = Date.now() - 30000;
+  armClock(start);
+  armClock(start + 20000);
+  assert.equal(g.clock.until, start + 30000);
+  assert.equal(expireTurn(start + 29999), false);
+  assert.equal(expireTurn(start + 30000), true);
+  assert.equal(expireTurn(start + 30001), false);
+  assert.ok(p.auto);
+  assert.equal(p.augments.length, 1);
+  assert.equal(g.activeIdx, 0);
+  deskAction({ playerId: p.id, game: g.game, gen: p.generation, action: 'auto' });
+  assert.ok(p.auto);
+  clearTimeout(net.pending.timer);
+  clearTimeout(net.alarm);
+});
+test('新增战斗提示英文覆盖', () => {
+  for (const str of [
+    '预估目标 · 心态 −3 · 护盾吸收 2',
+    '加班 +1',
+    '回合限时',
+    '小队投降 · 1/2',
+    '请选择对手 · 2 可选',
+    '连招成功 · 集中救火',
+    '连招成功 · 下班去健身',
+    '连招成功 · 免打扰联动',
+    '超时由 AI 托管',
+    '预估全体合计 · 心态 −9 · 延后压力 2',
+    '随机效果另计',
+    '回合超时，AI 接管',
+    '投降投票未通过',
+  ])
+    assert.doesNotMatch(enText(str), /\p{Script=Han}/u, str);
+});
+
+test('2/3/4/5 真人队伍严格过半才结算，发起者和重复投票只计一次', () => {
+  for (const [size, needed] of [
+    [2, 2],
+    [3, 2],
+    [4, 3],
+    [5, 3],
+  ]) {
+    const g = setup(size);
+    vote(g, 0);
+    assert.equal(g.votes[1].needed, needed);
+    vote(g, 0, 1);
+    vote(g, 1, 1);
+    assert.equal(g.votes[1].yes.length, 1);
+    for (let j = 1; j < needed; j++) {
+      assert.equal(g.winnerId, null);
+      vote(g, j * 2, 1);
+    }
+    assert.equal(g.winnerId, g.players[1].id);
+    assert(g.players.every((p) => (p.team === 1 ? p.surrendered : p.hp > 0)));
+  }
+});

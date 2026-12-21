@@ -1,3 +1,5 @@
+import { peerOffers } from '../game/offers.js';
+import { armClock } from '../game/authority.js';
 import { game, net } from '../session.js';
 
 const ROOM_PREFIX = 'hexworker-squad-v11-';
@@ -11,6 +13,7 @@ const PEER_ICE_CONFIG = {
 };
 
 function cleanupNetwork() {
+  clearTimeout(net.alarm);
   const oldAlias = net.roomAlias;
   net.roomAlias = null;
   net.aliasRetry = 0;
@@ -79,6 +82,8 @@ function broadcastToGuests(payload) {
 }
 
 function broadcastState() {
+  if (net.mode !== 'join' && !net.cloudSend) peerOffers(game.match);
+  armClock();
   if (net.mode !== 'join')
     broadcastToGuests({
       type: 'SYNC_STATE',

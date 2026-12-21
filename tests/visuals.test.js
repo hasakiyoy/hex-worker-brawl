@@ -8,7 +8,7 @@ import { shifts } from '../src/data/day.js';
 import { drawCardIntoHand, makeCard } from '../src/game/cards.js';
 
 test('Portraits differ, all opening combos, rare cards and finishers have illustrations', () => {
-  assert.equal(new Set(roles.map((r) => portrait({ role: r.id }))).size, 6);
+  assert.equal(new Set(roles.map((r) => portrait({ role: r.id }))).size, 12);
   for (const { cards } of Object.values(shifts)) for (const c of cards) assert.ok(stickerIndex(c) >= 0);
   for (const { cards } of Object.values(themes))
     for (const c of cards) {

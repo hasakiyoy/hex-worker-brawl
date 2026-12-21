@@ -1,5 +1,9 @@
+import { cup } from './props.js';
+import { playedCard } from './played.js';
+import { estimate } from './battle.js';
+import { nearArc } from './seating.js';
 import { sourceText } from '../i18n/index.js';
-import { cardArt, frame, portrait, stickerIndex } from './art.js';
+import { cardArt, frame, portrait } from './art.js';
 import { renderFlow } from './flow.js';
 import { linked, statusOf, shiftOf, dayText } from '../data/day.js';
 import { game, ui } from '../session.js';
@@ -7,7 +11,7 @@ import { enemy, getMe, isObservingMode, side } from '../game/match.js';
 import { getEffectiveCost } from '../game/cards.js';
 import { roleOf } from '../data/roles.js';
 import { titleLabel } from '../data/identities.js';
-import { bonusReady, themes } from '../data/decks.js';
+import { bonusReady, themes, workday } from '../data/decks.js';
 import { el, escapeHtml as esc } from './dom.js';
 
 import { playOwn } from './choices.js';
@@ -154,8 +158,8 @@ function desk(p, s) {
     p.nextManaLoss ? '蓝屏 ' + p.nextManaLoss : '',
     p.trapDmg ? '陷阱' : '',
   ].filter(Boolean);
-  return `<button ${p.boss ? 'data-chief' : ''} data-desk="${idx}" class="moDesk ${p.rage ? 'rage' : ''} ${active ? 'onTurn' : ''} ${marked ? 'marked' : ''} ${legal ? 'legal' : ''} ${alive ? '' : 'out'}" ${legal || (s.watching && alive) ? '' : 'disabled'}>
- <span class="moName">${mine ? '我 · ' : ''}${esc(p.name)}</span>
+  return `<button ${p.boss ? 'data-chief' : ''} data-desk="${idx}" class="moDesk ${mine && !s.watching ? 'myStation' : ''} ${p.rage ? 'rage' : ''} ${active ? 'onTurn' : ''} ${marked ? 'marked' : ''} ${legal ? 'legal' : ''} ${alive ? '' : 'out'}" ${legal || (s.watching && alive) ? '' : 'disabled'}>
+ <span class="moName">${p.boss ? '♛ BOSS · ' : ''}${mine && !s.watching ? '<b class="myTag">我</b> ' : ''}${esc(p.name)}</span>
  <span class="moScene"><span class="moAvatar">${portrait(p)}</span><i></i><b>${badge}</b></span>
  <span class="moId">${p.rage ? '🔥 狂暴 · ' : p.boss ? '♛ ' : ''}${titleLabel(p.title) || roleOf(p).name}</span>
  <span class="moStats"><strong>♥ ${p.hp}</strong><small>${emblems[1]}${p.shield}</small></span>
@@ -164,6 +168,7 @@ function desk(p, s) {
 }
 function team(list, s, t) {
   const mine = s.me?.team === t && !s.watching;
+  if (t && s.me?.team === t && list.length === 5) list = nearArc(list, s.me);
   return `<section class="moTeam team-${t}"><div class="moTeamTitle">${emblems[t]}${t ? side(t) : '自由乱斗'}${mine && t ? ' · 我方' : ''}<i></i><small>${list.filter((p) => p.hp > 0).length} / ${list.length}</small></div>
  <div class="moDesks" style="--count:${Math.min(3, list.length)}">${list.map((p) => desk(p, s)).join('')}</div></section>`;
 }
@@ -176,33 +181,22 @@ function drawFloor(s) {
     ? '观战模式'
     : me.auto
       ? 'AI 托管'
-      : shiftOf(me)?.title || themes[me.deck ?? game.deck].name;
-  const own = me?.team || 1;
-  const last = g.lastCard
-    ? esc(sourceText(el('lastPlayedWrap')).replace('上次出牌  ·  ', ''))
+      : shiftOf(me)?.title || workday.name;
+  const own = g.players.some((p) => p.boss) ? 1 : me?.team || 1;
+  const choosing = s.c && s.playable(s.c);
+  const focus = choosing
+    ? esc(cardTitle(s.c)) + ' → ' + esc(describe(s))
     : watching
       ? '点选工位查看手牌'
       : actor === me
         ? '轮到你行动'
         : esc(actor.name) + ' 行动中';
-  const choosing = s.c && s.playable(s.c);
-  const linkedGym = !choosing && g.lastCard?.gymLink;
-  const focus = choosing
-    ? esc(cardTitle(s.c)) + '　→　' + esc(describe(s))
-    : linkedGym
-      ? esc(g.lastActor) + ' · 下班去健身 · 额外 +3 护盾'
-      : last;
   const banner =
-    '<div class="moLast' +
-    (linkedGym ? ' linkedGym' : !choosing && g.fx?.sweep ? ' sweep' : '') +
-    '">' +
-    (!choosing && g.lastCard && !g.fx?.sweep && stickerIndex(g.lastCard) >= 0
-      ? cardArt(g.lastCard)
-      : '') +
-    '<span>' +
-    focus +
-    '</span></div>';
+    !choosing && g.lastCard
+      ? playedCard(g, true)
+      : '<div class="moLast"><span>' + focus + '</span></div>';
   const field = el('moFloor');
+  field.classList.toggle('picking', !!s.need);
   field.innerHTML = game.size
     ? [3 - own, own]
         .map((t) =>
@@ -239,10 +233,17 @@ function button(id) {
 function describe(s) {
   const { watching, turn, c, hand, playable, plan, need, victim, recipient } = s;
   if (watching) return '观战 · ' + (s.pov?.name ?? '对局结束');
+  if (!turn && s.me.auto && el('autoPlay').disabled) return '超时托管中';
   if (!turn) return s.me.auto ? '托管中 · 更多可收回' : '等待行动';
   if (!c) return hand.some(playable) ? '请选择手牌' : '暂无可出的手牌';
   if (!playable(c)) return '咖啡因不足';
-  if (need) return need === 'foe' ? '请选择对手' : '请选择治疗对象';
+  if (need)
+    return (
+      (need === 'foe' ? '请选择对手' : '请选择治疗对象') +
+      ' · ' +
+      s.g.players.filter(s.legal).length +
+      ' 可选'
+    );
   if (victim || recipient)
     return (
       '目标 · ' +
@@ -288,8 +289,17 @@ function drawHand(s) {
       .join('') || (pov?.handCount != null ? '<span>手牌仅本人可见</span>' : '<span>暂无手牌</span>');
   row.scrollLeft = offset;
   const count = hand.filter(playable).length;
+  const prediction =
+    c && playable(c) && s.need !== 'foe'
+      ? estimate(s.g, s.me, c, s.victim || s.g.players.find((p) => p.id === game.selectedTargetId))
+      : '';
+  el('moDetails').classList.toggle('predicted', !!prediction);
   el('moDetails').textContent = c
-    ? cardTitle(c) + ' · ' + dayText(pov, c) + (c.bonus ? ' ' + themes[c.deck ?? game.deck].tip : '')
+    ? (prediction ? prediction + ' ｜ ' : '') +
+      cardTitle(c) +
+      ' · ' +
+      dayText(pov, c) +
+      (c.bonus ? ' ' + themes[c.deck ?? game.deck].tip : '')
     : '手牌 ' +
       (pov?.handCount ?? hand.length) +
       (s.pov?.boss ? '/9' : '') +
@@ -307,11 +317,14 @@ function drawMenu(s) {
   const ids = [
     'returnSeat',
     'retryRoom',
+    'buyDraw',
+    'props',
     'autoPlay',
     'records',
     'btnOpenCodex',
     'btnMute',
     'watchInvite',
+    'concede',
     s.watching ? 'btnSpecLeave' : 'quit',
   ];
   const language = el('language').closest('.languagePicker').cloneNode(true);
@@ -346,7 +359,7 @@ export function syncMobile() {
 function interact(e) {
   const btn = e.target.closest('button');
   if (!btn || btn.disabled || !game.match || btn.closest('#chatDock')) return;
-  if (btn.closest('#mobileFlow')) return;
+  if (btn.closest('#mobileFlow') || btn.classList.contains('playedCard')) return;
   const s = current(),
     menu = el('moMenu');
   if (btn.id === 'mobileChat') {
@@ -411,7 +424,7 @@ export function initMobile() {
     `<div id="openOffice">
  <div class="moTop"><strong>${monitor}<span id="moSceneTitle">开放工位</span></strong><select class="battleSpeed" id="moPace" aria-label="战斗倍速"></select><button data-action="effects">状态</button><button id="mobileChat" aria-controls="chatDock">${chatIcon}公屏<b></b></button><button id="moMore">更多</button></div>
  <div class="flowHead"><div id="moTurn"><small id="moRound"></small><b id="moActor" aria-live="polite"></b><span id="moMode"></span></div><div id="mobileFlow" hidden></div></div>
- <div id="moSpace"><div id="moFloor"></div><div id="moMenu" hidden></div></div>
+ <div id="moSpace"><div aria-hidden="true" class="conference"><div class="felt"><div class="inlay"></div></div>${cup}</div><div id="moFloor"></div><div id="moMenu" hidden></div></div>
  <div id="moDock"><div class="moTools"><span id="moWallet"></span><div id="moActions"></div></div>
  <div id="moCards"></div><div id="moDetails"></div><div class="moCommands"><strong id="moHint" aria-live="polite"></strong><button id="moPlay">出牌</button><button id="moEnd">结束回合</button></div></div>
  </div>`,

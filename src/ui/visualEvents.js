@@ -7,12 +7,22 @@ export function visualTracker() {
       game: g.game,
       round: g.roundNum,
       seq: g.fx?.seq ?? 0,
-      seats: g.players.map((p) => ({ id: p.id, hp: p.hp, shield: p.shield, rage: p.rage })),
+      gesture: g.gesture?.seq ?? 0,
+      seats: g.players.map((p) => ({
+        id: p.id,
+        hp: p.hp,
+        shield: p.shield,
+        rage: p.rage,
+        absorbed: p.absorbed || 0,
+        ot: p.poisonStacks || 0,
+        surrendered: p.surrendered,
+      })),
       owner: me?.id,
       hand: me?.hand.map((c) => ({ uid: c.uid, star: c.star })) ?? [],
     };
     const same = old?.game === next.game && !!old;
-    if (same && (next.seq < old.seq || next.round < old.round)) return null;
+    if (same && (next.gesture < old.gesture || next.seq < old.seq || next.round < old.round))
+      return null;
     previous = next;
     if (!same || restore) return null;
     const play = next.seq > old.seq ? g.fx : null;
@@ -23,14 +33,28 @@ export function visualTracker() {
       const hp = p.hp - before.hp,
         shield = p.shield - before.shield;
       const rage = p.rage && !before.rage;
-      if (hp || shield || rage)
-        changes.push({ i, hp, shield, broken: before.shield > 0 && p.shield === 0, rage });
+      if (p.surrendered) return;
+      const absorbed = p.absorbed - before.absorbed,
+        overtime = Math.round((p.ot - before.ot) * 10) / 10;
+      if (hp || shield || rage || absorbed || overtime)
+        changes.push({
+          i,
+          ...(overtime ? { overtime } : {}),
+          ...(absorbed ? { absorbed } : {}),
+          hp,
+          shield,
+          broken: before.shield > 0 && p.shield === 0,
+          rage,
+        });
     });
     const stars = [];
     if (me && old.owner === me.id)
       next.hand.forEach((c, i) => {
         if (c.star === 2 && !old.hand.some((x) => x.uid === c.uid && x.star === 2)) stars.push(i);
       });
-    return play || changes.length || stars.length ? { play, changes, stars } : null;
+    const gesture = next.gesture > old.gesture ? g.gesture : null;
+    return play || gesture || changes.length || stars.length
+      ? { play, changes, stars, ...(gesture ? { gesture } : {}) }
+      : null;
   };
 }

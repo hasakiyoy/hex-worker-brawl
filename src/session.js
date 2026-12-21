@@ -1,5 +1,5 @@
 export let game = {
-  deck: 'office',
+  deck: 'workday',
   title: '',
   shift: 'free',
   capacity: 6,
@@ -9,10 +9,7 @@ export let game = {
   selectedTargetId: null,
 };
 export const ui = {
-  catalog: 'office',
-  currentHexChoices: [],
-  hexRefreshed: [false, false, false],
-  draftedRounds: {},
+  catalog: 'workday',
   codexCategory: 'ALL',
   restoring: false,
   focusedAug: '',

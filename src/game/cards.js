@@ -1,16 +1,15 @@
 import { handLimit } from './chief.js';
-import { themes } from '../data/decks.js';
-import { game } from '../session.js';
+import { workday, themes } from '../data/decks.js';
 import { HEX_AUGMENTS, odds } from '../data/augments.js';
 
 const randomPick = (a) => a[Math.floor(Math.random() * a.length)];
 
 // Ordinary draws, swaps and shuffles unlock late cards as the mana cap grows.
-function drawBase(exclude = [], deck = game.deck, maxMana = 10) {
+function drawBase(exclude = [], maxMana = 10, openingLimit = false) {
   const roll = Math.random(),
     tier = roll < 0.01 ? 'prism' : roll < 0.04 ? 'chaos' : undefined;
-  const pool = themes[deck].cards.filter(
-    (c) => c.cost <= Math.max(5, maxMana) && !exclude.includes(c.id),
+  const pool = workday.cards.filter(
+    (c) => c.cost <= (openingLimit ? 1 : Math.max(5, maxMana)) && !exclude.includes(c.id),
   );
   return randomPick(pool.filter((c) => c.rarity === tier)) || randomPick(pool.filter((c) => !c.rarity));
 }
@@ -24,9 +23,18 @@ function makeCard(base, star = 1, discount = 0) {
   return { ...base, uid: Math.random().toString(36).slice(2, 9), star, discount };
 }
 
+// Reserve a cheap final draw only if the free opener would otherwise be unplayable.
+export function dealOpening(player, plan) {
+  if (plan) player.hand = plan.cards.map((c) => makeCard(c));
+  const count = player.boss ? 8 : 4;
+  for (let i = player.hand.length; i < count; i++) {
+    const guarantee = !plan && i === count - 1 && !player.hand.some((c) => c.cost <= 1);
+    drawCardIntoHand(player, drawBase([], player.maxMana, guarantee));
+  }
+}
 function drawCardIntoHand(playerObj, fixedCard) {
   if (playerObj.hand.length >= handLimit(playerObj)) return;
-  const base = fixedCard ?? drawBase([], playerObj.deck, playerObj.maxMana);
+  const base = fixedCard ?? drawBase([], playerObj.maxMana);
   const existingIdx = playerObj.hand.findIndex((c) => c.id === base.id && c.star === 1);
   if (existingIdx !== -1) {
     playerObj.hand[existingIdx].star = 2;

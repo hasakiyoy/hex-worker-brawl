@@ -6,7 +6,7 @@ for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto('./');
-    await expect(page.locator('#crewPicker .crewCut')).toHaveCount(6);
+    await expect(page.locator('#crewPicker .crewCut')).toHaveCount(12);
     for (const selector of [
       '[data-mode=bot]',
       '[data-size="6"]',

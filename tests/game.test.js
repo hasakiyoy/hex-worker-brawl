@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game, net } from '../src/session.js';
-import { themes, bonusReady } from '../src/data/decks.js';
+import { themes, workday, bonusReady } from '../src/data/decks.js';
 import { buildMatchState } from '../src/game/match.js';
 import { makeCard, limitDebuffs } from '../src/game/cards.js';
 import { executeCardPlay } from '../src/game/combat.js';
@@ -38,7 +38,10 @@ for (const [key, count] of Object.entries({ office: 127, fit: 115, fun: 115, foo
         assert.ok(game.match.reports.length > 0);
         for (const p of players) {
           assert.ok(Number.isFinite(p.hp + p.shield + p.mana + p.poisonStacks), c.name);
-          assert.ok(p.hand.length <= 6 && p.hand.every((h) => cards.some((x) => x.id === h.id)), c.name);
+          assert.ok(
+            p.hand.length <= 6 && p.hand.every((h) => workday.cards.some((x) => x.id === h.id)),
+            c.name,
+          );
         }
       }
     }
@@ -75,5 +78,5 @@ test('弃换与洗牌遵守次数、金币及牌组限制', () => {
   req('shuffle');
   assert.equal(me.gold, 1);
   assert.equal(me.hand.length, n);
-  assert.ok(me.hand.every((c) => c.deck === 'fit'));
+  assert.ok(me.hand.every((c) => workday.cards.some((x) => x.id === c.id)));
 });

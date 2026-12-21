@@ -1,6 +1,7 @@
 import { enrage, handLimit } from './chief.js';
 import { applyDay, lock } from './day.js';
 import { dealDamageWithTrap } from './actions.js';
+import { prepareAttack } from './attack.js';
 import { emit } from './events.js';
 import { game } from '../session.js';
 import { enemy } from './match.js';
@@ -101,6 +102,36 @@ function resolveLuck(p, card, first, target, before, cardSource) {
       }
       apply('ward', 2);
     }
+    if (p.role === 'product') {
+      p.gold++;
+      notes.push('获得金币 +1');
+      apply('ward', 1);
+    }
+    if (p.role === 'backend') {
+      apply('mirror', 3);
+      apply('ward', 1);
+    }
+    if (p.role === 'data') {
+      apply('coffee', 1);
+      apply('ward', 1);
+    }
+    if (p.role === 'qa') {
+      const cleared = Math.min(p.poisonStacks, 2);
+      p.poisonStacks -= cleared;
+      if (cleared) notes.push('清除加班 ' + cleared);
+      apply('ward', 2);
+    }
+    if (p.role === 'growth') {
+      const ally = friends()
+        .filter((f) => f !== p)
+        .sort((a, b) => a.hp - b.hp)[0];
+      if (ally) {
+        ally.shield += 3;
+        notes.push(ally.name + ' 盾 +3');
+      }
+      apply('ward', ally ? 1 : 4);
+    }
+    if (p.role === 'sre') apply('ward', p.hp * 2 <= p.maxHp ? 6 : 3);
     if (p.role === 'c_shift') apply('draw', randomPick([1, 2]));
     if (p.role === 'c_heal') {
       const t = randomPick(friends().filter((f) => f.hp < f.maxHp));
@@ -148,9 +179,6 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
   const priorLinks = activePlayer.shiftNotes?.links;
   recordTitle(activePlayer, card);
   const day = applyDay(activePlayer, card);
-  let baseDmg = isStar ? (card.upDmg !== undefined ? card.upDmg : card.dmg || 0) : card.dmg || 0;
-  baseDmg += day.damage;
-  const basePierce = isStar ? card.upPierce || card.pierce || 0 : card.pierce || 0;
   const baseShield = isStar
     ? card.upShield !== undefined
       ? card.upShield
@@ -167,60 +195,28 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
       : card.tempMana || 0
     : card.tempMana || 0;
 
-  const extraHit = boosted && card.bonus === 'attack' ? (card.isAoe ? 1 : 2) : 0;
   if (boosted && card.bonus === 'ward') activePlayer.shield += 3;
   game.match.lastCard = { ...card, paid: effCost };
+  if (day.combo) game.match.lastCard.combo = day.combo;
+  else if (boosted) game.match.lastCard.combo = themes[card.deck ?? activePlayer.deck ?? game.deck].tag;
+  else if (!isFirst && card.comboDmg) game.match.lastCard.combo = '连续出牌';
   if (activePlayer.shiftNotes?.links > priorLinks) game.match.lastCard.gymLink = true;
   game.match.lastActor = activePlayer.name;
 
-  let totalDmgDone = 0;
   let logStr = `${activePlayer.name} 打出【${cName}】`;
 
   const aliveEnemies = game.match.players.filter((p) => enemy(activePlayer, p) && p.hp > 0);
   const primaryTarget = aliveEnemies.find((p) => p.id === targetId) || aliveEnemies[0];
-  const targets = card.isAoe ? aliveEnemies : primaryTarget ? [primaryTarget] : [];
-
-  if (!isFirst && (card.comboDmg || card.upComboDmg)) {
-    baseDmg = isStar ? card.upComboDmg || card.comboDmg : card.comboDmg;
-  }
-  if (
-    primaryTarget &&
-    primaryTarget.hp === primaryTarget.maxHp &&
-    (card.fullHpDmg || card.upFullHpDmg)
-  ) {
-    baseDmg = isStar ? card.upFullHpDmg || card.fullHpDmg : card.fullHpDmg;
-  }
-
-  const selfCost = isStar ? card.upSelfHpCost || card.selfHpCost || 0 : card.selfHpCost || 0;
-  if (selfCost > 0) {
-    activePlayer.hp = Math.max(1, activePlayer.hp - selfCost);
-    enrage(activePlayer);
-    logStr += `，透支 ${selfCost} 心态`;
-  }
-
-  if ((isStar && card.upCleanse) || card.cleanse) {
-    activePlayer.poisonStacks = 0;
-    activePlayer.nextManaLoss = 0;
-    logStr += `，净化全部负面状态`;
-  }
-
-  if ((isStar && card.upSwapShield) || card.swapShield) {
-    if (primaryTarget) {
-      const tmp = activePlayer.shield;
-      activePlayer.shield = primaryTarget.shield;
-      primaryTarget.shield = tmp;
-      logStr += `，与 ${primaryTarget.name} 互换护盾(${activePlayer.shield}⇄${primaryTarget.shield})`;
-    }
-  }
-
-  if ((isStar && card.upTransferPoison) || card.transferPoison) {
-    if (primaryTarget && activePlayer.poisonStacks > 0) {
-      primaryTarget.poisonStacks += activePlayer.poisonStacks;
-      logStr += `，把 ${activePlayer.poisonStacks} 层加班甩给了 ${primaryTarget.name}`;
-      activePlayer.poisonStacks = 0;
-    }
-  }
-
+  const attack = prepareAttack(
+    activePlayer,
+    card,
+    primaryTarget,
+    aliveEnemies,
+    boosted,
+    isFirst,
+    day.damage,
+  );
+  logStr += attack.summary;
   if ((isStar && card.upMulligan) || card.mulligan) {
     const count = activePlayer.hand.length + 1;
     activePlayer.hand = [];
@@ -243,20 +239,6 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
     logStr += game.privateHands
       ? '，复制了 1 张手牌'
       : `，复制了【${copy.star === 2 ? copy.upName : copy.name}】`;
-  }
-
-  if (card.shatterShield && primaryTarget) {
-    const broken = primaryTarget.shield;
-    primaryTarget.shield = 0;
-    if (broken > 0) logStr += `，击碎 ${primaryTarget.name} ${broken} 点护盾`;
-  }
-
-  const stealSh = isStar ? card.upStealShield || card.stealShield || 0 : card.stealShield || 0;
-  if (stealSh > 0 && primaryTarget) {
-    const taken = Math.min(primaryTarget.shield, stealSh);
-    primaryTarget.shield -= taken;
-    activePlayer.shield += taken;
-    logStr += `，抢走 ${primaryTarget.name} ${taken} 点护盾`;
   }
 
   const stealCnt = isStar ? card.upSteal || card.steal || 0 : card.steal || 0;
@@ -299,92 +281,15 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
     if (affected.length) logStr += `，${affected.length} 人下回合咖啡因 -${aoeLock}`;
   }
 
-  const poisonAmt = isStar ? card.upPoison || card.poison || 0 : card.poison || 0;
-  if (poisonAmt > 0 && primaryTarget) {
-    primaryTarget.poisonStacks += poisonAmt;
-    logStr += `，给 ${primaryTarget.name} 施加 ${poisonAmt} 层加班`;
-  }
-  const aoePoisonAmt = isStar ? card.upAoePoison || card.aoePoison || 0 : card.aoePoison || 0;
-  if (aoePoisonAmt > 0) {
-    aliveEnemies.forEach((t) => {
-      t.poisonStacks += aoePoisonAmt;
-    });
-    logStr += `，敌方全体施加 ${aoePoisonAmt} 层加班`;
-  }
-
-  const detMult = isStar ? card.upDetonatePoison || card.detonatePoison || 0 : card.detonatePoison || 0;
-  if (detMult > 0 && primaryTarget && primaryTarget.poisonStacks > 0) {
-    const detDmg = Math.min(5, Math.floor(primaryTarget.poisonStacks * detMult));
-    totalDmgDone += dealDamageWithTrap(activePlayer, primaryTarget, detDmg, true);
-    logStr += `，引爆加班造成 ${detDmg} 点真实伤害`;
-  }
-
-  const trapVal = isStar ? card.upTrap || card.trap || 0 : card.trap || 0;
-  if (trapVal > 0) {
-    activePlayer.trapDmg = Math.max(activePlayer.trapDmg, trapVal);
-    logStr += `，布置 ${trapVal} 伤反击陷阱`;
-  }
-
-  if (card.shieldBash && primaryTarget) {
-    const curShield = activePlayer.shield;
-    const bashDmg = curShield * card.shieldBash;
-    activePlayer.shield = isStar && card.upKeepHalfShield ? Math.floor(curShield * 0.5) : 0;
-    if (bashDmg > 0) {
-      totalDmgDone += dealDamageWithTrap(activePlayer, primaryTarget, bashDmg, false);
-      logStr += `，盾猛暴击 ${primaryTarget.name} ${bashDmg} 点伤害`;
-    } else {
-      logStr += `，但身上没有护盾可砸`;
-    }
-  }
-
-  if (basePierce > 0 && targets.length > 0) {
-    let pDmg = basePierce + (hasAug(activePlayer, 'ot_king') ? 2 : 0);
-    if (hasAug(activePlayer, 'deadline_boom') && card.cost >= 3) pDmg = Math.ceil(pDmg * 1.65);
-    pDmg += extraHit;
-    targets.forEach((t) => {
-      totalDmgDone += dealDamageWithTrap(activePlayer, t, pDmg, true);
-    });
-    logStr += card.isAoe ? `，敌方全体穿透 ${pDmg} 伤` : `，对 ${targets[0].name} 穿透 ${pDmg} 伤`;
-  }
-
-  if (baseDmg > 0 && targets.length > 0) {
-    const hits = isStar ? card.upMultiHit || card.multiHit || 1 : card.multiHit || 1;
-    let dmg = baseDmg + (hasAug(activePlayer, 'ot_king') ? 2 : 0);
-    if (hasAug(activePlayer, 'deadline_boom') && card.cost >= 3) dmg = Math.ceil(dmg * 1.65);
-
-    const execThreshold = isStar ? card.upExecHp || card.execHp || 0 : card.execHp || 0;
-    targets.forEach((t) => {
-      for (let h = 0; h < hits; h++) {
-        let finalDmg = dmg + (h === 0 ? extraHit : 0);
-        if (execThreshold > 0 && t.hp <= execThreshold) finalDmg *= 2;
-        totalDmgDone += dealDamageWithTrap(activePlayer, t, finalDmg, false);
-      }
-    });
-
-    if (card.isAoe) {
-      logStr += `，对敌方全体造成 ${dmg} 点群伤`;
-      const vampEach = isStar
-        ? card.upVampPerTarget || card.vampPerTarget || 0
-        : card.vampPerTarget || 0;
-      if (vampEach > 0) {
-        const totalVamp = vampEach * targets.length;
-        activePlayer.hp = Math.min(activePlayer.maxHp, activePlayer.hp + totalVamp);
-        logStr += `，吸取 ${totalVamp} 点心态`;
-      }
-    } else {
-      logStr +=
-        hits > 1
-          ? `，对 ${targets[0].name} ${hits}连击共造成 ${totalDmgDone} 点伤害`
-          : `，对 ${targets[0].name} 造成 ${totalDmgDone} 点伤害`;
-    }
-  }
-
+  const result = attack.resolve();
+  let totalDmgDone = result.totalDmgDone;
+  logStr += result.summary;
   const chaosTimes = isStar ? card.upChaos || card.chaos || 0 : card.chaos || 0;
   for (let k = 0; k < chaosTimes; k++) {
     const roll = Math.floor(Math.random() * 4);
     if (roll === 0) {
       activePlayer.hp = Math.min(activePlayer.maxHp, activePlayer.hp + 8);
-      logStr += ` [盲盒:回8血!]`;
+      logStr += ` [盲盒:回8心态!]`;
     } else if (roll === 1) {
       for (const t of aliveEnemies) totalDmgDone += dealDamageWithTrap(activePlayer, t, 4);
       logStr += ` [盲盒:敌方全体4伤!]`;
@@ -441,7 +346,7 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
   if (hasAug(activePlayer, 'kpi_vampire') && totalDmgDone > 0) {
     const vamp = Math.ceil(totalDmgDone * 0.4);
     activePlayer.hp = Math.min(activePlayer.maxHp, activePlayer.hp + vamp);
-    logStr += ` [KPI吸血+${vamp}]`;
+    logStr += ` [KPI吸取心态+${vamp}]`;
   }
 
   game.match.players.forEach(limitDebuffs);
@@ -453,7 +358,7 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
     game.match.players.map((t) => ({ ...t })),
     cardSource,
   );
-  game.match.players.forEach(enrage);
+  game.match.players.forEach((p) => enrage(p));
   for (let i = 0; i < baseDraw; i++) drawCardIntoHand(activePlayer);
 
   logCard(before, activePlayer, cName, effCost, logStr, game.match.lastCard, recipient, primaryTarget);
