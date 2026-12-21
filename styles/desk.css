@@ -454,3 +454,71 @@
 #arenaView[data-timed] #moCards {
   padding-top: 5px;
 }
+
+/* The first post-tutorial hand stays visible while the player reads. */
+.openingPrompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 12px;
+  color: #f6f8ff;
+  background: #161d32fa;
+  border: 1px solid #889aad;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px #08091766;
+  font-size: clamp(13px, 1.5cqw, 16px);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: left;
+  text-wrap: balance;
+}
+#field .openingPrompt {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 80%;
+}
+.openingPrompt button.btn {
+  flex: none;
+  padding: 0 14px;
+  min-height: 40px;
+  font-size: 14px;
+}
+#moFloor .openingPrompt {
+  margin: auto;
+  flex: none;
+  gap: 8px;
+  padding: 6px 9px;
+  font-size: 13px;
+}
+#moFloor .openingPrompt button.btn {
+  background: var(--lime);
+  color: #191627;
+  font-weight: 900;
+  min-height: 44px;
+  padding: 0 10px;
+}
+.playOutcome {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  margin: 3px 0;
+  color: #91ffe1;
+  font-size: clamp(13px, 1.02em, 17px);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.playOutcome small {
+  flex: none;
+  color: #d0daee;
+  font-weight: 700;
+}
+#moFloor .playOutcome span:not(.inkSticker) {
+  color: inherit;
+  background: none;
+  box-shadow: none;
+}

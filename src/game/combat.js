@@ -152,7 +152,7 @@ function resolveLuck(p, card, first, target, before, cardSource) {
 }
 
 function executeCardPlay(actorId, cardUid, targetId, healId) {
-  if (!game.match || game.match.winnerId) return;
+  if (!game.match || game.match.winnerId || game.match.afterTutorial === 'waiting') return;
   const activePlayer = game.match.players[game.match.activeIdx];
   if (!activePlayer || activePlayer.id !== actorId || activePlayer.hp <= 0) return;
 

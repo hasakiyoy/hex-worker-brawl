@@ -220,12 +220,46 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
     assert.equal(w.s.match.winnerId, h.s.match.winnerId);
     assert.ok(w.s.match.players.filter((p) => p.team === team).every((p) => p.surrendered));
   }
+  const intro = await client({ type: 'create', quick: true, size: 1, shift: 'fire', afterTutorial: true });
+  await intro.until((s) => s.draft);
+  assert.equal(intro.s.match.clock, undefined);
+  intro.tx('REQ_DESK', { action: 'startTurn' });
+  intro.tx('REQ_AUG', { aug: intro.s.draft.choices[0] });
+  await intro.until((s) => !s.draft);
+  assert.equal(intro.s.match.clock, undefined);
+  const play = {
+    cardUid: me(intro).hand.find((c) => c.id === 'day_task').uid,
+    targetId: intro.s.match.players[1].id,
+    healId: intro.s.id,
+  };
+  intro.tx('REQ_PLAY', play);
+  intro.tx('REQ_END');
+  intro.tx('REQ_DESK', { action: 'startTurn' });
+  await intro.until((s) => s.match.clock);
+  const first = intro.s.match;
+  assert.equal(first.lastCard, null);
+  assert.equal(first.clock.until - first.clockNow, 15000);
+  intro.tx('REQ_DESK', { action: 'startTurn' });
+  intro.tx('speed', { value: 2 });
+  await intro.until((s) => s.match.speed === 2);
+  assert.equal(intro.s.match.clock.until, first.clock.until);
+  intro.tx('REQ_PLAY', play);
+  await intro.until((s) => s.match.lastCard);
+  const introPlay = intro.s.match;
+  assert.equal(introPlay.clock.until - introPlay.clockNow, 15000);
+  assert.equal(introPlay.reports[introPlay.lastCard.reportIndex].event.cardId, 'day_task');
+  intro.tx('REQ_SURRENDER', { yes: true });
+  await intro.until((s) => s.match.winnerId);
+  intro.tx('rematch');
+  await intro.until((s) => s.match?.game !== first.game && s.draft);
+  assert.equal(intro.s.match.afterTutorial, undefined);
+  assert.ok(intro.s.match.clock);
   const exit = once(child, 'exit');
   child.kill();
   await exit;
   const db = new DatabaseSync(file);
   try {
-    assert.equal(db.prepare('select count(*) n from matches').get().n, 5);
+    assert.equal(db.prepare('select count(*) n from matches').get().n, 7);
     const entry = JSON.parse(db.prepare('select snapshot from matches where id=?').get(id).snapshot);
     assert.deepEqual(entry.reports, rows);
     assert(entry.players.every((p) => !p.hand.length));

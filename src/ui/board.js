@@ -1,5 +1,5 @@
 import { seatStats } from './seatStats.js';
-import { playedCard } from './played.js';
+import { openingPrompt, playedCard } from './played.js';
 import { cup } from './props.js';
 import { handLimit } from '../game/chief.js';
 import { seatLayout } from './seating.js';
@@ -24,6 +24,8 @@ function drawField(me, myTurn, observing, target) {
     ? '总监特权 · 手牌 ' + me.hand.length + '/9'
     : '每轮 +2 金 · 手牌上限 6';
   const g = game.match;
+  const prompt = openingPrompt(g, myTurn);
+  if (g.afterTutorial === 'waiting') myTurn = false;
   el('buyDraw').hidden = !!g.training || observing;
   // Older hosts bill coffee and paper. Never offer a free action against a paid host.
   el('props').hidden = !g.freeProps || observing || !!me?.managed || !!g.winnerId;
@@ -43,8 +45,8 @@ function drawField(me, myTurn, observing, target) {
   field.dataset.count = players.length;
   field.innerHTML = `<div class="conference" aria-hidden="true">
     <div class="felt"><div class="inlay"></div></div>
-    <div class="workRail"></div><div class="tableKit"><div class="officeNotes"></div>${card ? '' : '<div class="centreDeck"><i></i></div>'}${cup}</div>
-  </div>${playedCard(g)}`;
+    <div class="workRail"></div><div class="tableKit"><div class="officeNotes"></div>${card || prompt ? '' : '<div class="centreDeck"><i></i></div>'}${cup}</div>
+  </div>${prompt || playedCard(g)}`;
   const turn = game.match.game + '-' + game.match.roundNum + '-' + game.match.activeIdx;
   players.forEach((p, i) => {
     const r = roleOf(p),

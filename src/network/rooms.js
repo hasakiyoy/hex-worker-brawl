@@ -344,11 +344,11 @@ export function continueWithDeck() {
   game.deck = player.deck;
   game.shift = player.shift;
   game.match = null;
-  startBotBrawl();
+  startBotBrawl({ afterTutorial: true });
 }
 
-function startBotBrawl() {
-  if (cloudEnabled) return openCloud('create', undefined, false, true);
+function startBotBrawl({ afterTutorial = false } = {}) {
+  if (cloudEnabled) return openCloud('create', undefined, false, true, game.size, afterTutorial);
   Sound.init();
   if (!net.currentRoomCode || net.mode !== 'bot') createMultiplayerRoom(true);
   else resetChat();
@@ -367,6 +367,7 @@ function startBotBrawl() {
   const seats = fillSeats(participants, game, net.botTotalPlayers);
   game.match = buildMatchState(seats, chosenRole(), publicKey);
   game.match.turnSeconds = turnLimit('ai');
+  if (afterTutorial) game.match.afterTutorial = 'waiting';
   armClock();
   peerOffers(game.match);
   broadcastToGuests({ type: 'START_GAME', state: game.match });

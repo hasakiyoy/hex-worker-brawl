@@ -142,7 +142,7 @@ function sync(r) {
 }
 on('bot', runBotStep);
 on('change', () => sync(scope.getStore()));
-function start(r, seconds) {
+function start(r, seconds, afterTutorial = false) {
   const { size } = r.game;
   // Freeze the private account mapping at kickoff, including seats later taken over by AI.
   r.seats = new Map(
@@ -167,6 +167,8 @@ function start(r, seconds) {
     g.players = g.players.map((_, i, all) => all[i ^ 1]);
   if (size !== 6) g.players.forEach((p, i) => (p.mana = p.maxMana = i ? 0 : 1));
   if (r.matched) g.matched = true;
+  // Single-use option on quick creation only. Rematches never inherit the pause.
+  if (afterTutorial && r.quick && !r.matched && size === 1) g.afterTutorial = 'waiting';
   g.turnSeconds = turnLimit(r.matched ? 'matchmaking' : r.quick ? 'ai' : 'friends', seconds);
   r.startedAt = Date.now();
   r.endedAt = null;
@@ -284,11 +286,11 @@ function enter(ws, msg, matching = false) {
   if (id) owners.set(m, id);
   r.members.push(m);
   bind(ws, r, m, msg, matching);
-  if (host && r.quick) startQuick(r, m);
+  if (host && r.quick) startQuick(r, m, msg.afterTutorial === true);
 }
-function startQuick(r, m) {
+function startQuick(r, m, afterTutorial = false) {
   m.ready = true;
-  scope.run(r, () => start(r));
+  scope.run(r, () => start(r, undefined, afterTutorial));
 }
 function lobby(r, m, a) {
   if (m.isSpectator) return;

@@ -1,7 +1,15 @@
+import { needsAugment } from '../game/offers.js';
+import { playOutcome } from './liveReport.js';
 import { effectTags } from './effectTags.js';
 import { el, escapeHtml as esc } from './dom.js';
 import { game } from '../session.js';
 import { cardArt, frame } from './art.js';
+
+export function openingPrompt(g, myTurn) {
+  if (!myTurn || g.afterTutorial !== 'waiting' || needsAugment(g, g.players[g.activeIdx])) return '';
+  return '<div class="openingPrompt"><span>亮起的牌可以打，点对手可换目标</span>' +
+    '<button type="button" class="btn btn-primary" data-start-turn>开始回合</button></div>';
+}
 
 export function playedCard(g, mobile = false, detail = false) {
   const c = g.lastCard;
@@ -40,8 +48,9 @@ export function playedCard(g, mobile = false, detail = false) {
       : '') +
     '</div>' +
     '<div class="playRules">' +
-    (detail ? esc(desc || c.desc || '') : effectTags(desc || c.desc)) +
+    (detail || g.afterTutorial ? esc(desc || c.desc || '') : effectTags(desc || c.desc)) +
     '</div>' +
+    (g.afterTutorial ? playOutcome(g.reports?.[c.reportIndex]?.event, c) : '') +
     '<div class="playTitle">' +
     (up && !title?.includes('★') ? '★ ' : '') +
     esc(title || c.name) +

@@ -248,12 +248,13 @@ function connect(hello) {
   setConnStatus(false, '正在连接云端房间…');
   dial();
 }
-export function openCloud(type, code, watch = false, quick = false, size = game.size) {
+export function openCloud(type, code, watch = false, quick = false, size = game.size, afterTutorial = false) {
   connect({
     type,
     code,
     watch,
     quick,
+    ...(afterTutorial ? { afterTutorial: true } : {}),
     name: getMyNick(),
     role: chosenRole(),
     deck: game.deck,

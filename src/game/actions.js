@@ -33,7 +33,7 @@ function dealDamageWithTrap(
 }
 
 function executeForgeCard(actorId, uid = null, auto = false, promote = false) {
-  if (!game.match || game.match.winnerId) return;
+  if (!game.match || game.match.winnerId || game.match.afterTutorial === 'waiting') return;
   const p = game.match.players[game.match.activeIdx],
     plan = forgePlan(p);
   if (!plan || p.id !== actorId || p.hp <= 0 || p.mana < plan.cost) return;

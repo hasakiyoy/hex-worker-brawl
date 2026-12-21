@@ -1,4 +1,5 @@
 import { giftCooldownMs, isGift } from './gifts.js';
+import { needsAugment } from './offers.js';
 import { handLimit } from './chief.js';
 import { emit } from './events.js';
 import { game } from '../session.js';
@@ -35,6 +36,7 @@ function deskAction(m, now = Date.now()) {
   if (m.action === 'auto') {
     // Once expired the AI completes this turn. Reclaim control on the next seat.
     if (active && p.auto && game.match.clock?.until <= Date.now()) return;
+    if (active && game.match.afterTutorial === 'waiting') game.match.afterTutorial = 'playing';
     p.auto = !p.auto;
     p.generation++;
     broadcastLog(p.name + (p.auto ? ' 开启 AI 托管' : ' 收回操作'), 'net');
@@ -48,6 +50,12 @@ function deskAction(m, now = Date.now()) {
   } else {
     const g = game.match;
     if (!active || p.auto || g.roundNum !== m.round) return;
+    if (g.afterTutorial === 'waiting') {
+      if (m.action !== 'startTurn' || needsAugment(g, p)) return;
+      g.afterTutorial = 'playing';
+      return emit('change');
+    }
+    if (m.action === 'startTurn') return;
     if (m.action === 'draw') {
       if (g.training || p.offer || p.augments.length < (g.roundNum >= 4 ? 2 : 1)) return;
       if (p.drawRound === g.roundNum || p.gold < 3 || p.hand.length >= handLimit(p)) return;

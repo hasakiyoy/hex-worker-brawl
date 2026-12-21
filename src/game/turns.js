@@ -17,7 +17,7 @@ import { enemy, side } from './match.js';
 import { broadcastLog } from './reports.js';
 
 function executeEndTurn(actorId) {
-  if (!game.match || game.match.winnerId) return;
+  if (!game.match || game.match.winnerId || game.match.afterTutorial === 'waiting') return;
   const current = game.match.players[game.match.activeIdx];
   if (!current || current.id !== actorId) return;
   endDay(current);

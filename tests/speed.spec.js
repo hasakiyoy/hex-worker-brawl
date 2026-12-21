@@ -20,7 +20,9 @@ test('手机切倍速保留选牌和目标，等待中切档按剩余时间行�
   await page.click('#moPlay');
   await expect(page.locator('#moEnd')).toBeEnabled();
   expect(
-    await page.locator('.moDelta').evaluate((el) => el.getAnimations()[0].effect.getTiming().duration),
+    await page
+      .locator('[data-desk="1"] .moDelta')
+      .evaluate((el) => el.getAnimations()[0].effect.getTiming().duration),
   ).toBe(2200);
   await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 2000));
   await page.locator('#moEnd').evaluate((b) => b.click());
