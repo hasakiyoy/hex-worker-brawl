@@ -27,8 +27,38 @@
     <link rel="stylesheet" href="./styles/chief.css" />
     <link rel="stylesheet" href="./styles/i18n.css" />
     <link rel="stylesheet" href="./styles/art.css" />
+    <link rel="stylesheet" href="./styles/office-table.css" />
+    <link rel="stylesheet" href="./styles/feedback.css" />
+    <link rel="stylesheet" href="./styles/crew.css" />
+    <link rel="stylesheet" href="./styles/workday.css" />
   </head>
   <body>
+    <dialog id="queueDialog" aria-labelledby="queueTitle">
+      <h2 id="queueTitle">随机匹配</h2>
+      <div id="queueSetup">
+        <label for="queueMode">对战模式</label>
+        <select id="queueMode">
+          <option value="1">1v1</option>
+          <option value="2">2v2</option>
+          <option value="3">3v3</option>
+          <option value="4">4v4</option>
+          <option value="5">5v5</option>
+          <option value="0">10 人乱斗</option>
+          <option value="6">BOSS 1v5</option>
+        </select>
+        <p>沿用当前角色和今日安排。真人到齐自动开局，BOSS 随机分配。</p>
+        <p>每回合 60 秒，超时由 AI 接管。排队满 2 分钟自动取消。</p>
+      </div>
+      <div id="queueProgress" hidden>
+        <strong id="queueTime">2:00</strong>
+        <div id="queueCount"></div>
+      </div>
+      <p id="queueHint" role="status"></p>
+      <div class="queueTools">
+        <button class="btn btn-ghost" id="cancelQueue">返回大厅</button>
+        <button class="btn btn-primary" id="joinQueue">开始匹配</button>
+      </div>
+    </dialog>
     <header>
       <div class="brand"><i>ϟ</i> 打工人大乱斗</div>
       <div class="header-right">
@@ -71,6 +101,13 @@
                 <circle cx="12" cy="11" r="5" />
                 <path d="M3 26v-2a9 7 0 0 1 18 0v2M21 6a5 5 0 0 1 0 10m3 3q5 1 5 7" /></svg
               >好友开黑
+            </button>
+            <button id="randomMatch" type="button" aria-haspopup="dialog" disabled>
+              <svg aria-hidden="true" viewBox="0 0 32 32">
+                <path
+                  d="M3 8h4c7 0 11 16 18 16h4m-5-5 5 5-5 5M3 24h4c2 0 4-2 6-5m6-6c2-3 4-5 6-5h4m-5-5 5 5-5 5"
+                /></svg
+              >随机匹配
             </button>
           </div>
         </section>
@@ -175,9 +212,8 @@
             ><button class="tab-btn" data-mode="bot">AI 对战</button>
           </div>
           <section id="deckHeading">
-            <div class="pickTitle">我的牌组<small>只决定自己的抽牌池</small></div>
+            <div class="pickTitle">打工人的一天<small>统一牌组</small></div>
           </section>
-          <div id="deckTabs" class="deck-tabs" aria-label="选择我的牌组"></div>
           <p id="deckRule"></p>
           <div id="shiftBox"></div>
           <div id="modes">
@@ -198,6 +234,16 @@
           </div>
           <div id="panelHost" class="room-box">
             <div id="hostHint">点击创建房间，邀请好友一起参战</div>
+            <label class="clockSetting"
+              ><span>回合限时</span>
+              <select id="turnLimit">
+                <option value="0">不限时</option>
+                <option value="30">30 s</option>
+                <option value="60">60 s</option>
+                <option value="90">90 s</option>
+              </select>
+              <small>超时由 AI 托管</small></label
+            >
             <div class="room-code-display" id="roomCodeText">----</div>
             <div class="btn-row">
               <button class="btn btn-blue" id="btnCreateRoom">创建房间</button>
@@ -286,6 +332,7 @@
             ><button id="watchInvite" class="btn btn-ghost">邀观战</button
             ><span id="specOnlineTag"></span
             ><button id="chatSwitch" class="btn btn-ghost">💬 公屏</button
+            ><button id="concede" class="btn btn-ghost">投降</button
             ><button id="quit" class="btn btn-ghost">退出对局</button>
             <div id="deskFlow" hidden></div>
           </div>
@@ -332,13 +379,27 @@
             >
               <div id="rightSeats"></div>
             </section>
+            <section id="meBar" class="player-bar">
+              <div id="meName"></div>
+              <div class="p-stats">
+                <div class="stat-pill hp-pill"><span>心态</span><strong id="meHp"></strong></div>
+                <div class="stat-pill shield-pill">
+                  <span>甩锅盾</span><strong id="meShield"></strong>
+                </div>
+                <div class="stat-pill mana-pill"><span>咖啡因</span><strong id="meMana"></strong></div>
+              </div>
+              <div class="myBadges">
+                <div class="status-strip" id="meStatusStrip"></div>
+                <div class="augments-strip" id="meAugmentsStrip"></div>
+              </div>
+            </section>
           </aside>
         </div>
         <aside class="chat-card hidden" id="chatDock">
           <div class="chat-header"><button id="hideChat">收起 ×</button></div>
           <div class="chat-messages" id="arenaChatMsgs"></div>
           <div class="quick-emotes">
-            <button class="emote-btn" data-msg="别打我！去打血最多的！🎯">别打我</button>
+            <button class="emote-btn" data-msg="别打我！去打心态最高的！🎯">别打我</button>
             <button class="emote-btn" data-msg="好牌！直接带走🔥">好牌🔥</button>
             <button class="emote-btn" data-msg="救命，心态要崩了💀">救命</button>
           </div>
@@ -367,26 +428,6 @@
           <div class="cards-row" id="specHandRow"></div>
         </div>
 
-        <!-- Self Bar (Hidden in pure spectator mode) -->
-        <div class="player-bar active-turn" id="meBar">
-          <div class="p-info">
-            <div class="avatar">我</div>
-            <div>
-              <div id="meName">你 (天选打工人)</div>
-              <div class="turn-instruction">
-                第 <span id="turnNum">1</span> 轮 · 自选或随机升星 · 治疗牌可选队友
-              </div>
-              <div class="status-strip" id="meStatusStrip"></div>
-              <div class="augments-strip" id="meAugmentsStrip"></div>
-            </div>
-          </div>
-          <div class="p-stats">
-            <div class="stat-pill hp-pill">🔋 心态 <span id="meHp">42</span></div>
-            <div class="stat-pill shield-pill">🧱 甩锅盾 <span id="meShield">0</span></div>
-            <div class="stat-pill mana-pill">☕ 咖啡因 <span id="meMana">1/1</span></div>
-          </div>
-        </div>
-
         <!-- Hand Cards (Hidden in pure spectator mode) -->
         <div class="hand-area" id="selfHandArea">
           <div class="hand-controls">
@@ -394,6 +435,8 @@
               ><b id="money"></b>　<span id="handTip">每轮 +2 金 · 手牌上限 6</span></span
             >
             <div class="hand-buttons">
+              <button class="btn btn-ghost" id="buyDraw">加抽 · 3 金</button>
+              <button class="btn btn-ghost" id="props">互动 · 1 金</button>
               <button class="btn btn-ghost" id="shuffle">洗牌 · 2 金</button
               ><button class="btn btn-ghost" id="swap">弃 1 补 1</button
               ><button class="btn btn-ghost" id="btnForgeCard">🔨 升星手牌 (1☕)</button>
@@ -422,7 +465,7 @@
           <h2><span id="catalogTitle">卡牌图鉴</span></h2>
           <button class="btn btn-ghost" id="btnCloseCodex">关闭 ✕</button>
         </div>
-        <div class="deck-tabs" id="codexDeck" aria-label="浏览主题牌组"></div>
+        <div class="deck-tabs" id="codexDeck" aria-label="按卡牌来源筛选"></div>
         <div class="catalogTools">
           <input
             id="findCard"
@@ -437,7 +480,7 @@
           <button class="filter-pill" data-cat="AOE">敌方群攻</button>
           <button class="filter-pill" data-cat="TRICK">整活偷抢/换牌</button>
           <button class="filter-pill" data-cat="CTRL">控制/诅咒/陷阱</button>
-          <button class="filter-pill" data-cat="DEF">护盾/回血/续航</button
+          <button class="filter-pill" data-cat="DEF">护盾/恢复心态/续航</button
           ><button class="filter-pill" data-cat="HEAL">治疗</button
           ><button class="filter-pill" data-cat="PRISM">棱彩</button
           ><button class="filter-pill" data-cat="CHAOS">混沌</button>
@@ -599,6 +642,17 @@
       <div class="sceneHeading">
         <small>同步切换背景与音乐</small><button id="useScene" type="button">使用这个场景</button>
       </div>
+    </dialog>
+    <dialog id="cardReview" aria-label="出牌详情">
+      <form method="dialog"><button class="btn btn-ghost">关闭</button></form>
+      <div id="playedInfo"></div>
+    </dialog>
+    <dialog id="concedeDialog" aria-labelledby="concedeHint">
+      <p id="concedeHint"></p>
+      <form method="dialog">
+        <button class="btn btn-ghost" autofocus>取消</button>
+        <button class="btn btn-primary" type="button" id="confirmConcede">确认投降</button>
+      </form>
     </dialog>
     <dialog id="statusDialog">
       <form method="dialog"><button class="btn btn-ghost">关闭</button> 工位状态</form>

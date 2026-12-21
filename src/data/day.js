@@ -123,8 +123,7 @@ for (const [key, s] of Object.entries(shifts))
     c.type = c.origin ? '生活联动' : s.title;
   }
 export const shiftKeys = Object.keys(shifts);
-export const shiftOf = (p) =>
-  p?.deck === 'office' && shiftKeys.includes(p.shift) ? shifts[p.shift] : null;
+export const shiftOf = (p) => (shiftKeys.includes(p?.shift) ? shifts[p.shift] : null);
 export const statusOf = (p) =>
   [
     p.todo && '待办 ' + p.todo + '/4',

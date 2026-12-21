@@ -105,7 +105,7 @@ try {
   }
   await wear(guest, 'ppt');
   await expect(guest.locator('#ready')).toHaveText('Unready');
-  await guest.click('#deckTabs [data-deck=fit]');
+  await guest.click('[data-shift=team]');
   await expect(guest.locator('#ready')).toHaveText('Ready');
   await wear(ally, 'ppt');
   await Promise.all([host, guest, ally].map((p) => p.click('#ready')));
@@ -114,7 +114,9 @@ try {
   await until(() => host.state.match);
   assert.equal(host.state.match.players[0].maxHp, 180);
   await host.click('[data-reroll="0"]');
-  await expect(host.locator('[data-reroll="0"]')).toBeDisabled();
+  await expect(host.locator('[data-reroll="0"]')).toContainText('1 金');
+  await host.click('[data-reroll="0"]');
+  await expect(host.locator('#hexModalSub')).toContainText('2 金');
   await Promise.all([host, guest, ally].map((p) => p.click('[data-pick="0"]')));
   await joinRoom(viewer, true);
   const g = (p) => p.state.match;
@@ -129,7 +131,7 @@ try {
   await expect(viewer.locator('#moCards')).toContainText('Hands are private');
   assert.equal(me(ally).title, 'ppt');
   assert.equal(me(guest).title, 'ppt');
-  assert.equal(me(guest).deck, 'fit');
+  assert.equal(me(guest).deck, 'workday');
   assert.equal(g(viewer).players.filter((p) => p.title === 'ppt').length, 2);
   assert.equal(await viewer.evaluate(() => localStorage.getItem('hex.titles.v1.ppt')), null);
   for (const p of [host, guest, ally]) assert(me(p).hand.length > 0);
@@ -177,7 +179,7 @@ try {
     'Spare me! Go for whoever has the most Sanity! 🎯',
   );
   await ally.click('#chatDock [data-channel=team]');
-  await expect(ally.locator('#arenaChatMsgs')).toContainText('别打我！去打血最多的！🎯');
+  await expect(ally.locator('#arenaChatMsgs')).toContainText('别打我！去打心态最高的！🎯');
   assert.equal(viewer.team + host.team, 0);
   await guest.click('#chatDock [data-channel=all]');
   await ally.click('#chatDock [data-channel=all]');

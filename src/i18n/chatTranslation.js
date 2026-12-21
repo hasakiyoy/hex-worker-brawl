@@ -57,13 +57,13 @@ const phrases = [
   ['帮帮我', 'Help me', 'please help me'],
   ['需要支援', 'Need backup'],
   ['我需要治疗', 'I need healing', 'need healing', 'i need a heal'],
-  ['给我加血', 'Heal me', 'please heal me', 'heal me please'],
+  ['帮我恢复心态', 'Heal me', 'please heal me', 'heal me please'],
   ['先奶我', 'Heal me first'],
   ['我来治疗', 'I’ll heal', 'i will heal'],
   ['我来顶班', 'I’ll cover you', 'i will cover you'],
   ['保护我', 'Protect me', 'cover me'],
   ['帮我顶一下', 'Cover for me'],
-  ['我快没血了', 'I’m low on health', 'i am low on health', 'i am low', 'i’m low'],
+  ['我的心态快崩了', 'I’m low on Sanity', 'i am low on Sanity', 'i am low', 'i’m low'],
   ['先上护盾', 'Shield up first', 'shield first'],
   ['给我加盾', 'Shield me', 'give me a shield'],
   ['先防守', 'Defend first'],
@@ -87,7 +87,7 @@ const phrases = [
   ['集火老板', 'Focus the boss', 'focus boss'],
   ['先打老板', 'Attack the boss first', 'hit the boss first'],
   ['打老板', 'Attack the boss', 'attack boss', 'hit the boss'],
-  ['集火残血', 'Focus the lowest HP enemy'],
+  ['集火心态最低的对手', 'Focus the lowest Sanity enemy'],
   ['该你了', 'Your turn', 'it’s your turn'],
   ['轮到你了', 'It’s your turn'],
   ['结束回合', 'End turn', 'end your turn'],
@@ -110,7 +110,7 @@ const phrases = [
     '接下急单',
     '好牌！直接带走🔥',
     '救命，心态要崩了💀',
-    '别打我！去打血最多的！🎯',
+    '别打我！去打心态最高的！🎯',
   ].map((key) => [key, english[key]]),
 ];
 
@@ -122,6 +122,17 @@ for (const [zh, en, ...aliases] of [...Object.entries(cardText), ...phrases]) {
   toEnglish.set(normalize(zh), en);
   for (const variant of [en, ...aliases]) toChinese.set(normalize(variant), zh);
 }
+// Recognize legacy player input, but always render the current terminology.
+for (const [old, current] of [
+  ['给我加血', '帮我恢复心态'],
+  ['我快没血了', '我的心态快崩了'],
+  ['集火残血', '集火心态最低的对手'],
+  ['别打我！去打血最多的！🎯', '别打我！去打心态最高的！🎯'],
+])
+  toEnglish.set(normalize(old), toEnglish.get(normalize(current)));
+for (const old of ['I’m low on health', 'i am low on health'])
+  toChinese.set(normalize(old), '我的心态快崩了');
+toChinese.set(normalize('Focus the lowest HP enemy'), '集火心态最低的对手');
 for (const verb of ['集火', '先打', '打']) {
   const translated = toEnglish.get(verb + '老板');
   for (const spelling of ['boss', ' boss', '总监']) toEnglish.set(verb + spelling, translated);

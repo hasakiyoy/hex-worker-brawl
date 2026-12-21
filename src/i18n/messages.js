@@ -96,6 +96,17 @@ function fragment(text) {
 }
 export function enText(text, names = []) {
   if (!text || !han.test(text)) return text;
+  const threshold = /^发起投降投票？本队存活真人 (\d+) 人，30 秒内至少 (\d+) 票同意，全队判负。$/.exec(
+    text,
+  );
+  if (threshold)
+    return (
+      'Start a vote? If ' +
+      threshold[2] +
+      ' of ' +
+      threshold[1] +
+      ' active teammates agree within 30 seconds, your team loses.'
+    );
   const protect = names
     .filter((n) => n && han.test(n) && text.includes(n))
     .sort((a, b) => b.length - a.length);

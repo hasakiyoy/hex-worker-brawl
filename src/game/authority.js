@@ -1,0 +1,119 @@
+import { game, net } from '../session.js';
+import { deskAction } from './hand.js';
+import { emit } from './events.js';
+import { broadcastLog } from './reports.js';
+import { checkBattleEnd, executeEndTurn } from './turns.js';
+
+// The room authority supplies the mode. A quick AI game is never matchmaking.
+export function turnLimit(mode, seconds) {
+  if (mode === 'matchmaking') return 60;
+  return mode === 'friends' && [30, 60, 90].includes(seconds) ? seconds : 0;
+}
+
+export const requiredVotes = (count) => Math.floor(count / 2) + 1;
+export function electorate(g, p) {
+  return g.players.filter(
+    (x) => (p.team ? x.team === p.team : x === p) && !x.isBot && !x.managed && !x.left && x.hp > 0,
+  );
+}
+function reject(g, team) {
+  delete g.votes[team];
+  broadcastLog('投降投票未通过', 'turn');
+}
+
+export function surrender(id, request, now = Date.now()) {
+  const g = game.match;
+  if (!g || g.winnerId || g.training || request.game !== g.game) return;
+  const p = g.players.find((x) => x.id === id);
+  if (!p || p.isBot || p.managed || p.left || p.hp <= 0 || request.gen !== p.generation) return;
+  const team = p.team;
+  const voters = electorate(g, p);
+  const ballot = g.votes?.[team];
+  if (ballot) {
+    if (
+      ballot.until <= now ||
+      ballot.id !== request.ballot ||
+      !ballot.ids.includes(id) ||
+      ballot.yes.includes(id) ||
+      ballot.no.includes(id) ||
+      typeof request.yes !== 'boolean'
+    )
+      return;
+    (request.yes ? ballot.yes : ballot.no).push(id);
+    if (ballot.yes.length < ballot.needed) {
+      if (ballot.ids.length - ballot.no.length < ballot.needed) reject(g, team);
+      return emit('change');
+    }
+  } else {
+    if (
+      request.ballot != null ||
+      request.yes !== true ||
+      request.turn !== g.roundNum ||
+      (team && g.votedAt?.[team] === g.roundNum)
+    )
+      return;
+    if (voters.length > 1) {
+      (g.votedAt ??= {})[team] = g.roundNum;
+      (g.votes ??= {})[team] = {
+        id: g.roundNum,
+        ids: voters.map((x) => x.id),
+        needed: requiredVotes(voters.length),
+        yes: [id],
+        no: [],
+        until: now + 30000,
+      };
+      return emit('change');
+    }
+  }
+  if (team && g.votes) delete g.votes[team];
+  for (const x of g.players) {
+    if ((team ? x.team === team : x === p) && x.hp > 0) {
+      x.surrendered = true;
+      x.hp = 0;
+    }
+  }
+  broadcastLog(p.name + (ballot ? ' · 小队投降通过' : ' · 已投降'), 'ko');
+  checkBattleEnd();
+  const active = g.players[g.activeIdx];
+  if (!g.winnerId && active.hp <= 0) return executeEndTurn(active.id);
+  emit('change');
+}
+
+// A single wall-clock alarm per room. Neither playing a card, reconnecting,
+// changing animation speed nor toggling auto grants another turn budget.
+export function armClock(now = Date.now()) {
+  clearTimeout(net.alarm);
+  const g = game.match;
+  if (!g || g.winnerId || g.training || net.mode === 'join' || net.cloudSend) return;
+  const p = g.players[g.activeIdx];
+  const deadlines = [];
+  for (const [team, v] of Object.entries(g.votes || {})) {
+    if (v.until <= now) reject(g, team);
+    else deadlines.push(v.until);
+  }
+  if (g.turnSeconds && !p.isBot && p.hp > 0) {
+    const key = g.roundNum + '-' + g.activeIdx;
+    if (g.clock?.key !== key) g.clock = { key, until: now + g.turnSeconds * 1000 };
+    if (!p.auto) deadlines.push(g.clock.until);
+  } else delete g.clock;
+  if (g.clock || deadlines.length) g.clockNow = now;
+  if (!deadlines.length) return;
+  net.alarm = setTimeout(
+    () => {
+      if (g !== game.match || g.winnerId || net.mode === 'join' || net.cloudSend) return;
+      if (!expireTurn()) emit('change');
+    },
+    Math.max(0, Math.min(...deadlines) - now),
+  );
+  net.alarm.unref?.();
+}
+
+export function expireTurn(now = Date.now()) {
+  const g = game.match;
+  if (!g?.clock || g.winnerId || g.clock.until > now) return false;
+  const p = g.players[g.activeIdx];
+  if (p.isBot || p.auto || p.hp <= 0 || g.clock.key !== g.roundNum + '-' + g.activeIdx) return false;
+  broadcastLog(p.name + ' · 回合超时，AI 接管', 'turn');
+  deskAction({ playerId: p.id, gen: p.generation, game: g.game, action: 'auto' });
+  return true;
+}

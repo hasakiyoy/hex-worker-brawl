@@ -1,34 +1,33 @@
 import { damage, enrage } from './chief.js';
-import { intercept } from './day.js';
+import { absorb, intercept } from './day.js';
 import { game } from '../session.js';
 import { forgePlan, makeCard, promotion } from './cards.js';
 import { emit } from './events.js';
 import { enemy } from './match.js';
 import { broadcastLog } from './reports.js';
-function dealDamageWithTrap(attacker, target, rawDmg, ignoreShield = false, rage = attacker?.rage) {
+function dealDamageWithTrap(
+  attacker,
+  target,
+  rawDmg,
+  ignoreShield = false,
+  rage = attacker?.rage,
+  context,
+) {
+  const log = context?.log ?? broadcastLog;
   if (!target || !enemy(attacker, target) || target.hp <= 0 || rawDmg <= 0) return 0;
   rawDmg = damage({ rage }, target, rawDmg);
-  let rem = ignoreShield ? rawDmg : intercept(target, rawDmg);
-  if (!ignoreShield && target.shield > 0) {
-    const blk = Math.min(target.shield, rem);
-    target.shield -= blk;
-    rem -= blk;
-  }
+  let rem = ignoreShield ? rawDmg : intercept(target, rawDmg, context);
+  if (!ignoreShield && target.shield > 0) rem -= absorb(target, rem);
   target.hp = Math.max(0, target.hp - rem);
 
-  enrage(target);
+  enrage(target, log);
   if (target.trapDmg > 0 && attacker && attacker.id !== target.id && attacker.hp > 0) {
     const counter = damage(target, attacker, target.trapDmg);
     target.trapDmg = 0;
-    let cRem = counter;
-    if (attacker.shield > 0) {
-      const blk = Math.min(attacker.shield, cRem);
-      attacker.shield -= blk;
-      cRem -= blk;
-    }
+    const cRem = counter - absorb(attacker, counter);
     attacker.hp = Math.max(0, attacker.hp - cRem);
-    enrage(attacker);
-    broadcastLog(`🙈 触发【已读不回陷阱】！${target.name} 反震了 ${attacker.name} ${counter} 点伤害！`);
+    enrage(attacker, log);
+    log(`🙈 触发【已读不回陷阱】！${target.name} 反震了 ${attacker.name} ${counter} 点伤害！`);
   }
   return rawDmg;
 }

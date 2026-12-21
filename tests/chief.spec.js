@@ -42,7 +42,7 @@ for (const phone of [true, false]) {
         await page.click('#moPlay');
       }
       // First-play talents can draw a replacement. Check the actual card, not hand size.
-      await expect(page.locator(phone ? '.moLast' : '#lastPlayedWrap')).toContainText('钉钉夺命Call');
+      await expect(page.locator(phone ? '.moLast' : '#lastPlayedWrap')).toContainText('工位夺命呼叫');
       expect(
         await page.evaluate(async (uid) => {
           const { game } = await import('/src/session.js');

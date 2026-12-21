@@ -29,7 +29,7 @@ for (const [deck, { cards }] of Object.entries(themes)) {
     );
     t.mock.method(Math, 'random', () => 0.999999);
     for (let mana = 0; mana <= 12; mana++) {
-      const card = drawBase([], deck, mana);
+      const card = drawBase([], mana);
       if (mana < 6) assert.ok(card.cost <= 5);
       else assert.equal(card.cost, Math.min(10, mana));
     }

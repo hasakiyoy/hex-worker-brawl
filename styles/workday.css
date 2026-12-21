@@ -1,0 +1,616 @@
+#queueDialog [hidden] {
+  display: none !important;
+}
+#entryActions #randomMatch {
+  color: #b6fcf3;
+  background: linear-gradient(115deg, #144554, #18283f);
+  border-color: #73e2d2;
+  box-shadow:
+    0 4px #09202e,
+    inset 0 1px #b7fffb33;
+}
+@media (max-width: 720px) {
+  #entryActions:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    max-width: 465px;
+  }
+  #entryActions button {
+    justify-content: center;
+    padding-inline: 5px;
+    min-width: 0;
+    gap: 6px;
+    height: 46px;
+  }
+  #entryActions #quickHire {
+    grid-column: 1/-1;
+    height: 54px;
+  }
+  html:lang(en) #entryActions :is(#friends, #randomMatch) {
+    font-size: clamp(12px, 3.5vw, 15px);
+  }
+}
+@media (max-width: 360px) {
+  #entryActions #randomMatch svg,
+  html:lang(en) #entryActions #friends svg {
+    display: none;
+  }
+}
+#queueDialog {
+  width: min(410px, 93vw);
+  padding: 24px;
+  background: linear-gradient(155deg, #282644, #111422);
+  border: 1px solid #726b97;
+  box-shadow: 0 20px 60px #05071899;
+  border-radius: 20px;
+  color: #fff;
+}
+#queueDialog::backdrop {
+  background: #090824b8;
+  backdrop-filter: blur(5px);
+}
+#queueDialog h2 {
+  margin: 0 0 16px;
+  font-size: 22px;
+}
+#queueDialog p {
+  font-size: 14px;
+  color: #c8c9dc;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+#queueDialog select {
+  display: block;
+  width: 100%;
+  margin: 8px 0 15px;
+  border-radius: 9px;
+  padding: 10px;
+  color: #ecfaff;
+  background: #1a1a32;
+  border: 1px solid #727593;
+  font-weight: 800;
+}
+.queueTools {
+  display: flex;
+  gap: 10px;
+  margin-top: 21px;
+}
+.queueTools button {
+  flex: 1;
+  min-height: 44px;
+}
+#queueDialog #queueHint {
+  color: #ffe38c;
+}
+#queueProgress {
+  background: radial-gradient(ellipse at 50% 100%, #393d68, #161731);
+  border-radius: 15px;
+  text-align: center;
+  padding: 18px 0;
+  font: bold 18px system-ui;
+}
+#queueTime {
+  display: block;
+  color: #d9ff60;
+  font-size: 47px;
+  letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+}
+#deckHeading .pickTitle {
+  font-size: 16px;
+  color: #caff78;
+}
+#deckRule {
+  font-size: 13px;
+  color: #c2c2d9;
+  margin: 4px 0 13px;
+}
+#codexDeck {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@media (max-width: 740px) {
+  #codexDeck {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #codexDeck button:first-child {
+    grid-column: 1/-1;
+  }
+}
+/* Personal marker is persistent, including when another player is acting. */
+#field .pawn.myStation .myTag,
+#moFloor .moName .myTag {
+  display: inline-block;
+  position: static;
+  vertical-align: middle;
+  color: #082227;
+  background: #7ffff1;
+  box-shadow: 0 0 0 1px #12162c;
+  text-shadow: none;
+  padding: 1px 3px;
+  border-radius: 4px;
+  font: 900 10px/1.1 system-ui;
+}
+#field .pawn.myStation > small {
+  box-shadow:
+    0 0 0 2px #89fff2,
+    0 0 14px #45ffe9a6;
+  z-index: 2;
+}
+#arenaView #field .pawn.myStation:not(.lit, .aim, .rage) > i {
+  box-shadow:
+    0 0 0 3px #78fff3,
+    0 0 0 6px #082534,
+    0 0 18px 5px #25f3e37a;
+}
+#field .myStation i::before {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: -7px;
+  border-radius: inherit;
+  border: 2px dashed #a1fff4;
+  pointer-events: none;
+}
+#field .myStation > i {
+  position: relative;
+}
+#moFloor .moTeam .moDesk.myStation {
+  outline: 2px solid #89fff2;
+  outline-offset: 1px;
+  box-shadow: 0 0 12px #28dbc98c;
+}
+#moFloor .moDesk.myStation .moName {
+  background: #092e38;
+  color: #d8fffc;
+  border-radius: 5px;
+}
+/* After hours: twin banks of keyboards and an illuminated central runner. */
+[data-scene='night'] #arenaView .conference {
+  inset: 5% 2%;
+  border-radius: 21px;
+  border: 1px solid #a8affd;
+  background: linear-gradient(120deg, #242652, #080d26 40%, #14142e 65%, #392665);
+  box-shadow:
+    0 0 0 4px #0b0d20,
+    inset 0 0 18px #606aff75,
+    0 8px 22px #08091c;
+}
+[data-scene='night'] .conference .felt {
+  inset: 3%;
+  border: 1px solid #81bbff80;
+  border-radius: 13px;
+  background:
+    linear-gradient(transparent 48%, #4042aa22 50%, transparent 52%),
+    repeating-linear-gradient(0deg, #b8caff11 0 1px, transparent 1px 21px),
+    repeating-linear-gradient(90deg, #b8caff11 0 1px, transparent 1px 21px),
+    linear-gradient(135deg, #2b2854, #111c36 56%, #312452);
+}
+[data-scene='night'] .inlay {
+  inset: 33% 1%;
+  background: linear-gradient(90deg, #4cbfff1c, transparent, #b680ff30);
+  border: none;
+  border-block: 2px solid #78cdff;
+  box-shadow:
+    0 0 15px #587dff80,
+    inset 0 0 14px #427df570;
+  border-radius: 3px;
+}
+[data-scene='night'] .inlay:after {
+  border: 0;
+  border-inline: 5px double #a88eff;
+}
+[data-scene='night'] .workRail:before,
+[data-scene='night'] .workRail:after {
+  content: '';
+  position: absolute;
+  inset: 4% 5% 68%;
+  border-block: 1px solid #636ca0;
+  background: repeating-linear-gradient(90deg, #5961c925 0 18%, transparent 18% 20%);
+  border-radius: 6px;
+}
+[data-scene='night'] .workRail:after {
+  inset: 68% 5% 4%;
+}
+[data-scene='night'] #field .pawn[data-seat]:not([data-chief]) i {
+  border-radius: 10px 10px 3px 3px;
+  background: linear-gradient(135deg, #09263e, #383062);
+  border-bottom: 4px solid #181a30;
+  outline: 1px solid #87e5ff;
+}
+[data-scene='night'] #field .pawn[data-seat] > small {
+  border-radius: 3px;
+  letter-spacing: 0.1px;
+}
+[data-scene='night'] #field .playedCard,
+[data-scene='night'] #moFloor button.playedCard {
+  background: linear-gradient(110deg, #151631, #26335b);
+  border-color: #a8dfff;
+  box-shadow:
+    0 0 11px #677affaa,
+    inset 4px 0 #7ae6ff;
+  border-radius: 5px;
+}
+[data-scene='night'] #field:not(.directorTable) .tableKit .officeNotes {
+  left: 10%;
+}
+[data-scene='night'] #field .tableKit .takeaway {
+  right: 10%;
+}
+[data-scene='night'] #moFloor .moDesk:not([data-chief]) {
+  border-radius: 5px;
+  background: linear-gradient(135deg, #171936, #21274a);
+  border-bottom: 3px solid var(--team);
+}
+/* Seat three (self on the near side) stays centered in the row of three. */
+[data-scene='night'] #moFloor .moTeam:nth-child(n) .moDesks:has(> :nth-child(5):last-child) {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  .moDesk:nth-child(n) {
+    grid-row: 1;
+    grid-column: var(--slot) / span 2;
+  }
+  .moDesk:first-child {
+    --slot: 2;
+  }
+  .moDesk:nth-child(2) {
+    --slot: 1;
+  }
+  .moDesk:nth-child(3) {
+    --slot: 3;
+  }
+  .moDesk:nth-child(4) {
+    --slot: 5;
+  }
+  .moDesk:last-child {
+    --slot: 4;
+  }
+  .moDesk:is(:first-child, :last-child) {
+    grid-row: 2;
+  }
+}
+[data-scene='night'] #moFloor .moTeam:nth-child(3) .moDesks:has(> :nth-child(5):last-child) {
+  .moDesk:nth-child(n + 2):nth-child(-n + 4) {
+    grid-row: 2;
+  }
+  .moDesk:is(:first-child, :last-child) {
+    grid-row: 1;
+  }
+}
+/* Boardroom: inset leather pads, brass rails and nameplates at each place. */
+[data-scene='review'] #arenaView .conference {
+  inset: 10% 7% 6%;
+  border-radius: 8% / 17%;
+  border: 3px double #ffdb93;
+  background:
+    repeating-linear-gradient(93deg, #29101830 0 1px, transparent 2px 8px),
+    linear-gradient(120deg, #683427, #a35f3a 44%, #673325 60%, #421a19);
+  box-shadow:
+    0 5px 0 #391418,
+    0 10px 0 #1e1220,
+    0 16px 16px #150b17b0,
+    inset 0 0 0 5px #512423;
+  transform: perspective(1100px) rotateX(18deg);
+}
+[data-scene='review'] #arenaView .felt {
+  inset: 7% 6%;
+  border-radius: 5%;
+  background:
+    repeating-linear-gradient(90deg, #fff1 0 1px, transparent 2px 7px),
+    linear-gradient(#74392b, #47212a, #834535);
+  box-shadow:
+    0 0 0 2px #542219,
+    inset 0 0 28px #221322c4;
+}
+[data-scene='review'] .inlay {
+  inset: 23% 7% 29%;
+  border-radius: 9px;
+  border: 3px double #c69456;
+  background: linear-gradient(110deg, #412131, #641d2a, #382333);
+}
+[data-scene='review'] .inlay:after {
+  border-radius: 6px;
+}
+[data-scene='review'] .workRail {
+  position: absolute;
+  inset: 5% 14%;
+  border-block: 5px double #ffc68299;
+}
+[data-scene='review'] #field .pawn[data-seat]:not([data-chief]) i {
+  border-radius: 32% 32% 6px 6px;
+  background: linear-gradient(90deg, #270f1a, #843c3c, #301320);
+  outline: 2px solid #fbca75;
+}
+[data-scene='review'] #field .pawn[data-seat]:not(.lit, .aim) > small {
+  border: 1px solid #e5ba79;
+  background: linear-gradient(#6d362b, #34192b);
+  color: #fff0ca;
+}
+[data-scene='review'] #field .playedCard,
+[data-scene='review'] #moFloor button.playedCard {
+  background: linear-gradient(110deg, #542722, #231721);
+  border: 3px double #f8d789;
+  border-radius: 4px;
+}
+[data-scene='review'] #moFloor .moTeam .moDesk:not([data-chief]) {
+  border-radius: 15px 15px 4px 4px;
+  border-top: 2px solid #d9b076;
+  background: linear-gradient(150deg, #501c2b, #221522);
+}
+[data-scene='review'] #moFloor .moTeam .moDesks:has(> :nth-child(5):last-child) .moDesk:nth-child(3) {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+}
+[data-scene='review'] #moFloor .moTeam .moDesks:has(> :nth-child(5):last-child) .moDesk:nth-child(4) {
+  grid-column: 3;
+}
+[data-scene='review'] #moFloor .moTeam .moDesks:has(> :nth-child(5):last-child) .moDesk:nth-child(2) {
+  grid-column: 1;
+}
+/* Preview uses the exact ten-seat projection from the game. */
+#scenePanorama {
+  position: relative;
+  isolation: isolate;
+}
+.tableSample {
+  position: absolute;
+  inset: 13% 7%;
+  border-radius: 44% / 50%;
+  background: radial-gradient(#227f69, #0f3939);
+  border: 3px solid #f3c688;
+  box-shadow:
+    0 3px 0 3px #201b25,
+    inset 0 0 0 6px #162231;
+}
+[data-art='night'] .tableSample {
+  inset: 6% 3%;
+  border: 2px solid #75baff;
+  border-radius: 8px;
+  background: linear-gradient(#262850 32%, #7fafff 33%, #181630 35% 65%, #a4ceff 67%, #262850 68%);
+}
+[data-art='review'] .tableSample {
+  border-radius: 8px;
+  background: linear-gradient(120deg, #643628, #974d37, #401b21);
+  transform: perspective(400px) rotateX(21deg);
+}
+.sampleSeat {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  translate: -50% -50%;
+  height: 28%;
+  aspect-ratio: 1;
+  border: 2px solid #79f2fc;
+  border-radius: 50%;
+  background: #241736;
+}
+.sampleSeat:nth-child(odd) {
+  border-color: #ffa0b7;
+}
+[data-art='night'] .sampleSeat {
+  border-radius: 5px;
+}
+[data-art='review'] .sampleSeat {
+  border-radius: 30% 30% 3px 3px;
+}
+.sampleSeat .crewCut {
+  width: 100%;
+  height: 100%;
+}
+[data-scene='review']
+  #moFloor
+  .moTeam:nth-child(3)
+  .moDesks:has(> :nth-child(5):last-child)
+  .moDesk:nth-child(3) {
+  grid-row: 1 / span 2;
+}
+[data-scene='review'] #field:not(.directorTable) .officeNotes {
+  left: 18%;
+  font-size: 0.75em;
+}
+[data-scene='review'] #field:not(.directorTable) .tableKit > .takeaway {
+  right: 18%;
+  width: min(5.4cqw, 13cqh);
+}
+[data-scene='review'] #field:not(.directorTable):has(.playedCard) .tableKit {
+  display: none;
+}
+[data-scene='review'] #field:not(.directorTable) button.playedCard {
+  width: min(53cqw, 420px);
+}
+[data-scene='review'] #field[data-count='2'] .pawn[data-seat] {
+  width: min(21cqw, 155px);
+}
+
+/* The local seat stays pinned below both team tabs, outside the scrolling roster. */
+#arenaView .ranking #meBar {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 5px;
+  padding: 8px;
+  border: 1px solid #59dacc99;
+  border-radius: 10px;
+  background: linear-gradient(110deg, #143437, #171e34 85%);
+  box-shadow: inset 3px 0 #73e9dc;
+  animation: none;
+}
+#arenaView .ranking #meBar.active-turn {
+  border-color: #def477;
+  box-shadow: inset 3px 0 #deff60;
+}
+#meBar #meName {
+  font-size: 13px;
+  color: #96fff2;
+  padding-left: 3px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#meBar.active-turn #meName {
+  color: #e3ff89;
+}
+#meBar .p-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+#meBar .stat-pill {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 0;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+#meBar .stat-pill strong {
+  font-size: 14px;
+}
+#meBar .myBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 50px;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#meBar .myBadges > div {
+  display: contents;
+}
+#meBar .myBadges span {
+  font-size: 11px;
+}
+html:lang(en) #meBar .stat-pill {
+  flex-direction: column;
+  gap: 1px;
+}
+@media (min-width: 901px) and (max-width: 1160px) {
+  #meBar .stat-pill {
+    flex-direction: column;
+    gap: 1px;
+  }
+  html:lang(en) #meBar .stat-pill span {
+    font-size: 10px;
+  }
+}
+@media (max-height: 790px), (max-width: 900px) {
+  #meBar .myBadges {
+    max-height: 25px;
+  }
+}
+/* Reserve the central lane for the played card. Seat targets retain the full nameplate width. */
+#arenaView #field .pawn:not([data-chief]) {
+  --face: min(15cqh, 10cqw, 70px);
+  height: min(30cqh, 131px);
+}
+#arenaView #field .pawn[data-chief] {
+  --face: min(22cqh, 12cqw, 102px);
+  height: min(28cqh, 126px);
+}
+#field .pawn[data-seat] i .crewCut {
+  scale: 1.05;
+}
+#moFloor .moAvatar .crewCut {
+  scale: 0.9;
+  transform-origin: center bottom;
+}
+@container (max-height:310px) {
+  #arenaView #field .pawn:not([data-chief]) {
+    --face: min(13.5cqh, 9cqw);
+    height: 32cqh;
+  }
+}
+.playedCard .playIcon {
+  display: grid;
+  place-items: center;
+  font-size: 2em;
+  line-height: 1;
+}
+.playedCard .playIcon .inkSticker {
+  width: 1.45em;
+  height: 1.45em;
+}
+#arenaView #field button.playedCard {
+  --cardH: min(24cqh, 122px);
+  width: max-content;
+  min-width: min(44cqw, 376px);
+  max-width: min(52cqw, 505px);
+  padding: clamp(4px, 1.25cqh, 9px) clamp(8px, 1.5cqw, 16px);
+  gap: clamp(8px, 1.8cqw, 20px);
+  font-size: clamp(12px, min(3.55cqh, 1.9cqw), 16px);
+  border-color: var(--ink);
+  box-shadow:
+    0 0 0 2px #100f1c,
+    0 6px 16px #05081aa1,
+    inset 0 0 0 3px #fff1;
+}
+#arenaView #field button.playedCard .playArt {
+  height: var(--cardH);
+  width: min(calc(var(--cardH) * 0.78), 12cqw);
+  background:
+    repeating-linear-gradient(var(--angle), transparent 0 6px, #ffffff12 6px 7px),
+    linear-gradient(155deg, var(--wash), #161522);
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  box-shadow:
+    inset 0 0 0 2px #0c142877,
+    0 3px 7px #0006;
+}
+#field button.playedCard .playIcon {
+  font-size: min(9cqh, 5.5cqw, 46px);
+  translate: 0 8%;
+  filter: drop-shadow(0 3px 2px #080c21a8);
+}
+#field button.playedCard .playIcon .inkSticker {
+  width: 1.32em;
+  height: 1.32em;
+}
+.playedCard .playArt > b {
+  color: #141526;
+  background: var(--ink, #afffea);
+  border-radius: 7px 3px 7px 3px;
+  box-shadow: 0 2px 3px #0b0c21a8;
+}
+#field button.playedCard .playArt > b {
+  left: -0.29em;
+  top: -0.22em;
+  font-size: clamp(12px, 4cqh, 20px);
+}
+#field button.playedCard .playTitle {
+  color: var(--ink);
+  font-size: 1.32em;
+  line-height: 1.2;
+  margin-block: 0.17em;
+}
+#field button.playedCard .byline {
+  font-size: 0.91em;
+}
+#field button.playedCard .playCopy {
+  max-height: min(27cqh, 148px);
+  scrollbar-width: thin;
+}
+#field button.playedCard:is(.prism, .chaos, .ultimate) .playArt {
+  box-shadow:
+    inset 0 0 0 2px #fff7,
+    0 0 14px var(--ink);
+}
+@container (max-width:620px) or (max-height:350px) {
+  #arenaView #field button.playedCard {
+    --cardH: min(22cqh, 15cqw);
+    max-width: 55cqw;
+    font-size: clamp(11px, 1.8cqw, 13px);
+    line-height: 1.16;
+    padding: 4px 8px;
+  }
+  #field button.playedCard .playTitle {
+    font-size: 1.12em;
+    margin-block: 1px;
+  }
+  #field button.playedCard .playCopy {
+    max-height: 26cqh;
+  }
+}

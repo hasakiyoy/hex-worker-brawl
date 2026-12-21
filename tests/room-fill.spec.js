@@ -23,9 +23,10 @@ test('5v5 单人建房补 9 位 AI，首位能行动，交接后顺序保持折�
   await expect(page.locator('#bluePanel')).toBeHidden();
   const board = await page.locator('.tableau').boundingBox();
   const log = await page.locator('.log-box').boundingBox();
-  const right = await page.locator('.ranking').boundingBox();
-  expect(log.x + log.width).toBeLessThan(board.x);
-  expect(Math.abs(board.y + board.height - right.y - right.height)).toBeLessThan(2);
+  const roster = await page.locator('.ranking').boundingBox();
+  expect(roster.x + roster.width).toBeLessThan(board.x);
+  expect(board.x + board.width).toBeLessThan(log.x);
+  expect(Math.abs(board.y + board.height - roster.y - roster.height)).toBeLessThan(2);
   const order = page.locator('#deskFlow');
   await expect(order.locator('ol')).toBeHidden();
   await order.locator('button').click();
@@ -67,7 +68,7 @@ test('2v2 房主、好友和观众，等待真人准备且观众不占位，三�
   await expect(start).toBeDisabled();
   await guest.click('#ready');
   await expect(start).toHaveText('开始对局 · 补 2 位 AI');
-  await guest.click('#deckTabs [data-deck=fit]');
+  await guest.click('[data-shift=team]');
   await expect(start).toBeDisabled();
   await guest.click('#ready');
   await start.click();

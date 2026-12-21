@@ -8,9 +8,9 @@ import { shiftOf } from '../data/day.js';
 import { initTitles, paintSetup, select } from './identity.js';
 import { titleLabel } from '../data/identities.js';
 import { game, net } from '../session.js';
-import { deckTabs } from './catalog.js';
+
 import { el, escapeHtml, showToast } from './dom.js';
-import { themes, validDeck } from '../data/decks.js';
+import { workday } from '../data/decks.js';
 import { roleOf, roles } from '../data/roles.js';
 import { label, raid, side } from '../game/match.js';
 import { broadcastRoster } from '../network/messages.js';
@@ -42,17 +42,10 @@ const DEFAULT_NICKS = [
 
 function showDeck() {
   el('entryActions').hidden = !!net.currentRoomCode;
+  el('randomMatch').hidden = !!net.currentRoomCode;
   renderShifts((value) => select('shift', value));
   paintSetup();
-  deckTabs('deckTabs', game.deck, !!game.match || net.isSpectator);
-  el('deckRule').textContent = themes[game.deck].tip;
-  el('deckTabs').onclick = (e) => {
-    const btn = e.target.closest('button');
-    if (btn) {
-      select('deck', validDeck(btn.dataset.deck));
-      if (!net.currentRoomCode) setMode(game.size);
-    }
-  };
+  el('deckRule').textContent = workday.tip;
 }
 
 const chosenRole = () => el('job').value;
@@ -86,7 +79,7 @@ function setMode(n) {
   if (raid() && net.mode !== 'join')
     el('guide').textContent =
       (game.coop ? '五人一队，挑战 AI 总监' : '你是总监，独自迎战五人') +
-      ` · ${bossRules(game.coop).hp} 心态 · 4 费起步 · 每轮抽 3 张 · 免疫蓝屏和强制弃牌 · 半血永久狂暴`;
+      ` · ${bossRules(game.coop).hp} 心态 · 4 费起步 · 每轮抽 3 张 · 免疫蓝屏和强制弃牌 · 心态减半永久狂暴`;
   el('btnStartBot').textContent = '开始 ' + label() + '   →';
   if (!net.currentRoomCode) el('hostHint').textContent = label() + '  ·  准备后自动补 AI，观战不限席位';
 }
@@ -114,7 +107,7 @@ function renderRosters() {
   const badge = (m) =>
     (titleLabel(m.title) ? ' · ' + titleLabel(m.title) : '') +
     ' · ' +
-    (shiftOf(m)?.title ?? themes[validDeck(m.deck)].name) +
+    (shiftOf(m)?.title ?? workday.name) +
     ' <b class="' +
     (m.ready ? 'done' : '') +
     '">' +

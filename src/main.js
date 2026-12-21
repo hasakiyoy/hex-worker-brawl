@@ -1,6 +1,6 @@
 import { initProfile } from './ui/profile.js';
 import { initLanguage, t } from './i18n/index.js';
-import { cloudEnabled, initCloud } from './network/cloud.js';
+import { cloudEnabled, initCloud, initMatchmaking } from './network/cloud.js';
 import { initSound } from './ui/sound.js';
 import { initScenes } from './ui/scenes.js';
 import { initLobby } from './ui/lobby.js';
@@ -56,6 +56,7 @@ initChoices();
 initHistory();
 initTooltips();
 initIdentity();
+initMatchmaking();
 if (cloudEnabled) initCloud();
 else initRecovery();
 initWorkspace();

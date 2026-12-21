@@ -1,3 +1,4 @@
+import { surrender, expireTurn } from '../game/authority.js';
 import { routeChat, receiveTeam, receivePublic } from './chat.js';
 import { validPublicKey } from './teamChat.js';
 import { shiftKeys } from '../data/day.js';
@@ -23,15 +24,13 @@ import { el, setConnStatus, showToast } from '../ui/dom.js';
 import { executeForgeCard } from '../game/actions.js';
 import { executeCardPlay } from '../game/combat.js';
 import { checkBattleEnd, executeEndTurn } from '../game/turns.js';
-import { HEX_AUGMENTS } from '../data/augments.js';
-import { applyInstantAugBonus, hasAug } from '../game/cards.js';
-import { broadcastLog } from '../game/reports.js';
+import { resolveOffer } from '../game/offers.js';
 import { enterArenaView, renderArena } from '../ui/arena.js';
 import { addLog, archive } from '../ui/history.js';
 import { getMe, label } from '../game/match.js';
 import { triggerRoundDraftIfNeeded } from '../ui/augments.js';
 import { leaveRoom, returnToSetup } from './rooms.js';
-import { validDeck } from '../data/decks.js';
+import { deckId } from '../data/decks.js';
 
 const validShift = (value) => value === 'free' || shiftKeys.includes(value);
 
@@ -130,8 +129,7 @@ function handleHostIncoming(msg, incomingConn = null) {
         if (
           !(
             (field === 'shift' && validShift(value)) ||
-            (field === 'title' && (value === '' || validTitle(value))) ||
-            (field === 'deck' && typeof value === 'string' && validDeck(value) === value)
+            (field === 'title' && (value === '' || validTitle(value)))
           )
         )
           return;
@@ -147,6 +145,17 @@ function handleHostIncoming(msg, incomingConn = null) {
       member.role = roleOf(msg).id;
       return;
     }
+    if (msg.type === 'REQ_SURRENDER') {
+      if (!member.isSpectator && msg.playerId === senderId) surrender(senderId, msg);
+      return;
+    }
+    if (game.match?.players[game.match.activeIdx].id === senderId && expireTurn()) return;
+    if (
+      ['REQ_DESK', 'REQ_PLAY', 'REQ_FORGE', 'REQ_END'].includes(msg.type) &&
+      game.match?.players.find((x) => x.id === senderId)?.offer &&
+      !(msg.type === 'REQ_DESK' && msg.action === 'auto')
+    )
+      return;
     if (msg.type === 'REQ_DESK') {
       if (!member.isSpectator && senderId === msg.playerId) deskAction(msg);
       return;
@@ -219,7 +228,7 @@ function handleHostIncoming(msg, incomingConn = null) {
         id: msg.id,
         role: roleOf(msg).id,
         title: validTitle(msg.title) ? msg.title : '',
-        deck: validDeck(msg.deck),
+        deck: deckId,
         shift: validShift(msg.shift) ? msg.shift : 'free',
         ready: false,
         owner: msg.owner || '',
@@ -242,20 +251,20 @@ function handleHostIncoming(msg, incomingConn = null) {
     executeForgeCard(msg.playerId, msg.uid, false, msg.promote === true);
   } else if (msg.type === 'REQ_END') {
     executeEndTurn(msg.playerId);
-  } else if (msg.type === 'REQ_AUG') {
-    const p = game.match && game.match.players.find((x) => x.id === msg.playerId);
-    msg.aug = HEX_AUGMENTS.find((a) => a.id === msg.aug?.id);
+  } else if (msg.type === 'REQ_AUG' || msg.type === 'REQ_REROLL') {
+    const g = game.match,
+      p = g?.players.find((x) => x.id === senderId);
     if (
-      p &&
-      p.hp > 0 &&
-      msg.aug &&
-      !game.match.winnerId &&
-      p.augments.length < (game.match.roundNum >= 4 ? 2 : 1) &&
-      !hasAug(p, msg.aug.id)
-    ) {
-      p.augments.push(msg.aug);
-      applyInstantAugBonus(p, msg.aug);
-      broadcastLog(`✨ ${p.name} 激活了海克斯：【${msg.aug.name}】`);
+      !p ||
+      p.auto ||
+      p.isBot ||
+      p.hp <= 0 ||
+      g.winnerId ||
+      g.game !== msg.game ||
+      p.generation !== msg.gen
+    )
+      return;
+    if (resolveOffer(p, p.offer, msg)) {
       broadcastState();
       renderArena();
     }
@@ -386,7 +395,7 @@ function handleGuestIncoming(msg, snapshot = false) {
     net.lobbyMembers = msg.members;
     game.coop = !!msg.coop;
     const self = msg.members.find((m) => m.id === net.myId);
-    game.deck = validDeck(self.deck ?? msg.deck);
+    game.deck = deckId;
     game.shift = self.shift ?? 'free';
     game.title = validTitle(self.title) ? self.title : '';
     setMode(msg.size);

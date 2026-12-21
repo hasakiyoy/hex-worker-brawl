@@ -18,6 +18,8 @@ export function showResults(alive) {
     game.match.roundNum +
     ' 轮' +
     (champ ? ' · 存活成员 ' + alive.map((p) => p.name).join('、') : '');
+  if (game.match.players.some((p) => p.surrendered) && game.size)
+    el('endDesc').textContent += ' · 投降结算';
   const training = !!game.match.training;
   const receipt = !training && net.cloudSend ? game.match.game : '';
   el('matchReceipt').hidden = !receipt;
@@ -41,7 +43,7 @@ export function showResults(alive) {
         ? '。联动成功！同一回合先准点下班，再去健身，额外 +3 护盾。'
         : '。试试同一回合先「准点下班」再「去健身」，可额外 +3 护盾。';
   }
-  el('btnRematch').classList.toggle('hidden', net.changedHost);
+  el('btnRematch').classList.toggle('hidden', net.changedHost || !!game.match.matched);
   el('btnRematch').textContent = training
     ? '重玩教学'
     : net.mode === 'join'

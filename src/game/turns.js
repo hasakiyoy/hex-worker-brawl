@@ -35,10 +35,17 @@ function executeEndTurn(actorId) {
       for (const i of to) {
         const t = g.players[i];
         const hp = t.hp,
-          shield = t.shield;
+          shield = t.shield,
+          blocked = t.absorbed || 0;
         dealDamageWithTrap(current, t, dmg, false, rage);
         hits.push(
-          t.name + ' 心态−' + (hp - t.hp) + ' 盾−' + (shield - t.shield) + (t.hp <= 0 ? ' 淘汰' : ''),
+          t.name +
+            ' 心态−' +
+            (hp - t.hp) +
+            ' 盾−' +
+            (shield - t.shield) +
+            (t.absorbed > blocked ? ' 护盾吸收 ' + (t.absorbed - blocked) : '') +
+            (t.hp <= 0 ? ' 淘汰' : ''),
         );
       }
       g.fx = {

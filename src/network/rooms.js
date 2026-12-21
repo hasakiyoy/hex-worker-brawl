@@ -1,3 +1,5 @@
+import { peerOffers } from '../game/offers.js';
+import { turnLimit, armClock } from '../game/authority.js';
 import { fillSeats } from '../game/seats.js';
 import { emit } from '../game/events.js';
 import { cloudEnabled, openCloud, closeCloud } from './cloud.js';
@@ -279,7 +281,7 @@ async function joinMultiplayerRoom(asSpectator = false) {
 }
 
 async function startHostMatch() {
-  if (net.cloudSend) return net.cloudSend({ type: 'start' });
+  if (net.cloudSend) return net.cloudSend({ type: 'start', turnSeconds: Number(el('turnLimit').value) });
   await keyReady;
   if (net.mode !== 'host' || net.changedHost || game.match) return;
   const combatants = net.lobbyMembers.filter((m) => !m.isSpectator);
@@ -297,6 +299,9 @@ async function startHostMatch() {
   }
   if (!raid()) game.match.players.forEach((p, i) => (p.mana = p.maxMana = i ? 0 : 1));
 
+  game.match.turnSeconds = turnLimit('friends', Number(el('turnLimit').value));
+  armClock();
+  peerOffers(game.match);
   broadcastToGuests({ type: 'START_GAME', state: game.match });
   enterArenaView();
   const first = game.match.players[0];
@@ -319,7 +324,7 @@ export function startTrainingMatch() {
   net.mode = 'bot';
   game.size = 1;
   game.coop = false;
-  game.deck = 'office';
+  game.deck = 'workday';
   el('arenaChatMsgs').replaceChildren();
   game.match = buildMatchState(
     [
@@ -360,6 +365,7 @@ function startBotBrawl() {
   ];
   const seats = fillSeats(participants, game, net.botTotalPlayers);
   game.match = buildMatchState(seats, chosenRole(), publicKey);
+  peerOffers(game.match);
   broadcastToGuests({ type: 'START_GAME', state: game.match });
   setConnStatus(true, 'AI · ' + label());
   enterArenaView();

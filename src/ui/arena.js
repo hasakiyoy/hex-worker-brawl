@@ -1,3 +1,5 @@
+import { initReview } from './played.js';
+import { estimate, initBattleControls, renderBattleControls } from './battle.js';
 import { cardArt, frame, stickerIndex } from './art.js';
 import { renderEffects } from './effects.js';
 import { bossRules, sweepDamage } from '../game/chief.js';
@@ -28,7 +30,7 @@ import { drawPool, triggerRoundDraftIfNeeded } from './augments.js';
 import { playChanges } from './sound.js';
 import { managedMine } from '../network/identity.js';
 import { forgePlan, getEffectiveCost, promotion } from '../game/cards.js';
-import { bonusReady, themes, validDeck } from '../data/decks.js';
+import { bonusReady, themes, deckId } from '../data/decks.js';
 import { drawField } from './board.js';
 import { now, seen } from '../network/transport.js';
 import { addLog, archive } from './history.js';
@@ -85,6 +87,8 @@ function buildCardElement(card, canPlay, effCost) {
 function renderArena(restoreAudio = false) {
   if (!game.match) return;
   renderSpeed();
+  if (game.match.winnerId) el('cardReview').close();
+  renderBattleControls();
   hideTip();
   const me = getMe();
   collectTitles(me);
@@ -193,7 +197,7 @@ function renderArena(restoreAudio = false) {
         seat.innerHTML +
         '<div class="bossRules"><b>全员述职</b>　交接时对所有敌人造成 ' +
         sweepDamage(game.coop, p, game.match.roundNum) +
-        ` 点伤害<br><b>总监特权</b>　免疫蓝屏与强制弃牌，每回合抽 3 张、+${bossRules(game.coop).budget} 盾<br><b>${enraged ? '已狂暴' : '半血狂暴'}</b>　永久增伤 30% · 减伤 20%</div>`;
+        ` 点伤害<br><b>总监特权</b>　免疫蓝屏与强制弃牌，每回合抽 3 张、+${bossRules(game.coop).budget} 盾<br><b>${enraged ? '已狂暴' : '心态减半狂暴'}</b>　永久增伤 30% · 减伤 20%</div>`;
     }
     if (p.hp > 0 && !ally) {
       seat.addEventListener('click', () => {
@@ -236,7 +240,6 @@ function renderArena(restoreAudio = false) {
     document.getElementById('meHp').textContent = me.hp;
     document.getElementById('meShield').textContent = me.shield;
     document.getElementById('meMana').textContent = `${me.mana}/${me.maxMana}`;
-    document.getElementById('turnNum').textContent = game.match.roundNum;
     document.getElementById('meStatusStrip').innerHTML = renderStatusBadges(me);
     document.getElementById('meAugmentsStrip').innerHTML =
       roleTag(me) +
@@ -265,12 +268,12 @@ function renderArena(restoreAudio = false) {
       const div = buildCardElement(card, canPlay, effCost);
       if (linked(me, card)) {
         div.classList.add('ready');
-        div.dataset.tip = dayText(me, card);
+        div.dataset.tip = (card.star === 2 ? card.upName : card.name) + '｜' + dayText(me, card);
         div.querySelector('.card-desc').textContent = dayText(me, card);
         div.querySelector('.card-tag').prepend('联动 ');
       }
       if (card.bonus) {
-        div.dataset.tip = themes[card.deck ?? game.deck].tip + ' ' + div.dataset.tip;
+        div.dataset.tip += ' ' + themes[card.deck ?? game.deck].tip;
         if (bonusReady(me, card)) {
           div.classList.add('ready');
           div.querySelector('.card-tag').prepend('✦ ');
@@ -283,6 +286,16 @@ function renderArena(restoreAudio = false) {
           chooseAid(card, heal);
         else playOwn(card.uid, net.myId);
       });
+      div.tabIndex = 0;
+      div.setAttribute('role', 'button');
+      div.setAttribute('aria-disabled', String(!canPlay));
+      if (canPlay) div.dataset.estimate = estimate(game.match, me, card, targetObj);
+      div.onkeydown = (e) => {
+        if (!e.repeat && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          div.click();
+        }
+      };
       handRow.appendChild(div);
     });
   }
@@ -324,10 +337,11 @@ function renderArena(restoreAudio = false) {
   if (game.match.fx?.sweep)
     stage.textContent = `♛ ${game.match.lastActor} · ${c.name} → 全体打工人 · 群伤 ${game.match.fx.amount}`;
   stage.classList.toggle('sweep', !!game.match.fx?.sweep);
+  if (c?.combo) stage.textContent = '连招成功 · ' + c.combo + ' ｜ ' + stage.textContent;
   if (c?.gymLink) stage.textContent += ' · 额外 +3 护盾';
   if (c && stickerIndex(c) >= 0 && !game.match.fx?.sweep)
     stage.insertAdjacentHTML('afterbegin', cardArt(c));
-  stage.classList.toggle('linkedGym', !!c?.gymLink);
+  stage.classList.toggle('linkedGym', !!c?.combo || !!c?.gymLink);
   renderFlow(el('deskFlow'), {
     g: game.match,
     me,
@@ -342,7 +356,7 @@ function renderArena(restoreAudio = false) {
 }
 
 function enterArenaView(restoring = false) {
-  game.deck = validDeck(getMe()?.deck ?? game.match.deck);
+  game.deck = deckId;
   showDeck();
   const team = getMe()?.team || 1;
   showTeam(team === 2 ? 'rightTitle' : 'leftTitle');
@@ -364,7 +378,6 @@ function enterArenaView(restoring = false) {
   toggleChat(false);
   for (const r of game.match.reports || []) addLog(r.text, r.kind, r.round, r.details, r.event);
   ui.restoring = false;
-  ui.draftedRounds = {};
   game.selectedTargetId = null;
   el('hexModal').classList.add('hidden');
   renderArena(restoring);
@@ -382,6 +395,8 @@ function showTeam(id) {
 
 function initArena() {
   initMobile();
+  initReview();
+  initBattleControls();
   initSpeed();
   initStatus();
   const tabs = [...document.querySelectorAll('.teamTabs button')];

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { game, net } from '../src/session.js';
+import { workday } from '../src/data/decks.js';
 import { shifts } from '../src/data/day.js';
 import { buildMatchState } from '../src/game/match.js';
 import { executeCardPlay } from '../src/game/combat.js';
@@ -20,7 +21,7 @@ function setup(size, shift) {
       title: i === 0 ? 'invalid' : 'clock',
       deck: i === 1 ? 'food' : 'office',
       role: 'c_storm',
-      shift,
+      shift: i === 1 ? 'free' : shift,
     })),
     'c_storm',
   ));
@@ -40,7 +41,7 @@ function setup(size, shift) {
   }
   return { p, foe, mate, play, cycle, g };
 }
-test('未佩戴或未知称号留空，牌组和重抽均独立', () => {
+test('未佩戴或未知称号留空，今日安排独立且重抽走统一牌池', () => {
   const { p, foe, cycle, g } = setup(1, 'team');
   assert.equal(p.title, '');
   assert.equal(foe.title, 'clock');
@@ -48,11 +49,11 @@ test('未佩戴或未知称号留空，牌组和重抽均独立', () => {
     p.hand.map((c) => c.id),
     shifts.team.cards.map((c) => c.id),
   );
-  assert(foe.hand.every((c) => c.deck === 'food'));
+  assert(foe.hand.every((c) => workday.cards.some((x) => x.id === c.id)));
   executeEndTurn(p.id);
   deskAction({ playerId: foe.id, game: g.game, gen: 0, action: 'shuffle', round: 1 });
   assert.equal(foe.gold, 1);
-  assert(foe.hand.every((c) => c.deck === 'food'));
+  assert(foe.hand.every((c) => workday.cards.some((x) => x.id === c.id)));
   executeEndTurn(foe.id);
   cycle();
   assert.equal(p.title, '');

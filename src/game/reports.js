@@ -19,6 +19,8 @@ function logCard(before, actor, cardName, cost, summary, card, recipient, primar
         '心态 ' + old.hp + '→' + p.hp + '（' + (p.hp > old.hp ? '+' : '') + (p.hp - old.hp) + '）',
       );
     diff('shield', '盾');
+    const blocked = (p.absorbed || 0) - (old.absorbed || 0);
+    if (blocked) effects.push('护盾吸收 ' + blocked);
     diff('poisonStacks', '加班');
     diff('todo', '待办');
     diff('cover', '顶班');
