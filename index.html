@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>打工人大乱斗 · 组队对战</title>
+    <!-- GitHub Pages loads native modules. Pin changed dependencies across cached importers. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "./src/ui/augments.js": "./src/ui/augments.js?v=841d6a8",
+          "./src/game/offers.js": "./src/game/offers.js?v=841d6a8",
+          "./src/ui/scenes.js": "./src/ui/scenes.js?v=841d6a8",
+          "./src/i18n/en.js": "./src/i18n/en.js?v=841d6a8"
+        }
+      }
+    </script>
     <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <link rel="stylesheet" href="./styles/base.css" />
     <link rel="stylesheet" href="./styles/lobby.css" />
@@ -20,7 +31,7 @@
     <link rel="stylesheet" href="./styles/identity.css" />
     <link rel="stylesheet" href="./styles/day.css" />
     <link rel="stylesheet" href="./styles/mobile.css" />
-    <link rel="stylesheet" href="./styles/scenes.css" />
+    <link rel="stylesheet" href="./styles/scenes.css?v=841d6a8" />
     <link rel="stylesheet" href="./styles/onboard.css" />
     <link rel="stylesheet" href="./styles/chat.css" />
     <link rel="stylesheet" href="./styles/afterwork.css" />
@@ -38,8 +49,8 @@
     <link rel="stylesheet" href="./styles/effect-tags.css" />
     <link rel="stylesheet" href="./assets/driver/driver.css" />
     <link rel="stylesheet" href="./styles/tour.css" />
-    <link rel="stylesheet" href="./styles/comic.css" />
-    <link rel="stylesheet" href="./styles/shift.css" />
+    <link rel="stylesheet" href="./styles/comic.css?v=841d6a8" />
+    <link rel="stylesheet" href="./styles/shift.css?v=841d6a8" />
   </head>
   <body>
     <dialog id="queueDialog" aria-labelledby="queueTitle">
