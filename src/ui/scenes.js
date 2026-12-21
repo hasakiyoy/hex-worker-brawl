@@ -50,20 +50,18 @@ export function initScenes() {
     byId('scenePanorama').setAttribute('aria-label', options[key][2]);
     const people = roles.slice(0, 10).map((r, i) => ({ id: i, role: r.id, team: 1 + (i % 2) }));
     const positions = seatLayout(people, people[0], key);
-    byId('scenePanorama').innerHTML =
-      '<div class="tableSample"></div>' +
-      people
-        .map(
-          (p, i) =>
-            '<i class="sampleSeat" style="left:' +
-            positions[i].x +
-            '%;top:' +
-            positions[i].y +
-            '%">' +
-            portrait(p) +
-            '</i>',
-        )
-        .join('');
+    byId('scenePanorama').innerHTML = people
+      .map(
+        (p, i) =>
+          '<i class="sampleSeat" style="left:' +
+          positions[i].x +
+          '%;top:' +
+          positions[i].y +
+          '%">' +
+          portrait(p) +
+          '</i>',
+      )
+      .join('');
     markDraft(key);
   }
   let initial;

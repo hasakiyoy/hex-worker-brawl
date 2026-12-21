@@ -1,3 +1,4 @@
+import { panels } from './cardPanels.js';
 import { expression } from './expressions.js';
 import { roleOf, roles } from '../data/roles.js';
 import { escapeHtml } from './dom.js';
@@ -80,6 +81,16 @@ export function stickerIndex(card) {
     if (cell >= 0) return icons.length + cell;
   }
   return card.id === 'fit_1' ? 1 : icons.indexOf(card.art);
+}
+// The full-bleed comic panels are for faces only. Action effects keep their transparent sprites.
+export function faceArt(card) {
+  const panel = panels.get(card.id);
+  if (!panel) return cardArt(card);
+  const { sheet, x, y } = panel;
+  return `<span class="comicPanel" aria-hidden="true" data-sheet="${sheet}" style="--cx:${x}%;--cy:${y}%"></span>`;
+}
+export function cardThumb(card) {
+  return panels.has(card.id) ? '<span class="panelThumb">' + faceArt(card) + '</span>' : cardArt(card);
 }
 export function cardArt(card) {
   const i = stickerIndex(card);

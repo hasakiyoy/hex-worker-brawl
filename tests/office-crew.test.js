@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { HEX_AUGMENTS } from '../src/data/augments.js';
 import { game } from '../src/session.js';
 import { buildMatchState } from '../src/game/match.js';
 import { executeCardPlay } from '../src/game/combat.js';
@@ -44,25 +45,83 @@ test('Six new job talents proc on first play only, both solo and team coverage',
     assert.equal(p.cardsPlayedThisTurn, 2);
   }
 });
-test('Opening rerolls share one free use, never overdraft, and keep the second draft independent', () => {
+test('Every draft has a fresh group and three paid slots, atomic failures, no duplicate charges', () => {
   const [p] = setup();
-  const g = game.match;
-  const d = draftFor(g, p);
-  for (let i = 0; i < 5; i++) {
-    const msg = { type: 'REQ_REROLL', level: 0, i: i % 3, revision: i };
-    assert.equal(resolveOffer(p, d, msg), i < 4);
-    assert.equal(p.gold, Math.max(0, 3 - i));
-    assert.equal(resolveOffer(p, d, msg), false);
-    assert.equal(new Set(d.choices.map((x) => x.id)).size, 3);
+  const g=game.match;
+  let d;
+  for (const level of [0,1]) {
+    g.roundNum=level?4:1;
+    d=draftFor(g,p,d);
+    const roll=(i,revision=d.revision)=>resolveOffer(p,d,{type:'REQ_REROLL',level,i,revision});
+    assert.equal(refreshCost(d,'all'),0);
+    assert.equal(roll(1),false);
+    const old=d.choices;
+    p.gold=0;
+    assert(roll('all'));
+    assert(d.choices.every(a=>!old.includes(a)));
+    assert(!roll('all'));
+    const before=JSON.stringify(d);
+    assert(!roll(1));
+    assert.equal(JSON.stringify(d),before);
+    p.gold=5;
+    for(const i of [1,0,2]){
+      const prev=d.choices;
+      const rev=d.revision;
+      assert(roll(i));
+      assert(!roll(i,rev));
+      assert(!roll(i));
+      assert(!prev.includes(d.choices[i]));
+      prev.forEach((a,j)=>{if(i!==j)assert.equal(d.choices[j],a)});
+      assert.equal(new Set(d.choices.map(a=>a.id)).size,3);
+    }
+    assert.equal(p.gold,2);
+    assert(resolveOffer(p,d,{type:'REQ_AUG',aug:d.choices[0]}));
+    assert(!roll(0));
+    assert(!resolveOffer(p,d,{type:'REQ_AUG',aug:d.choices[0]}));
   }
-  assert(resolveOffer(p, d, { type: 'REQ_AUG', aug: d.choices[1] }));
-  g.roundNum = 4;
-  const next = draftFor(g, p, d);
-  assert(resolveOffer(p, next, { type: 'REQ_REROLL', level: 1, revision: 0, i: 0 }));
-  assert.deepEqual(
-    next.choices.map((_, i) => refreshCost(next, i)),
-    [Infinity, 0, 0],
-  );
+});
+test('Too few new candidates cannot spend a refresh or any gold',()=>{
+  const [p]=setup();
+  p.augments=HEX_AUGMENTS.slice(5);
+  const d={level:p.augments.length,revision:0,choices:HEX_AUGMENTS.slice(0,3),used:[false,false,false]};
+  const roll=(i)=>resolveOffer(p,d,{type:'REQ_REROLL',i,level:d.level,revision:d.revision});
+  const before=JSON.stringify(d);
+  assert(!roll('all'));
+  assert.equal(JSON.stringify(d),before);
+  p.augments=HEX_AUGMENTS.slice(3);
+  d.level=p.augments.length;
+  d.revision=1;
+  assert(!roll(1));
+  assert.equal(d.revision,1);
+  assert(!d.used[1]);
+  assert.equal(p.gold,3);
+});
+test('Trial trades are per seat across turns, paid only once per quote, never reveal the next card',()=>{
+  const [a,b]=setup();
+  const g=game.match;
+  g.friendSwap=true;
+  for(const p of [a,b]) p.augments=[HEX_AUGMENTS[0]];
+  const msg={game:g.game,playerId:b.id,action:'swap',gen:b.generation,round:1};
+  const deadline=g.clock={until:Date.now()+10000};
+  const n=b.hand.length;
+  for(const count of [0,1,2,3]){
+    const uid=b.hand[0].uid, gold=b.gold;
+    deskAction({...msg,uid:a.hand[0].uid,swapCount:count});
+    assert.equal(b.hand[0].uid,uid);
+    const request={...msg,uid,swapCount:count};
+    deskAction(request);
+    deskAction(request);
+    deskAction({...request,uid:b.hand[0].uid});
+    assert.equal(b.swapCount,Math.min(count+1,3));
+    assert.equal(b.gold,count<3?gold-count:gold);
+    assert.equal(b.hand.length,n);
+    assert.equal(g.clock,deadline);
+    assert.equal(a.gold,3);
+    assert.equal(g.activeIdx,0);
+    g.roundNum++;
+    msg.round++;
+    b.augments=[...HEX_AUGMENTS.slice(0,2)];
+  }
 });
 test('Desk actions reject invalid targets and replay, gestures do not mutate combat or replay after restore', () => {
   const [p, t] = setup();

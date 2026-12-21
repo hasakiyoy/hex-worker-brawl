@@ -137,7 +137,6 @@ try {
   assert.deepEqual(await (await y.request.get(url + 'health')).json(), { ok: true, version: 'cloud-1' });
   console.log('PASS live one to two, joined player with actual seat key denied');
   for (const p of [x, y]) await p.click('#ready');
-  await x.click('#btnHostStartGame');
   await expect(row).toContainText('对局中');
   const match = g(x).game;
   const detail = 'match?id=' + encodeURIComponent(match);

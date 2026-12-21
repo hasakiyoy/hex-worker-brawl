@@ -1,3 +1,5 @@
+import { canTrade } from '../game/hand.js';
+import { deskPad } from './deskPad.js';
 import { seatStats } from './seatStats.js';
 import { openingPrompt, playedCard } from './played.js';
 import { cup } from './props.js';
@@ -31,8 +33,14 @@ function drawField(me, myTurn, observing, target) {
   el('props').hidden = !g.freeProps || observing || !!me?.managed || !!g.winnerId;
   el('buyDraw').disabled =
     !myTurn || me.gold < 3 || me.drawRound === g.roundNum || me.hand.length >= handLimit(me);
-  el('money').textContent = '◈ ' + (me?.gold || 0) + ' 金';
-  el('swap').disabled = !myTurn || me.swapped || !me.hand.length;
+  el('money').textContent = (me?.gold || 0) + ' 金';
+  const cost = me?.swapCount ?? 0;
+  const swap = el('swap');
+  swap.textContent = g.friendSwap ? '弃一补一 · ' + (cost ? cost + ' 金' : '免费') : '弃 1 补 1';
+  swap.disabled = g.friendSwap
+    ? observing || !canTrade(g, me) || me.gold < cost
+    : !myTurn || me.swapped || !me.hand.length;
+  swap.title = g.friendSwap && me?.gold < cost ? '金币不足' : '';
   el('shuffle').disabled = !myTurn || me.gold < 2 || !me.hand.length;
   const field = el('field');
   const players = game.match.players,
@@ -45,7 +53,7 @@ function drawField(me, myTurn, observing, target) {
   field.dataset.count = players.length;
   field.innerHTML = `<div class="conference" aria-hidden="true">
     <div class="felt"><div class="inlay"></div></div>
-    <div class="workRail"></div><div class="tableKit"><div class="officeNotes"></div>${card || prompt ? '' : '<div class="centreDeck"><i></i></div>'}${cup}</div>
+    ${deskPad}<div class="tableKit"><div class="officeNotes"></div>${card || prompt ? '' : '<div class="centreDeck"><i></i></div>'}${cup}</div>
   </div>${prompt || playedCard(g)}`;
   const turn = game.match.game + '-' + game.match.roundNum + '-' + game.match.activeIdx;
   players.forEach((p, i) => {
@@ -90,6 +98,7 @@ function drawField(me, myTurn, observing, target) {
       '</span>';
     b.onclick = () => document.querySelector('.opp-seat[data-pos="' + i + '"]').click();
     b.dataset.seat = i;
+    b.classList.toggle('nearDesk', seats[i].y > 50);
     b.style.left = seats[i].x + '%';
     b.style.top = seats[i].y + '%';
     field.append(b);

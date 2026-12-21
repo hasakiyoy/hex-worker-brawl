@@ -96,6 +96,8 @@ function fragment(text) {
 }
 export function enText(text, names = []) {
   if (!text || !han.test(text)) return text;
+  const trade = /^弃一补一 · (免费|\d+ 金)$/.exec(text);
+  if (trade) return 'Swap · ' + (trade[1] === '免费' ? 'Free' : parseInt(trade[1],10)+' gold');
   const threshold = /^发起投降投票？本队存活真人 (\d+) 人，30 秒内至少 (\d+) 票同意，全队判负。$/.exec(
     text,
   );

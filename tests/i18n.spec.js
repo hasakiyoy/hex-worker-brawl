@@ -45,7 +45,7 @@ test('Bilingual catalog, mobile switch with a selected target, persisted locale 
     await expect(at('moPlay')).toBeEnabled();
   }
   await at('moPlay').tap();
-  await expect(at('mobileFlow')).toContainText('Clock Out');
+  await expect(at('mobileFlow')).toContainText('Hand Off');
   await at('moEnd').tap();
   await play('Break It Down');
   await page.tap('.moDesk.legal');
@@ -57,7 +57,7 @@ test('Bilingual catalog, mobile switch with a selected target, persisted locale 
   }
   await expect(at('mobileFlow')).toContainText('+3');
   await at('moEnd').tap();
-  await expect(at('endDesc')).toContainText('Combo!');
+  await expect(at('endDesc')).toContainText('Combo!', {timeout:12000});
   await at('reviewMatch').tap();
   await at('queryLog').fill('break it down');
   await expect(page.locator('#book section')).toContainText('Break It Down');

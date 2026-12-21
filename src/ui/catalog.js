@@ -1,9 +1,18 @@
 import { effectTags } from './effectTags.js';
-import { cardArt, frame } from './art.js';
+import { cardThumb, faceArt, frame } from './art.js';
 import { enText } from '../i18n/messages.js';
 import { categories } from '../data/decks.js';
 import { game, ui } from '../session.js';
 import { el } from './dom.js';
+
+const tabCovers = {
+  workday: 'day_off',
+  office: 'friday_req',
+  fit: 'fit_1',
+  fun: 'fun_101',
+  food: 'food_1',
+  commute: 'commute_12',
+};
 
 function deckTabs(target, selected, locked = false) {
   const box = document.getElementById(target);
@@ -19,7 +28,7 @@ function deckTabs(target, selected, locked = false) {
         '" ' +
         (locked ? 'disabled' : '') +
         '><i>' +
-        t.art +
+        cardThumb({ id: tabCovers[id], art: t.art }) +
         '</i><span>' +
         t.name +
         '<small>' +
@@ -63,7 +72,7 @@ function renderCodexGrid() {
     div.dataset.tip = c.name + '｜' + c.desc + '　★ ' + c.upDesc;
     div.innerHTML = `
         <div class="card-top"><span class="cost-orb">${c.cost}</span><span class="card-tag">${c.type}</span></div>
-        <div class="card-art">${cardArt(c)}</div>
+        <div class="card-art">${faceArt(c)}</div>
         <div class="card-name">${c.name}</div>
         <div class="card-desc">${effectTags(c.desc)}</div>
         <div class="codexUpgrade"><strong>★ ${c.upName.replace(/★/g, '')}</strong>${effectTags(c.upDesc)}</div>

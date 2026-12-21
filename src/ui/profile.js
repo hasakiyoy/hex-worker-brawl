@@ -100,10 +100,10 @@ export function initProfile() {
     el('olderMatches').onclick = () => update(null, true);
     el('nickInput').readOnly = true;
     el('shuffleNick').hidden = true;
-    el('titleShelf').onclick = () => el('profileOpen').click();
   }
   draw();
   el('profileOpen').onclick = () => {
+    if (net.currentRoomCode || game.match) return;
     showHistory(false);
     message('');
     el('avatarPicker').hidden = true;

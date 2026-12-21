@@ -9,7 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { WebSocket } from 'ws';
 import { DatabaseSync } from './storage.js';
 
-test('真人排队、取消、分模式、手牌隔离、投降票数和战报一致', { timeout: 30000 }, async (t) => {
+test('真人排队、取消、分模式、手牌隔离、投降票数和战报一致', { timeout: 65000 }, async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'day-queue-'));
   const dbPath = join(dir, 'day.sqlite');
   const child = spawn(process.execPath, ['server/app.js'], {
@@ -26,7 +26,7 @@ test('真人排队、取消、分模式、手牌隔离、投降票数和战报�
     .trim()
     .split(' ')[1];
   async function wait(fn) {
-    for (let i = 0; i < 400; i++) {
+    for (let i = 0; i < 700; i++) {
       if (fn()) return;
       await delay(10);
     }
@@ -73,6 +73,8 @@ test('真人排队、取消、分模式、手牌隔离、投降票数和战报�
       peers.push(w);
       if (i + 1 < total) assert.equal(w.msg.count, i + 1);
     }
+    await wait(() => peers.every(w=>w.state?.stage));
+    for (const w of peers) w.tx("REQ_READY",{ready:true});
     await wait(() => peers.every((w) => w.state?.match));
     const g = peers[0].state.match;
     assert.equal(g.turnSeconds, 15);

@@ -3,12 +3,24 @@ import { playOutcome } from './liveReport.js';
 import { effectTags } from './effectTags.js';
 import { el, escapeHtml as esc } from './dom.js';
 import { game } from '../session.js';
-import { cardArt, frame } from './art.js';
+import { faceArt, frame } from './art.js';
 
 export function openingPrompt(g, myTurn) {
   if (!myTurn || g.afterTutorial !== 'waiting' || needsAugment(g, g.players[g.activeIdx])) return '';
   return '<div class="openingPrompt"><span>亮起的牌可以打，点对手可换目标</span>' +
     '<button type="button" class="btn btn-primary" data-start-turn>开始回合</button></div>';
+}
+
+// Ordinary matches carry a public play event but no pinned tutorial index.
+// Avoid attributing an individual player's result to an entire team.
+function receipt(g, card) {
+  if (g.afterTutorial) return playOutcome(g.reports?.[card.reportIndex]?.event, card);
+  if (!card.id || !g.fx || g.fx.sweep || card.reportIndex != null) return '';
+  const row = g.reports?.findLast(r => r.event?.type === 'card.play');
+  const event = row?.event;
+  if (event?.targets?.length !== 1 || event.actor?.id !== g.players[g.fx.from]?.id ||
+      event.star !== card.star || event.targets[0].id !== g.players[g.fx.to?.[0]]?.id) return '';
+  return playOutcome(event, card);
 }
 
 export function playedCard(g, mobile = false, detail = false) {
@@ -35,7 +47,7 @@ export function playedCard(g, mobile = false, detail = false) {
     ' class="' +
     cls +
     '"><div class="playArt"><span class="playIcon">' +
-    cardArt(c) +
+    faceArt(c) +
     '</span><b>' +
     (sweep ? '♛' : (c.paid ?? c.cost)) +
     '</b></div>' +
@@ -50,7 +62,7 @@ export function playedCard(g, mobile = false, detail = false) {
     '<div class="playRules">' +
     (detail || g.afterTutorial ? esc(desc || c.desc || '') : effectTags(desc || c.desc)) +
     '</div>' +
-    (g.afterTutorial ? playOutcome(g.reports?.[c.reportIndex]?.event, c) : '') +
+    receipt(g, c) +
     '<div class="playTitle">' +
     (up && !title?.includes('★') ? '★ ' : '') +
     esc(title || c.name) +
@@ -62,7 +74,7 @@ export function playedCard(g, mobile = false, detail = false) {
         '<div>→ ' +
         esc(g.fx?.route || '') +
         '</div>' +
-        (!up && c.upDesc ? '<p>★ ' + esc(c.upName || c.name) + ' · ' + esc(c.upDesc) + '</p>' : '')
+        (!up && c.upDesc ? '<p>★ ' + esc((c.upName || c.name).replace(/★/g, '').trim()) + ' · ' + esc(c.upDesc) + '</p>' : '')
       : '') +
     '</div></' +
     tag +

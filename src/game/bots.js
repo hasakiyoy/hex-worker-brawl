@@ -6,6 +6,7 @@ import { executeCardPlay } from './combat.js';
 import { executeForgeCard } from './actions.js';
 import { executeEndTurn } from './turns.js';
 export function runBotStep(botId, first = true) {
+  if (game.match?.openingPending) return;
   const scheduledMatch = game.match,
     generation = game.match.players[game.match.activeIdx]?.generation;
   waitForBot(

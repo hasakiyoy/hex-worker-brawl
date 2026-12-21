@@ -18,7 +18,6 @@ import {
 import { game, net } from '../session.js';
 import { appendChatMessage, updateAudience } from '../ui/chat.js';
 import { claimSeat } from './identity.js';
-import { roleOf } from '../data/roles.js';
 import { deskAction } from '../game/hand.js';
 import { dropMember, migrate } from './recovery.js';
 import { el, setConnStatus, showToast } from '../ui/dom.js';
@@ -30,15 +29,21 @@ import { enterArenaView, renderArena } from '../ui/arena.js';
 import { addLog, archive } from '../ui/history.js';
 import { getMe, label } from '../game/match.js';
 import { triggerRoundDraftIfNeeded } from '../ui/augments.js';
-import { leaveRoom, returnToSetup } from './rooms.js';
+import { chooseJob, advanceSelection, scheduleSelection } from '../game/preparation.js';
+import { startHostMatch, leaveRoom, returnToSetup } from './rooms.js';
 import { deckId } from '../data/decks.js';
 
 const validShift = (value) => value === 'free' || shiftKeys.includes(value);
 
 function broadcastRoster() {
+  if (net.stage && !game.match && net.mode === 'host' && !net.cloudSend) {
+    if (advanceSelection(net.stage, net.lobbyMembers)) return startHostMatch();
+    scheduleSelection(net, net.stage, broadcastRoster);
+  }
   renderRosters();
   broadcastToGuests({
     type: 'ROSTER',
+    stage: net.stage && { ...net.stage, now: Date.now() },
     members: net.lobbyMembers,
     size: game.size,
     coop: game.coop,
@@ -67,6 +72,7 @@ function sendLive(id, link) {
 function handleHostIncoming(msg, incomingConn = null) {
   if (!msg || typeof msg !== 'object') return;
   const senderId = incomingConn ? net.hostConns.find((x) => x.conn === incomingConn)?.id : msg._from;
+  const reject = (reason) => broadcastToGuests({ type: 'ACTION_ERROR', targetId: senderId, reason });
   if (msg.type === 'CLAIM') {
     claimSeat(msg, senderId);
     return;
@@ -122,6 +128,19 @@ function handleHostIncoming(msg, incomingConn = null) {
   if (msg.type.startsWith('REQ_')) {
     const member = net.lobbyMembers.find((m) => m.id === senderId);
     if (!member) return;
+    if (
+      !game.match &&
+      net.stage &&
+      ['REQ_SELECT', 'REQ_READY', 'REQ_JOB'].includes(msg.type) &&
+      (net.stage.startsAt || Date.now() >= net.stage.until)
+    )
+      return;
+    if (
+      game.match?.openingPending &&
+      ['REQ_PLAY', 'REQ_END', 'REQ_FORGE', 'REQ_DESK'].includes(msg.type) &&
+      !(msg.type === 'REQ_DESK' && (isGift(msg.action) || msg.action === 'auto'))
+    )
+      return;
     if (msg.type === 'REQ_SELECT' || msg.type === 'REQ_READY') {
       if (game.match || member.isSpectator) return;
       if (msg.type === 'REQ_READY') member.ready = msg.ready === true;
@@ -143,7 +162,7 @@ function handleHostIncoming(msg, incomingConn = null) {
       return;
     }
     if (msg.type === 'REQ_JOB' && !game.match) {
-      member.role = roleOf(msg).id;
+      if (chooseJob(member, msg.role)) broadcastRoster();
       return;
     }
     if (msg.type === 'REQ_SURRENDER') {
@@ -158,7 +177,7 @@ function handleHostIncoming(msg, incomingConn = null) {
     )
       return;
     if (msg.type === 'REQ_DESK') {
-      if (!member.isSpectator && senderId === msg.playerId) deskAction(msg);
+      if (!member.isSpectator && senderId === msg.playerId) deskAction(msg, Date.now(), reject);
       return;
     }
     if (
@@ -205,7 +224,8 @@ function handleHostIncoming(msg, incomingConn = null) {
       else net.bc?.postMessage({ ...reject, _fromHost: true });
       return;
     }
-    const wantSpec = !!msg.isSpectator || !!game.match;
+    const wantSpec =
+      !!msg.isSpectator || !!game.match || !!net.stage?.startsAt || Date.now() >= net.stage?.until;
     const combatants = net.lobbyMembers.filter((m) => !m.isSpectator);
 
     // If joining as player, check if full (10) or match already started
@@ -227,7 +247,7 @@ function handleHostIncoming(msg, incomingConn = null) {
         net.hostConns.push({ conn: incomingConn, id: msg.id, name: msg.name, isSpectator: wantSpec });
       net.lobbyMembers.push({
         id: msg.id,
-        role: roleOf(msg).id,
+        role: '',
         title: validTitle(msg.title) ? msg.title : '',
         deck: deckId,
         shift: validShift(msg.shift) ? msg.shift : 'free',
@@ -265,7 +285,8 @@ function handleHostIncoming(msg, incomingConn = null) {
       p.generation !== msg.gen
     )
       return;
-    if (resolveOffer(p, p.offer, msg)) {
+    if (g.jobsLocked && msg.role !== undefined) return;
+    if (resolveOffer(p, p.offer, msg, reject)) {
       broadcastState();
       renderArena();
     }
@@ -281,6 +302,7 @@ function handleGuestIncoming(msg, snapshot = false) {
   if (net.leader && msg._from && net.leader !== msg._from) return;
   if (msg._fromHost && !net.joinHandshakeDone && !['LIVE', 'ROSTER', 'REJECT'].includes(msg.type))
     return;
+  if (msg.type === 'ACTION_ERROR') return showToast(msg.reason);
   if (msg.type === 'LIVE') {
     const entry = archive.find((g) => g.id === msg.state?.game);
     if (entry && msg.state.reports?.length) entry.rows = msg.state.reports.slice();
@@ -369,6 +391,7 @@ function handleGuestIncoming(msg, snapshot = false) {
     return;
   }
   if (msg.type === 'ROSTER') {
+    net.stage = msg.stage && { ...msg.stage, offset: Date.now() - msg.stage.now };
     net.isSpectator = !!msg.members.find((m) => m.id === net.myId)?.isSpectator;
     if (!net.joinHandshakeDone) {
       net.joinHandshakeDone = true;

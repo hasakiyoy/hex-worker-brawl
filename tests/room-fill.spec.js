@@ -9,11 +9,9 @@ test.beforeEach(async ({ context, page }) => {
 test('5v5 单人建房补 9 位 AI，首位能行动，交接后顺序保持折叠', async ({ page }) => {
   await page.click('[data-size="5"]');
   await page.click('#btnCreateRoom');
-  const start = page.locator('#btnHostStartGame');
-  await expect(start).toBeDisabled();
+  await expect(page.locator('#fillCount')).toHaveText('+ 9 AI');
   await page.click('#ready');
-  await expect(start).toHaveText('开始对局 · 补 9 位 AI');
-  await start.click();
+  await expect(page.locator('#workStart')).toBeVisible();
   await page.click('[data-pick="0"]');
   await expect(page.locator('#bluePanel')).toBeVisible();
   await expect(page.locator('#redPanel')).toBeHidden();
@@ -50,7 +48,6 @@ test('5v5 单人建房补 9 位 AI，首位能行动，交接后顺序保持折�
 test('2v2 房主、好友和观众，等待真人准备且观众不占位，三端顺序一致', async ({ page, context }) => {
   await page.click('[data-size="2"]');
   await page.click('#btnCreateRoom');
-  await page.click('#ready');
   const code = await page.innerText('#roomCodeText');
   async function join(name, button) {
     const tab = await context.newPage();
@@ -64,14 +61,13 @@ test('2v2 房主、好友和观众，等待真人准备且观众不占位，三�
   }
   const guest = await join('同事乙', '#btnJoinRoom');
   const viewer = await join('观众丙', '#btnSpecRoom');
-  const start = page.locator('#btnHostStartGame');
-  await expect(start).toBeDisabled();
+  const count = page.locator('#selectionCount');
   await guest.click('#ready');
-  await expect(start).toHaveText('开始对局 · 补 2 位 AI');
+  await expect(count).toHaveText('1 / 2');
   await guest.click('[data-shift=team]');
-  await expect(start).toBeDisabled();
+  await expect(count).toHaveText('0 / 2');
   await guest.click('#ready');
-  await start.click();
+  await page.click('#ready');
   for (const tab of [page, guest]) await tab.click('[data-pick="0"]');
   const names = '#deskFlow li span';
   await expect(page.locator(names)).toHaveCount(4);
@@ -123,9 +119,8 @@ test('单挑空席显示单数，准备后可直接补位', async ({ page }) => 
   await page.selectOption('#language', 'en');
   await page.click('[data-size="1"]');
   await page.click('#btnCreateRoom');
+  await expect(page.locator('#fillCount')).toHaveText('+ 1 AI');
   await page.click('#ready');
-  await expect(page.locator('#btnHostStartGame')).toHaveText('Start · Add 1 bot');
-  await page.click('#btnHostStartGame');
   await page.click('[data-pick="0"]');
   await expect(page.locator('#deskFlow li')).toHaveCount(2);
   await expect(page.locator('#deskFlow')).toContainText('AI Overachiever');

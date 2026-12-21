@@ -1,3 +1,4 @@
+import { roles } from '../src/data/roles.js';
 import { chromium, firefox, expect } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -105,7 +106,7 @@ try {
   assert.ok(id && other && id !== other);
   await expect(a.locator('#careerGames')).toHaveText('0');
   await expect(a.locator('#careerRate')).toHaveText('—');
-  await expect(a.locator('#roleRows tr')).toHaveCount(6);
+  await expect(a.locator('#roleRows tr')).toHaveCount(roles.length);
   await a.click('#avatarEdit');
   await a.click('[data-avatar=c_storm]');
   await expect(a.locator('[data-avatar=c_storm]')).toHaveAttribute('aria-pressed', 'true');
@@ -159,9 +160,12 @@ try {
   await b.fill('#joinCodeInput', code);
   await b.click('#btnJoinRoom');
   await until(() => b.state?.id);
-  for (const p of [a, b]) await p.click('#ready');
-  await a.click('#btnHostStartGame');
-  await a.selectOption('#job', 'c_storm');
+  for (const p of [a, b]) {
+    await expect(p.locator('#profileOpen')).toBeHidden();
+    await expect(p.locator('#nickInput[readonly]')).toBeVisible();
+    await p.click(p===a?'[data-room-role=c_storm]':'[data-room-role=p_rain]');
+    await p.click('#ready');
+  }
   for (const p of [a, b]) await p.click('[data-pick="0"]');
   const match = () => a.state.match;
   const aTurn = () => match().players[match().activeIdx].id === seat;
@@ -236,7 +240,11 @@ try {
   await expect(a.locator('#careerGames')).toHaveText('1');
   await expect(a.locator('#roleRows [data-role=c_storm] td').first()).toHaveText('1');
   await expect(a.locator('#careerTime')).not.toHaveText('00:00:00');
+  await expect(a.locator('#historyTab')).toHaveText('对局历史');
   await a.click('#historyTab');
+  await a.click('#sessionReports');
+  await expect(a.locator('#book')).toBeVisible();
+  await a.click('#book form button');
   await a.click('#profileRecent summary');
   await expect(a.locator('#profileRecent code')).toHaveText(matchId);
   await a.click('#rolesTab');

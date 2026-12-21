@@ -23,7 +23,6 @@ import {
   startBotBrawl,
   startTrainingMatch,
   continueWithDeck,
-  startHostMatch,
   prepareRematch,
 } from './network/rooms.js';
 import { copyText, el, showToast } from './ui/dom.js';
@@ -87,7 +86,7 @@ document.getElementById('btnCopyRoom').addEventListener('click', () => {
   if (net.currentRoomCode) copyText(net.currentRoomCode);
 });
 
-document.getElementById('btnHostStartGame').addEventListener('click', startHostMatch);
+
 
 document.getElementById('btnJoinRoom').addEventListener('click', () => joinMultiplayerRoom(false));
 

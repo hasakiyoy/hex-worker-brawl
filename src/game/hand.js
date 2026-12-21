@@ -13,7 +13,48 @@ import {
 } from './cards.js';
 import { runBotStep } from './bots.js';
 
-function deskAction(m, now = Date.now()) {
+export function canTrade(g, p) {
+  return !!(
+    g.friendSwap &&
+    !g.training &&
+    !g.matched &&
+    !g.openingPending &&
+    !g.winnerId &&
+    p &&
+    !p.isBot &&
+    !p.auto &&
+    !p.left &&
+    !p.managed &&
+    p.hp > 0 &&
+    p.hand.length &&
+    !needsAugment(g, p)
+  );
+}
+
+// The server handles one command synchronously. The quoted count is the seat's price
+// and idempotency guard, never an amount supplied by the client.
+function trade(g, p, m, onReject) {
+  const count = p.swapCount ?? 0;
+  if (!canTrade(g, p)) return onReject?.('当前无法弃补');
+  if (m.swapCount !== count) return onReject?.('弃补价格已更新，请重新选择');
+  const index = p.hand.findIndex((c) => c.uid === m.uid);
+  if (index < 0) return onReject?.('手牌已变化，请重新选择');
+  if (p.gold < count) return onReject?.('金币不足');
+  const next = drawBase(
+    p.hand.map((c) => c.id),
+    p.maxMana,
+  );
+  if (!next) return onReject?.('没有足够的新选项');
+  const previous = p.hand[index];
+  p.hand[index] = makeCard(next);
+  p.gold -= count;
+  p.swapCount = count + 1;
+  p.exchange = { seq: (p.exchange?.seq ?? 0) + 1, kind: 'swap' };
+  broadcastLog(p.name + ' 弃掉 ' + previous.name + '，随机补 1 张');
+  emit('change');
+}
+
+function deskAction(m, now = Date.now(), onReject) {
   if (!game.match || game.match.winnerId || game.match.game !== m.game) return;
   const p = game.match.players.find((x) => x.id === m.playerId);
   if (!p || p.hp <= 0 || p.isBot || p.generation !== m.gen) return;
@@ -33,6 +74,7 @@ function deskAction(m, now = Date.now()) {
     };
     return emit('change');
   }
+  if (m.action === 'swap' && game.match.friendSwap) return trade(game.match, p, m, onReject);
   if (m.action === 'auto') {
     // Once expired the AI completes this turn. Reclaim control on the next seat.
     if (active && p.auto && game.match.clock?.until <= Date.now()) return;

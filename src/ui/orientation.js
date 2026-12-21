@@ -1,5 +1,5 @@
 import { shifts } from '../data/day.js';
-import { cardArt } from './art.js';
+import { cardThumb } from './art.js';
 import { escapeHtml as esc } from './dom.js';
 
 const attack = shifts.fire.cards.find((c) => c.id === 'day_task');
@@ -10,7 +10,7 @@ function copy(zh, en) {
 
 // A self-contained illustration. Opening, closing or replaying it never dispatches a game action.
 export function example(round, mobile) {
-  const task = cardArt(attack);
+  const task = cardThumb(attack);
   const rows =
     round === 1
       ? [
@@ -37,11 +37,11 @@ export function example(round, mobile) {
             '看结果',
             'Hit',
             mobile
-              ? '点「出牌」。没护盾时，对方心态 42 → 39。点「下班交接」换人。'
-              : '没护盾时，对方心态 42 → 39。点「下班交接」才轮到陪练。',
+              ? '点「出牌」。没护盾时，对方心态 42 → 39。点「交接工作」换人。'
+              : '没护盾时，对方心态 42 → 39。点「交接工作」才轮到陪练。',
             mobile
-              ? 'Tap Play. With no Shield, 42 Sanity drops to 39. Clock Out to pass.'
-              : 'No Shield? 42 → 39 Sanity. Clock Out to pass.',
+              ? 'Tap Play. With no Shield, 42 Sanity drops to 39. Hand Off to pass.'
+              : 'No Shield? 42 → 39 Sanity. Hand Off to pass.',
           ],
         ]
       : round === 2
@@ -74,14 +74,14 @@ export function example(round, mobile) {
           ]
         : [
             [
-              cardArt(off),
+              cardThumb(off),
               '准点下班',
               'Out at Five',
-              '先出这张 0 费牌。它是手牌，右下角「下班交接」才会结束回合。',
-              'Play the free card first. Don’t hit Clock Out yet!',
+              '先打出下面的『准点下班』和『去健身』，再点『交接工作』。',
+              'Play Out at Five and Hit the Gym below, then tap Hand Off.',
             ],
             [
-              cardArt(gym),
+              cardThumb(gym),
               '去健身',
               'Hit the Gym',
               mobile
@@ -141,7 +141,7 @@ export function coachingNote({ g, me, turn, c, need, playable }, mobile) {
     if (r === 3 && g.training.linked)
       return copy(
         '同一回合先下班，健身才有额外护盾。现在可以交接看结果了。',
-        'Same turn, right order, extra Shield. Clock Out to see the result.',
+        'Same turn, right order, extra Shield. Hand Off to see the result.',
       );
     if (r === 3 && me.offDuty && me.hand.some((x) => x.id === 'fit_1'))
       return copy(
@@ -194,7 +194,7 @@ export function coachingNote({ g, me, turn, c, need, playable }, mobile) {
       'Merging is free. Playing costs Caffeine. Shield takes normal damage first.',
     );
   return copy(
-    '「准点下班」是手牌，「下班交接」是结束回合。别急着点交接！',
-    'Out at Five is a card. Clock Out ends your turn. Don’t hit that button just yet!',
+    '先打出下面的『准点下班』和『去健身』，再点『交接工作』。',
+    'Play Out at Five and Hit the Gym below, then tap Hand Off.',
   );
 }

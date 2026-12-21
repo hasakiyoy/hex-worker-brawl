@@ -9,7 +9,7 @@ npm run build
 npm run cloud
 ```
 
-用两个独立浏览器打开 http://127.0.0.1:3000/ 。一个创建房间，另一个输入房号参战。参战者各自准备，房主确认开局，按钮会标出补位人数。组队局补齐对应人数，自由乱斗的好友房至少补到两人，单人 AI 乱斗沿用所选总人数。开打后再加入会进入观战席。教学仍在本地运行。
+用两个独立浏览器打开 http://127.0.0.1:3000/ 。一个创建房间，另一个输入房号参战。等好友入座后再点「确认选择」。参战者共用 120 秒，全员确认或超时进入 3 秒开场。组队局补齐对应人数，自由乱斗的好友房至少补到两人，单人 AI 乱斗沿用所选总人数。开打后再加入会进入观战席。教学仍在本地运行。
 
 ## 数据边界
 
@@ -28,6 +28,12 @@ node server/reports.js
 node server/reports.js "从上条命令复制的对局ID"
 ```
 
+## 好友房弃补试行
+
+在本机运行 `HEX_FRIEND_TRIAL=1 npm run cloud`。PowerShell 可先运行 `$env:HEX_FRIEND_TRIAL="1"`，再运行 `npm run cloud`。服务只对本地非生产配置下的好友房启用新规则，设置了 HEX_ORIGIN 的服务、随机匹配和普通 AI 沿用原弃补规则。静态开发服可用 `?friendTrial` 体验本机规则，联机验收使用 Node 服务。
+
+服务端按座位验证手牌 UID、当前费用序号和托管代次，每次成功才递增。海克斯按玩家、轮次、选项版本和位置验证。同步后的状态包含当前价格和候选，断线接回后仍按该状态继续。
+
 ## 自动验收
 
 ```sh
@@ -35,6 +41,8 @@ npm test
 npx playwright install chromium firefox
 npm run test:e2e -- --workers=2
 npm run test:cloud
+node server/feedback-browser.js
+FULL_TIMEOUT=1 node server/feedback-browser.js
 ```
 
 运行前先构建。云端测试会另起随机本机端口和临时 SQLite。协议测试检查无效操作、跨房间 AI、隐藏手牌及进程退出后读取。浏览器测试直接使用 Chromium 和 Firefox 操作生产构建，检查真实消息、观战、短断网、AI 接管、结算和再开。可用 CHROMIUM_PATH 指定已有 Chromium。部分 Linux 发行版不带 node:sqlite，服务可回退到 Python 3 的 sqlite3，HEX_PYTHON_DB=1 可强制测试这条路径。

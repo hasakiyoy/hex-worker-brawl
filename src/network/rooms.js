@@ -1,8 +1,8 @@
 import { endTour } from '../ui/tour.js';
+import { newSelection, scheduleSelection } from '../game/preparation.js';
 import { peerOffers } from '../game/offers.js';
 import { turnLimit, armClock } from '../game/authority.js';
 import { fillSeats } from '../game/seats.js';
-import { emit } from '../game/events.js';
 import { cloudEnabled, openCloud, closeCloud } from './cloud.js';
 import { chatReady } from './teamChat.js';
 import { openChatInbox } from './chat.js';
@@ -54,6 +54,7 @@ function createMultiplayerRoom(ai = false) {
   const code = String(Math.floor(1000 + Math.random() * 9000));
   net.currentRoomCode = code;
   net.mode = ai ? 'bot' : 'host';
+  net.stage = ai ? null : newSelection();
   showDeck();
   net.isSpectator = false;
 
@@ -69,7 +70,6 @@ function createMultiplayerRoom(ai = false) {
   document.getElementById('btnCreateRoom').disabled = false;
   el('btnCreateRoom').textContent = '重置房号';
   document.getElementById('hostRosterBox').classList.remove('hidden');
-  document.getElementById('btnHostStartGame').classList.remove('hidden');
   document.getElementById('lobbyChatBox').classList.remove('hidden');
   document.getElementById('lobbyChatMsgs').innerHTML = '';
   document.getElementById('arenaChatMsgs').innerHTML = '';
@@ -81,6 +81,7 @@ function createMultiplayerRoom(ai = false) {
       title: game.title,
       shift: game.shift,
       deck: game.deck,
+      role: '',
       ready: false,
       isHost: true,
       isSpectator: false,
@@ -282,8 +283,10 @@ async function joinMultiplayerRoom(asSpectator = false) {
 }
 
 async function startHostMatch() {
-  if (net.cloudSend) return net.cloudSend({ type: 'start', turnSeconds: Number(el('turnLimit').value) });
+  if (net.cloudSend || !net.stage?.startsAt || Date.now() < net.stage.startsAt) return;
+  const phase = net.stage;
   await keyReady;
+  if (net.stage !== phase) return;
   if (net.mode !== 'host' || net.changedHost || game.match) return;
   const combatants = net.lobbyMembers.filter((m) => !m.isSpectator);
   if (!combatants.length || combatants.length > game.capacity) return;
@@ -291,7 +294,7 @@ async function startHostMatch() {
   const seats = fillSeats(combatants, game);
   game.match = buildMatchState(
     game.size ? seats : seats.sort(() => Math.random() - 0.5),
-    chosenRole(),
+    combatants.find((m) => m.id === net.myId).role,
     publicKey,
   );
   if (!raid() && game.size && Math.random() < 0.5) {
@@ -300,6 +303,14 @@ async function startHostMatch() {
   }
   if (!raid()) game.match.players.forEach((p, i) => (p.mana = p.maxMana = i ? 0 : 1));
 
+  net.stage = null;
+  game.match.jobsLocked = game.match.openingPending = true;
+  // Opt in only on a local test table, never on the hosted client.
+  if (
+    location.protocol === 'file:' ||
+    (import.meta.env?.DEV && new URLSearchParams(location.search).has('friendTrial'))
+  )
+    game.match.friendSwap = true;
   game.match.turnSeconds = turnLimit('friends', Number(el('turnLimit').value));
   armClock();
   peerOffers(game.match);
@@ -307,7 +318,6 @@ async function startHostMatch() {
   enterArenaView();
   const first = game.match.players[0];
   broadcastLog(`🚀 ${label()} 开局 · 先手 ${first.name}`);
-  if (first.isBot) emit('bot', first.id);
 }
 
 let trainingReturn;
@@ -378,6 +388,7 @@ function startBotBrawl({ afterTutorial = false } = {}) {
 }
 
 export function returnToSetup() {
+  el('waitAug').hidden = true;
   endTour();
   game.match = null;
   for (const id of ['arenaView', 'endModal', 'hexModal']) el(id).classList.add('hidden');
@@ -390,12 +401,19 @@ export function returnToSetup() {
 export function prepareRematch() {
   if (net.mode !== 'host' || !game.match?.winnerId || net.changedHost) return;
   const previous = game.match.game;
-  for (const m of net.lobbyMembers) m.ready = false;
+  net.stage = newSelection();
+  for (const m of net.lobbyMembers) {
+    m.ready = false;
+    m.role = '';
+  }
   returnToSetup();
   broadcastToGuests({ type: 'PREPARE', previous, members: net.lobbyMembers });
   broadcastRoster();
 }
 function leaveRoom() {
+  scheduleSelection(net, null);
+  net.stage = null;
+  el('waitAug').hidden = true;
   endTour();
   if (net.cloudSend) closeCloud();
   if (net.mode === 'join' && net.joinHandshakeDone) sendToHost({ type: 'LEAVE' });
@@ -421,7 +439,6 @@ function leaveRoom() {
     'hostRosterBox',
     'guestRosterBox',
     'lobbyChatBox',
-    'btnHostStartGame',
     'arenaView',
     'hexModal',
     'endModal',

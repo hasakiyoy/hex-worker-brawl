@@ -163,7 +163,8 @@ function initHistory() {
     listRows();
   };
   el('rounds').onchange = el('queryLog').oninput = listRows;
-  el('records').onclick = el('past').onclick = () => {
+  function openReport() {
+    if (account) book.querySelector('small').textContent = '本页最近 10 局 · 按发生顺序记录';
     if (storageError)
       book.querySelector('small').textContent = '本机存储不可用，本次记录仅在当前页面保留';
     el('games').innerHTML = '';
@@ -171,7 +172,8 @@ function initHistory() {
     el('queryLog').value = '';
     el('games').onchange();
     book.showModal();
-  };
+  }
+  for (const id of ['records', 'past', 'sessionReports']) el(id).onclick = openReport;
   el('filterLog').onclick = () => {
     importantOnly = !importantOnly;
     el('filterLog').setAttribute('aria-pressed', importantOnly);

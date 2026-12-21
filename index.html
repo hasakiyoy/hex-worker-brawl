@@ -38,6 +38,8 @@
     <link rel="stylesheet" href="./styles/effect-tags.css" />
     <link rel="stylesheet" href="./assets/driver/driver.css" />
     <link rel="stylesheet" href="./styles/tour.css" />
+    <link rel="stylesheet" href="./styles/comic.css" />
+    <link rel="stylesheet" href="./styles/shift.css" />
   </head>
   <body>
     <dialog id="queueDialog" aria-labelledby="queueTitle">
@@ -174,7 +176,10 @@
 
           <!-- HOST PANEL -->
           <div class="hidden" id="preparation">
-            <button id="ready" class="btn">准备</button><span id="readyNote" aria-live="polite"></span>
+            <div class="prepTop"><b>选择本局角色</b><span id="selectionCount"></span><span id="fillCount"></span><time id="shiftSeconds"></time></div>
+            <div id="roomJobs"></div>
+            <div class="jobLine"><button type="button" id="randomJob">随机角色</button><span id="jobDesc"></span></div>
+            <div class="prepFoot"><span id="readyNote" aria-live="polite"></span><button id="ready" class="btn">确认选择</button></div>
           </div>
           <div id="panelHost" class="room-box">
             <div id="hostHint">点击创建房间，邀请好友一起参战</div>
@@ -199,11 +204,6 @@
                 <span>当前房间工位与观战席</span><span id="hostCountLabel">1 / 10 人</span>
               </div>
               <div class="roster-list" id="hostRosterList"></div>
-            </div>
-            <div class="btn-row room-actions">
-              <button class="btn btn-green hidden" id="btnHostStartGame" disabled>
-                全员就绪 · 立即开战！
-              </button>
             </div>
           </div>
 
@@ -264,33 +264,15 @@
             </button>
           </div>
 
-          <div class="profileTools">
-            <button type="button" class="btn btn-ghost" id="profileOpen" aria-haspopup="dialog">
-              <span id="badgeAvatar" hidden></span><span>我的档案</span>
-            </button>
-            <button type="button" id="titleShelf" aria-haspopup="dialog">
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                width="19"
-                height="19"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linejoin="round"
-              >
-                <path d="M5 2h5l3 6m6-6h-5l-3 6" />
-                <circle cx="12" cy="14" r="7.5" />
-                <path
-                  fill="currentColor"
-                  stroke="none"
-                  d="m12 9 1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5Z"
-                />
-              </svg>
-              成就称号 <span id="wornTitle"></span>
-            </button>
-            <button class="btn btn-ghost" id="past">对局历史</button>
-          </div>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            id="profileOpen"
+            aria-controls="myProfile"
+            aria-haspopup="dialog"
+          >
+            <span id="badgeAvatar" hidden></span><span>我的档案</span>
+          </button>
 
           <!-- LOBBY PUBLIC CHAT -->
           <div class="chat-card hidden" id="lobbyChatBox">
@@ -351,14 +333,6 @@
                 </div>
                 <div id="battleLog" role="log"></div>
               </div>
-              <details class="perks">
-                <summary>海克斯池</summary>
-                <div id="pool"></div>
-                <div id="poolInfo"></div>
-                <small
-                  >加班上限 5 层，每回合每整层扣 1 心态，再减 1 层。蓝屏上限 2 费，生效后清除。</small
-                >
-              </details>
             </aside>
             <div class="tableau">
               <div class="turn-banner" id="turnBanner" aria-live="polite"></div>
@@ -387,6 +361,14 @@
               <div id="meName"></div>
               <div class="status-strip" id="meStatusStrip"></div>
             </section>
+            <details class="perks">
+              <summary><span>海克斯池</span><span id="equippedGems"></span></summary>
+              <div id="pool"></div>
+              <div id="poolInfo"></div>
+              <small
+                >加班上限 5 层，每回合每整层扣 1 心态，再减 1 层。蓝屏上限 2 费，生效后清除。</small
+              >
+            </details>
           </aside>
         </div>
         <aside class="chat-card hidden" id="chatDock">
@@ -442,7 +424,7 @@
               <button class="btn btn-ghost" id="shuffle">洗牌 · 2 金</button
               ><button class="btn btn-ghost" id="swap">弃 1 补 1</button
               ><button class="btn btn-ghost" id="btnForgeCard">🔨 升星手牌 (1☕)</button>
-              <button class="btn btn-primary" id="btnEndTurn">下班交接 ⏭️</button>
+              <button class="btn btn-primary" id="btnEndTurn">交接工作</button>
             </div>
           </div>
           <div class="cards-row" id="handRow"></div>
@@ -464,7 +446,10 @@
           </div>
         </section>
         <div class="hex-title" id="hexModalTitle">✨ 海克斯职场强化 · 三选一</div>
-        <div class="hex-sub" id="hexModalSub">白银 82% · 黄金 16% · 棱彩 2%　每项可独立刷新 1 次</div>
+        <div class="offerTools">
+          <div class="hex-sub" id="hexModalSub" aria-live="polite"></div>
+          <button class="btn btn-primary" id="rerollAll">免费整组刷新</button>
+        </div>
         <div class="hex-grid" id="hexGrid"></div>
       </div>
     </div>
@@ -684,6 +669,10 @@
       <form method="dialog"><button class="btn btn-ghost">关闭</button> 工位状态</form>
       <div id="statusList"></div>
     </dialog>
+    <div id="workStart" hidden role="status"><section>
+      <div id="workPortrait"></div><b id="workRole"></b><h2>今日工作即将开始</h2><strong id="workSeconds"></strong>
+    </section></div>
+    <div id="waitAug" hidden role="status">等待其他同事选择海克斯</div>
     <dialog id="myProfile" aria-labelledby="profileHeading">
       <div class="titleTop">
         <h2 id="profileHeading">我的档案</h2>
@@ -693,6 +682,51 @@
         <h3>游客模式</h3>
         <p>称号与历史只保存在本机，不会同步到账号。</p>
         <p id="profileHelp" hidden>用终端中的测试链接登录。两位玩家请使用不同浏览器。</p>
+        <div class="profileTools">
+          <button type="button" id="titleShelf" aria-controls="titlesDialog" aria-haspopup="dialog">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            >
+              <path d="M5 2h5l3 6m6-6h-5l-3 6" />
+              <circle cx="12" cy="14" r="7.5" />
+              <path
+                fill="currentColor"
+                stroke="none"
+                d="m12 9 1.5 3 3.3.5-2.4 2.3.6 3.3-3-1.6-3 1.6.6-3.3-2.4-2.3 3.3-.5Z"
+              />
+            </svg>
+            成就称号 <span id="wornTitle"></span>
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            id="past"
+            aria-controls="book"
+            aria-haspopup="dialog"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="19"
+              height="19"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v5l3 2" />
+            </svg>
+            对局历史
+          </button>
+        </div>
       </div>
       <div id="profileDetails" hidden>
         <section class="profileBadge">
@@ -728,7 +762,7 @@
           <div><small>总胜率</small><b id="careerRate"></b></div>
           <div><small>对局时长</small><b id="careerTime"></b></div>
         </div>
-        <h3>当前称号 <span id="profileWorn"></span></h3>
+        <h3>成就称号 <span id="profileWorn"></span></h3>
         <div id="profileTitles"></div>
         <details id="titleRules">
           <summary>怎样解锁称号？</summary>
@@ -739,7 +773,7 @@
             角色统计
           </button>
           <button type="button" id="historyTab" aria-controls="profileHistory" aria-pressed="false">
-            历史战绩
+            对局历史
           </button>
         </div>
         <section id="roleStats">
@@ -757,6 +791,15 @@
           <small>胜率按胜场除以全部场次计算，含平局。</small>
         </section>
         <section id="profileHistory" hidden>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            id="sessionReports"
+            aria-controls="book"
+            aria-haspopup="dialog"
+          >
+            查看本页战报
+          </button>
           <ul id="profileRecent"></ul>
           <button type="button" id="olderMatches" class="btn btn-ghost" hidden>查看更多战绩</button>
         </section>

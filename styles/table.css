@@ -1,8 +1,3 @@
-#past {
-  float: right;
-  margin: 4px 0 0 8px;
-  font-size: 12px;
-}
 .jobs {
   display: flex;
   align-items: center;

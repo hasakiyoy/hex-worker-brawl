@@ -1,24 +1,23 @@
-/* One embedded, three-panel illustration. Trim strip edges against subpixel bleed. */
+/* Scene choices and the draft dialog must not inherit the active table. */
 :root {
-  --artwork: url('../assets/scenery.webp');
-  --strip: 0.44%;
   --glint: #a0f6f6;
   --glass: #123348;
   --ink: #0c2436;
 }
+:root,
 [data-art='day'] {
-  --strip: 0.44%;
+  --office: url('../assets/day-office.webp');
 }
 [data-scene='night'],
 [data-art='night'] {
-  --strip: 50%;
+  --office: url('../assets/night-office.webp');
   --glint: #ffd889;
   --glass: #2a2457;
   --ink: #171633;
 }
 [data-scene='review'],
 [data-art='review'] {
-  --strip: 99.56%;
+  --office: url('../assets/review-office.webp');
   --glint: #ffdc97;
   --glass: #512939;
   --ink: #2e1926;
@@ -26,7 +25,7 @@
 #lobbyView .hero {
   background:
     linear-gradient(90deg, #0b132bec, #0b1429ac 34%, transparent 75%),
-    var(--artwork) center var(--strip) / 100% 304% no-repeat;
+    var(--office) center 23% / cover no-repeat;
 }
 .hero #sceneTime {
   color: var(--glint);
@@ -90,7 +89,7 @@
   margin: 0 -10px;
   aspect-ratio: 3.45;
   display: block;
-  background: var(--artwork) center var(--strip) / 100% 304% no-repeat;
+  background: var(--office) center 23% / cover no-repeat;
 }
 .sceneChoices [aria-pressed='true'] {
   color: var(--accent);
@@ -139,9 +138,9 @@
   font-size: 20px;
 }
 #scenePanorama {
-  aspect-ratio: 3/1;
+  aspect-ratio: 2.12;
   margin: 14px 0;
-  background: var(--artwork) center var(--strip) / 100% 304% no-repeat;
+  background: var(--office) center 23% / cover no-repeat;
   border-radius: 10px;
 }
 #previewChoices {
@@ -205,7 +204,7 @@
     border-radius: 0;
   }
   #lobbyView .hero {
-    background-image: linear-gradient(90deg, #11152dec, #11182aa6 45%, transparent 96%), var(--artwork);
+    background-image: linear-gradient(90deg, #11152dec, #11182aa6 45%, transparent 96%), var(--office);
   }
   .sceneHeading button {
     font-size: 13px;
@@ -232,7 +231,7 @@
 #arenaView .tableau {
   background:
     var(--table-veil),
-    var(--artwork) center var(--strip) / 100% 304% no-repeat;
+    var(--office) center 23% / cover no-repeat;
   box-shadow:
     inset 0 0 0 4px var(--ink),
     inset 0 0 0 5px var(--glint),
@@ -297,7 +296,7 @@
   height: min(100%, 57vw);
   background:
     var(--table-veil),
-    var(--artwork) center var(--strip) / 110% 304% no-repeat;
+    var(--office) center / cover no-repeat;
   mask-image: linear-gradient(transparent, black 27%, black 71%, transparent);
 }
 #moFloor .moTeamTitle {
@@ -334,7 +333,7 @@
       var(--ink) 86%
     ),
     var(--table-veil),
-    var(--artwork) center var(--strip) / 100% 304% no-repeat;
+    var(--office) center 23% / cover no-repeat;
 }
 #moFloor .moDesk:only-child :is(.moName, .moId) {
   background: #10162cf5;

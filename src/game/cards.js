@@ -113,7 +113,7 @@ function forgePlan(p) {
 
 function rollSingleAugment(excludeIds) {
   const pool = HEX_AUGMENTS.filter((a) => !excludeIds.includes(a.id));
-  if (pool.length === 0) return rollSingleAugment([]);
+  if (!pool.length) return null;
   const n = Math.random() * 100;
   return (
     randomPick(

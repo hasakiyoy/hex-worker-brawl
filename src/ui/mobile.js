@@ -1,3 +1,4 @@
+import { deskPad } from './deskPad.js';
 import { effectTags } from './effectTags.js';
 import { seatStats } from './seatStats.js';
 import { cup } from './props.js';
@@ -5,10 +6,10 @@ import { openingPrompt, playedCard } from './played.js';
 import { estimate } from './battle.js';
 import { nearArc } from './seating.js';
 import { sourceText } from '../i18n/index.js';
-import { cardArt, frame, portrait } from './art.js';
+import { faceArt, frame, portrait } from './art.js';
 import { renderFlow } from './flow.js';
 import { linked, statusOf, shiftOf, dayText } from '../data/day.js';
-import { game, ui } from '../session.js';
+import { game, net, ui } from '../session.js';
 import { enemy, getMe, isObservingMode, side } from '../game/match.js';
 import { getEffectiveCost } from '../game/cards.js';
 import { roleOf } from '../data/roles.js';
@@ -81,8 +82,10 @@ function current() {
     actor = g.players[g.activeIdx];
   const live = g.players.filter((p) => p.hp > 0);
   const pov = watching ? live.find((p) => p.id === game.selectedTargetId) || live[0] : me;
-  const turn =
-    !watching && !g.winnerId && el('hexModal').classList.contains('hidden') && actor === me && !me.auto;
+  // A guest can receive the confirmed pick before the previous modal is hidden.
+  // Read the same pending offer as the draft UI, independent of render order.
+  const pendingOffer = net.cloudSend ? net.cloudDraft : me?.offer;
+  const turn = !g.openingPending && !watching && !g.winnerId && !pendingOffer && actor === me && !me.auto;
   const playable = (c) => turn && me.mana >= getEffectiveCost(me, c);
   const hand = pov?.hand || [],
     c = hand.find((c) => c.uid === selected);
@@ -295,7 +298,7 @@ function drawHand(s) {
                 ? 'guard'
                 : 'other';
         return `<button data-frame="${frame(x)}" data-hand="${i}" aria-pressed="${x === c}" data-fee="${getEffectiveCost(pov,x)}" class="moCard ${kind} ${can ? 'playable' : ''} ${star ? 'star' : ''}">
-    <b>${getEffectiveCost(pov, x)}</b><em>${can ? '可出' : star ? '★' : ''}</em><i>${cardArt(x)}</i><strong>${bonusReady(pov, x) || linked(pov, x) ? '✦ ' : ''}${esc(cardTitle(x))}</strong></button>`;
+    <b>${getEffectiveCost(pov, x)}</b><em>${can ? '可出' : star ? '★' : ''}</em><i>${faceArt(x)}</i><strong>${bonusReady(pov, x) || linked(pov, x) ? '✦ ' : ''}${esc(cardTitle(x))}</strong></button>`;
       })
       .join('') || (pov?.handCount != null ? '<span>手牌仅本人可见</span>' : '<span>暂无手牌</span>');
   row.scrollLeft = offset;
@@ -324,7 +327,7 @@ function drawHand(s) {
   el('moHint').textContent = describe(s);
   el('moPlay').hidden = el('moEnd').hidden = watching;
   el('moPlay').disabled = s.g.afterTutorial === 'waiting' || !c || !playable(c) || !!s.need;
-  el('moEnd').textContent = s.g.training ? '下班交接' : '结束回合';
+  el('moEnd').textContent = '交接工作';
   el('moEnd').disabled = !turn || s.g.afterTutorial === 'waiting';
 }
 function drawMenu(s) {
@@ -437,9 +440,9 @@ export function initMobile() {
     `<div id="openOffice">
  <div class="moTop"><strong>${monitor}<span id="moSceneTitle">开放工位</span></strong><select class="battleSpeed" id="moPace" aria-label="战斗倍速"></select><button data-action="effects">状态</button><button id="mobileChat" aria-controls="chatDock">${chatIcon}公屏<b></b></button><button data-action="btnMute" id="moSound" aria-label="影音设置">⚙</button><button id="moMore">更多</button></div>
  <div class="flowHead"><div id="moTurn"><small id="moRound"></small><b id="moActor" aria-live="polite"></b><span id="moMode"></span></div><div id="mobileFlow" hidden></div></div>
- <div id="moSpace"><div aria-hidden="true" class="conference"><div class="felt"><div class="inlay"></div></div>${cup}</div><div id="moFloor"></div><div id="moMenu" hidden></div></div>
+ <div id="moSpace"><div aria-hidden="true" class="conference"><div class="felt"><div class="inlay"></div></div>${deskPad}${cup}</div><div id="moFloor"></div><div id="moMenu" hidden></div></div>
  <div id="moDock"><div class="moTools"><span id="moWallet"></span><div id="moActions"></div></div>
- <div id="moCards"></div><div id="moDetails"></div><div class="moCommands"><strong id="moHint" aria-live="polite"></strong><button id="moPlay">出牌</button><button id="moEnd">结束回合</button></div></div>
+ <div id="moCards"></div><div id="moDetails"></div><div class="moCommands"><strong id="moHint" aria-live="polite"></strong><button id="moPlay">出牌</button><button id="moEnd">交接工作</button></div></div>
  </div>`,
   );
   el('openOffice').addEventListener('click', interact);

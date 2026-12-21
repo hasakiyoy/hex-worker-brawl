@@ -20,7 +20,9 @@
   border-radius: 13px;
   border: 1px solid #eeffae;
   background: linear-gradient(112deg, #edff8b, #c8fd3a);
-  box-shadow: 0 4px #587c2a, 0 8px 20px #0b162766;
+  box-shadow:
+    0 4px #587c2a,
+    0 8px 20px #0b162766;
   color: #122015;
   font: 800 18px/1.25 system-ui;
   cursor: pointer;
@@ -208,83 +210,6 @@ html:lang(en) #entryActions button {
   color: #d8fffc;
   border-radius: 5px;
 }
-/* After hours: twin banks of keyboards and an illuminated central runner. */
-[data-scene='night'] #arenaView .conference {
-  inset: 5% 2%;
-  border-radius: 21px;
-  border: 1px solid #a8affd;
-  background: linear-gradient(120deg, #242652, #080d26 40%, #14142e 65%, #392665);
-  box-shadow:
-    0 0 0 4px #0b0d20,
-    inset 0 0 18px #606aff75,
-    0 8px 22px #08091c;
-}
-[data-scene='night'] .conference .felt {
-  inset: 3%;
-  border: 1px solid #81bbff80;
-  border-radius: 13px;
-  background:
-    linear-gradient(transparent 48%, #4042aa22 50%, transparent 52%),
-    repeating-linear-gradient(0deg, #b8caff11 0 1px, transparent 1px 21px),
-    repeating-linear-gradient(90deg, #b8caff11 0 1px, transparent 1px 21px),
-    linear-gradient(135deg, #2b2854, #111c36 56%, #312452);
-}
-[data-scene='night'] .inlay {
-  inset: 33% 1%;
-  background: linear-gradient(90deg, #4cbfff1c, transparent, #b680ff30);
-  border: none;
-  border-block: 2px solid #78cdff;
-  box-shadow:
-    0 0 15px #587dff80,
-    inset 0 0 14px #427df570;
-  border-radius: 3px;
-}
-[data-scene='night'] .inlay:after {
-  border: 0;
-  border-inline: 5px double #a88eff;
-}
-[data-scene='night'] .workRail:before,
-[data-scene='night'] .workRail:after {
-  content: '';
-  position: absolute;
-  inset: 4% 5% 68%;
-  border-block: 1px solid #636ca0;
-  background: repeating-linear-gradient(90deg, #5961c925 0 18%, transparent 18% 20%);
-  border-radius: 6px;
-}
-[data-scene='night'] .workRail:after {
-  inset: 68% 5% 4%;
-}
-[data-scene='night'] #field .pawn[data-seat]:not([data-chief]) i {
-  border-radius: 10px 10px 3px 3px;
-  background: linear-gradient(135deg, #09263e, #383062);
-  border-bottom: 4px solid #181a30;
-  outline: 1px solid #87e5ff;
-}
-[data-scene='night'] #field .pawn[data-seat] > small {
-  border-radius: 3px;
-  letter-spacing: 0.1px;
-}
-[data-scene='night'] #field .playedCard,
-[data-scene='night'] #moFloor button.playedCard {
-  background: linear-gradient(110deg, #151631, #26335b);
-  border-color: #a8dfff;
-  box-shadow:
-    0 0 11px #677affaa,
-    inset 4px 0 #7ae6ff;
-  border-radius: 5px;
-}
-[data-scene='night'] #field:not(.directorTable) .tableKit .officeNotes {
-  left: 10%;
-}
-[data-scene='night'] #field .tableKit .takeaway {
-  right: 10%;
-}
-[data-scene='night'] #moFloor .moDesk:not([data-chief]) {
-  border-radius: 5px;
-  background: linear-gradient(135deg, #171936, #21274a);
-  border-bottom: 3px solid var(--team);
-}
 /* Seat three (self on the near side) stays centered in the row of three. */
 [data-scene='night'] #moFloor .moTeam:nth-child(n) .moDesks:has(> :nth-child(5):last-child) {
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -319,66 +244,6 @@ html:lang(en) #entryActions button {
     grid-row: 1;
   }
 }
-/* Boardroom: inset leather pads, brass rails and nameplates at each place. */
-[data-scene='review'] #arenaView .conference {
-  inset: 10% 7% 6%;
-  border-radius: 8% / 17%;
-  border: 3px double #ffdb93;
-  background:
-    repeating-linear-gradient(93deg, #29101830 0 1px, transparent 2px 8px),
-    linear-gradient(120deg, #683427, #a35f3a 44%, #673325 60%, #421a19);
-  box-shadow:
-    0 5px 0 #391418,
-    0 10px 0 #1e1220,
-    0 16px 16px #150b17b0,
-    inset 0 0 0 5px #512423;
-  transform: perspective(1100px) rotateX(18deg);
-}
-[data-scene='review'] #arenaView .felt {
-  inset: 7% 6%;
-  border-radius: 5%;
-  background:
-    repeating-linear-gradient(90deg, #fff1 0 1px, transparent 2px 7px),
-    linear-gradient(#74392b, #47212a, #834535);
-  box-shadow:
-    0 0 0 2px #542219,
-    inset 0 0 28px #221322c4;
-}
-[data-scene='review'] .inlay {
-  inset: 23% 7% 29%;
-  border-radius: 9px;
-  border: 3px double #c69456;
-  background: linear-gradient(110deg, #412131, #641d2a, #382333);
-}
-[data-scene='review'] .inlay:after {
-  border-radius: 6px;
-}
-[data-scene='review'] .workRail {
-  position: absolute;
-  inset: 5% 14%;
-  border-block: 5px double #ffc68299;
-}
-[data-scene='review'] #field .pawn[data-seat]:not([data-chief]) i {
-  border-radius: 32% 32% 6px 6px;
-  background: linear-gradient(90deg, #270f1a, #843c3c, #301320);
-  outline: 2px solid #fbca75;
-}
-[data-scene='review'] #field .pawn[data-seat]:not(.lit, .aim) > small {
-  border: 1px solid #e5ba79;
-  background: linear-gradient(#6d362b, #34192b);
-  color: #fff0ca;
-}
-[data-scene='review'] #field .playedCard,
-[data-scene='review'] #moFloor button.playedCard {
-  background: linear-gradient(110deg, #542722, #231721);
-  border: 3px double #f8d789;
-  border-radius: 4px;
-}
-[data-scene='review'] #moFloor .moTeam .moDesk:not([data-chief]) {
-  border-radius: 15px 15px 4px 4px;
-  border-top: 2px solid #d9b076;
-  background: linear-gradient(150deg, #501c2b, #221522);
-}
 [data-scene='review'] #moFloor .moTeam .moDesks:has(> :nth-child(5):last-child) .moDesk:nth-child(3) {
   grid-row: 1 / span 2;
   grid-column: 2;
@@ -394,27 +259,6 @@ html:lang(en) #entryActions button {
 #scenePanorama {
   position: relative;
   isolation: isolate;
-}
-.tableSample {
-  position: absolute;
-  inset: 13% 7%;
-  border-radius: 44% / 50%;
-  background: radial-gradient(#227f69, #0f3939);
-  border: 3px solid #f3c688;
-  box-shadow:
-    0 3px 0 3px #201b25,
-    inset 0 0 0 6px #162231;
-}
-[data-art='night'] .tableSample {
-  inset: 6% 3%;
-  border: 2px solid #75baff;
-  border-radius: 8px;
-  background: linear-gradient(#262850 32%, #7fafff 33%, #181630 35% 65%, #a4ceff 67%, #262850 68%);
-}
-[data-art='review'] .tableSample {
-  border-radius: 8px;
-  background: linear-gradient(120deg, #643628, #974d37, #401b21);
-  transform: perspective(400px) rotateX(21deg);
 }
 .sampleSeat {
   position: absolute;
@@ -447,24 +291,6 @@ html:lang(en) #entryActions button {
   .moDesk:nth-child(3) {
   grid-row: 1 / span 2;
 }
-[data-scene='review'] #field:not(.directorTable) .officeNotes {
-  left: 18%;
-  font-size: 0.75em;
-}
-[data-scene='review'] #field:not(.directorTable) .tableKit > .takeaway {
-  right: 18%;
-  width: min(5.4cqw, 13cqh);
-}
-[data-scene='review'] #field:not(.directorTable):has(.playedCard) .tableKit {
-  display: none;
-}
-[data-scene='review'] #field:not(.directorTable) button.playedCard {
-  width: min(53cqw, 420px);
-}
-[data-scene='review'] #field[data-count='2'] .pawn[data-seat] {
-  width: min(21cqw, 155px);
-}
-
 /* The local seat stays pinned below both team tabs, outside the scrolling roster. */
 #arenaView .ranking #meBar {
   flex: none;

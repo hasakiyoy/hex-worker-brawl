@@ -1,5 +1,27 @@
 // Source messages are the Simplified Chinese fallback. Preserve the original keys in saved games.
 export const english = {
+  免费整组刷新: 'Reroll all · Free',
+  整组已刷新: 'Group rerolled',
+  '每格可单刷一次，保留另外两格':'Reroll each slot once. Keep the other two.',
+  '可直接选择，或先免费换三项':'Pick now or reroll all three for free.',
+  '单刷 · 1 金': 'Reroll · 1 gold',
+  金币不足: 'Not enough gold',
+  请先免费整组刷新: 'Use the free group reroll first',
+  刷新次数已用完: 'No rerolls left',
+  海克斯已锁定: 'Augment locked in',
+  '选项已变化，请重新选择': 'Options changed. Choose again.',
+  没有足够的新选项: 'Not enough new options',
+  当前无法弃补: 'Swap unavailable',
+  '弃补价格已更新，请重新选择': 'Swap cost changed. Choose again.',
+  '手牌已变化，请重新选择': 'Hand changed. Choose again.',
+  '点选手牌立即弃补。随机补一张普通牌，每次多花 1 金。': 'Tap a card to swap it for a random base card. Each swap costs 1 more gold.',
+
+  确认选择: 'Confirm pick', 取消确认: 'Undo pick', 随机角色: 'Random',
+  等待其他同事确认: 'Waiting for teammates', 全员确认后立即开场: 'Starts when everyone confirms',
+  '先邀请好友，单人确认将立即开场': 'Invite first. Confirming solo starts now.',
+  未选角色将随机分配: 'No pick? Get a random job.',
+  今日工作即将开始: 'Your shift starts in',
+  等待其他同事选择海克斯: 'Waiting for everyone to pick a perk',
   '亮起的牌可以打，点对手可换目标': 'Play a lit card. Tap an opponent to switch targets.',
   开始回合: 'Start turn',
   '▶ 演出预览': '▶ Preview',
@@ -132,7 +154,7 @@ export const english = {
   对局时长: 'Play time',
   '怎样解锁称号？': 'How do I earn titles?',
   角色统计: 'Role stats',
-  历史战绩: 'Match history',
+  查看本页战报: 'View reports from this tab',
   场次: 'Played',
   胜场: 'Wins',
   胜率: 'Win rate',
@@ -277,7 +299,7 @@ export const english = {
   '弃 1 补 1': 'Swap 1',
   '🔨 升星手牌 (1☕)': '🔨 Upgrade (1☕)',
   声音设置: 'Audio',
-  '下班交接 ⏭️': 'Clock Out ⏭️',
+
   '✨ 海克斯职场强化 · 三选一': '✨ Pick 1 of 3 Augments',
   '白银 82% · 黄金 16% · 棱彩 2% 每项可独立刷新 1 次':
     'Silver 82% · Gold 16% · Prismatic 2% · One reroll per slot',
@@ -342,6 +364,7 @@ export const english = {
   责任组: 'Team',
   优先级: 'Priority',
   完成进度: 'Progress',
+  '本页最近 10 局 · 按发生顺序记录': 'Last 10 games in this tab · Oldest event first',
   '本机最近 10 局 · 按发生顺序记录': 'Last 10 games on this device · Oldest event first',
   '搜索玩家、卡名或效果': 'Search player, card or effect',
   关闭预览: 'Close preview',
@@ -875,16 +898,16 @@ export const english = {
   '同回合先下班再健身，才能额外 +3 护盾':
     'Clock out before the gym in the same turn for +3 bonus Shield.',
   还剩: 'You have',
-  '点咖啡因，可以再出一张。想结束就点『下班交接』。':
-    'Caffeine left. Play another card or tap Clock Out.',
-  '点咖啡因，当前没有可出的牌。点『下班交接』让对手行动。':
-    'Caffeine left and no playable cards. Tap Clock Out to pass.',
+  '点咖啡因，可以再出一张。想结束就点『交接工作』。':
+    'Caffeine left. Play another card or tap Hand Off.',
+  '点咖啡因，当前没有可出的牌。点『交接工作』让对手行动。':
+    'Caffeine left and no playable cards. Tap Hand Off to pass.',
   '职场 × 生活': 'Work × Life',
-  '先出「准点下班」，再出「去健身」。同一回合按顺序出，额外 +3 护盾。':
+  '先打出下面的『准点下班』和『去健身』，再点『交接工作』。':
     'Play Out at Five, then Hit the Gym in the same turn for +3 bonus Shield.',
   联动条件: 'Combo rule',
-  '同回合先下班再健身，额外 +3 护盾。手牌已变，可继续出牌或点「下班交接」。':
-    'Clock out before the gym in one turn for +3 bonus Shield. Hand changed? Play on or tap Clock Out.',
+  '同回合先下班再健身，额外 +3 护盾。手牌已变，可继续出牌或点「交接工作」。':
+    'Play Out at Five and Hit the Gym below, then tap Hand Off.',
   同名牌自动合成: 'Duplicates merge',
   '两张「拆分需求」合成一张★，心态扣减从 3 升到 5。点这张牌试试。':
     'Two copies of Break It Down make a ★ card. Damage goes from 3 to 5. Give it a try.',
@@ -894,9 +917,9 @@ export const english = {
     'Target locked. Tap Break It Down below to deal 3 damage.',
   自动合成: 'Auto-merge',
   自由出牌: 'Your call',
-  '摸到同名的一星牌会自动合成。你可以继续出牌或点「下班交接」。':
-    'Matching base cards merge on draw. Play on or tap Clock Out.',
-  '点亮起的手牌即可出牌，也可以点「下班交接」。': 'Tap a lit card to play or tap Clock Out.',
+  '摸到同名的一星牌会自动合成。你可以继续出牌或点「交接工作」。':
+    'Matching base cards merge on draw. Play on or tap Hand Off.',
+  '点亮起的手牌即可出牌，也可以点「交接工作」。': 'Tap a lit card to play or tap Hand Off.',
   合成: 'Merge',
   '入职短局 · 3 轮': 'Orientation · 3 rounds',
   '📋 → −3 心态': '📋 → −3 Sanity',
@@ -950,8 +973,8 @@ export const english = {
   暂无手牌: 'Hand empty',
   '· 可出': '· Playable',
   '· 左右滑动查看': '· Swipe for more',
-  下班交接: 'Clock Out',
-  结束回合: 'End turn',
+  交接工作: 'Hand Off',
+
   开放工位: 'Open Office',
   公屏: 'Chat',
   更多: 'More',

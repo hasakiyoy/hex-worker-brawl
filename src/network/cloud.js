@@ -111,6 +111,7 @@ function state(msg, restoring) {
     joinHandshakeDone: true,
     recovery: 0,
     cloudDraft: msg.draft,
+    stage: msg.stage && { ...msg.stage, offset: Date.now() - msg.stage.now },
   });
   Object.assign(game, {
     size: msg.size,
@@ -127,15 +128,16 @@ function state(msg, restoring) {
     if (previous) returnToSetup();
     el('roomCodeText').textContent = el('joinCodeInput').value = msg.code;
     if (document.activeElement !== el('nickInput')) el('nickInput').value = mine.name;
-    el('job').value = mine.role;
-    jobTip();
+    if (mine.role) {
+      el('job').value = mine.role;
+      jobTip();
+    }
     el('btnCopyRoom').disabled = false;
     el('btnCreateRoom').textContent = '重置房号';
     el('hostHint').textContent = '云端房间 · 全员准备后，空位由 AI 补齐';
     el('guestRosterBox').classList.toggle('hidden', mine.isHost);
     el('btnSpecRoom').disabled = el('btnJoinRoom').disabled = true;
-    for (const id of ['hostRosterBox', 'btnHostStartGame'])
-      el(id).classList.toggle('hidden', !mine.isHost);
+    for (const id of ['hostRosterBox']) el(id).classList.toggle('hidden', !mine.isHost);
     el('lobbyChatBox').classList.remove('hidden');
     setMode(msg.size);
     renderRosters();
@@ -248,7 +250,14 @@ function connect(hello) {
   setConnStatus(false, '正在连接云端房间…');
   dial();
 }
-export function openCloud(type, code, watch = false, quick = false, size = game.size, afterTutorial = false) {
+export function openCloud(
+  type,
+  code,
+  watch = false,
+  quick = false,
+  size = game.size,
+  afterTutorial = false,
+) {
   connect({
     type,
     code,
@@ -256,6 +265,7 @@ export function openCloud(type, code, watch = false, quick = false, size = game.
     quick,
     ...(afterTutorial ? { afterTutorial: true } : {}),
     name: getMyNick(),
+    turnSeconds: Number(el('turnLimit').value),
     role: chosenRole(),
     deck: game.deck,
     shift: game.shift,

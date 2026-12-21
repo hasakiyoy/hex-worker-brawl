@@ -54,7 +54,6 @@ test('桌面房主设置倍速，队员和中途加入的观众跟随，不能�
   const player = await join('#btnJoinRoom');
   await host.click('#ready');
   await player.click('#ready');
-  await host.click('#btnHostStartGame');
   for (const tab of [host, player]) await tab.click('[data-pick="0"]');
   await host.selectOption('#pace', '1.5');
   await expect(player.locator('#pace')).toHaveValue('1.5');
