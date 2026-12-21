@@ -716,10 +716,10 @@ header .header-right button:hover {
 #codexGrid .card-item[data-fee][data-frame] {
   --art-height: 83px;
   --title-height: 38px;
-  --card-height: 343px;
+  --card-height: 232px;
 }
 html:lang(en) #codexGrid .card-item[data-fee][data-frame] {
-  --card-height: 407px;
+  --card-height: 264px;
 }
 #codexGrid .card-art:has(.comicPanel) {
   position: relative;
@@ -733,10 +733,7 @@ html:lang(en) #codexGrid .card-item[data-fee][data-frame] {
   max-width: 72%;
   line-height: 1.12;
 }
-#codexGrid .card-item .codexUpgrade {
-  background: linear-gradient(180deg, #ffda810b, transparent);
-}
-#codexGrid .card-item .codexUpgrade strong {
+#codexGrid.showUpgrades .card-name {
   color: #ffe69a;
 }
 #codexGrid .card-item:hover {
@@ -1306,6 +1303,36 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
   color: var(--pen);
   border-color: white;
 }
+#codexGrade {
+  display: flex;
+  flex: none;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: #101528;
+  border: 1px solid #525f84;
+}
+#codexGrade button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: #d3d9ed;
+  white-space: nowrap;
+  padding: 6px 13px;
+  font: 800 13px/1.25 system-ui;
+}
+#codexGrade button[aria-pressed='false']:hover {
+  background: #3b456b;
+}
+#codexGrade [aria-pressed='true'] {
+  color: #10182a;
+  background: #b9eaff;
+  box-shadow: inset 0 1px #fff9;
+}
+#codexGrade [data-grade='star'][aria-pressed='true'] {
+  background: #ffdb80;
+}
 #codexModal #codexGrid {
   scrollbar-color: #717da0 transparent;
 }
@@ -1360,13 +1387,18 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
   }
   #codexModal .catalogTools {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  #codexGrade button {
+    padding: 7px 8px;
+    font-size: 12px;
   }
   #codexModal #findCard {
     width: 100%;
   }
   #codexModal #codexRule {
+    grid-column: 1 / -1;
     margin: 0;
     line-height: 1.25;
   }
@@ -1374,9 +1406,6 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
 @media (max-width: 380px) {
   #codexGrid .card-item .card-name {
     font-size: 12px;
-  }
-  #codexModal .codexUpgrade strong {
-    font-size: 11px;
   }
 }
 

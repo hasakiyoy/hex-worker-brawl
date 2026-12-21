@@ -33,16 +33,21 @@ for (const [width, height, locale] of [
         return [slots.size, sheets.size];
       });
       expect(stats).toEqual([200, 11]);
-      const clipped = await page
-        .locator(
-          '#codexGrid :is(.card-name, .card-desc, .codexUpgrade strong, .codexUpgrade .effectList)',
-        )
-        .evaluateAll((nodes) =>
-          nodes
-            .filter((el) => el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2)
-            .map((el) => el.textContent),
-        );
-      expect(clipped).toEqual([]);
+      for (const grade of ['star', 'base']) {
+        await page.click('#codexGrade [data-grade=' + grade + ']');
+        await expect(page.locator('#codexGrid .card-name')).toHaveCount(200);
+        await expect(page.locator('#codexGrid .effectList')).toHaveCount(200);
+        const clipped = await page
+          .locator('#codexGrid :is(.card-name, .card-desc, .effectList)')
+          .evaluateAll((nodes) =>
+            nodes
+              .filter(
+                (el) => el.scrollHeight > el.clientHeight + 2 || el.scrollWidth > el.clientWidth + 2,
+              )
+              .map((el) => el.textContent),
+          );
+        expect(clipped).toEqual([]);
+      }
       await page.fill('#findCard', '浓缩两份');
       await expect(faces).toHaveCount(1);
       const art = (el) => el.evaluate((node) => node.dataset.sheet + ' ' + node.getAttribute('style'));

@@ -4,8 +4,8 @@
   border: 1px solid var(--border);
   border-radius: 22px;
   padding: 22px;
-  max-width: 940px;
-  width: 100%;
+  /* Use two thirds on wide desktops and keep six columns on smaller laptops. */
+  width: min(100%, max(1024px, 200vw / 3));
   max-height: 88vh;
   display: flex;
   flex-direction: column;

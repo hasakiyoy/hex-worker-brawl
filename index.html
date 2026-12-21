@@ -8,6 +8,7 @@
     <script type="importmap">
       {
         "imports": {
+          "./src/ui/catalog.js": "./src/ui/catalog.js?v=0322",
           "./src/ui/augments.js": "./src/ui/augments.js?v=841d6a8",
           "./src/game/offers.js": "./src/game/offers.js?v=841d6a8",
           "./src/ui/scenes.js": "./src/ui/scenes.js?v=841d6a8",
@@ -19,7 +20,7 @@
     <link rel="stylesheet" href="./styles/base.css" />
     <link rel="stylesheet" href="./styles/lobby.css" />
     <link rel="stylesheet" href="./styles/arena.css" />
-    <link rel="stylesheet" href="./styles/dialogs.css" />
+    <link rel="stylesheet" href="./styles/dialogs.css?v=0322" />
     <link rel="stylesheet" href="./styles/theme.css" />
     <link rel="stylesheet" href="./styles/cards.css" />
     <link rel="stylesheet" href="./styles/battlefield.css" />
@@ -46,10 +47,10 @@
     <link rel="stylesheet" href="./styles/gifts.css" />
     <link rel="stylesheet" href="./styles/battle-readout.css" />
     <link rel="stylesheet" href="./styles/desk.css" />
-    <link rel="stylesheet" href="./styles/effect-tags.css" />
+    <link rel="stylesheet" href="./styles/effect-tags.css?v=0322" />
     <link rel="stylesheet" href="./assets/driver/driver.css" />
     <link rel="stylesheet" href="./styles/tour.css" />
-    <link rel="stylesheet" href="./styles/comic.css?v=841d6a8" />
+    <link rel="stylesheet" href="./styles/comic.css?v=0322" />
     <link rel="stylesheet" href="./styles/shift.css?v=841d6a8" />
   </head>
   <body>
@@ -493,7 +494,12 @@
             type="search"
             placeholder="搜索牌名或效果"
             aria-label="搜索牌名或效果"
-          /><span id="codexRule"></span>
+          />
+          <div id="codexGrade" role="group" aria-labelledby="catalogTitle">
+            <button type="button" data-grade="base" aria-pressed="true" data-en="Base">普通</button>
+            <button type="button" data-grade="star" aria-pressed="false" data-en="★ Upgraded">★ 升星</button>
+          </div>
+          <span id="codexRule"></span>
         </div>
         <div class="codex-filters" id="codexFilters">
           <button class="filter-pill active" data-cat="ALL">全部</button>
