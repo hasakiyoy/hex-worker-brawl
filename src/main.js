@@ -1,3 +1,4 @@
+import { openBasics } from './ui/basics.js';
 import { initEffectTags } from './ui/effectTags.js';
 import { initReel } from './ui/reel.js';
 import { initProfile } from './ui/profile.js';
@@ -67,7 +68,9 @@ window.addEventListener('pagehide', () => {
   if (!net.cloudSend && net.currentRoomCode) leaveRoom();
 });
 
-el('quickHire').onclick = startTrainingMatch;
+el('quickHire').onclick = () => {
+  if (!net.currentRoomCode && !game.match) openBasics({ start: startTrainingMatch });
+};
 el('friends').onclick = () => {
   if (net.mode === 'bot') document.querySelector('[data-mode="host"]').click();
   document.querySelector('.tabs').scrollIntoView({ block: 'center' });

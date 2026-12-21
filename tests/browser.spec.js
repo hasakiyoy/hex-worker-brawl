@@ -153,6 +153,7 @@ test.describe('触摸屏', () => {
     await page.tap('#useScene');
     await expect(page.locator('html')).toHaveAttribute('data-scene', 'night');
     await page.tap('#quickHire');
+    await page.tap('#practiceStart');
     const hint = page.locator('#mobileFlow');
     await expect(hint).toContainText('打出第一张牌');
     await expect(hint).not.toContainText('合成');
@@ -208,6 +209,7 @@ test.describe('触摸屏', () => {
 
   test('教学出牌后按可出手牌提示，手动交接后才轮到陪练', async ({ page }) => {
     await page.tap('#quickHire');
+    await page.tap('#practiceStart');
     const body = page.locator('#mobileFlow .coachBody');
     const end = page.locator('#moEnd');
     await expect(end).toHaveText('交接工作');
@@ -243,7 +245,8 @@ test.describe('触摸屏', () => {
     // Pick a different agenda to distinguish it from the tutorial.
     await page.tap('[data-shift=fire]');
     await page.tap('#quickHire');
-    await page.tap('#mobileFlow button');
+    await page.tap('#practiceStart');
+    await page.tap('#mobileFlow .coachLine button');
     await page.tap('.moCard.playable');
     await page.tap('.moDesk.legal');
     await page.tap('#moPlay');
@@ -255,7 +258,7 @@ test.describe('触摸屏', () => {
     await page.tap('#moPlay');
     await expect(page.locator('.moCard.star')).toHaveCount(1);
     await expect(page.locator('#moFloor')).toContainText('免打扰');
-    await expect(page.locator('#mobileFlow button')).toHaveText('展开提示');
+    await expect(page.locator('#mobileFlow .coachLine button')).toHaveText('展开提示');
     const handIds = () => page.evaluate(async () => {
       const { getMe } = await import('/src/game/match.js');
       return getMe().hand.map((c) => c.uid);
@@ -431,11 +434,9 @@ test('桌面端三种棋盘保留目标、手牌与交接操作，含 5v5 和总
 test('Driver.js 只引导入职操作，允许跳过、恢复和直接操作', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.click('#quickHire');
+  await page.click('#practiceStart');
   const tip = page.locator('.shiftTour');
-  await expect(tip).toContainText('咖啡因');
-  await tip.getByText('下一步 →').click();
-  await expect(tip).toContainText('心态高');
-  await tip.getByText('下一步 →').click();
+  await expect(tip).toContainText('实战练习');
   await expect(tip).toContainText('拆分需求');
   await page.click('.moCard.playable');
   await expect(tip).toContainText('锁定本次目标');
@@ -459,6 +460,7 @@ test('教程接普通 AI：关动画仍显示原文和战报实扣，点击后�
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'off');
   await page.click('#quickHire');
+  await page.click('#practiceStart');
   await page.locator('#deskFlow button').first().click();
   for (const name of ['拆分需求', '拆分需求', '准点下班', '去健身']) {
     if (name === '拆分需求') await page.click('#field .pawn.aim');
