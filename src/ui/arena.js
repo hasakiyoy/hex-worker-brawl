@@ -1,3 +1,5 @@
+import { cardArt, frame, stickerIndex } from './art.js';
+import { renderEffects } from './effects.js';
 import { bossRules, sweepDamage } from '../game/chief.js';
 import { initSpeed, renderSpeed } from './speed.js';
 import { initMobile, syncMobile } from './mobile.js';
@@ -61,6 +63,7 @@ function buildCardElement(card, canPlay, effCost) {
     (tagCls === 'trick' ? ' chaotic' : '') +
     (canPlay ? '' : ' disabled');
   div.dataset.fee = effCost;
+  div.dataset.frame = frame(card);
   if (card.rarity) div.dataset.rare = card.rarity;
   div.dataset.tip =
     (isStar ? card.upName : card.name) +
@@ -72,7 +75,7 @@ function buildCardElement(card, canPlay, effCost) {
         <span class="cost-orb">${effCost}</span>${effCost < card.cost ? '<s class="was">' + card.cost + '</s>' : ''}
         <span class="card-tag ${tagCls}">${card.type}</span>
       </div>
-      <div class="card-art">${card.art}</div>
+      <div class="card-art">${cardArt(card)}</div>
       <div class="card-name ${isStar ? 'gold-txt' : ''}">${isStar ? card.upName.replace(/★/g, '') : card.name}</div>
       <div class="card-desc">${isStar ? card.upDesc : card.desc}</div>
     `;
@@ -307,8 +310,7 @@ function renderArena(restoreAudio = false) {
     ? '上次出牌  ·  ' +
       game.match.lastActor +
       '　' +
-      c.art +
-      ' ' +
+      (stickerIndex(c) < 0 ? c.art + ' ' : '') +
       (c.star === 2 ? c.upName : c.name) +
       '　' +
       (c.paid ?? c.cost) +
@@ -323,6 +325,8 @@ function renderArena(restoreAudio = false) {
     stage.textContent = `♛ ${game.match.lastActor} · ${c.name} → 全体打工人 · 群伤 ${game.match.fx.amount}`;
   stage.classList.toggle('sweep', !!game.match.fx?.sweep);
   if (c?.gymLink) stage.textContent += ' · 额外 +3 护盾';
+  if (c && stickerIndex(c) >= 0 && !game.match.fx?.sweep)
+    stage.insertAdjacentHTML('afterbegin', cardArt(c));
   stage.classList.toggle('linkedGym', !!c?.gymLink);
   renderFlow(el('deskFlow'), {
     g: game.match,
@@ -334,6 +338,7 @@ function renderArena(restoreAudio = false) {
   });
   renderStatus();
   syncMobile();
+  renderEffects(game.match, observing ? null : me, restoreAudio === true);
 }
 
 function enterArenaView(restoring = false) {

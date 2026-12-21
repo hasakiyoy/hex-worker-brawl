@@ -1,3 +1,4 @@
+import { portrait } from './art.js';
 import { roles } from '../data/roles.js';
 import { el } from './dom.js';
 
@@ -31,7 +32,9 @@ export function drawCareer({ stats, recent, next }) {
     row.dataset.role = role.id;
     const label = cell('th', '');
     label.scope = 'row';
-    label.append(cell('span', role.icon), cell('span', role.name));
+    const icon = cell('span', '');
+    icon.innerHTML = portrait({ role: role.id });
+    label.append(icon, cell('span', role.name));
     row.append(label, cell('td', games), cell('td', wins), cell('td', rate(wins, games)));
   }
   const log = el('profileRecent');

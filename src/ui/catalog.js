@@ -1,3 +1,4 @@
+import { cardArt, frame } from './art.js';
 import { enText } from '../i18n/messages.js';
 import { themes, validDeck } from '../data/decks.js';
 import { game, ui } from '../session.js';
@@ -53,6 +54,7 @@ function renderCodexGrid() {
     const div = document.createElement('div');
     div.className = 'card-item';
     div.dataset.fee = c.cost;
+    div.dataset.frame = frame(c);
     if (c.rarity) div.dataset.rare = c.rarity;
     div.style.width = '100%';
 
@@ -60,7 +62,7 @@ function renderCodexGrid() {
     div.dataset.tip = c.upName + '｜' + c.upDesc;
     div.innerHTML = `
         <div class="card-top"><span class="cost-orb">${c.cost}</span><span class="card-tag">${c.type}</span></div>
-        <div class="card-art">${c.art}</div>
+        <div class="card-art">${cardArt(c)}</div>
         <div class="card-name">${c.name}</div>
         <div class="card-desc">${c.desc}<br><span style="color:var(--gold);font-size:10px;">★ ${c.upName.replace(/★/g, '')} · ${c.upDesc}</span></div>
       `;

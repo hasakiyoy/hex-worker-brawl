@@ -1,0 +1,36 @@
+// Keep only public seat values and our own card identities. Snapshots may mutate in place.
+export function visualTracker() {
+  let previous;
+  return (g, me, restore = false) => {
+    const old = previous;
+    const next = {
+      game: g.game,
+      round: g.roundNum,
+      seq: g.fx?.seq ?? 0,
+      seats: g.players.map((p) => ({ id: p.id, hp: p.hp, shield: p.shield, rage: p.rage })),
+      owner: me?.id,
+      hand: me?.hand.map((c) => ({ uid: c.uid, star: c.star })) ?? [],
+    };
+    const same = old?.game === next.game && !!old;
+    if (same && (next.seq < old.seq || next.round < old.round)) return null;
+    previous = next;
+    if (!same || restore) return null;
+    const play = next.seq > old.seq ? g.fx : null;
+    const changes = [];
+    next.seats.forEach((p, i) => {
+      const before = old.seats[i];
+      if (!before || p.id !== before.id) return;
+      const hp = p.hp - before.hp,
+        shield = p.shield - before.shield;
+      const rage = p.rage && !before.rage;
+      if (hp || shield || rage)
+        changes.push({ i, hp, shield, broken: before.shield > 0 && p.shield === 0, rage });
+    });
+    const stars = [];
+    if (me && old.owner === me.id)
+      next.hand.forEach((c, i) => {
+        if (c.star === 2 && !old.hand.some((x) => x.uid === c.uid && x.star === 2)) stars.push(i);
+      });
+    return play || changes.length || stars.length ? { play, changes, stars } : null;
+  };
+}

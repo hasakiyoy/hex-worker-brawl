@@ -62,6 +62,7 @@ export function showResults(alive) {
     }),
   );
   const modal = el('endModal');
+  modal.dataset.outcome = !champ ? 'draw' : net.isSpectator ? 'watch' : won ? 'win' : 'loss';
   modal.dataset.linked = String(!net.isSpectator && !!getMe()?.shiftNotes?.links);
   modal.classList.remove('hidden');
   modal.onpointerdown = modal.onkeydown = () => {

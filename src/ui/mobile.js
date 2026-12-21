@@ -1,5 +1,5 @@
 import { sourceText } from '../i18n/index.js';
-import { battleTime } from '../game/speed.js';
+import { cardArt, frame, portrait, stickerIndex } from './art.js';
 import { renderFlow } from './flow.js';
 import { linked, statusOf, shiftOf, dayText } from '../data/day.js';
 import { game, ui } from '../session.js';
@@ -9,14 +9,14 @@ import { roleOf } from '../data/roles.js';
 import { titleLabel } from '../data/identities.js';
 import { bonusReady, themes } from '../data/decks.js';
 import { el, escapeHtml as esc } from './dom.js';
-import { portrait } from './board.js';
+
 import { playOwn } from './choices.js';
 import { toggleChat } from './chat.js';
 
 const phone = matchMedia(
   '(max-width:760px), (pointer:coarse) and (max-width:960px) and (max-height:500px)',
 );
-let selected, attack, aid, turnKey, lastFx, focusKey;
+let selected, attack, aid, turnKey, focusKey;
 function reset(uid = null) {
   selected = uid;
   attack = aid = null;
@@ -195,7 +195,11 @@ function drawFloor(s) {
   const banner =
     '<div class="moLast' +
     (linkedGym ? ' linkedGym' : !choosing && g.fx?.sweep ? ' sweep' : '') +
-    '"><span>' +
+    '">' +
+    (!choosing && g.lastCard && !g.fx?.sweep && stickerIndex(g.lastCard) >= 0
+      ? cardArt(g.lastCard)
+      : '') +
+    '<span>' +
     focus +
     '</span></div>';
   const field = el('moFloor');
@@ -217,38 +221,6 @@ function drawFloor(s) {
     const target = field.querySelector(s.need ? '.legal' : s.c ? '.marked' : '.onTurn');
     if (target) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
-  const f = g.fx;
-  if (!f || lastFx === g.game + f.seq) return;
-  lastFx = g.game + f.seq;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  f.to.forEach((i) => {
-    const node = field.querySelector('[data-desk="' + i + '"]');
-    if (f.sweep && node) {
-      const stamp = document.createElement('i');
-      stamp.className = 'sweepStamp';
-      stamp.textContent = '♛';
-      node.append(stamp);
-      stamp.animate(
-        [
-          { transform: 'translateY(-14px) scale(1.6)', opacity: 0 },
-          { transform: 'scale(1)', opacity: 1, offset: 0.28 },
-          { transform: 'scale(0.8)', opacity: 0 },
-        ],
-        { duration: battleTime(920) },
-      ).onfinish = () => stamp.remove();
-    }
-    node?.animate([{ filter: 'brightness(2)' }, { filter: 'brightness(1)' }], {
-      duration: battleTime(670),
-    });
-    if (!node || !f.delta[i]) return;
-    const delta = document.createElement('strong');
-    delta.className = 'moDelta';
-    delta.textContent = (f.delta[i] > 0 ? '+' : '') + f.delta[i];
-    node.append(delta);
-    delta.animate([{ transform: 'translateY(8px)' }, { transform: 'translateY(-16px)', opacity: 0 }], {
-      duration: battleTime(f.sweep ? 1550 : 1100),
-    }).onfinish = () => delta.remove();
-  });
 }
 
 function button(id) {
@@ -310,8 +282,8 @@ function drawHand(s) {
               : x.shield
                 ? 'guard'
                 : 'other';
-        return `<button data-hand="${i}" aria-pressed="${x === c}" class="moCard ${kind} ${can ? 'playable' : ''} ${star ? 'star' : ''}">
-    <b>${getEffectiveCost(pov, x)}</b><em>${can ? '可出' : star ? '★' : ''}</em><i>${x.art}</i><strong>${bonusReady(pov, x) || linked(pov, x) ? '✦ ' : ''}${esc(cardTitle(x))}</strong></button>`;
+        return `<button data-frame="${frame(x)}" data-hand="${i}" aria-pressed="${x === c}" class="moCard ${kind} ${can ? 'playable' : ''} ${star ? 'star' : ''}">
+    <b>${getEffectiveCost(pov, x)}</b><em>${can ? '可出' : star ? '★' : ''}</em><i>${cardArt(x)}</i><strong>${bonusReady(pov, x) || linked(pov, x) ? '✦ ' : ''}${esc(cardTitle(x))}</strong></button>`;
       })
       .join('') || (pov?.handCount != null ? '<span>手牌仅本人可见</span>' : '<span>暂无手牌</span>');
   row.scrollLeft = offset;

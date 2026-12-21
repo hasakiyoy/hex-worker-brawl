@@ -1,0 +1,422 @@
+/* Office sticker set. Portraits and gear share atlases across both boards. */
+.crewCut {
+  overflow: hidden;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+#crewPicker {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: 15px 0 8px;
+}
+#crewPicker button {
+  --spot: #dc8fff;
+  background:
+    radial-gradient(
+      ellipse at 50% 78%,
+      color-mix(in srgb, var(--spot) 28%, transparent),
+      transparent 73%
+    ),
+    linear-gradient(145deg, #373450, #1d1c30);
+  position: relative;
+  border-radius: 12px;
+  border: 1px solid #514b68;
+  color: #e9e8f6;
+  font:
+    700 12px/1.2 system-ui,
+    sans-serif;
+  padding: 6px 2px;
+  cursor: pointer;
+  min-width: 0;
+}
+#crewPicker button:nth-child(2) {
+  --spot: #70c9ff;
+}
+#crewPicker button:nth-child(3) {
+  --spot: #ffd285;
+}
+#crewPicker button:nth-child(4) {
+  --spot: #7beadc;
+}
+#crewPicker button:nth-child(5) {
+  --spot: #ff71c6;
+}
+#crewPicker button:nth-child(6) {
+  --spot: #81fca3;
+}
+#crewPicker .crewCut {
+  display: block;
+  width: min(100%, 80px);
+  margin: 0 auto 4px;
+  transition: transform 0.18s ease;
+  filter: drop-shadow(0 3px 2px #120e24aa);
+}
+#crewPicker span {
+  font-size: 12px;
+  font-weight: 750;
+  display: block;
+  overflow-wrap: anywhere;
+}
+#crewPicker button:is(:hover, :focus-visible) {
+  border-color: var(--spot);
+}
+#crewPicker button[aria-pressed='true'] {
+  color: #ddff63;
+  border-color: #dbff50;
+  box-shadow:
+    0 0 0 1px #deff55,
+    inset 0 -18px 20px #13212480;
+}
+#crewPicker button:is(:hover, [aria-pressed='true']) svg {
+  transform: translateY(-4px) rotate(-4deg) scale(1.08);
+}
+#crewPicker button[aria-pressed='true']:after {
+  content: '✓';
+  position: absolute;
+  inset: -5px -3px auto auto;
+  width: 17px;
+  line-height: 17px;
+  color: #142116;
+  background: #deff55;
+  border-radius: 50%;
+  font-weight: 900;
+}
+#roleRows .crewCut {
+  width: 28px;
+  vertical-align: middle;
+}
+#field .pawn i .crewCut {
+  width: clamp(24px, 19cqh, 79px);
+  scale: 1.13;
+}
+.moAvatar .crewCut {
+  width: auto;
+  max-width: 100%;
+}
+@media (max-width: 540px) {
+  #crewPicker {
+    gap: 4px;
+  }
+  #crewPicker span {
+    font-size: clamp(9px, 2.55vw, 12px);
+  }
+  #crewPicker button {
+    padding: 5px 1px;
+    border-radius: 8px;
+  }
+  html:lang(en) #crewPicker {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  html:lang(en) #crewPicker button {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  html:lang(en) #crewPicker .crewCut {
+    width: 35%;
+    margin: 0;
+  }
+}
+.inkSticker {
+  width: 1.4em;
+  height: 1.4em;
+  display: inline-block;
+  vertical-align: middle;
+  background: url('../assets/stickers.webp') no-repeat;
+  background-size: 400% 400%;
+  pointer-events: none;
+}
+.inkSticker.special {
+  background-image: url('../assets/special.webp');
+  background-size: 600% 600%;
+}
+.moLast > .inkSticker,
+#lastPlayedWrap > .inkSticker {
+  flex: none;
+  width: 1.45em;
+  height: 1.45em;
+  margin-right: 5px;
+}
+#arenaView .card-art .inkSticker {
+  scale: 1.18;
+}
+.card-art .inkSticker {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.card-item[data-fee] .card-art:has(.inkSticker):before {
+  transform: rotate(45deg) scale(0.87);
+  border: none;
+  opacity: 0.75;
+}
+.moCard .inkSticker {
+  width: 1.09em;
+  height: 1.09em;
+  vertical-align: top;
+}
+[data-frame='prism'] {
+  --foil: #91fff3;
+  --endfoil: #feadff;
+}
+[data-frame='chaos'] {
+  --foil: #ff8d9a;
+  --endfoil: #ffcf69;
+}
+[data-frame='ultimate'] {
+  --foil: #fff8ac;
+  --endfoil: #fe9935;
+}
+body .card-item[data-fee][data-frame]:not([data-frame='standard']),
+.moCard[data-frame]:not([data-frame='standard']) {
+  background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--foil) 19%, transparent), transparent 60%)
+      padding-box,
+    linear-gradient(160deg, var(--wash, #312c4d), #151422 80%) padding-box,
+    linear-gradient(140deg, var(--endfoil), #fff 24%, var(--foil) 40%, var(--endfoil) 70%, var(--foil))
+      border-box;
+}
+:is(.moCard, .card-item)[data-frame]:not([data-frame='standard']):after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  border-radius: inherit;
+  border: 1px solid color-mix(in srgb, var(--foil) 60%, transparent);
+  clip-path: polygon(
+    0 0,
+    23% 0,
+    0 24%,
+    0 76%,
+    23% 100%,
+    77% 100%,
+    100% 76%,
+    100% 24%,
+    77% 0,
+    100% 0,
+    100% 100%,
+    0 100%
+  );
+}
+.moCard[data-frame]:not([data-frame='standard']):not(.playable):not([aria-pressed='true']) {
+  border-color: transparent;
+}
+.card-item[data-frame='ultimate'] .card-name {
+  color: #fff2a7;
+  text-shadow: 0 1px 8px #ff9b3b88;
+}
+#moFloor {
+  position: relative;
+}
+.battleFx,
+.battleFx * {
+  pointer-events: none !important;
+  user-select: none;
+}
+.battleFx {
+  position: absolute;
+  z-index: 8;
+  line-height: 1.1;
+  left: 50%;
+  top: 50%;
+}
+:is(#field, #moFloor) em.flight {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 46px;
+  margin: -23px -18px;
+  font: 24px/1 sans-serif;
+  background: linear-gradient(140deg, #593389, #221a3d);
+  border: 2px solid #d8b7ff;
+  border-radius: 7px;
+  box-shadow:
+    -6px 5px 0 -2px #a25aea85,
+    0 7px 18px #0c102488;
+}
+:is(#field, #moFloor) em:is(.goldFlight, .sweep) {
+  color: #ffefbc;
+  background: linear-gradient(155deg, #df6c39, #761a38);
+  border-color: #ffdb74;
+  box-shadow: 0 0 18px #ffae00;
+}
+.pulse {
+  width: 58px;
+  height: 58px;
+  margin: -29px;
+  border-radius: 50%;
+  border: 3px solid;
+  box-shadow: inset 0 0 15px currentColor;
+}
+.healPlus {
+  color: #97ffd7;
+  font: bold 23px/1 Arial;
+  text-shadow: 0 2px 1px #14553b;
+}
+.spark {
+  height: 10px;
+  width: 6px;
+  clip-path: polygon(45% 0, 100% 42%, 60% 100%, 0 55%);
+}
+.battleFx.deltaPop {
+  inset: 29% 0 auto;
+  font: 1000 23px/1.15 system-ui;
+  text-shadow:
+    0 2px 2px #080621,
+    1px -1px 2px #090925;
+  text-align: center;
+}
+.fxStamp {
+  top: 68%;
+  background: #2e1f1a;
+  color: #ffdb68;
+  font: bold 12px/1.2 system-ui;
+  border: 2px solid;
+  border-radius: 5px;
+  white-space: nowrap;
+  padding: 3px 6px;
+  box-shadow: 0 2px 8px #10101ccc;
+}
+.breakStamp {
+  background: #18253d;
+  color: #94edff;
+}
+.rageStamp {
+  color: #fff0a5;
+  background: #a51e36;
+  box-shadow: 0 0 18px #ff7732;
+}
+.starStamp {
+  top: 51%;
+  z-index: 10;
+}
+.fuse {
+  inset: 1px;
+  border: 2px solid #fff2bf;
+  border-radius: 10px;
+  background: linear-gradient(150deg, #ffd74d80, #ff9c00d9);
+}
+.ultimateCall {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 24px;
+  max-width: 95%;
+  width: max-content;
+  border-block: 2px solid #ffdc76;
+  box-shadow: 0 0 24px #ffb41155;
+  color: #fff7c4;
+  background: linear-gradient(120deg, #713122, #231937 48%, #6f2e22);
+  font: 900 italic clamp(14px, 2vw, 22px) / 1.2 system-ui;
+  text-align: center;
+}
+.ultimateCall .inkSticker {
+  width: 2.1em;
+  height: 2.1em;
+  flex-shrink: 0;
+}
+.motionField {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 700;
+  gap: 8px;
+  margin: 12px 0 20px;
+  font-size: 14px;
+}
+.motionField select {
+  padding: 9px;
+  border-radius: 8px;
+  border: 1px solid #73679b;
+  background: #29263d;
+  color: white;
+  font: inherit;
+}
+#systemMotion {
+  color: #c4c4dc;
+  font-size: 12px;
+  margin: -10px 0 12px;
+}
+#endModal[data-outcome='win'] .modal-box {
+  border-color: #f2c06f;
+  background: radial-gradient(ellipse at 50% 0%, #64442d, transparent 43%), #201f35;
+}
+#endModal[data-outcome='loss'] .modal-box {
+  border-color: #a39ceb;
+  background: radial-gradient(ellipse at 50% 0%, #393967, transparent 45%), #201f35;
+}
+html[data-motion='full'] #endModal[data-outcome='win'] #endIcon {
+  animation: award 0.59s ease-out;
+}
+html[data-motion='full'] #endModal[data-outcome='loss'] #endIcon {
+  animation: overtime 0.54s ease-out;
+}
+html[data-motion='full'] #endModal[data-outcome='win'] #endTitle {
+  animation: shimmer 0.68s ease-out;
+}
+@keyframes award {
+  0% {
+    transform: translateY(-16px) rotate(-20deg) scale(0.4);
+  }
+  55% {
+    transform: rotate(9deg) scale(1.28);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes overtime {
+  0% {
+    transform: translateY(-22px);
+  }
+  55% {
+    transform: translateY(3px) rotate(-12deg);
+  }
+  77% {
+    transform: translateY(-4px) rotate(6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes shimmer {
+  45% {
+    text-shadow: 0 0 14px #ffd14c;
+    color: #fff9be;
+  }
+}
+html[data-motion='lite'] :is(.crewCut, .moAvatar, .card-art, .moCard i) {
+  filter: none !important;
+}
+html[data-motion='lite'] * {
+  backdrop-filter: none !important;
+  animation: none !important;
+  transition: none !important;
+}
+html[data-motion='off'] *,
+html[data-motion='off'] *:before,
+html[data-motion='off'] *:after,
+html[data-motion='lite'] *:before,
+html[data-motion='lite'] *:after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+.battleFx.rageCurtain {
+  left: 0;
+  width: 100%;
+  height: 100%;
+  box-shadow:
+    inset 0 0 38px #ff432bcc,
+    inset 0 0 5px #ffcb58;
+  background: linear-gradient(126deg, #ff473f61, transparent 28%, transparent 72%, #ff473f61);
+  z-index: 5;
+}
+html[data-motion='off'] .battleFx {
+  display: none !important;
+}
