@@ -1,7 +1,7 @@
 import { damage, enrage } from './chief.js';
 import { intercept } from './day.js';
 import { game } from '../session.js';
-import { forgePlan } from './cards.js';
+import { forgePlan, makeCard, promotion } from './cards.js';
 import { emit } from './events.js';
 import { enemy } from './match.js';
 import { broadcastLog } from './reports.js';
@@ -33,26 +33,29 @@ function dealDamageWithTrap(attacker, target, rawDmg, ignoreShield = false, rage
   return rawDmg;
 }
 
-function executeForgeCard(actorId, uid = null, auto = false) {
+function executeForgeCard(actorId, uid = null, auto = false, promote = false) {
   if (!game.match || game.match.winnerId) return;
   const p = game.match.players[game.match.activeIdx],
     plan = forgePlan(p);
   if (!plan || p.id !== actorId || p.hp <= 0 || p.mana < plan.cost) return;
   const pool = p.hand.filter((c) => c.star === 1);
   const pick =
-    uid == null ? pool[Math.floor(Math.random() * pool.length)] : pool.find((c) => c.uid === uid);
+    uid == null ? pool[Math.floor(Math.random() * pool.length)] : p.hand.find((c) => c.uid === uid);
   if (!pick) return;
+  const next = promote && uid != null ? promotion(pick) : null;
+  if (promote ? !next : pick.star !== 1) return;
   p.mana -= plan.cost;
   if (plan.bonus) p.bonusUsed = true;
   else p.forgedThisTurn = true;
-  pick.star = 2;
+  if (next) p.hand[p.hand.indexOf(pick)] = makeCard(next, 2, pick.discount);
+  else pick.star = 2;
   broadcastLog(
     p.name +
       ' · ' +
       (plan.cost ? '1 费' : '免费') +
       (uid == null ? '随机' : '指定') +
-      '升星 · ' +
-      (game.privateHands ? '一张手牌' : pick.upName),
+      (next ? '升费升星 · ' : '升星 · ') +
+      (game.privateHands ? '一张手牌' : (next ?? pick).upName),
     'aug',
   );
   if (!auto) {

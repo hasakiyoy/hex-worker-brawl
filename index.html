@@ -285,44 +285,49 @@
             ><span id="specOnlineTag"></span
             ><button id="chatSwitch" class="btn btn-ghost">💬 公屏</button
             ><button id="quit" class="btn btn-ghost">退出对局</button>
+            <div id="deskFlow" hidden></div>
           </div>
         </div>
         <div class="battlefield">
           <section class="core">
-            <div class="perks">
-              <div id="deskFlow" hidden></div>
-              <div class="poolhead">
-                <strong>海克斯池 · 单次概率</strong><small>悬停看效果 · 点击看持有者</small>
+            <aside class="battleSide">
+              <div id="guideSlot"></div>
+              <div class="log-box">
+                <div class="log-title">
+                  实时战报 <button id="filterLog" aria-pressed="false">只看关键</button>
+                </div>
+                <div id="battleLog" role="log"></div>
               </div>
-              <div id="pool"></div>
-              <div id="poolInfo"></div>
-              <small>加班上限 3 层，每回合每整层扣 1 心态，再减 1 层。蓝屏上限 2 费，生效后清除。</small>
-            </div>
+              <details class="perks">
+                <summary>海克斯池</summary>
+                <div id="pool"></div>
+                <div id="poolInfo"></div>
+                <small
+                  >加班上限 5 层，每回合每整层扣 1 心态，再减 1 层。蓝屏上限 2 费，生效后清除。</small
+                >
+              </details>
+            </aside>
             <div class="tableau">
               <div class="turn-banner" id="turnBanner" aria-live="polite"></div>
               <div id="field"></div>
               <div class="last-played-wrap" id="lastPlayedWrap"></div>
             </div>
-            <div class="log-box">
-              <div class="log-title">
-                实时战报 <button id="filterLog" aria-pressed="false">只看关键</button>
-              </div>
-              <div id="battleLog" role="log"></div>
-            </div>
           </section>
           <aside class="ranking">
-            <section class="wing team1">
-              <h3>
-                <span id="leftTitle"></span
-                ><button class="fold" aria-controls="leftSeats" aria-expanded="true">收起</button>
-              </h3>
+            <div class="teamTabs" role="tablist" aria-label="队伍">
+              <button id="leftTitle" class="team1" role="tab" aria-controls="bluePanel"></button>
+              <button id="rightTitle" class="team2" role="tab" aria-controls="redPanel"></button>
+            </div>
+            <section class="wing team1" id="bluePanel" role="tabpanel" aria-labelledby="leftTitle">
               <div id="leftSeats"></div>
             </section>
-            <section class="wing team2">
-              <h3>
-                <span id="rightTitle"></span
-                ><button class="fold" aria-controls="rightSeats" aria-expanded="true">收起</button>
-              </h3>
+            <section
+              class="wing team2"
+              id="redPanel"
+              role="tabpanel"
+              aria-labelledby="rightTitle"
+              hidden
+            >
               <div id="rightSeats"></div>
             </section>
           </aside>
@@ -438,6 +443,8 @@
         <div id="fees" aria-label="咖啡因费用配色">
           <span data-fee="0">0 费</span><span data-fee="1">1 费</span><span data-fee="2">2 费</span
           ><span data-fee="3">3 费</span><span data-fee="4">4 费</span><span data-fee="5">5 费</span>
+          <span data-fee="6">6 费</span><span data-fee="7">7 费</span><span data-fee="8">8 费</span
+          ><span data-fee="9">9 费</span><span data-fee="10">10 费</span>
         </div>
         <div class="codex-grid" id="codexGrid"></div>
       </div>

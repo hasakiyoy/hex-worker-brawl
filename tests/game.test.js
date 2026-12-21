@@ -19,7 +19,7 @@ function start(deck = 'office') {
 }
 
 const ids = new Set();
-for (const [key, count] of Object.entries({ office: 112, fit: 100, fun: 100, food: 100 })) {
+for (const [key, count] of Object.entries({ office: 127, fit: 115, fun: 115, food: 115 })) {
   test(key + ' 普通牌与升星牌均可结算', () => {
     const cards = themes[key].cards;
     assert.equal(cards.length, count);
@@ -46,12 +46,12 @@ for (const [key, count] of Object.entries({ office: 112, fit: 100, fun: 100, foo
 }
 test('加班和锁费上限及回合衰减', () => {
   const [me, p] = start();
-  p.poisonStacks = 4.3;
+  p.poisonStacks = 6.3;
   p.nextManaLoss = 3;
   limitDebuffs(p);
-  assert.deepEqual([p.poisonStacks, p.nextManaLoss], [3, 2]);
+  assert.deepEqual([p.poisonStacks, p.nextManaLoss], [5, 2]);
   executeEndTurn(me.id);
-  assert.deepEqual([p.hp, p.poisonStacks, p.nextManaLoss], [39, 2, 0]);
+  assert.deepEqual([p.hp, p.poisonStacks, p.nextManaLoss], [37, 4, 0]);
 });
 test('弃换与洗牌遵守次数、金币及牌组限制', () => {
   const [me] = start('fit'),

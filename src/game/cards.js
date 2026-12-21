@@ -5,15 +5,18 @@ import { HEX_AUGMENTS, odds } from '../data/augments.js';
 
 const randomPick = (a) => a[Math.floor(Math.random() * a.length)];
 
-function drawBase(exclude = [], deck = game.deck) {
+// Ordinary draws, swaps and shuffles unlock late cards as the mana cap grows.
+function drawBase(exclude = [], deck = game.deck, maxMana = 10) {
   const roll = Math.random(),
     tier = roll < 0.01 ? 'prism' : roll < 0.04 ? 'chaos' : undefined;
-  const pool = themes[deck].cards.filter((c) => !exclude.includes(c.id));
+  const pool = themes[deck].cards.filter(
+    (c) => c.cost <= Math.max(5, maxMana) && !exclude.includes(c.id),
+  );
   return randomPick(pool.filter((c) => c.rarity === tier)) || randomPick(pool.filter((c) => !c.rarity));
 }
 
 function limitDebuffs(t) {
-  t.poisonStacks = Math.max(0, Math.min(3, Math.round(t.poisonStacks * 10) / 10));
+  t.poisonStacks = Math.max(0, Math.min(5, Math.round(t.poisonStacks * 10) / 10));
   t.nextManaLoss = t.boss ? 0 : Math.min(2, t.nextManaLoss);
 }
 
@@ -23,7 +26,7 @@ function makeCard(base, star = 1, discount = 0) {
 
 function drawCardIntoHand(playerObj, fixedCard) {
   if (playerObj.hand.length >= handLimit(playerObj)) return;
-  const base = fixedCard ?? drawBase([], playerObj.deck);
+  const base = fixedCard ?? drawBase([], playerObj.deck, playerObj.maxMana);
   const existingIdx = playerObj.hand.findIndex((c) => c.id === base.id && c.star === 1);
   if (existingIdx !== -1) {
     playerObj.hand[existingIdx].star = 2;
@@ -63,6 +66,18 @@ function applyInstantAugBonus(p, aug) {
   }
   if (aug.id === 'coffee_iv') p.hp = Math.min(p.maxHp, p.hp + 10);
   else if (aug.id === 'ot_king') p.mana += 1;
+}
+
+// Both the preview and the authority derive the destination from the source card.
+// The card's original deck follows it even if another player stole it.
+export function promotion(card) {
+  if (!card || card.cost < 5 || card.cost >= 10) return null;
+  const pool = themes[card.deck ?? 'office']?.cards;
+  if (!pool) return null;
+  const index = pool.filter((c) => c.cost === card.cost).findIndex((c) => c.id === card.id);
+  if (index < 0) return null;
+  const next = pool.filter((c) => c.cost === card.cost + 1);
+  return next[index % next.length] ?? null;
 }
 
 function forgePlan(p) {

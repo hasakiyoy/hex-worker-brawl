@@ -75,7 +75,7 @@
 #arenaView .core {
   display: grid;
   grid-template-columns: clamp(224px, 19vw, 305px) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) 110px;
+  grid-template-rows: minmax(0, 1fr);
   grid-column: 1;
   grid-row: 1;
   background: none;
@@ -95,7 +95,8 @@
   min-width: 0;
 }
 .perks {
-  grid-row: 1/3;
+  flex: none;
+  max-height: 60%;
   overflow: auto;
   padding: 10px;
   scrollbar-width: thin;
@@ -130,18 +131,93 @@
   flex: 1;
   overflow: hidden;
 }
-.ranking .wing:has([hidden]) {
-  flex: none;
+.ranking .wing[hidden] {
+  display: none;
 }
+.teamTabs {
+  display: flex;
+  gap: 4px;
+  padding: 5px;
+  background: #0c1220;
+  border-bottom: 1px solid #ffffff16;
+}
+.teamTabs button {
+  flex: 1;
+  padding: 8px 2px;
+  font: 750 13px/1.35 system-ui;
+  color: var(--t);
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+}
+.teamTabs button:hover {
+  background: #ffffff0d;
+}
+.teamTabs button[aria-selected='true'] {
+  background: color-mix(in srgb, var(--t) 17%, #111927);
+  border-color: color-mix(in srgb, var(--t) 58%, transparent);
+  box-shadow: inset 0 -2px var(--t);
+}
+.battleSide {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  min-width: 0;
+}
+#guideSlot:empty {
+  display: none;
+}
+#guideSlot {
+  max-height: 65%;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.battleSide summary {
+  cursor: pointer;
+  color: #e3d7ff;
+  font: 700 13px/1.4 system-ui;
+}
+.battleSide summary::marker {
+  color: #c69dff;
+}
+.battleSide details[open] summary {
+  margin-bottom: 8px;
+}
+#arenaView .battleSide .log-title {
+  font-size: 14px;
+  color: #f5f3ff;
+  padding: 3px 0 8px;
+  border-bottom: 1px solid #ffffff18;
+}
+#arenaView #battleLog {
+  font-size: 13px;
+  padding-top: 5px;
+  scrollbar-color: #635b86 transparent;
+}
+#battleLog .report {
+  padding: 7px 6px;
+  line-height: 1.55;
+}
+#battleLog .report div {
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 500;
+}
+#arenaView .tools {
+  margin-left: auto;
+}
+
 .ranking .wing > div {
   flex: 1;
 }
 #arenaView .log-box {
   display: flex;
   flex-direction: column;
-  grid-column: 2;
-  grid-row: 2;
-  height: 100%;
+  flex: 1;
+  height: auto;
+  max-height: none;
   padding: 6px 10px;
 }
 #arenaView .log-title {
@@ -322,9 +398,6 @@
   }
 }
 @media (min-width: 760px) and (max-height: 800px) {
-  #arenaView .core {
-    grid-template-rows: minmax(0, 1fr) 79px;
-  }
   #arenaView .hand-controls > span {
     font-size: 0 !important;
   }
@@ -362,19 +435,13 @@
     height: 350px;
     flex: none;
   }
-  #arenaView .log-box {
-    order: -1;
-    height: 105px;
+  .battleSide {
+    height: 260px;
     flex: none;
   }
-  .perks {
-    max-height: 130px;
-  }
   .ranking {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
     margin-top: 5px;
-    height: 220px;
+    height: 265px;
   }
   #arenaView #pool .band > span {
     width: 65px;

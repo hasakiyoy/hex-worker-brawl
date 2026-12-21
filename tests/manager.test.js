@@ -36,26 +36,27 @@ test('乱流快递只计成功出牌，每回合一次，护盾来源正确', ()
   assert.deepEqual([p.cardsPlayedThisTurn, p.shield, q.poisonStacks], [0, 0, 0]);
   p.mana = 2;
   play(p, q);
-  assert.deepEqual([p.shield, q.poisonStacks], [2, 0.3]);
+  assert.deepEqual([p.shield, q.poisonStacks], [2, 1]);
   assert.equal(p.sources.shield, '座位0 · 乱流快递');
   assert.equal(q.sources.poisonStacks, p.sources.shield);
   play(p, q);
-  assert.deepEqual([p.shield, q.poisonStacks], [2, 0.3]);
+  assert.deepEqual([p.shield, q.poisonStacks], [2, 1]);
   const hp = q.hp;
   executeEndTurn(p.id);
-  assert.deepEqual([q.hp, q.poisonStacks], [hp, 0]);
+  assert.deepEqual([q.hp, q.poisonStacks], [hp - 1, 0]);
   executeEndTurn(q.id);
   p.hand = [makeCard(shifts.fire.cards[2])];
   play(p, q);
-  assert.deepEqual([p.shield, q.poisonStacks], [4, 0.3]);
+  assert.deepEqual([p.shield, q.poisonStacks], [4, 1]);
 });
-test('乱流快递固定加 0.3，仍按原上限、向下取整及衰减结算', (t) => {
+test('乱流快递固定加 1，按五层上限、向下取整及衰减结算', (t) => {
   const rng = t.mock.method(Math, 'random', () => 0);
   for (const [roll, start, total, tick, remaining] of [
-    [0, 0, 0.3, 0, 0],
-    [0.4, 0.8, 1.1, 1, 0.1],
-    [0.99, 2.9, 3, 3, 2],
-    [0.6, 3, 3, 3, 2],
+    [0, 0, 1, 1, 0],
+    [0.4, 0.8, 1.8, 1, 0.8],
+    [0.99, 3, 4, 4, 3],
+    [0.6, 4, 5, 5, 4],
+    [0.8, 5, 5, 5, 4],
   ]) {
     rng.mock.mockImplementation(() => roll);
     const [p, q] = setup();
@@ -75,7 +76,7 @@ test('3v3 两位经理分别触发，只选存活敌人，可同时命中同一�
   play(a, b);
   assert.deepEqual(
     game.match.players.map((p) => p.poisonStacks),
-    [0, 0, 0, 0, 0, 0.3],
+    [0, 0, 0, 0, 0, 1],
   );
   executeEndTurn(a.id);
   executeEndTurn(b.id);
@@ -87,17 +88,17 @@ test('3v3 两位经理分别触发，只选存活敌人，可同时命中同一�
   );
   assert.deepEqual(
     game.match.players.map((p) => p.poisonStacks),
-    [0, 0, 0, 0, 0, 0.6],
+    [0, 0, 0, 0, 0, 2],
   );
   executeEndTurn(c.id);
   executeEndTurn(e.id);
-  assert.equal(f.poisonStacks, 0);
+  assert.equal(f.poisonStacks, 1);
   executeEndTurn(f.id);
   rng.mock.mockImplementation(() => 0);
   a.hand = [makeCard(shifts.fire.cards[2])];
   play(a, f);
   assert.deepEqual(
     game.match.players.map((p) => p.poisonStacks),
-    [0, 0.3, 0, 0, 0, 0],
+    [0, 1, 0, 0, 0, 1],
   );
 });

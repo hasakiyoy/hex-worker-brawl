@@ -58,6 +58,31 @@
   --wash: #8e4514;
   --angle: 150deg;
 }
+[data-fee='6'] {
+  --ink: #ffac78;
+  --wash: #98432a;
+  --angle: 180deg;
+}
+[data-fee='7'] {
+  --ink: #ff8080;
+  --wash: #8f263b;
+  --angle: 210deg;
+}
+[data-fee='8'] {
+  --ink: #eb9aff;
+  --wash: #742682;
+  --angle: 240deg;
+}
+[data-fee='9'] {
+  --ink: #a4bbff;
+  --wash: #443ba0;
+  --angle: 270deg;
+}
+[data-fee='10'] {
+  --ink: #fff3aa;
+  --wash: #8c6119;
+  --angle: 300deg;
+}
 #fees {
   display: flex;
   gap: 6px;

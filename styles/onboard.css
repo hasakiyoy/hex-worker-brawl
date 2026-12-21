@@ -101,11 +101,14 @@
 #mobileFlow[hidden] {
   display: none !important;
 }
-#arenaView[data-training] .perks:has(.guideBox) > :not(#deskFlow),
+#arenaView[data-training] .perks,
 #arenaView[data-training] .turn-instruction {
   display: none;
 }
-#arenaView[data-training] .perks:has(.guideBox) {
+#arenaView[data-training] #guideSlot {
+  padding: 10px;
+  border: 1px solid;
+  border-radius: 12px;
   background: radial-gradient(ellipse at 0% 0%, #29454e, transparent 70%), #101826;
   border-color: #3e666f;
 }
@@ -250,14 +253,28 @@
   white-space: nowrap;
 }
 #deskFlow .orderBox {
-  align-items: stretch;
-  flex-direction: column;
-  margin-bottom: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #46536a;
+  position: relative;
 }
 #deskFlow .orderBox ol {
+  position: absolute;
+  z-index: 25;
+  top: calc(100% + 6px);
+  right: 0;
   flex-direction: column;
+  padding: 8px;
+  width: clamp(228px, 20vw, 315px);
+  max-height: min(420px, 62dvh);
+  overflow: auto;
+  border: 1px solid #566381;
+  border-radius: 10px;
+  background: #111927;
+  box-shadow: 0 10px 24px #07091599;
+}
+#deskFlow .orderBox li {
+  flex: none;
+}
+#deskFlow .orderToggle[aria-expanded='true'] {
+  border-color: #96deff;
 }
 #mobileFlow .orderBox {
   padding: 4px var(--gap);
@@ -300,23 +317,12 @@
   }
 }
 @media (max-width: 900px) {
-  #arenaView .perks:has(#deskFlow:not([hidden])) {
-    order: -3;
-    flex: none;
-  }
   #deskFlow .coachArt {
     display: none;
   }
   #deskFlow .coachBody b {
     display: inline;
     font-size: 15px;
-  }
-  #deskFlow .orderBox ol {
-    flex-direction: row;
-    overflow: auto;
-  }
-  #deskFlow .orderBox li {
-    flex: none;
   }
 }
 @media (max-height: 800px) {

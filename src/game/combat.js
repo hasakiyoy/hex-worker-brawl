@@ -93,8 +93,11 @@ function resolveLuck(p, card, first, target, before, cardSource) {
     if (p.role === 'c_storm') {
       const t = randomPick(enemies());
       if (t) {
-        t.poisonStacks += 0.3;
-        notes.push(t.name + ' 加班+0.3');
+        const prior = t.poisonStacks;
+        t.poisonStacks++;
+        limitDebuffs(t);
+        const gained = Math.round((t.poisonStacks - prior) * 10) / 10;
+        notes.push(t.name + (gained ? ' 加班+' + gained : ' 加班已满'));
       }
       apply('ward', 2);
     }

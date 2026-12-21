@@ -25,7 +25,7 @@ import { toggleChat, updateAudience } from './chat.js';
 import { drawPool, triggerRoundDraftIfNeeded } from './augments.js';
 import { playChanges } from './sound.js';
 import { managedMine } from '../network/identity.js';
-import { forgePlan, getEffectiveCost } from '../game/cards.js';
+import { forgePlan, getEffectiveCost, promotion } from '../game/cards.js';
 import { bonusReady, themes, validDeck } from '../data/decks.js';
 import { drawField } from './board.js';
 import { now, seen } from '../network/transport.js';
@@ -250,7 +250,8 @@ function renderArena(restoreAudio = false) {
     const plan = forgePlan(me),
       forgeBtn = el('btnForgeCard');
     forgeBtn.textContent = !plan ? '本回合已升星' : plan.cost ? '升星 · 1 ☕' : '★ 免费升星';
-    forgeBtn.disabled = !isMyTurn || !plan || me.mana < plan.cost || !me.hand.some((c) => c.star === 1);
+    forgeBtn.disabled =
+      !isMyTurn || !plan || me.mana < plan.cost || !me.hand.some((c) => c.star === 1 || promotion(c));
 
     const handRow = document.getElementById('handRow');
     handRow.innerHTML = '';
@@ -338,9 +339,12 @@ function renderArena(restoreAudio = false) {
 function enterArenaView(restoring = false) {
   game.deck = validDeck(getMe()?.deck ?? game.match.deck);
   showDeck();
-  document.querySelectorAll('.fold').forEach((btn) => {
-    if (btn.getAttribute('aria-expanded') === 'false') btn.click();
-  });
+  const team = getMe()?.team || 1;
+  showTeam(team === 2 ? 'rightTitle' : 'leftTitle');
+  document.querySelector('.perks').open = false;
+  (game.match.training ? el('guideSlot') : document.querySelector('#arenaView .tools')).append(
+    el('deskFlow'),
+  );
   el('watchInvite').classList.toggle('hidden', !!game.match.training);
   el('watchInvite').textContent = '房号 ' + net.currentRoomCode + ' · 邀观战';
   net.lastHost = now();
@@ -362,18 +366,30 @@ function enterArenaView(restoring = false) {
   triggerRoundDraftIfNeeded();
 }
 
+function showTeam(id) {
+  for (const tab of document.querySelectorAll('.teamTabs button')) {
+    const selected = tab.id === id;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    el(tab.getAttribute('aria-controls')).hidden = !selected;
+  }
+}
+
 function initArena() {
   initMobile();
   initSpeed();
   initStatus();
-  document.querySelectorAll('.fold').forEach(
-    (btn) =>
-      (btn.onclick = () => {
-        const list = el(btn.getAttribute('aria-controls'));
-        list.hidden = !list.hidden;
-        btn.setAttribute('aria-expanded', String(!list.hidden));
-        btn.textContent = list.hidden ? '展开 ' + list.childElementCount + ' 人' : '收起';
-      }),
-  );
+  const tabs = [...document.querySelectorAll('.teamTabs button')];
+  for (const tab of tabs) {
+    tab.onclick = () => showTeam(tab.id);
+    tab.onkeydown = (e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      e.preventDefault();
+      const target =
+        e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs[1] : tabs.find((t) => t !== tab);
+      target.focus();
+      showTeam(target.id);
+    };
+  }
 }
 export { enterArenaView, initArena, renderArena };

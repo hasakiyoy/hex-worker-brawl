@@ -15,7 +15,7 @@ const check = (s) => {
 };
 test('Office, Wellness, Off Duty and Food & Flush retain both tiers, including embedded tips', () => {
   const cards = Object.values(themes).flatMap((t) => t.cards);
-  assert.equal(cards.length, 412);
+  assert.equal(cards.length, 472);
   for (const c of cards) {
     const [base, up = base + '★'] = names[c.id];
     assert.equal(enText(c.name), base);
@@ -47,8 +47,10 @@ test('Both tiers of each shift include active combo previews', () => {
   assert.equal(enText('R1 伤害'), 'R1 Damage');
   assert.equal(enText('乱流快递'), 'Chaos Express');
   assert.match(
-    enText('每回合打出第一张牌时，随机一名敌人获得 0.3 层加班，自己获得 2 点护盾。'),
-    /0.3 Overtime and gain 2 Shield/,
+    enText(
+      '每回合打出第一张牌时，随机一名敌人获得 1 层加班，自己获得 2 点护盾。加班最多 5 层，回合开始每层扣 1 心态，再减 1 层。',
+    ),
+    /1 Overtime and gain 2 Shield/,
   );
 });
 test('Manual override takes priority. Structured plays preserve both real names', () => {

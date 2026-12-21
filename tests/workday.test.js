@@ -78,12 +78,13 @@ for (const size of [1, 2]) {
     play('food_32');
     assert.equal(p.todo, 3);
     play('day_task', 2);
+    const overtime = foe.poisonStacks; // In 2v2 the talent can hit either enemy.
     cycle();
     assert.equal(p.todo, 4);
     assert.equal(p.hand[0].id, 'day_in');
     play('day_fire', 2);
     assert.equal(p.todo, 0);
-    assert.equal(foe.hp, 25);
+    assert.equal(foe.hp, 25 - overtime);
   });
   test(mode + ' 顶班与共享护盾，单人额外收益，组队仅代挡一次', () => {
     const { p, foe, mate, play } = setup(size, 'team');

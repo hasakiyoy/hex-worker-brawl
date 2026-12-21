@@ -159,14 +159,20 @@ export function renderFlow(node, s) {
   if (!list || node.dataset.match !== g.game) {
     node.dataset.match = g.game;
     node.innerHTML =
-      '<section class="orderBox"><button type="button" class="orderToggle" aria-expanded="true" aria-controls="' +
+      '<section class="orderBox"><button type="button" class="orderToggle" aria-expanded="false" aria-controls="' +
       node.id +
-      'List"><strong>行动顺序</strong><span>收起</span></button>' +
+      'List"><strong>行动顺序</strong><span>展开</span></button>' +
       '<ol id="' +
       node.id +
-      'List" tabindex="0" aria-label="从当前玩家开始的行动顺序"></ol></section>';
+      'List" hidden tabindex="0" aria-label="从当前玩家开始的行动顺序"></ol></section>';
     list = node.querySelector('ol');
     const toggle = node.querySelector('.orderToggle');
+    node.onkeydown = (e) => {
+      if (e.key === 'Escape' && !list.hidden) {
+        toggle.click();
+        toggle.focus();
+      }
+    };
     toggle.onclick = () => {
       list.hidden = !list.hidden;
       toggle.setAttribute('aria-expanded', String(!list.hidden));
@@ -194,5 +200,5 @@ export function renderFlow(node, s) {
         '</li>',
     )
     .join('');
-  list.scrollLeft = 0;
+  list.scrollTop = list.scrollLeft = 0;
 }

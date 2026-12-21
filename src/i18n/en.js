@@ -126,10 +126,11 @@ export const english = {
   邀观战: 'Invite',
   '💬 公屏': '💬 Chat',
   退出对局: 'Quit',
-  '海克斯池 · 单次概率': 'Augments · Odds per roll',
+  海克斯池: 'Augments',
+  队伍: 'Teams',
   '悬停看效果 · 点击看持有者': 'Hover for details. Click to see owners.',
-  '加班上限 3 层，每回合每整层扣 1 心态，再减 1 层。蓝屏上限 2 费，生效后清除。':
-    'Overtime caps at 3. At turn start, lose 1 Sanity per full stack, then remove 1 stack. Blue Screen drains up to 2 Caffeine once.',
+  '加班上限 5 层，每回合每整层扣 1 心态，再减 1 层。蓝屏上限 2 费，生效后清除。':
+    'Overtime caps at 5. At turn start, lose 1 Sanity per full stack, then remove 1 stack. Blue Screen drains up to 2 Caffeine once.',
   实时战报: 'Battle Log',
   只看关键: 'Key events',
   收起: 'Hide',
@@ -178,6 +179,11 @@ export const english = {
   '3 费': '3 cost',
   '4 费': '4 cost',
   '5 费': '5 cost',
+  '6 费': '6 cost',
+  '7 费': '7 cost',
+  '8 费': '8 cost',
+  '9 费': '9 cost',
+  '10 费': '10 cost',
   关闭声音设置: 'Close audio',
   背景音乐: 'Music',
   背景音乐静音: 'Mute music',
@@ -231,8 +237,8 @@ export const english = {
   骰子工位: 'Hot Desk Roulette',
   '每回合首张牌额外随机获得 1 至 8 点护盾。': 'Your first card each turn grants 1–8 Shield at random.',
   乱流快递: 'Chaos Express',
-  '每回合打出第一张牌时，随机一名敌人获得 0.3 层加班，自己获得 2 点护盾。':
-    'On your first card each turn, give a random enemy 0.3 Overtime and gain 2 Shield.',
+  '每回合打出第一张牌时，随机一名敌人获得 1 层加班，自己获得 2 点护盾。加班最多 5 层，回合开始每层扣 1 心态，再减 1 层。':
+    'On your first card each turn, give a random enemy 1 Overtime and gain 2 Shield. At turn start, lose 1 Sanity per stack (max 5), then remove 1 stack.',
   时空错班: 'Time Shift',
   '每回合首张牌随机额外抽 1 至 2 张，手牌上限 6 张，BOSS 9 张。':
     'On your first card each turn, draw 1 or 2 extra cards. Hand limit 6, or 9 as Boss.',
@@ -685,6 +691,10 @@ export const english = {
   '每回合一次，点选要弃掉的牌，新牌不继承星级。':
     'Once per turn. Pick a card to replace. Upgrades don’t carry over.',
   升星: 'Upgrade',
+  升费升星: 'Promote',
+  '升费升星会换成下一档的星级牌，与普通升星共用次数。':
+    'Promote to a starred card one cost higher. Uses the same upgrade action.',
+
   '🎲 随机升星': '🎲 Random upgrade',
   从以上: 'Random pick from',
   张中随机选择: 'cards',
@@ -903,7 +913,8 @@ export const english = {
   // chief
   '· 终审狂暴！永久增伤 30% · 减伤 20%': '· Director enraged! Permanent +30% dealt · −20% taken',
   // combat
-  '加班+0.3': 'Overtime +0.3',
+  加班已满: 'Overtime capped',
+  指定升费升星: 'Promote',
   回复心态: 'Sanity restored',
   随机效果: 'Random effect',
   '打出【': 'played [',
