@@ -6,7 +6,7 @@ export function needsAugment(g, p) {
   return p.augments.length < (g.roundNum >= 4 ? 2 : 1);
 }
 
-export const DRAFT_SECONDS = 30;
+export const DRAFT_SECONDS = 60;
 
 export function draftFor(g, p, previous, now = Date.now()) {
   if (!g || !p || g.training || g.winnerId || p.hp <= 0 || p.auto || p.isBot || !needsAugment(g, p))

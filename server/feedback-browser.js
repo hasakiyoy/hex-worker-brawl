@@ -120,12 +120,17 @@ try {
   const ids = (p) => p.st.draft.choices.map((x) => x.id);
   async function roll(p, level, single) {
     await expect.poll(() => p.st.draft?.level).toBe(level);
+    const deadline = p.st.draft.until;
+    const windowMs = deadline - p.st.match.clockNow;
+    expect(windowMs).toBeGreaterThan(50000);
+    expect(windowMs).toBeLessThanOrEqual(60000);
     const before = ids(p),
       gold = me(p).gold;
     expect(p.st.draft.revision).toBe(0);
     await expect(p.locator('[data-reroll]')).toHaveText(['免费刷新', '免费刷新', '免费刷新']);
     await p.click('[data-reroll="1"]');
     await expect.poll(() => p.st.draft.revision).toBe(1);
+    expect(p.st.draft.until).toBe(deadline);
     const group = ids(p);
     expect(group[0]).toBe(before[0]);
     expect(group[2]).toBe(before[2]);

@@ -1,6 +1,5 @@
-import { gifts } from '../game/gifts.js';
-import { giftArt } from './props.js';
-import { cardThumb, portrait } from './art.js';
+import { initGiftPicker } from './giftPicker.js';
+import { cardThumb } from './art.js';
 import { game, net } from '../session.js';
 import { enemy, getMe, slot } from '../game/match.js';
 import { sendToHost } from '../network/transport.js';
@@ -42,8 +41,8 @@ function playOwn(uid, healId) {
     executeCardPlay(net.myId, uid, game.selectedTargetId, healId);
 }
 
-function closeChoice(keepGifts = false) {
-  if (keepGifts === true && el('choiceList').matches('.giftGrid,.giftTargets,.trialSwap')) return;
+function closeChoice(keepSwap = false) {
+  if (keepSwap === true && el('choiceList').matches('.trialSwap')) return;
   el('choiceModal').classList.add('hidden');
 }
 
@@ -101,42 +100,7 @@ function initChoices() {
     choose('加抽 · 3 金', '每回合限一次，同名普通牌自动合成。', [
       { label: '确认加抽', go: () => requestDesk('draw') },
     ]);
-  el('props').onclick = () => {
-    if (!el('giftToggle').checked || !game.match?.freeProps) return;
-    const match = game.match.game;
-    choose(
-      '工位互动',
-      '全程免费，随时可用。所有道具共用 5 秒冷却，不影响战局。',
-      Object.entries(gifts).map(([kind, title]) => ({
-        label:
-          '<span class="propIcon ' + kind + '">' + giftArt[kind] + '<span>' + title + '</span></span>',
-        go: () =>
-          choose(
-            title,
-            '选择互动对象',
-            game.match.players
-              .filter((p) => p !== getMe() && p.hp > 0)
-              .map((p) => ({
-                label:
-                  portrait(p) +
-                  '<span><small>' +
-                  escapeHtml(slot(p)) +
-                  '</small>' +
-                  escapeHtml(p.name) +
-                  '</span><b>' +
-                  giftArt[kind] +
-                  '</b>',
-                go: () => {
-                  if (game.match?.game === match && el('giftToggle').checked && !el('props').disabled)
-                    requestDesk(kind, null, p.id);
-                },
-              })),
-            'giftTargets',
-          ),
-      })),
-      'giftGrid',
-    );
-  };
+  initGiftPicker((kind, id) => requestDesk(kind, null, id));
   el('autoPlay').onclick = () => requestDesk('auto');
   el('shuffle').onclick = () =>
     choose('整手重抽 · 2 金', '包括升星牌在内，全部换成同样数量的新普通牌。', [

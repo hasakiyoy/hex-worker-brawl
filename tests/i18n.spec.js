@@ -118,6 +118,7 @@ test('All seven quick chats use full English lines, relocalize and leave typed t
   await page.goto('/');
   await page.fill('#nickInput', 'Jinx');
   await page.click('#btnCreateRoom');
+  await page.tap('#lobbyChatSwitch');
   const chat = page.locator('#lobbyChatMsgs');
   const buttons = page.locator('#lobbyChatBox .emote-btn');
   await expect(buttons).toHaveText([

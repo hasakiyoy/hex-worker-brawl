@@ -1,6 +1,7 @@
 import { deskPad } from './deskPad.js';
 import { effectTags } from './effectTags.js';
 import { seatStats } from './seatStats.js';
+import { syncGiftPicker } from './giftPicker.js';
 import { cup } from './props.js';
 import { openingPrompt, playedCard } from './played.js';
 import { estimate } from './battle.js';
@@ -238,7 +239,7 @@ function button(id) {
     '" ' +
     (node.disabled ? 'disabled' : '') +
     '>' +
-    esc(sourceText(node)) +
+    esc(id === 'props' && !node.disabled ? '互动' : sourceText(node)) +
     '</button>'
   );
 }
@@ -283,7 +284,7 @@ function drawHand(s) {
     : '';
   el('moActions').innerHTML = watching
     ? '点击工位切换视角'
-    : ['shuffle', 'swap', 'btnForgeCard'].map(button).join('');
+    : ['props', 'shuffle', 'swap', 'btnForgeCard'].map(button).join('');
   row.innerHTML =
     hand
       .map((x, i) => {
@@ -335,7 +336,6 @@ function drawMenu(s) {
     'returnSeat',
     'retryRoom',
     'buyDraw',
-    'props',
     'autoPlay',
     'records',
     'btnOpenCodex',
@@ -364,6 +364,7 @@ export function syncMobile() {
   }
   drawHand(s);
   drawFloor(s);
+  syncGiftPicker();
   renderFlow(el('mobileFlow'), s);
   if (s.turn && !s.c && el('moCards').scrollLeft === 0) {
     const first = el('moCards').querySelector('.playable');

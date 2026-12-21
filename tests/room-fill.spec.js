@@ -175,5 +175,5 @@ test('房主开始后到时锁定未确认的角色，三秒后只进入一次�
   await page.clock.fastForward(3000);
   await expect(page.locator('#hexModal')).toBeVisible();
   await expect(page.locator('#workStart')).toBeHidden();
-  await expect(page.locator('#draftTime')).toHaveText('30s');
+  await expect(page.locator('#draftTime')).toHaveText('60s');
 });

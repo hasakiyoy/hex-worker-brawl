@@ -1,3 +1,4 @@
+import { syncGiftPicker } from './giftPicker.js';
 import { sourceText } from '../i18n/index.js';
 import { game, net } from '../session.js';
 import { getMe, isObservingMode } from '../game/match.js';
@@ -61,9 +62,10 @@ function updateClock() {
   const cooldown = remaining(getMe()?.giftUntil || 0);
   for (const button of document.querySelectorAll('#props, [data-action="props"]')) {
     button.disabled = cooldown > 0;
-    const label = cooldown ? '互动 · ' + cooldown + 's' : '互动 · 免费';
+    const label = cooldown ? '互动 · ' + cooldown + 's' : button.id === 'props' ? '互动 · 免费' : '互动';
     if (sourceText(button) !== label) button.textContent = label;
   }
+  syncGiftPicker();
   const ballot = g.votes?.[getMe()?.team];
   if (ballot)
     for (const span of document.querySelectorAll('.voteTime'))
@@ -144,8 +146,7 @@ export function renderBattleControls() {
   }
   if (me?.auto || g.winnerId || me?.hp <= 0) {
     el('hexModal').classList.add('hidden');
-    if (g.winnerId || me?.hp <= 0 || !el('choiceList').matches('.giftGrid,.giftTargets'))
-      el('choiceModal').classList.add('hidden');
+    el('choiceModal').classList.add('hidden');
   }
   updateClock();
 }

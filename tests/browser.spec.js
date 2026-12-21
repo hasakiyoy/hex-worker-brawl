@@ -256,6 +256,11 @@ test.describe('触摸屏', () => {
     await expect(page.locator('.moCard.star')).toHaveCount(1);
     await expect(page.locator('#moFloor')).toContainText('免打扰');
     await expect(page.locator('#mobileFlow button')).toHaveText('展开提示');
+    const handIds = () => page.evaluate(async () => {
+      const { getMe } = await import('/src/game/match.js');
+      return getMe().hand.map((c) => c.uid);
+    });
+    const oldIds = await handIds();
     await page.tap('#moEnd');
     const go = page.getByRole('button', { name: '用这套牌挑战 AI' });
     await expect(go).toBeInViewport();
@@ -270,7 +275,9 @@ test.describe('触摸屏', () => {
     await expect(page.locator('[data-desk="0"] .moStatus')).toHaveCount(0);
     await expect(page.locator('#moWallet')).toContainText('1/1');
     await expect(page.locator('#moWallet')).toContainText('3 金');
-    await expect(page.locator('#moCards')).not.toContainText(/拆分需求|准点下班/);
+    // A fresh deal may legitimately include the same title or 准点下班追晚霞.
+    expect(oldIds.length).toBeGreaterThan(0);
+    expect((await handIds()).filter((uid) => oldIds.includes(uid))).toEqual([]);
     await expect(
       page
         .locator('.moCard > b')
@@ -531,9 +538,15 @@ test('大厅只有档案入口，进房保留昵称、准备和聊天，离开�
     if(p===guest) await p.click('#ready');
   }
   await expect(host.locator('#selectionCount')).toHaveText('1 / 2');
+  await guest.click('#lobbyChatSwitch');
   await guest.fill('#lobbyChatInput', 'hello');
   await guest.click('#btnLobbyChatSend');
+  await expect(host.locator('#lobbyChatSwitch b')).toHaveText('1');
+  await expect(host.locator('#lobbyChatPanel')).toBeHidden();
+  await host.click('#lobbyChatSwitch');
   await expect(host.locator('#lobbyChatMsgs')).toContainText('hello');
+  await expect(host.locator('#lobbyChatSwitch b')).toBeEmpty();
+  for (const p of [host,guest]) await p.click('#hideLobbyChat');
   for (const p of [guest, host]) {
     await p.click('#exitRoom');
     await expect(p.locator('#lobbyChatBox')).toBeHidden();

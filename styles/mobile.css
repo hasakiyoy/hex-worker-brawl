@@ -7,7 +7,7 @@ body:not(.working):has(#arenaView[data-phone]:not(.hidden)) {
   height: 100dvh;
 }
 body:has(#arenaView[data-phone]:not(.hidden)) > header,
-#arenaView[data-phone] > :not(#openOffice) {
+#arenaView[data-phone] > :not(#openOffice, #giftPicker, #dragGift) {
   display: none !important;
 }
 #arenaView[data-phone]:not(.hidden) {

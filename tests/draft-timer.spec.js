@@ -15,8 +15,8 @@ test('手机 AI 选角后超时保留角色，自动选择刷新后的首项，�
   await page.clock.fastForward(10000);
   await page.click('[data-reroll="0"]');
   const first = await page.locator('#hexGrid .hex-name').first().innerText();
-  expect(parseInt(await time.innerText())).toBeLessThanOrEqual(20);
-  await page.clock.fastForward(15100);
+  expect(parseInt(await time.innerText())).toBeLessThanOrEqual(50);
+  await page.clock.fastForward(45100);
   await expect(page.locator('#draftTimer')).toHaveClass(/urgent/);
   await page.clock.fastForward(5000);
   await expect(page.locator('#hexModal')).toBeHidden();

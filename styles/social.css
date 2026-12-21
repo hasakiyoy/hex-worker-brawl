@@ -1,0 +1,205 @@
+/* Small, non-modal desk tools. Keep the live board and the hand accessible. */
+.roomSocial,
+#lobbyChatSwitch,
+#giftPicker header,
+#giftPicker.aiming .giftPrompt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.roomSocial {
+  justify-content: space-between;
+}
+#lobbyChatSwitch,
+#lobbyChatBox #exitRoom,
+#hideLobbyChat,
+.cancelGift {
+  border: 1px solid #7589ae85;
+  color: #f3f6ff;
+  font-weight: 750;
+  border-radius: 10px;
+  padding: 7px 12px;
+  background: #28344c;
+  cursor: pointer;
+  width: auto;
+  min-height: 34px;
+}
+#lobbyChatSwitch,
+#lobbyChatBox #exitRoom {
+  min-height: 42px;
+  font-size: 14px;
+}
+#lobbyChatSwitch {
+  background: linear-gradient(112deg, #203b59, #18253d);
+  color: #bff9ff;
+  border-color: #5cb5da99;
+  min-width: min(46%, 172px);
+  box-shadow: inset 0 -2px #6cd7fa;
+}
+#lobbyChatSwitch b:not(:empty) {
+  margin-left: auto;
+  background: #c73256;
+  color: white;
+  font: 800 12px/20px system-ui;
+  border-radius: 20px;
+  min-width: 20px;
+  padding: 0 5px;
+}
+#lobbyChatPanel,
+#arenaView #chatDock,
+#arenaView #moSpace #chatDock:not(.hidden),
+#giftPicker {
+  background: linear-gradient(143deg, #233b5af7, #141e36f5 63%, #1d233af5);
+  border: 1px solid #77b6e1aa;
+  box-shadow:
+    inset 0 1px #caf5ff50,
+    0 9px 30px #050b1eb3;
+  border-radius: 15px;
+  color: #f4fbff;
+  padding: 12px;
+  text-align: left;
+}
+#lobbyChatPanel,
+#arenaView:not([data-phone]) #chatDock {
+  position: fixed;
+  left: max(12px, env(safe-area-inset-left));
+  right: auto;
+  width: min(400px, calc(100vw - 24px));
+  height: min(390px, 64dvh);
+  z-index: 38;
+  min-height: 0;
+  overflow: auto;
+}
+#lobbyChatPanel {
+  top: auto;
+  bottom: max(12px, env(safe-area-inset-bottom));
+}
+#lobbyChatMsgs {
+  flex: 1;
+  min-height: 48px;
+}
+#arenaView:not([data-phone]) #chatDock {
+  top: min(110px, 16dvh);
+  max-height: 49dvh;
+}
+/* The mobile board is its own stacking context. Keep flying props behind the chat. */
+#moSpace:has(#chatDock:not(.hidden)) {
+  z-index: 34;
+}
+#arenaView #moSpace #chatDock:not(.hidden) {
+  left: 6px;
+  right: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='off']) :is(#lobbyChatPanel, #chatDock):not(.hidden) {
+    animation: revealChat 0.16s ease-out;
+  }
+}
+@keyframes revealChat {
+  from {
+    opacity: 0;
+    translate: -20px 0;
+  }
+}
+#giftPicker,
+#dragGift {
+  position: fixed;
+  z-index: 39;
+}
+#giftPicker {
+  width: min(304px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  padding: 10px;
+  user-select: none;
+  -webkit-touch-callout: none;
+  font-size: 14px;
+}
+#giftPicker small {
+  font-size: 11px;
+  color: #a2f5dd;
+}
+#giftPicker .cancelGift {
+  margin-left: auto;
+  font-size: 12px;
+}
+#giftPicker footer {
+  font-size: 12px;
+  color: #d5e6fc;
+  text-align: center;
+}
+.giftGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 9px 0;
+}
+.giftGrid button {
+  touch-action: none;
+  color: #fff;
+  background: #132039;
+  border: 1px solid #6a83a17a;
+  border-radius: 10px;
+  padding: 0;
+  font-size: 12px;
+  cursor: grab;
+}
+.giftGrid button:is(:hover, :focus-visible),
+#lobbyChatSwitch:hover,
+.cancelGift:hover {
+  border-color: #a5eeff;
+  background: #2a4866;
+}
+.giftGrid .propIcon {
+  gap: 3px;
+  padding: 6px 1px;
+}
+.giftGrid .propIcon svg {
+  width: clamp(29px, 5dvh, 40px);
+  height: clamp(29px, 5dvh, 40px);
+}
+#giftPicker.dragging,
+#dragGift {
+  pointer-events: none;
+}
+#giftPicker.dragging {
+  opacity: 0;
+}
+#dragGift {
+  translate: -50% -95%;
+  filter: drop-shadow(0 3px 4px #040819cc);
+}
+#dragGift svg {
+  width: 56px;
+  height: 56px;
+}
+#giftPicker.aiming {
+  width: max-content;
+  padding: 4px 8px;
+}
+#giftPicker .giftPrompt,
+#giftPicker.aiming :is(strong, small, footer, .giftGrid) {
+  display: none;
+}
+.giftPrompt i svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+#arenaView.giving :is(.pawn, .moDesk):not(.myStation, .out) {
+  cursor: crosshair;
+  outline: 2px dashed #a4edff;
+  outline-offset: 1px;
+}
+#arenaView.giving :is(.pawn, .moDesk):not(.myStation, .out):is(.giftAim, :hover) {
+  outline: 3px solid #e1ff68;
+  filter: drop-shadow(0 0 9px #e1ff68);
+}
+@media (max-height: 480px) and (min-width: 520px) {
+  #giftPicker {
+    width: 450px;
+  }
+  .giftGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
