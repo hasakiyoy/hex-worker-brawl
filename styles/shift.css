@@ -244,17 +244,6 @@
   font-size: 15px;
   color: #ffda66;
 }
-#rerollAll {
-  font-weight: 900;
-  flex: none;
-  padding: 9px 14px;
-}
-#rerollAll:disabled {
-  background: #323751;
-  color: #b7c0da;
-  opacity: 1;
-  box-shadow: none;
-}
 #hexGrid .hex-actions button {
   min-width: 0;
   white-space: normal;
@@ -264,8 +253,32 @@
     gap: 8px;
     justify-content: space-between;
   }
-  #rerollAll {
-    padding: 9px;
-    font-size: 12px;
-  }
+}
+#hexModalSub {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#hexModalSub strong {
+  white-space: nowrap;
+}
+#hexGrid [data-reroll][hidden] {
+  display: none;
+}
+#hexGrid [data-reroll]:enabled {
+  color: #ffdb86;
+  background: #372c25;
+  border-color: #977339;
+}
+#hexGrid [data-price='0']:enabled {
+  color: #83fae5;
+  background: #12373b;
+  border-color: #337b7b;
+}
+#hexGrid [data-reroll]:enabled::before {
+  content: '↻';
+  margin-inline-end: 5px;
+}
+#hexGrid [data-reroll]:enabled:hover {
+  border-color: currentColor;
 }

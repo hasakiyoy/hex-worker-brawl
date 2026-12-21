@@ -10,14 +10,15 @@ export function draftFor(g, p, previous) {
   if (!g || !p || g.training || g.winnerId || p.hp <= 0 || p.auto || p.isBot || !needsAugment(g, p))
     return null;
   if (previous?.level === p.augments.length) return previous;
-  const d = { level: p.augments.length, choices: [], used: [false, false, false], revision: 0 };
+  const d = { level: p.augments.length, choices: [], slotUses: [0, 0, 0], revision: 0 };
   while (d.choices.length < 3)
     d.choices.push(rollSingleAugment([...p.augments, ...d.choices].map((a) => a.id)));
   return d;
 }
 export function refreshCost(d, i) {
-  if (!d.revision) return i === 'all' ? 0 : Infinity;
-  return [0, 1, 2].includes(i) && !d.used[i] ? 1 : Infinity;
+  if (![0, 1, 2].includes(i)) return Infinity;
+  const uses = d.slotUses?.[i];
+  return uses === 0 || uses === 1 ? uses : Infinity;
 }
 export function resolveOffer(p, d, msg, onReject) {
   const reject = (why) => {
@@ -27,7 +28,7 @@ export function resolveOffer(p, d, msg, onReject) {
   if (!d || d.level !== p.augments.length) return reject('海克斯已锁定');
   if (
     (msg.level !== undefined && msg.level !== d.level) ||
-    (msg.revision !== undefined && msg.revision !== d.revision)
+    (msg.type === 'REQ_AUG' && msg.revision !== undefined && msg.revision !== d.revision)
   )
     return reject('选项已变化，请重新选择');
   if (msg.type === 'REQ_AUG') {
@@ -42,26 +43,20 @@ export function resolveOffer(p, d, msg, onReject) {
     broadcastLog(p.name + ' 激活了【' + a.name + '】', 'aug');
     return true;
   }
+  // A quote belongs to one slot. Parallel requests for different slots can both succeed.
+  const cost = refreshCost(d, msg.i);
+  if (!Number.isFinite(cost)) return reject('刷新次数已用完');
   if (
     !['REQ_REROLL', 'reroll'].includes(msg.type) ||
     msg.level !== d.level ||
-    msg.revision !== d.revision
+    msg.slotRevision !== d.slotUses[msg.i]
   )
     return reject('选项已变化，请重新选择');
-  const cost = refreshCost(d, msg.i);
-  if (!Number.isFinite(cost)) return reject(d.revision ? '刷新次数已用完' : '请先免费整组刷新');
   if (p.gold < cost) return reject('金币不足');
-  // Stage the entire draw. Even the last replacement can fail without committing the others.
-  const next = d.choices.slice();
-  const excluded = [...p.augments, ...d.choices].map((x) => x.id);
-  for (const slot of cost ? [msg.i] : [0, 1, 2]) {
-    const pick = rollSingleAugment(excluded);
-    if (!pick) return reject('没有足够的新选项');
-    excluded.push(pick.id);
-    next[slot] = pick;
-  }
-  d.choices = next;
-  if (cost) d.used[msg.i] = true;
+  const pick = rollSingleAugment([...p.augments, ...d.choices].map((x) => x.id));
+  if (!pick) return reject('没有足够的新选项');
+  d.choices = d.choices.with(msg.i, pick);
+  d.slotUses[msg.i]++;
   d.revision++;
   p.gold -= cost;
   if (cost) broadcastLog(p.name + ' · 花 1 金刷新海克斯', 'aug');

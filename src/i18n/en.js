@@ -1,12 +1,8 @@
 // Source messages are the Simplified Chinese fallback. Preserve the original keys in saved games.
 export const english = {
-  免费整组刷新: 'Reroll all · Free',
-  整组已刷新: 'Group rerolled',
-  '每格可单刷一次，保留另外两格':'Reroll each slot once. Keep the other two.',
-  '可直接选择，或先免费换三项':'Pick now or reroll all three for free.',
-  '单刷 · 1 金': 'Reroll · 1 gold',
+  '每格独立刷新，首次免费，第二次花 1 金': 'Each slot gets one free reroll, then one more for 1 gold.',
+  '房间版本较旧，请直接选择海克斯': 'Older room version. Pick an Augment without rerolling.',
   金币不足: 'Not enough gold',
-  请先免费整组刷新: 'Use the free group reroll first',
   刷新次数已用完: 'No rerolls left',
   海克斯已锁定: 'Augment locked in',
   '选项已变化，请重新选择': 'Options changed. Choose again.',
@@ -61,8 +57,6 @@ export const english = {
   '确认投降？仅你本人出局，其他人继续对战。': 'Concede? Only you leave the fight. Others keep playing.',
   还差: 'Still needed',
   票: 'votes',
-  '三项共享 1 次免费刷新，之后每次 1 金': 'One free reroll across all three. Then 1 gold each.',
-  '免费次数已用完，每次刷新 1 金': 'Freebie spent. Reroll for 1 gold.',
   免费刷新: 'Reroll free',
   '刷新 · 1 金': 'Reroll · 1 gold',
   '花 1 金刷新海克斯': 'Spent 1 gold on an Augment reroll',

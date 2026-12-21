@@ -119,7 +119,8 @@ try {
   await expect(host.locator('#workStart')).toBeVisible();
   await until(() => host.state.match);
   assert.equal(host.state.match.players[0].maxHp, 180);
-  await host.click('#rerollAll');
+  await expect(host.locator('[data-reroll]')).toHaveText(['免费刷新', '免费刷新', '免费刷新']);
+  await host.click('[data-reroll="0"]');
   await expect(host.locator('[data-reroll="0"]')).toContainText('1 金');
   await host.click('[data-reroll="0"]');
   await expect(host.locator('#hexModalSub')).toContainText('2 金');

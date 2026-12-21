@@ -124,15 +124,19 @@ header .header-right button:hover {
   border: 2px solid #9ca5c9;
 }
 #arenaView {
-  max-width: 2048px;
+  max-width: none;
+  min-width: 0;
+  /* Let both side panels grow on wide screens. Scale artwork only with spare height. */
+  --wing-growth: max(0px, 16vw - 320px);
+  --desk-growth: clamp(0px, min(1vw - 20px, 1dvh - 10.8px), 10px);
 }
 @media (min-width: 1001px) {
   #arenaView .battlefield {
-    grid-template-columns: clamp(211px, 18.5vw, 345px) minmax(0, 1fr);
+    grid-template-columns: clamp(211px, 18.5vw, 345px + var(--wing-growth)) minmax(0, 1fr);
     gap: 7px;
   }
   #arenaView .core {
-    grid-template-columns: minmax(0, 1fr) clamp(205px, 18vw, 340px);
+    grid-template-columns: minmax(0, 1fr) clamp(205px, 18vw, 340px + var(--wing-growth));
     gap: 7px;
   }
 }
@@ -151,7 +155,7 @@ header .header-right button:hover {
   box-shadow: 0 2px 0 var(--pen);
 }
 #arenaView .ranking .opp-seat {
-  --badge: clamp(47px, 4.8vw, 92px);
+  --badge: clamp(47px, 4.8vw, 92px + 6 * var(--desk-growth));
   position: relative;
   isolation: isolate;
   border-radius: 11px;
@@ -199,7 +203,7 @@ header .header-right button:hover {
   margin-top: 0;
 }
 #arenaView .ranking .opp-seat:not(.chief) .seat-name {
-  font-size: clamp(12px, 1.03vw, 18px);
+  font-size: clamp(12px, 1.03vw, 18px + var(--desk-growth));
   font-weight: 900;
 }
 #arenaView .ranking .opp-seat:not(.chief) .seatNo,
@@ -208,7 +212,7 @@ header .header-right button:hover {
 }
 #arenaView .ranking .seat-stats .mini-pill {
   padding: 1px 3px;
-  font-size: clamp(10px, 0.78vw, 14px);
+  font-size: clamp(10px, 0.78vw, 14px + .7 * var(--desk-growth));
   white-space: nowrap;
 }
 #arenaView .ranking .augments-strip,
@@ -217,7 +221,7 @@ header .header-right button:hover {
   gap: 3px;
 }
 #arenaView .ranking .aug-badge {
-  font-size: clamp(10px, 0.8vw, 14px);
+  font-size: clamp(10px, 0.8vw, 14px + .7 * var(--desk-growth));
   padding: 2px 4px;
 }
 #arenaView .ranking #meBar {
@@ -319,7 +323,7 @@ header .header-right button:hover {
 #arenaView #battleLog {
   padding: 5px 7px 9px;
   gap: 2px;
-  font-size: clamp(12px, 0.94vw, 16px);
+  font-size: clamp(12px, 0.94vw, 16px + var(--desk-growth));
 }
 #battleLog .roundRule {
   color: #fff;
@@ -458,9 +462,9 @@ header .header-right button:hover {
   padding: 2px;
 }
 [data-scene] #arenaView #field .pawn[data-seat]:not([data-chief]) {
-  width: min(24cqw, 225px);
+  width: min(24cqw, 225px + 12 * var(--desk-growth));
   height: 31cqh;
-  --face: min(23cqh, 14cqw, 159px, calc(32cqh - 47px));
+  --face: min(23cqh, 14cqw, 159px + 12 * var(--desk-growth), calc(32cqh - 47px));
   grid-template-rows: minmax(0, 1fr) auto auto;
   filter: drop-shadow(0 3px 1px #23142d50);
 }
@@ -508,7 +512,7 @@ header .header-right button:hover {
   border-radius: 8px 8px 0 0;
   border-bottom: none;
   padding: 4px 6px 1px;
-  font-size: clamp(12px, 1.6cqw, 19px);
+  font-size: clamp(12px, 1.6cqw, 19px + var(--desk-growth));
   font-weight: 900;
   line-height: 1.1;
 }
@@ -528,7 +532,7 @@ header .header-right button:hover {
   border-top: 0;
   align-self: stretch;
   border-radius: 0 0 0 8px;
-  font-size: clamp(10px, 1.3cqw, 15px);
+  font-size: clamp(10px, 1.3cqw, 15px + .8 * var(--desk-growth));
   padding: 1px 2px 7px 5px;
   align-content: center;
   background: var(--nameplate, #171a34);
@@ -544,7 +548,7 @@ header .header-right button:hover {
   border-top: none;
   border-left: none;
   border-radius: 0 0 8px;
-  font-size: clamp(11px, 1.38cqw, 16px);
+  font-size: clamp(11px, 1.38cqw, 16px + .8 * var(--desk-growth));
 }
 [data-scene] #arenaView #field .pawn:not([data-chief]) meter {
   grid-area: 3/1/4/3;
@@ -579,12 +583,12 @@ header .header-right button:hover {
 }
 [data-scene] #arenaView #field button.playedCard[data-fee] {
   width: 57cqw;
-  max-width: 655px;
+  max-width: calc(655px + 38 * var(--desk-growth));
   min-width: 0;
-  --cardH: min(18cqh, 10cqw, 115px);
+  --cardH: min(18cqh, 10cqw, 115px + 8 * var(--desk-growth));
   padding: 1cqh 1.8cqw;
   gap: 1.6cqw;
-  font-size: clamp(12px, 1.72cqw, 20px);
+  font-size: clamp(12px, 1.72cqw, 20px + var(--desk-growth));
 }
 [data-scene] #arenaView #field button.playedCard .playCopy {
   max-height: 26cqh;
@@ -912,7 +916,18 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
   margin-right: 0;
 }
 #arenaView :is(#handRow, #specHandRow) .card-item[data-fee][data-frame] {
-  flex-basis: clamp(154px, 12vw, 217px);
+  flex-basis: clamp(154px, 12vw, 217px + 12 * var(--desk-growth));
+}
+@media (min-width: 2000px) and (min-height: 1080px) {
+  #arenaView :is(#handRow, #specHandRow) .card-item[data-fee][data-frame] {
+    --card-height: calc(201px + 12 * var(--desk-growth));
+    --title-height: calc(31px + 1.5 * var(--desk-growth));
+  }
+  #arenaView #field .pawn[data-chief][data-seat] {
+    --face: min(25cqh, 13cqw, 120px + 10 * var(--desk-growth));
+    width: min(37cqw, 290px + 17 * var(--desk-growth));
+    height: min(30cqh, 140px + 10 * var(--desk-growth));
+  }
 }
 #arenaView .card-item .card-top .card-tag {
   max-width: 70%;
@@ -1060,7 +1075,7 @@ html:lang(en) #arenaView :is(#handRow, #specHandRow) .card-item .card-name {
   border-bottom: 2px solid #11162c;
 }
 #arenaView #handRow .card-item .card-name {
-  font-size: clamp(14px, 1.08vw, 19px);
+  font-size: clamp(14px, 1.08vw, 19px + var(--desk-growth));
 }
 #arenaView #field .pawn[data-seat]:not([data-chief]) .seatStats {
   font-weight: 900;

@@ -154,14 +154,12 @@ function triggerRoundDraftIfNeeded() {
   if (modal.classList.contains('hidden')) Sound.play('hex');
   el('hexModalTitle').textContent =
     '✨ 海克斯强化 · ' + (d.level ? '第 4 轮进阶海克斯' : '开局海克斯三选一');
-  const group = el('rerollAll');
-  group.disabled = d.revision > 0;
-  group.textContent = d.revision ? '整组已刷新' : '免费整组刷新';
-  group.onclick = () => sendOffer(d, me, { type: 'REQ_REROLL', i: 'all' });
   const wallet = document.createElement('strong');
   wallet.textContent = '◈ ' + me.gold + ' 金';
   const tip = document.createElement('span');
-  tip.textContent = d.revision ? '每格可单刷一次，保留另外两格' : '可直接选择，或先免费换三项';
+  tip.textContent = d.slotUses
+    ? '每格独立刷新，首次免费，第二次花 1 金'
+    : '房间版本较旧，请直接选择海克斯';
   el('hexModalSub').replaceChildren(wallet, tip);
   renderHexGrid(d, me);
   modal.classList.remove('hidden');
@@ -173,7 +171,7 @@ function sendOffer(d, me, payload) {
     game: game.match.game,
     gen: me.generation,
     level: d.level,
-    revision: d.revision,
+    ...(payload.type === 'REQ_AUG' ? { revision: d.revision } : {}),
   };
   if (net.cloudSend || net.mode === 'join') return sendToHost(msg);
   if (game.match.players[game.match.activeIdx] === me && expireTurn()) return;
@@ -188,6 +186,7 @@ function renderHexGrid(d, me) {
   grid.innerHTML = '';
   d.choices.forEach((aug, idx) => {
     const price = refreshCost(d, idx);
+    const slotRevision = d.slotUses?.[idx];
     const card = document.createElement('div');
     card.className = 'hex-card';
     card.dataset.tier = aug.tier;
@@ -200,8 +199,9 @@ function renderHexGrid(d, me) {
         <div class="dayTip">${suggest(aug, me)}</div>
         <div class="hex-actions">
           <button class="btn btn-primary" data-pick="${idx}">选择此海克斯</button>
-          <button class="btn btn-ghost" data-reroll="${idx}" ${me.gold < price ? 'disabled' : ''}>
-            ${d.used[idx] ? '已刷新' : d.revision && !me.gold ? '金币不足' : '单刷 · 1 金'}
+          <button class="btn btn-ghost" data-reroll="${idx}" data-price="${price}"
+            ${!d.slotUses ? 'hidden' : ''} ${me.gold < price ? 'disabled' : ''}>
+            ${price === 0 ? '免费刷新' : !Number.isFinite(price) ? '刷新次数已用完' : me.gold < price ? '金币不足' : '刷新 · 1 金'}
           </button>
         </div>
       `;
@@ -213,8 +213,8 @@ function renderHexGrid(d, me) {
         ...(d.level === 0 && !game.match.jobsLocked ? { role: chosenRole() } : {}),
       });
     });
-    if (!d.revision) card.querySelector('[data-reroll]').title = '请先免费整组刷新';
-    card.querySelector('[data-reroll]').onclick = () => sendOffer(d, me, { type: 'REQ_REROLL', i: idx });
+    card.querySelector('[data-reroll]').onclick = () =>
+      sendOffer(d, me, { type: 'REQ_REROLL', i: idx, slotRevision });
     grid.appendChild(card);
   });
 }
