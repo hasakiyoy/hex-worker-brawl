@@ -16,8 +16,20 @@ export function renderSelection(mine, request) {
   el('turnLimit').disabled = !!starting || !!stage?.matched;
   el('turnLimit').onchange = () =>
     net.cloudSend?.({ type: 'REQ_LIMIT', turnSeconds: Number(el('turnLimit').value) });
-  if (!active) return;
+  const waiting = el('roomWaiting');
+  const wasWaiting = !waiting.hidden;
+  waiting.hidden = !mine || !!stage || !!game.match || net.mode === 'bot' || mine.isSpectator;
+  el('roleSelection').hidden = !active || mine.isSpectator;
   const people = net.lobbyMembers.filter((m) => !m.isSpectator && !m.isBot);
+  const fill = botsNeeded(game.size, people.length);
+  if (!waiting.hidden) {
+    el('waitingTitle').textContent = mine.isHost ? '邀请好友 · 等人不限时' : '等待房主开始对局';
+    el('waitingFill').textContent = fill ? '+ ' + fill + ' AI' : '';
+    el('startSelection').hidden = !mine.isHost;
+    el('startSelection').onclick = () => request('start');
+    el('shiftSeconds').textContent = '';
+  }
+  if (!active) return;
   const offset = stage.offset || 0;
   const tick = () => {
     const n = Math.max(0, Math.ceil(((stage.startsAt || stage.until) - Date.now() + offset) / 1000));
@@ -59,11 +71,11 @@ export function renderSelection(mine, request) {
     ? t(role.name) + ' · ' + t(role.skill) + ' · ' + t(role.desc)
     : '未选角色将随机分配';
   el('selectionCount').textContent = people.filter((m) => m.ready).length + ' / ' + people.length;
-  const fill = botsNeeded(game.size, people.length);
   el('fillCount').textContent = fill ? '+ ' + fill + ' AI' : '';
   el('readyNote').textContent = mine.ready
     ? '等待其他同事确认'
     : people.length === 1
-      ? '先邀请好友，单人确认将立即开场'
+      ? '确认后立即开场，空位由 AI 补齐'
       : '全员确认后立即开场';
+  if (wasWaiting) el('preparation').scrollIntoView({ block: 'nearest' });
 }

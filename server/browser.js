@@ -107,6 +107,7 @@ try {
   await wear(ally, 'ppt');
   await joinRoom(guest);
   await joinRoom(ally);
+  await host.click('#startSelection');
   await guest.click('#ready');
   await expect(guest.locator('#ready')).toHaveText('Undo pick');
   for (const p of [host, guest, ally]) {
@@ -276,6 +277,7 @@ try {
   code = x.state.code;
   await y.selectOption('#language', 'en');
   await joinRoom(y);
+  await x.click('#startSelection');
   for (const p of [x, y]) await p.click('#ready');
   for (const p of [x, y]) await p.click('[data-pick="0"]');
   await x.selectOption('#moPace', '3');
@@ -311,7 +313,9 @@ try {
   assert.deepEqual(final.reports, g(y).reports);
   console.log('PASS two live rooms, matching winner + SQLite', final.roundNum, final.reports.length, final.endedAt-final.startedAt, "ms");
   await x.click('#btnRematch');
-  await expect(y.locator('#ready')).toHaveText('Confirm pick');
+  await expect(x.locator('#startSelection')).toBeVisible();
+  await expect(y.locator('#waitingTitle')).toHaveText('Waiting for the host to start');
+  await expect(y.locator('#ready')).toBeHidden();
   await expect(y.locator('#profileOpen')).toBeHidden();
   await y.click('#exitRoom');
   await expect(y.locator('#profileOpen')).toBeVisible();

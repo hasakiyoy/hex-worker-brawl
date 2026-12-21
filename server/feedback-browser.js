@@ -66,8 +66,7 @@ try {
   const ready = (p) => p.click('#ready');
   await h.click('[data-size="1"]');
   await h.click('#btnCreateRoom');
-  await h.waitForSelector('#roomJobs button');
-  const t = Date.now();
+  await h.waitForSelector('#startSelection');
   for (const p of [g, v]) {
     await p.click('[data-mode=join]');
     await p.fill('#joinCodeInput', h.st.code);
@@ -75,6 +74,14 @@ try {
     await p.waitForSelector('#lobbyChatBox');
   }
   for (const p of [h, g]) await p.click('[data-shift=fire]');
+  await expect(g.locator('#startSelection')).toBeHidden();
+  await expect(g.locator('#waitingTitle')).toBeVisible();
+  for (const p of pages) expect(p.st.stage).toBeNull();
+  const t = Date.now();
+  await h.click('#startSelection');
+  for (const p of [h, g]) await p.waitForSelector('#roomJobs button');
+  expect(h.st.stage.until).toBe(g.st.stage.until);
+  expect(h.st.stage.until - t).toBeGreaterThanOrEqual(120000);
   await h.click('[data-room-role=c_storm]');
   await expect(h.locator('[data-room-role=c_storm]')).toHaveAttribute('aria-pressed', 'true');
   await expect(h.locator('#selectionCount')).toHaveText('0 / 2');
@@ -113,12 +120,17 @@ try {
   const ids = (p) => p.st.draft.choices.map((x) => x.id);
   async function roll(p, level, single) {
     await expect.poll(() => p.st.draft?.level).toBe(level);
+    const deadline = p.st.draft.until;
+    const windowMs = deadline - p.st.match.clockNow;
+    expect(windowMs).toBeGreaterThan(50000);
+    expect(windowMs).toBeLessThanOrEqual(60000);
     const before = ids(p),
       gold = me(p).gold;
     expect(p.st.draft.revision).toBe(0);
     await expect(p.locator('[data-reroll]')).toHaveText(['免费刷新', '免费刷新', '免费刷新']);
     await p.click('[data-reroll="1"]');
     await expect.poll(() => p.st.draft.revision).toBe(1);
+    expect(p.st.draft.until).toBe(deadline);
     const group = ids(p);
     expect(group[0]).toBe(before[0]);
     expect(group[2]).toBe(before[2]);

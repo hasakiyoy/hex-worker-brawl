@@ -34,7 +34,7 @@ import { deskAction } from '../src/game/hand.js';
 import { executeCardPlay } from '../src/game/combat.js';
 import { executeEndTurn } from '../src/game/turns.js';
 import { executeForgeCard } from '../src/game/actions.js';
-import { draftFor, resolveOffer } from '../src/game/offers.js';
+import { resolveOffer } from '../src/game/offers.js';
 import { broadcastLog } from '../src/game/reports.js';
 const scope = new AsyncLocalStorage();
 // Callbacks scheduled by the shared combat engine inherit the originating room.
@@ -80,10 +80,6 @@ const send = (ws, data) => {
 };
 const fail = (ws, text) => send(ws, { type: 'error', text });
 const active = (r) => r.members.filter((m) => !m.isSpectator);
-function draft(r, p) {
-  if (!p) return null;
-  return (r.drafts[p.id] = draftFor(r.game.match, p, r.drafts[p.id]));
-}
 // Keep hidden cards out of the wire format and SQLite. Never serialize sockets,
 // recovery credentials, private offers, or team chat with the public roster.
 function project(g, id) {
@@ -113,7 +109,7 @@ function sync(r) {
       });
     }
   }
-  armClock();
+  armClock(Date.now(), r.drafts);
   const { match: g, size, coop, capacity } = r.game;
   if (g?.winnerId && !active(r).some((x) => x.isHost && x.ws)) {
     const next = active(r).find((x) => x.ws);
@@ -154,7 +150,7 @@ function sync(r) {
       coop,
       capacity,
       match: g && project(g, m.id),
-      draft: draft(r, p),
+      draft: p && !g.winnerId ? r.drafts[p.id] ?? null : null,
     });
   }
 }
@@ -260,6 +256,7 @@ const queue = matchmaking({
       ws.m.ready = false;
     }
     room.matched = true;
+    room.stage = newSelection();
     scope.run(room, () => sync(room));
   },
 });
@@ -290,7 +287,7 @@ function enter(ws, msg, matching = false) {
       ...context(),
       createdAt: Date.now(),
       quick: msg.quick === true,
-      stage: msg.quick ? null : newSelection(),
+      stage: null,
       turnSeconds: turnLimit('friends', msg.turnSeconds),
       limit: chatLimit(),
       members: [],
@@ -310,11 +307,7 @@ function enter(ws, msg, matching = false) {
   } else if (msg.type !== 'join' || !r) return fail(ws, '房号不存在');
   const isSpectator =
     !host &&
-    (!!msg.watch ||
-      !!r.game.match ||
-      !!r.stage?.startsAt ||
-      !!r.matched ||
-      Date.now() >= r.stage?.until);
+    (!!msg.watch || !!r.game.match || !!r.stage || !!r.matched);
   if (r.members.length >= 24 || (!isSpectator && active(r).length >= r.game.capacity))
     return fail(ws, '席位已满');
   if (id && !isSpectator && active(r).some((m) => owners.get(m) === id)) return fail(ws, '席位已满');
@@ -341,9 +334,14 @@ function startQuick(r, m, afterTutorial = false) {
   scope.run(r, () => start(r, undefined, afterTutorial));
 }
 function lobby(r, m, a) {
-  if (m.isSpectator || !r.stage || r.stage.startsAt) return;
-  if (Date.now() >= r.stage.until) return sync(r);
-  if (a.type === 'start') return fail(m.ws, '请等待全部玩家准备');
+  if (m.isSpectator || r.stage?.startsAt) return;
+  if (a.type === 'start') {
+    if (!m.isHost || r.quick || r.matched || r.stage) return;
+    r.stage = newSelection();
+    return sync(r);
+  }
+  if (!r.stage && (a.type === 'REQ_JOB' || a.type === 'REQ_READY')) return;
+  if (r.stage && Date.now() >= r.stage.until) return sync(r);
   if (a.type === 'REQ_LIMIT' && m.isHost && !r.matched) {
     r.turnSeconds = turnLimit('friends', a.turnSeconds);
     return sync(r);
@@ -394,7 +392,7 @@ function act(ws, a) {
         x.name = profile.nickname;
       }
     if (r.quick) return startQuick(r, m);
-    r.stage = newSelection();
+    r.stage = null;
     for (const x of r.members) {
       x.ready = false;
       x.role = '';
@@ -406,9 +404,10 @@ function act(ws, a) {
   if (!p || p.hp <= 0 || g.winnerId || a.gen !== p.generation) return;
   if (a.type === 'REQ_SURRENDER') return surrender(m.id, a);
   if (p === g.players[g.activeIdx] && expireTurn()) return;
-  const d = draft(r, p);
+  const d = r.drafts[p.id];
   const reject = (reason) => fail(ws, reason);
-  if (['reroll', 'REQ_REROLL', 'REQ_AUG'].includes(a.type)) {
+  if (['reroll', 'REQ_REROLL', 'REQ_AUG', 'REQ_DRAFT_ROLE'].includes(a.type)) {
+    if (a.type === 'REQ_DRAFT_ROLE' && !r.quick) return;
     if (g.jobsLocked && a.role !== undefined) return;
     if (resolveOffer(p, d, a, reject)) sync(r);
     return;

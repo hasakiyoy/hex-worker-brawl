@@ -32,12 +32,20 @@ test('2v2 公屏、队内密送、定向提及和观战隔离', async ({ context
   }
   const [, red, blue, ally, viewer] = pages;
   const team = '#lobbyChatBox [data-channel=team]';
+  for (const p of pages) {
+    await expect(p.locator('#lobbyChatPanel')).toBeHidden();
+    await expect(p.locator('#exitRoom')).toBeVisible();
+  }
+  for (const p of [red, viewer]) await p.tap('#lobbyChatSwitch');
   await expect(viewer.locator(team)).toBeHidden();
   await red.click(team);
   await red.fill('#lobbyChatInput', '小队密文测试');
   await red.click('#btnLobbyChatSend');
   await expect(ally.locator(team + ' b')).toHaveText('1');
+  await expect(ally.locator('#lobbyChatSwitch b')).toHaveText('1');
+  await ally.tap('#lobbyChatSwitch');
   await ally.click(team);
+  await expect(ally.locator('#lobbyChatSwitch b')).toBeEmpty();
   await expect(ally.locator('#lobbyChatMsgs')).toContainText('小队密文测试');
   for (const other of [host, blue, viewer]) {
     await expect(other.locator('#lobbyChatMsgs')).not.toContainText('小队密文测试');
@@ -56,6 +64,9 @@ test('2v2 公屏、队内密送、定向提及和观战隔离', async ({ context
   await viewer.press('#lobbyChatInput', 'Enter');
   await expect(blue.locator('#lobbyChatMsgs .mentioned')).toContainText('@蓝乙 准备好了吗');
   await expect(host.locator('#lobbyChatMsgs .mentioned')).toHaveCount(0);
+  await expect(blue.locator('#lobbyChatSwitch b')).toHaveText('@1');
+  for (const p of [red, viewer, ally]) await p.tap('#hideLobbyChat');
+  await host.click('#startSelection');
   for (const p of pages.slice(0, 4)) await p.click('#ready');
   for (const p of pages.slice(0, 4)) await p.click('[data-pick="0"]');
   for (const p of pages) {

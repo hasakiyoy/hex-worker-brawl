@@ -128,6 +128,7 @@ function handleHostIncoming(msg, incomingConn = null) {
   if (msg.type.startsWith('REQ_')) {
     const member = net.lobbyMembers.find((m) => m.id === senderId);
     if (!member) return;
+    if (!net.stage && (msg.type === 'REQ_JOB' || msg.type === 'REQ_READY')) return;
     if (
       !game.match &&
       net.stage &&
@@ -224,8 +225,7 @@ function handleHostIncoming(msg, incomingConn = null) {
       else net.bc?.postMessage({ ...reject, _fromHost: true });
       return;
     }
-    const wantSpec =
-      !!msg.isSpectator || !!game.match || !!net.stage?.startsAt || Date.now() >= net.stage?.until;
+    const wantSpec = !!msg.isSpectator || !!game.match || !!net.stage;
     const combatants = net.lobbyMembers.filter((m) => !m.isSpectator);
 
     // If joining as player, check if full (10) or match already started
@@ -381,6 +381,7 @@ function handleGuestIncoming(msg, snapshot = false) {
   }
   if (msg.type === 'ROSTER' && !msg.members.some((m) => m.id === net.myId)) return;
   if (msg.type === 'PREPARE' && game.match?.game === msg.previous) {
+    net.stage = null;
     net.lobbyMembers = msg.members;
     returnToSetup();
     return;

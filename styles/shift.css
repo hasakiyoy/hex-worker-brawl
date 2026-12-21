@@ -282,3 +282,81 @@
 #hexGrid [data-reroll]:enabled:hover {
   border-color: currentColor;
 }
+
+/* The draft has its own deadline, independent of the turn clock. */
+#draftTimer:not([hidden]) {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: fit-content;
+  margin: 0 auto 12px;
+  padding: 4px 13px 4px 5px;
+  background: #11172f;
+  border: 1px solid #828db3;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #0e1024;
+  color: #f3f6ff;
+  font: 700 13px/1.3 system-ui;
+  text-align: left;
+}
+#draftTime {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-width: 56px;
+  padding: 5px;
+  border-radius: 8px;
+  color: #11172f;
+  background: #cefa6c;
+  font: 900 18px/1.2 system-ui;
+  font-variant-numeric: tabular-nums;
+}
+#draftTimer.urgent {
+  border-color: #ff9084;
+}
+#draftTimer.urgent #draftTime {
+  background: #ff9084;
+}
+
+#roleSelection:not([hidden]) {
+  display: contents;
+}
+#roomWaiting:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#roomWaiting > div {
+  flex: 1 1 220px;
+}
+#waitingTitle {
+  color: #ecffb5;
+  font-size: 15px;
+}
+#waitingFill {
+  color: #9ae6dd;
+  font-weight: 800;
+  white-space: nowrap;
+}
+#roomWaiting small {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: #d4daf2;
+}
+#roomWaiting #startSelection:not([hidden]) {
+  flex: 1 0 130px;
+  min-height: 44px;
+  margin: 0;
+}
+#roomWaiting[hidden],
+#roleSelection[hidden],
+#startSelection[hidden] {
+  display: none;
+}

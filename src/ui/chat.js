@@ -52,7 +52,7 @@ function row(msg) {
   body.translate = msg.quick === true && presetLines.has(msg.text);
   body.textContent = msg.text;
   div.append(body);
-  if (!body.translate) addTranslation(div,msg);
+  if (!body.translate) addTranslation(div, msg);
   return div;
 }
 function renderFeed() {
@@ -78,7 +78,7 @@ function receive(msg) {
   feed.messages.push(msg);
   if (feed.messages.length > 100) feed.messages.shift();
   const mine = msg.senderId === net.myId;
-  if (!mine && ((game.match && !ui.chatOpen) || channel !== which)) {
+  if (!mine && !msg.isSys && (!ui.chatOpen || channel !== which)) {
     feed.unread++;
     if (msg.mention === net.myId) feed.ping = true;
   }
@@ -100,6 +100,7 @@ function resetChat() {
   channel = 'all';
   teamScope = context = undefined;
   ui.unread = 0;
+  toggleChat(false);
   clearPanels();
 }
 function clearPanels() {
@@ -145,13 +146,16 @@ function updateAudience() {
   ui.unread = feeds.all.unread + feeds.team.unread;
   const badge =
     (feeds.all.ping || feeds.team.ping ? '@' : '') + (ui.unread ? Math.min(ui.unread, 99) : '');
+  const lobby = el('lobbyChatSwitch');
+  lobby.setAttribute('aria-expanded', String(ui.chatOpen && !game.match));
+  lobby.querySelector('b').textContent = badge;
   const chat = el('mobileChat');
   if (chat) {
-    chat.setAttribute('aria-expanded', String(ui.chatOpen));
+    chat.setAttribute('aria-expanded', String(ui.chatOpen && !!game.match));
     chat.querySelector('b').textContent = badge;
   }
   el('specOnlineTag').textContent = net.lobbyMembers.filter((m) => m.isSpectator).length + ' 人观战';
-  el('chatSwitch').setAttribute('aria-expanded', String(ui.chatOpen));
+  el('chatSwitch').setAttribute('aria-expanded', String(ui.chatOpen && !!game.match));
   el('chatSwitch').classList.toggle('hasUnread', !!badge);
   el('chatSwitch').textContent = '💬 公屏' + (badge ? ' · ' + badge : '');
 }
@@ -165,7 +169,8 @@ function switchChannel(which) {
 }
 function toggleChat(open) {
   ui.chatOpen = open;
-  el('chatDock').classList.toggle('hidden', !open);
+  el('lobbyChatPanel').classList.toggle('hidden', !open || !!game.match);
+  el('chatDock').classList.toggle('hidden', !open || !game.match);
   if (open) switchChannel(channel);
   else {
     for (const p of panels) p.pick.hidden = true;
@@ -305,7 +310,7 @@ function botReply() {
 }
 function initChat() {
   panels = [
-    mount('lobby', 'lobbyChatBox', 'btnLobbyChatSend'),
+    mount('lobby', 'lobbyChatPanel', 'btnLobbyChatSend'),
     mount('arena', 'chatDock', 'btnArenaChatSend'),
   ];
   on('chat', receive);
@@ -316,7 +321,18 @@ function initChat() {
     addr.searchParams.set('watch', net.currentRoomCode);
     copyText(addr.href);
   };
-  el('hideChat').onclick = () => toggleChat(false);
+  el('hideLobbyChat').onclick = el('hideChat').onclick = () => toggleChat(false);
+  el('lobbyChatSwitch').onclick = () => toggleChat(!ui.chatOpen);
+  document.addEventListener('keydown', (e) => {
+    if (ui.chatOpen && !e.isComposing && e.key === 'Escape') toggleChat(false);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (
+      ui.chatOpen &&
+      !e.target.closest('.chat-card,#chatSwitch,#mobileChat,#lobbyChatSwitch,.languagePicker')
+    )
+      toggleChat(false);
+  });
   el('chatSwitch').onclick = () => toggleChat(!ui.chatOpen);
   updateAudience();
 }

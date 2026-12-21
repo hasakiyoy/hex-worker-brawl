@@ -38,9 +38,12 @@ function deckTabs(target, selected, locked = false) {
     .join('');
 }
 
-function renderCodexGrid() {
+function renderCodexGrid(keepPosition = false) {
   const grid = document.getElementById('codexGrid');
-  grid.innerHTML = '';
+  const scrollTop = keepPosition ? grid.scrollTop : 0;
+  const upgraded = el('codexGrade').querySelector('[aria-pressed="true"]').dataset.grade === 'star';
+  grid.classList.toggle('showUpgrades', upgraded);
+  const fragment = document.createDocumentFragment();
   const group = categories[ui.catalog],
     q = el('findCard').value.trim().toLowerCase();
   deckTabs('codexDeck', ui.catalog);
@@ -58,8 +61,7 @@ function renderCodexGrid() {
         .includes(q),
   );
   el('catalogTitle').textContent = group.name + ' · ' + list.length + ' / ' + group.cards.length + ' 张';
-  grid.scrollTop = 0;
-  if (!list.length) grid.textContent = '没有匹配的卡牌';
+  if (!list.length) fragment.append('没有匹配的卡牌');
   list.forEach((c) => {
     const div = document.createElement('div');
     div.className = 'card-item';
@@ -69,16 +71,19 @@ function renderCodexGrid() {
     div.style.width = '100%';
 
     div.style.cursor = 'default';
-    div.dataset.tip = c.name + '｜' + c.desc + '　★ ' + c.upDesc;
+    const name = upgraded ? c.upName : c.name;
+    const description = upgraded ? c.upDesc : c.desc;
+    div.dataset.tip = name + '｜' + description;
     div.innerHTML = `
         <div class="card-top"><span class="cost-orb">${c.cost}</span><span class="card-tag">${c.type}</span></div>
         <div class="card-art">${faceArt(c)}</div>
-        <div class="card-name">${c.name}</div>
-        <div class="card-desc">${effectTags(c.desc)}</div>
-        <div class="codexUpgrade"><strong>★ ${c.upName.replace(/★/g, '')}</strong>${effectTags(c.upDesc)}</div>
+        <div class="card-name">${name}</div>
+        <div class="card-desc">${effectTags(description)}</div>
       `;
-    grid.appendChild(div);
+    fragment.appendChild(div);
   });
+  grid.replaceChildren(fragment);
+  grid.scrollTop = scrollTop;
 }
 
 function resetCatalog(id) {
@@ -91,13 +96,26 @@ function resetCatalog(id) {
   renderCodexGrid();
 }
 
+function setGrade(grade) {
+  for (const button of el('codexGrade').querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.grade === grade));
+  }
+}
+
 function openCodex() {
+  setGrade('base');
   resetCatalog(game.deck);
   document.getElementById('codexModal').classList.remove('hidden');
 }
 
 function initCatalog() {
-  el('findCard').oninput = renderCodexGrid;
+  el('findCard').oninput = () => renderCodexGrid();
+  el('codexGrade').onclick = (e) => {
+    const button = e.target.closest('button[data-grade]');
+    if (!button || button.getAttribute('aria-pressed') === 'true') return;
+    setGrade(button.dataset.grade);
+    renderCodexGrid(true);
+  };
   el('codexDeck').onclick = (e) => {
     const b = e.target.closest('button');
     if (b) resetCatalog(b.dataset.deck);

@@ -1,5 +1,5 @@
 import { game, net } from '../session.js';
-import { needsAugment } from './offers.js';
+import { needsAugment, syncOffers } from './offers.js';
 import { deskAction } from './hand.js';
 import { emit } from './events.js';
 import { broadcastLog } from './reports.js';
@@ -81,10 +81,11 @@ export function surrender(id, request, now = Date.now()) {
 
 // Only the active seat's confirmed draft and accepted plays start a new
 // decision window. Reconnects, rerolls and other syncs keep the deadline.
-export function armClock(now = Date.now()) {
+export function armClock(now = Date.now(), drafts) {
   clearTimeout(net.alarm);
   const g = game.match;
   if (!g || g.winnerId || g.training || net.mode === 'join' || net.cloudSend) return;
+  const nextDraft = syncOffers(g, now, drafts);
   const p = g.players[g.activeIdx];
   if (
     g.openingPending &&
@@ -93,7 +94,7 @@ export function armClock(now = Date.now()) {
     g.openingPending = false;
     if (p.isBot || p.auto) emit('bot', p.id);
   }
-  const deadlines = [];
+  const deadlines = Number.isFinite(nextDraft) ? [nextDraft] : [];
   for (const [team, v] of Object.entries(g.votes || {})) {
     if (v.until <= now) reject(g, team);
     else deadlines.push(v.until);

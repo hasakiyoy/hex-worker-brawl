@@ -160,6 +160,7 @@ try {
   await b.fill('#joinCodeInput', code);
   await b.click('#btnJoinRoom');
   await until(() => b.state?.id);
+  await a.click('#startSelection');
   for (const p of [a, b]) {
     await expect(p.locator('#profileOpen')).toBeHidden();
     await expect(p.locator('#nickInput[readonly]')).toBeVisible();

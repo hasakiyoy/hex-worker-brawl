@@ -122,11 +122,9 @@ function renderRosters() {
     (titleLabel(m.title) ? ' · ' + titleLabel(m.title) : '') +
     ' · ' +
     (shiftOf(m)?.title ?? workday.name) +
-    ' <b class="' +
-    (m.ready ? 'done' : '') +
-    '">' +
-    (m.ready ? '已准备' : '未准备') +
-    '</b>';
+    (net.stage
+      ? ' <b class="' + (m.ready ? 'done' : '') + '">' + (m.ready ? '已准备' : '未准备') + '</b>'
+      : '');
   const combatants = net.lobbyMembers.filter((m) => !m.isSpectator);
   const specs = net.lobbyMembers.filter((m) => m.isSpectator);
 

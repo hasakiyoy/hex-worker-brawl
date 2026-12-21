@@ -6,6 +6,7 @@ async function lobby(page) {
   await page.goto('/');
   await page.fill('#nickInput', 'Jinx');
   await page.click('#btnCreateRoom');
+  await page.tap('#lobbyChatSwitch');
   return async (text) => {
     await page.fill('#lobbyChatInput', text);
     await page.click('#btnLobbyChatSend');

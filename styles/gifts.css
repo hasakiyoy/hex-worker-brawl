@@ -34,15 +34,6 @@ html[data-hide-gifts] :is(#props, button[data-action='props']),
   max-height: 92dvh;
   overflow: auto;
 }
-#choiceList.giftGrid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-#choiceList.giftGrid button {
-  padding: 0;
-  overflow: hidden;
-  text-align: center;
-  justify-content: center;
-}
 .propIcon {
   --h: 181;
   width: 100%;
@@ -70,39 +61,6 @@ html[data-hide-gifts] :is(#props, button[data-action='props']),
   width: clamp(42px, 12vw, 55px);
   height: clamp(42px, 12vw, 55px);
   filter: drop-shadow(0 3px 2px #0b0a20aa);
-}
-#choiceList.giftTargets button {
-  padding: 7px 12px;
-}
-#choiceList.giftTargets span {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  font-weight: 700;
-}
-#choiceList.giftTargets small {
-  display: block;
-  font-weight: 500;
-}
-#choiceList.giftTargets svg {
-  width: 40px;
-  height: 40px;
-  display: block;
-}
-#choiceList.giftTargets b svg {
-  width: 32px;
-  height: 32px;
-}
-@media (max-width: 520px) {
-  .choiceBox:has(.giftGrid, .giftTargets) {
-    padding: 14px;
-  }
-  #choiceList.giftGrid {
-    gap: 6px;
-  }
-  .propIcon {
-    font-size: 12px;
-  }
 }
 .deskGift.battleFx {
   position: fixed;

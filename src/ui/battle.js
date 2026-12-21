@@ -1,3 +1,4 @@
+import { syncGiftPicker } from './giftPicker.js';
 import { sourceText } from '../i18n/index.js';
 import { game, net } from '../session.js';
 import { getMe, isObservingMode } from '../game/match.js';
@@ -35,6 +36,16 @@ function updateClock() {
     return;
   }
   const remaining = (until) => Math.max(0, Math.ceil((until - Date.now() + offset) / 1000));
+  const draft = net.cloudSend ? net.cloudDraft : getMe()?.offer;
+  const timer = el('draftTimer');
+  timer.hidden = !draft?.until;
+  if (!draft) el('hexModal').classList.add('hidden');
+  if (draft?.until) {
+    const seconds = remaining(draft.until);
+    const label = seconds + 's';
+    if (el('draftTime').textContent !== label) el('draftTime').textContent = label;
+    timer.classList.toggle('urgent', seconds <= 5);
+  }
   const active = g.players[g.activeIdx];
   const on = !!g.clock && !active.auto;
   el('arenaView').toggleAttribute('data-timed', !!g.turnSeconds && !g.training);
@@ -51,14 +62,15 @@ function updateClock() {
   const cooldown = remaining(getMe()?.giftUntil || 0);
   for (const button of document.querySelectorAll('#props, [data-action="props"]')) {
     button.disabled = cooldown > 0;
-    const label = cooldown ? '互动 · ' + cooldown + 's' : '互动 · 免费';
+    const label = cooldown ? '互动 · ' + cooldown + 's' : button.id === 'props' ? '互动 · 免费' : '互动';
     if (sourceText(button) !== label) button.textContent = label;
   }
+  syncGiftPicker();
   const ballot = g.votes?.[getMe()?.team];
   if (ballot)
     for (const span of document.querySelectorAll('.voteTime'))
       span.textContent = remaining(ballot.until) + 's';
-  if (on || ballot || cooldown) alarm = setTimeout(updateClock, 250);
+  if (draft?.until || on || ballot || cooldown) alarm = setTimeout(updateClock, 250);
 }
 
 function sendVote(g, yes, ballot) {
@@ -134,8 +146,7 @@ export function renderBattleControls() {
   }
   if (me?.auto || g.winnerId || me?.hp <= 0) {
     el('hexModal').classList.add('hidden');
-    if (g.winnerId || me?.hp <= 0 || !el('choiceList').matches('.giftGrid,.giftTargets'))
-      el('choiceModal').classList.add('hidden');
+    el('choiceModal').classList.add('hidden');
   }
   updateClock();
 }

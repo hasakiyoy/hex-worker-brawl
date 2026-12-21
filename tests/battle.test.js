@@ -288,6 +288,7 @@ test('教程后首局等确认才计时，战报里的目标护盾和心态变�
   const draft = draftFor(g, me);
   assert.ok(resolveOffer(me, draft, { type: 'REQ_AUG', aug: draft.choices[0] }));
   // Fixed combat fixture, independent of the randomly offered perk.
+  foe.augments = [{ id: 'fixture' }];
   me.augments = [{ id: 'fixture' }];
   me.role = 'sre';
   const card = makeCard(shifts.fire.cards.find((c) => c.id === 'day_task'), 2);

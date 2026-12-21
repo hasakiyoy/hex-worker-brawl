@@ -9,6 +9,7 @@ test.beforeEach(async ({ context, page }) => {
 test('5v5 单人建房补 9 位 AI，首位能行动，交接后顺序保持折叠', async ({ page }) => {
   await page.click('[data-size="5"]');
   await page.click('#btnCreateRoom');
+  await page.click('#startSelection');
   await expect(page.locator('#fillCount')).toHaveText('+ 9 AI');
   await page.click('#ready');
   await expect(page.locator('#workStart')).toBeVisible();
@@ -61,6 +62,7 @@ test('2v2 房主、好友和观众，等待真人准备且观众不占位，三�
   }
   const guest = await join('同事乙', '#btnJoinRoom');
   const viewer = await join('观众丙', '#btnSpecRoom');
+  await page.click('#startSelection');
   const count = page.locator('#selectionCount');
   await guest.click('#ready');
   await expect(count).toHaveText('1 / 2');
@@ -119,9 +121,59 @@ test('单挑空席显示单数，准备后可直接补位', async ({ page }) => 
   await page.selectOption('#language', 'en');
   await page.click('[data-size="1"]');
   await page.click('#btnCreateRoom');
+  await page.click('#startSelection');
   await expect(page.locator('#fillCount')).toHaveText('+ 1 AI');
   await page.click('#ready');
   await page.click('[data-pick="0"]');
   await expect(page.locator('#deskFlow li')).toHaveCount(2);
   await expect(page.locator('#deskFlow')).toContainText('AI Overachiever');
+});
+
+test('好友房等人不限时，房主开始后全员共享 120 秒，后来者观战', async ({ page, context }) => {
+  await page.clock.install();
+  await page.click('[data-size="2"]');
+  await page.click('#btnCreateRoom');
+  await expect(page.locator('#startSelection')).toBeVisible();
+  await page.clock.fastForward(185000);
+  for (const selector of ['#roleSelection', '#ready', '#shiftSeconds', '#workStart', '#arenaView'])
+    await expect(page.locator(selector)).toBeHidden();
+  const code = await page.innerText('#roomCodeText');
+  const join = async (name) => {
+    const tab = await context.newPage();
+    await tab.goto('./');
+    await tab.fill('#nickInput', name);
+    await tab.click('[data-mode=join]');
+    await tab.fill('#joinCodeInput', code);
+    await tab.click('#btnJoinRoom');
+    await expect(tab.locator('#guestRosterBox')).toBeVisible();
+    await expect(tab.locator('#startSelection')).toBeHidden();
+    return tab;
+  };
+  const guest = await join('晚到同事');
+  await expect(guest.locator('#waitingTitle')).toHaveText('等待房主开始对局');
+  await expect(guest.locator('#ready')).toBeHidden();
+  await page.click('#startSelection');
+  for (const tab of [page, guest]) {
+    await expect(tab.locator('#shiftSeconds')).toHaveText('120s');
+    await expect(tab.locator('#selectionCount')).toHaveText('0 / 2');
+  }
+  const late = await join('中途围观');
+  await expect(late.locator('#guestRosterList .spec')).toContainText('中途围观');
+  await expect(late.locator('#ready')).toBeHidden();
+  await expect(page.locator('#selectionCount')).toHaveText('0 / 2');
+});
+
+test('房主开始后到时锁定未确认的角色，三秒后只进入一次对局', async ({ page }) => {
+  await page.clock.install();
+  await page.click('[data-size="1"]');
+  await page.click('#btnCreateRoom');
+  await page.click('#startSelection');
+  await page.click('[data-room-role=qa]');
+  await page.clock.fastForward(120000);
+  await expect(page.locator('#workStart')).toBeVisible();
+  await expect(page.locator('#workRole')).toHaveText('测试工程师');
+  await page.clock.fastForward(3000);
+  await expect(page.locator('#hexModal')).toBeVisible();
+  await expect(page.locator('#workStart')).toBeHidden();
+  await expect(page.locator('#draftTime')).toHaveText('60s');
 });
