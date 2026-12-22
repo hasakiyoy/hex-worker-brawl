@@ -10,17 +10,20 @@
         "imports": {
           "./src/game/reports.js": "./src/game/reports.js?v=03291",
           "./src/game/combat.js": "./src/game/combat.js?v=03291",
+          "./src/game/training.js": "./src/game/training.js?v=03292",
+          "./src/ui/orientation.js": "./src/ui/orientation.js?v=03292",
+          "./src/ui/results.js": "./src/ui/results.js?v=03292",
           "./src/ui/board.js": "./src/ui/board.js?v=03291",
           "./src/ui/liveReport.js": "./src/ui/liveReport.js?v=03291",
           "./src/ui/played.js": "./src/ui/played.js?v=03291",
           "./src/ui/workspace.js": "./src/ui/workspace.js?v=0326",
-          "./src/ui/basics.js": "./src/ui/basics.js?v=0326",
-          "./src/ui/flow.js": "./src/ui/flow.js?v=0326",
-          "./src/ui/tour.js": "./src/ui/tour.js?v=0326",
+          "./src/ui/basics.js": "./src/ui/basics.js?v=03292",
+          "./src/ui/flow.js": "./src/ui/flow.js?v=03292",
+          "./src/ui/tour.js": "./src/ui/tour.js?v=03292",
           "./src/ui/chat.js": "./src/ui/chat.js?v=0325",
-          "./src/ui/choices.js": "./src/ui/choices.js?v=0325",
+          "./src/ui/choices.js": "./src/ui/choices.js?v=03292",
           "./src/ui/giftPicker.js": "./src/ui/giftPicker.js?v=0325",
-          "./src/ui/mobile.js": "./src/ui/mobile.js?v=03291",
+          "./src/ui/mobile.js": "./src/ui/mobile.js?v=03292",
           "./src/ui/identity.js": "./src/ui/identity.js?v=0329",
           "./src/ui/preparation.js": "./src/ui/preparation.js?v=0329",
           "./src/ui/lobby.js": "./src/ui/lobby.js?v=0329",
@@ -34,7 +37,7 @@
           "./src/ui/augments.js": "./src/ui/augments.js?v=0329",
           "./src/game/offers.js": "./src/game/offers.js?v=0325",
           "./src/ui/scenes.js": "./src/ui/scenes.js?v=841d6a8",
-          "./src/i18n/en.js": "./src/i18n/en.js?v=03291"
+          "./src/i18n/en.js": "./src/i18n/en.js?v=03292"
         }
       }
     </script>
@@ -71,7 +74,7 @@
     <link rel="stylesheet" href="./styles/desk.css?v=0329" />
     <link rel="stylesheet" href="./styles/effect-tags.css?v=0322" />
     <link rel="stylesheet" href="./assets/driver/driver.css" />
-    <link rel="stylesheet" href="./styles/tour.css" />
+    <link rel="stylesheet" href="./styles/tour.css?v=03292" />
     <link rel="stylesheet" href="./styles/comic.css?v=0323" />
     <link rel="stylesheet" href="./styles/shift.css?v=0328" />
     <link rel="stylesheet" href="./styles/social.css?v=0325" />
@@ -694,6 +697,14 @@
       </div>
     </div>
 
+    <dialog id="skipLinkDialog" aria-labelledby="skipLinkTitle" aria-describedby="skipLinkNote">
+      <h2 id="skipLinkTitle">本轮联动还没完成</h2>
+      <p id="skipLinkNote">跳过后将直接交接工作，本轮没有联动奖励。</p>
+      <form method="dialog">
+        <button class="btn btn-primary" value="continue" autofocus>继续练习</button>
+        <button class="btn btn-ghost" value="skip">跳过联动</button>
+      </form>
+    </dialog>
     <div class="modal-backdrop hidden" id="choiceModal">
       <section role="dialog" aria-labelledby="choiceTitle" class="choiceBox">
         <h2 id="choiceTitle"></h2>

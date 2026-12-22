@@ -18,7 +18,7 @@ export function example(round, mobile) {
             task,
             '看费用',
             'Cost',
-            '「拆分需求」左上角的 1 是费用。花 1 点咖啡因出牌，金钱不变。',
+            '「拆分需求」左上角的 1 是费用。花 1 点咖啡因出牌，金币不变。',
             'Top left: 1 Caffeine. Your Gold stays put.',
           ],
           [
@@ -57,19 +57,19 @@ export function example(round, mobile) {
               '★',
               '合成',
               'Merge',
-              '两张自动变一张星牌。心态扣减 3 → 5，不用点「升星」，不额外扣费。',
-              'Free auto-merge. Sanity −3 → −5. No click needed.',
+              '两张自动变一张星牌。攻击从 3 点升到 5 点，不用点「升星」，不额外扣费。',
+              'Free auto-merge. Attack goes from 3 to 5. No click needed.',
             ],
             [
-              '−5',
+              '5',
               '打星牌',
               'Play ★',
               mobile
-                ? '点星牌、选陪练、点「出牌」。如果对方有 2 盾，先扣 2 盾，再扣 3 心态。'
-                : '点星牌直接打出。如果对方有 2 盾，先扣 2 盾，再扣 3 心态。',
+                ? '点星牌、选陪练、点「出牌」。看护盾挡住了多少攻击，再看实际扣了多少心态。'
+                : '点星牌直接打出。看护盾挡住了多少攻击，再看实际扣了多少心态。',
               mobile
-                ? 'Tap ★, your rival, then Play. Against 2 Shield, 5 damage costs them 3 Sanity.'
-                : 'Click ★. 5 damage hits 2 Shield, then 3 Sanity.',
+                ? 'Tap ★, your rival, then Play. Check how much Shield blocks and how much Sanity is lost.'
+                : 'Click ★. Check how much Shield blocks and how much Sanity is lost.',
             ],
           ]
         : [
@@ -77,16 +77,16 @@ export function example(round, mobile) {
               cardThumb(off),
               '准点下班',
               'Out at Five',
-              '先打出下面的『准点下班』和『去健身』，再点『交接工作』。',
-              'Play Out at Five and Hit the Gym below, then tap Hand Off.',
+              '先打『准点下班』，再在同一回合打『去健身』。',
+              'Play Out at Five, then Hit the Gym in the same turn.',
             ],
             [
               cardThumb(gym),
               '去健身',
               'Hit the Gym',
               mobile
-                ? '同一回合再选「去健身」并点「出牌」。两张都给自己加盾，无需选对手。'
-                : '同一回合再点「去健身」。两张都给自己加盾，无需选对手。',
+                ? '同一回合再选「去健身」并点「出牌」。两张都给自己加护盾，无需选对手。'
+                : '同一回合再点「去健身」。两张都给自己加护盾，无需选对手。',
               mobile
                 ? 'In the same turn, tap Hit the Gym and Play. Both cards target you.'
                 : 'Same turn, click Hit the Gym. Both target you.',
@@ -95,7 +95,7 @@ export function example(round, mobile) {
               '+3',
               '额外护盾',
               'Bonus',
-              '普通「去健身」给 2 盾，顺序正确再加 3 盾。反过来或中途交接都没有这份奖励。',
+              '普通「去健身」给 2 点护盾，顺序正确再加 3 点护盾。反过来或中途点「交接工作」就没有这份奖励。',
               '2 Shield + 3 bonus. Wrong order or a new turn? No bonus.',
             ],
           ];
@@ -111,22 +111,77 @@ export function example(round, mobile) {
   );
 }
 
+// One instruction feeds the side panel, the popover and the highlighted control.
+export function comboStep({ g, me, c, playable }, mobile) {
+  if (g.training.linked)
+    return {
+      end: true,
+      zh: '联动成功，额外 +3 护盾。现在点『交接工作』',
+      en: 'Combo complete! +3 bonus Shield. Tap Hand Off now.',
+    };
+  const next = me.offDuty ? 'fit_1' : 'day_off';
+  const index = me.hand.findIndex((x) => x.id === next);
+  if (index < 0 || (!me.offDuty && !me.hand.some((x) => x.id === 'fit_1')))
+    return {
+      zh: '本轮联动还没完成。手牌中缺少联动牌，可以点「交接工作」选择跳过。',
+      en: 'A combo card is missing. Tap Hand Off to choose whether to skip.',
+    };
+  if (mobile && c?.id === next && playable?.(c) !== false)
+    return {
+      play: true,
+      zh: me.offDuty ? '点「出牌」打出『去健身』，额外获得 3 点护盾' : '点「出牌」打出『准点下班』',
+      en: me.offDuty
+        ? 'Tap Play to use Hit the Gym for 3 extra Shield.'
+        : 'Tap Play to use Out at Five.',
+    };
+  if (me.offDuty)
+    return {
+      index,
+      zh: '现在打『去健身』，额外获得 3 点护盾',
+      en: 'Now play Hit the Gym for 3 extra Shield.',
+    };
+  if (mobile && c) return { index, zh: '先改选『准点下班』', en: 'Select Out at Five first.' };
+  return {
+    index,
+    zh: '先打『准点下班』，再在同一回合打『去健身』',
+    en: 'Play Out at Five, then Hit the Gym in the same turn.',
+  };
+}
+
+// Read the same settled impact as the live report, including a fully blocked hit.
+export function practiceHit(g, me) {
+  const last = g.reports?.findLast(
+    (row) => row.round === g.roundNum && row.event?.actor?.id === me.id,
+  )?.event;
+  const rival = g.players?.find((x) => x.id !== me.id);
+  const delta = last?.impacts?.find((x) => x.id === rival?.id)?.delta;
+  if (!delta || !(delta.hp < 0 || delta.absorbed > 0)) return;
+  const blocked = delta.absorbed || 0;
+  const loss = Math.max(0, -(delta.hp || 0));
+  return {
+    rival,
+    last,
+    loss,
+    zh: `护盾挡住 ${blocked} 点，实际扣 ${loss} 点心态。`,
+    en: `Shield blocked ${blocked}. Your rival lost ${loss} Sanity.`,
+  };
+}
+
 export function coachingNote({ g, me, turn, c, need, playable }, mobile) {
   if (me.auto) return '';
   const r = g.roundNum;
   if (!turn)
     return copy(
-      '留意双方心态。护盾先挡普通伤害，心态降到 0 就出局。',
+      '留意双方心态。护盾先挡普通攻击，心态降到 0 就出局。',
       'Watch both Sanity bars. Shield blocks normal damage first. Zero Sanity means you’re out.',
     );
+  if (r === 3) return '';
   if (mobile && c) {
     if (!playable(c))
       return copy(
         '这张暂时出不了。再点一次取消，换一张标着「可出」的牌。',
         'Tap again to cancel. Choose a card marked Playable.',
       );
-    if (c.id === 'fit_1' && !me.offDuty && me.hand.some((x) => x.id === 'day_off'))
-      return copy('还没打出，可以直接改选「准点下班」。', 'Nothing spent yet. Switch to Out at Five.');
     if (need)
       return copy(
         '选中不扣费。点「出牌」才会消耗左上角标出的咖啡因。',
@@ -138,26 +193,14 @@ export function coachingNote({ g, me, turn, c, need, playable }, mobile) {
     );
   }
   if (me.cardsPlayedThisTurn) {
-    if (r === 3 && g.training.linked)
-      return copy(
-        '同一回合先下班，健身才有额外护盾。现在可以交接看结果了。',
-        'Same turn, right order, extra Shield. Hand Off to see the result.',
-      );
-    if (r === 3 && me.offDuty && me.hand.some((x) => x.id === 'fit_1'))
-      return copy(
-        '先别交接！两张牌要在同一回合打出。',
-        'Stay on the clock! Both cards must land this turn.',
-      );
-    const last = g.reports?.findLast((x) => x.round === r && x.event?.actor?.id === me.id)?.event;
-    const rival = g.players.find((x) => x.id !== me.id);
-    const delta = last?.impacts?.find((x) => x.id === rival?.id)?.delta;
-    if (delta && (delta.hp < 0 || delta.absorbed > 0)) {
-      const blocked = delta.absorbed || 0,
-        loss = Math.max(0, -(delta.hp || 0));
+    const hit = practiceHit(g, me);
+    if (hit) {
+      const { rival, last, loss } = hit;
+      if (r === 2) return copy(hit.zh, hit.en);
       if (
         r === 1 &&
         last.cardId === 'day_task' &&
-        delta.poisonStacks === 1 &&
+        g.fx?.talent &&
         rival.poisonStacks === 1 &&
         !rival.shield
       )
@@ -173,28 +216,22 @@ export function coachingNote({ g, me, turn, c, need, playable }, mobile) {
             rival.hp +
             '. Your talent adds 1 Overtime. That costs them 1 more Sanity when their turn starts.',
         );
-      return copy(
-        '这次对方护盾挡了 ' + blocked + ' 点，心态 ' + (rival.hp + loss) + ' → ' + rival.hp + '。',
-        'Shield blocked ' + blocked + '. Rival Sanity ' + (rival.hp + loss) + ' → ' + rival.hp + '.',
-      );
+      return copy(hit.zh, hit.en);
     }
     return copy(
-      '出牌不会自动交接。费用够就能继续，0 费牌也能出。',
+      '出牌后仍可继续，0 费牌也能出。点「交接工作」才会换人。',
       'Playing doesn’t end your turn. You can still play affordable cards, even at 0 Caffeine.',
     );
   }
   if (r === 1)
     return copy(
-      '3 轮后心态高的赢。牌角数字是费用，用咖啡因支付，金钱留着洗牌。',
+      '3 轮后心态高的赢。牌角数字是费用，用咖啡因支付，金币留着洗牌。',
       'Most Sanity after 3 rounds wins. Pay the corner cost with Caffeine. Gold pays for redraws.',
     );
   if (r === 2)
     return copy(
-      '自动合成不花咖啡因。打出星牌才收费，有盾时先扣盾。',
+      '自动合成不花咖啡因。打出星牌才收费，有护盾时先扣护盾。',
       'Merging is free. Playing costs Caffeine. Shield takes normal damage first.',
     );
-  return copy(
-    '先打出下面的『准点下班』和『去健身』，再点『交接工作』。',
-    'Play Out at Five and Hit the Gym below, then tap Hand Off.',
-  );
+  return '';
 }

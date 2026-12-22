@@ -20,7 +20,7 @@ const resources = [
     '护盾',
     'Shield',
     '0',
-    '受普通攻击时先扣盾。1 点盾抵挡 1 点攻击。',
+    '1 点护盾挡住 1 点普通攻击，剩下的才扣心态。',
     'Each point blocks 1 point of a normal hit before it reaches Sanity.',
   ],
   [
@@ -46,7 +46,7 @@ const glossary = [
   [
     '待办',
     'Tasks',
-    '有些牌让你攒待办，最多 4 件。「集中救火」会一次用完，每件多扣对手 2 点心态。',
+    '有些牌让你攒待办，最多 4 件。「集中救火」会一次用完，每件增加 2 点攻击。',
     'Bank up to 4 tasks. Fire Drill spends them all for 2 extra points per task.',
   ],
   [
@@ -64,7 +64,7 @@ const glossary = [
   [
     '天赋',
     'Talent',
-    '角色自带的能力。教程里双方都是项目经理，每回合打出第一张牌时，自己加 2 盾，给对手加 1 层加班。',
+    '角色自带的能力。教程里双方都是项目经理，每回合打出第一张牌时，自己获得 2 点护盾，给对手加 1 层加班。',
     'Your built-in perk. Both trainees are Project Managers. Your first play each turn gives you 2 Shield and your rival 1 Overtime.',
   ],
   [
@@ -122,7 +122,7 @@ export function openBasics({ start, resume }) {
               <div>
                 <strong>${tr(task.upName, 'Break It Down ★')}</strong>
                 <p>${tr('左上角是费用，★ 表示已合成。', 'Top left is the Caffeine cost. ★ means merged.')}</p>
-                <p>${tr('花 1 点咖啡因打一个目标，对手心态 −5，自己攒 2 件待办。', 'Spend 1 Caffeine to hit one rival for 5. You gain 2 tasks.')}</p>
+                <p>${tr('花 1 点咖啡因，对目标攻击 5 点，自己攒 2 件待办。先扣护盾，剩下的扣心态。', 'Spend 1 Caffeine to attack for 5 and gain 2 Tasks. Shield blocks the attack first. Only the rest reduces Sanity.')}</p>
               </div>
             </div>
             <div class="briefShield" role="group" aria-labelledby="shieldLabel">

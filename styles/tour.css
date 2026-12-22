@@ -62,3 +62,39 @@
     margin-top: 4px;
   }
 }
+
+body:has(#skipLinkDialog[open]) :is(.shiftTour, .driver-overlay) {
+  visibility: hidden;
+}
+#skipLinkDialog {
+  width: min(380px, calc(100vw - 32px));
+  padding: 22px;
+  margin: auto;
+  color: #f5f6ff;
+  background: #1b2038;
+  border: 1px solid #9aadc6;
+  border-radius: 16px;
+  box-shadow: 0 16px 54px #060a26a6;
+}
+#skipLinkDialog::backdrop {
+  background: #080d21b8;
+}
+#skipLinkDialog h2 {
+  margin: 0;
+  font-size: 20px;
+}
+#skipLinkDialog p {
+  margin: 10px 0 20px;
+  color: #d5ddf1;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#skipLinkDialog form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#skipLinkDialog button {
+  min-height: 44px;
+  white-space: normal;
+}

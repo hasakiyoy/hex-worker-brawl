@@ -1,7 +1,9 @@
+import { comboStep, practiceHit } from './orientation.js';
 import { driver } from '../../assets/driver/driver.js';
 
 // These steps only describe controls. Only the normal card/target handlers can play a card.
-export function lessonSteps({ g, me, need, c, turn }, mobile, ready) {
+export function lessonSteps(state, mobile, ready) {
+  const { g, me, need, c, turn } = state;
   if (!g.training || g.winnerId || !turn || me.auto) return [];
   const steps = [];
   function add(element, zh, en, side = 'top') {
@@ -10,6 +12,14 @@ export function lessonSteps({ g, me, need, c, turn }, mobile, ready) {
   const round = g.roundNum;
   const hand = mobile ? '#moCards' : '#handRow';
   const end = mobile ? '#moEnd' : '#btnEndTurn';
+  if (round === 3) {
+    const step = comboStep(state, mobile);
+    if (step.end) add(end, step.zh, step.en);
+    else if (step.play) add('#moPlay', step.zh, step.en);
+    else if (step.index != null)
+      add(mobile ? '#moCards [data-hand="' + step.index + '"]' : hand + ' .coachPick', step.zh, step.en);
+    return steps;
+  }
   if (c) {
     if (need)
       add(
@@ -17,12 +27,6 @@ export function lessonSteps({ g, me, need, c, turn }, mobile, ready) {
         need === 'foe' ? '点亮起的对手，锁定本次目标。' : '点亮起的队友，选择恢复对象。',
         need === 'foe' ? 'Tap the highlighted rival to aim.' : 'Tap a highlighted teammate to help.',
         'bottom',
-      );
-    else if (c.id === 'fit_1' && !me.offDuty && me.hand.some((x) => x.id === 'day_off'))
-      add(
-        '#moCards [data-hand="' + me.hand.findIndex((x) => x.id === 'day_off') + '"]',
-        '先改选「准点下班」，再健身才能多得 3 盾。',
-        'Switch to Out at Five first for 3 extra Shield.',
       );
     else
       add(
@@ -32,30 +36,21 @@ export function lessonSteps({ g, me, need, c, turn }, mobile, ready) {
       );
     return steps;
   }
-  if (!ready || (round === 3 && g.training.linked)) {
+  if (!ready) {
+    const hit = round === 2 && practiceHit(g, me);
     add(
       end,
-      (g.training.linked ? '联动成功，额外 +3 护盾！' : '') +
-        (ready ? '还可以出牌，准备好再交接。' : '点「交接工作」才轮到陪练。'),
-      (g.training.linked ? 'Combo! +3 extra Shield. ' : '') +
-        (ready ? 'Play on or Hand Off when ready.' : 'Hand Off to pass to your rival.'),
+      (hit ? hit.zh : '') + '点「交接工作」才轮到陪练。',
+      (hit ? hit.en + ' ' : '') + 'Hand Off to pass to your rival.',
     );
     return steps;
   }
   const pick = hand + ' .coachPick';
-  if (round === 3 && me.offDuty)
+  if (round === 2 && g.training.merged)
     add(
       pick,
-      '同一回合再打「去健身」，多得 3 点护盾。',
-      'Now play Hit the Gym this turn for 3 extra Shield.',
-    );
-  else if (round === 3)
-    add(pick, '先打出下面的『准点下班』和『去健身』，再点『交接工作』。', 'Play Out at Five and Hit the Gym below, then tap Hand Off.');
-  else if (round === 2 && g.training.merged)
-    add(
-      pick,
-      '同名牌已自动合成 ★，心态扣减从 3 提升到 5。试试这张星牌。',
-      'Two copies merged for free. Play the ★ card for −5 Sanity instead of −3.',
+      '同名牌已自动合成 ★，攻击从 3 点升到 5 点。试试这张星牌。',
+      'Two copies merged for free. Attack goes from 3 to 5. Play the ★ card.',
     );
   else
     add(

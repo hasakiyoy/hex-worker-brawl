@@ -12,6 +12,11 @@ import { forgePlan, getEffectiveCost, promotion } from '../game/cards.js';
 import { Sound } from '../audio.js';
 import { executeEndTurn } from '../game/turns.js';
 
+export function needsComboPrompt(g) {
+  return g?.training && g.roundNum === 3 && !g.training.linked && !g.winnerId &&
+    g.players[g.activeIdx]?.id === net.myId;
+}
+
 function requestDesk(action, uid, targetId, swapCount) {
   const m = {
     type: 'REQ_DESK',
@@ -176,6 +181,20 @@ function initChoices() {
     );
   };
   document.getElementById('btnEndTurn').addEventListener('click', () => {
+    const g = game.match;
+    if (needsComboPrompt(g)) {
+      const dialog = el('skipLinkDialog');
+      if (dialog.open) return;
+      dialog.returnValue = 'continue';
+      dialog.onclose = () => {
+        dialog.onclose = null;
+        if (dialog.returnValue !== 'skip' || game.match !== g || !needsComboPrompt(g)) return;
+        g.training.skipped = true;
+        executeEndTurn(net.myId);
+      };
+      dialog.showModal();
+      return;
+    }
     if (net.cloudSend || net.mode === 'join') {
       sendToHost({ type: 'REQ_END', playerId: net.myId });
     } else {

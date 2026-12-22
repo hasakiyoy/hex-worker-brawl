@@ -19,7 +19,7 @@ import { titleLabel } from '../data/identities.js';
 import { bonusReady, themes, workday } from '../data/decks.js';
 import { el, escapeHtml as esc } from './dom.js';
 
-import { playOwn } from './choices.js';
+import { needsComboPrompt, playOwn } from './choices.js';
 import { toggleChat } from './chat.js';
 
 const phone = matchMedia(
@@ -367,7 +367,7 @@ function interact(e) {
     return;
   }
   if (btn.id === 'moEnd' && s.turn) {
-    reset();
+    if (!needsComboPrompt(s.g)) reset();
     el('btnEndTurn').click();
     return;
   }

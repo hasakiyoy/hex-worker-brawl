@@ -250,13 +250,12 @@ test.describe('触摸屏', () => {
     }
     await page.locator('.moCard.playable', { hasText: '准点下班' }).tap();
     await page.tap('#moPlay');
-    await expect(body).toContainText('还剩 3 点咖啡因，可以再出一张。想结束就点『交接工作』。');
-    await expect(body).toContainText('去健身');
+    await expect(body).toContainText('现在打『去健身』，额外获得 3 点护盾');
+    await expect(body).not.toContainText('交接工作');
     await expect(page.locator('.moCard.playable')).toHaveCount(1);
     await page.tap('.moCard.playable');
     await page.tap('#moPlay');
-    await expect(body).toContainText('联动成功 · 额外 +3 护盾');
-    await expect(body).toContainText(noCard(3));
+    await expect(body).toContainText('联动成功，额外 +3 护盾。现在点『交接工作』');
     await expect(page.locator('#moActor')).toHaveText('你的回合');
     await end.tap();
     await expect(body).toContainText('陪练行动中');
@@ -289,6 +288,7 @@ test.describe('触摸屏', () => {
     });
     const oldIds = await handIds();
     await page.tap('#moEnd');
+    await page.tap('#skipLinkDialog [value=skip]');
     const go = page.getByRole('button', { name: '用这套牌挑战 AI' });
     await expect(go).toBeInViewport();
     await tutorialExit(page, true);
