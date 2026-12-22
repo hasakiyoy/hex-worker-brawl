@@ -772,8 +772,30 @@ html:lang(en) #codexGrid .card-item[data-fee][data-frame] {
     inset 0 0 0 2px #141324,
     0 0 0 1px #fff7b8;
 }
-#arenaView :is(#handRow, #specHandRow) .card-item.disabled {
-  border-color: #737892;
+/* Only dim the player's unavailable hand. Keep card details inspectable. */
+#arenaView #handRow .card-item.disabled,
+#spectatorBar.hidden ~ #openOffice #moCards .moCard:not(.playable) {
+  filter: grayscale(1) brightness(0.84);
+  border-color: #64697b;
+  box-shadow: none;
+}
+#arenaView #handRow .card-item.disabled:is(:hover, :focus-visible) {
+  transform: none;
+}
+#spectatorBar.hidden ~ #openOffice #moCards .moCard:not(.playable)[aria-pressed='true'] {
+  outline: 2px solid white;
+  outline-offset: 1px;
+}
+#arenaView #handRow .card-item.disabled .card-art::after,
+#spectatorBar.hidden ~ #openOffice #moCards .moCard:not(.playable) i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: #080d22a6
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' stroke='%23fff' stroke-width='1.5' fill='%23131826'/%3E%3Cpath d='M11 15v-3a5 5 0 0 1 10 0v3' fill='none' stroke='white' stroke-width='2.5'/%3E%3Crect x='8' y='14' width='16' height='11' rx='2.5' fill='white'/%3E%3Cpath d='M16 18v3' stroke='%23131826' stroke-linecap='round' stroke-width='2.5'/%3E%3C/svg%3E")
+    center 64% / min(32%, 34px) auto no-repeat;
 }
 :is(#handRow, #specHandRow, #codexGrid) .card-item[data-fee] .card-art:has(.comicPanel) {
   grid-area: fee/fee/icon/icon;
