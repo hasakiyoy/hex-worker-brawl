@@ -22,6 +22,8 @@ test('基础说明不启动对局，退出后可以重新进入并查阅所有�
     '加班',
     '蓝屏',
     '海克斯',
+    '牌组倾向',
+    '普通单挑',
   ]);
   await expect(dialog.locator('#practiceStart')).toBeInViewport();
   await page.keyboard.press('Escape');
@@ -71,6 +73,11 @@ test.describe('English', () => {
     await page.tap('#quickHire');
     const dialog = page.locator('#tutorialBasics');
     await expect(dialog.locator('h2')).toHaveText('Know your desk');
+    for (const name of ['Coffee', 'Rare KO']) {
+      await dialog.getByRole('button', { name, exact: true }).tap();
+      expect(await dialog.innerText()).not.toMatch(/[\u4e00-\u9fff]/);
+      expect(await dialog.locator('.briefScroll').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
     await dialog.locator('summary').tap();
     await expect(dialog.locator('.briefExtra')).toContainText('Augments');
     expect(await dialog.innerText()).not.toMatch(/[\u4e00-\u9fff]/);
@@ -84,3 +91,46 @@ test.describe('English', () => {
     await expect(page.locator('.shiftTour')).toContainText('Practice');
   });
 });
+
+for (const width of [1440, 360]) {
+  test(`${width}px · 买咖啡和反甲演示不改变练习进度`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.click('#quickHire');
+    const lab = page.locator('.briefLab');
+    await lab.locator('[data-shield="5"]').click();
+    await lab.getByRole('button', { name: '买咖啡', exact: true }).click();
+    const buy = lab.locator('[data-buy]');
+    await expect(lab.locator('.labWallet')).toContainText('金币 3');
+    await buy.click();
+    await expect(buy).toBeDisabled();
+    await expect(lab.locator('.labWallet')).toContainText('金币 0');
+    await expect(lab.locator('.labWallet')).toContainText('咖啡因 1/1');
+    await lab.locator('[data-reset]').click();
+    await expect(buy).toBeEnabled();
+    await expect(lab.locator('.labWallet')).toContainText('咖啡因 0/1');
+    await lab.getByRole('button', { name: '稀有反甲' }).click();
+    const result = lab.locator('.labReflect .labResult');
+    await expect(result).toContainText('42 → 37');
+    await lab.locator('[data-armor="18"]').click();
+    await expect(result).toContainText('反甲秒杀 · 对方心态 42 → 0');
+    await lab.locator('[data-armor="17"]').click();
+    await expect(result).toContainText('实际扣 5 点心态');
+    await lab.getByRole('button', { name: '读牌与护盾' }).click();
+    await expect(lab.locator('output')).toContainText('实际扣 0 点心态');
+    await page.click('#practiceStart');
+    await expect(page.locator('.shiftTour')).toContainText('拆分需求');
+    await expect(page.locator('#buyCaffeine')).toBeHidden();
+    const snapshot = () => page.evaluate(async () => {
+      const { match } = (await import('/src/session.js')).game;
+      const p = match.players[0];
+      return [match.roundNum, p.gold, p.mana, p.shield, p.hand.map((c) => c.uid)];
+    });
+    const before = await snapshot();
+    expect(before.slice(0, 4)).toEqual([1, 3, 1, 0]);
+    await page.locator('.reviewBasics:visible').click();
+    await lab.getByRole('button', { name: '买咖啡', exact: true }).click();
+    await buy.click();
+    await page.click('#practiceStart');
+    expect(await snapshot()).toEqual(before);
+  });
+}

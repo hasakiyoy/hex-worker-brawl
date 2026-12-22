@@ -481,3 +481,91 @@ html:lang(en) .briefStats i {
     padding-block: 6px 9px;
   }
 }
+
+/* Examples share one space so players can compare results without leaving the guide. */
+.briefLab {
+  min-width: 0;
+}
+.briefLab [hidden] {
+  display: none;
+}
+.labTabs,
+.labWallet,
+.labControls {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.labTabs {
+  background: #0f192d;
+  border-radius: 11px;
+  padding: 4px;
+}
+.labTabs button,
+.labControls button {
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  min-height: 37px;
+  padding: 4px;
+  flex: 1;
+}
+#tutorialBasics .labTabs button[aria-pressed='true'] {
+  background: #344b68;
+  border-color: #8edaff;
+  color: #bcf0ff;
+  box-shadow: inset 0 -2px #8edaff;
+}
+.labWallet {
+  margin-top: 14px;
+  flex-wrap: wrap;
+  color: #ffdb81;
+  font-variant-numeric: tabular-nums;
+}
+.labWallet b {
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: #27314d;
+}
+.labWallet b + b {
+  color: #d2b6ff;
+}
+#tutorialBasics .labControls [data-buy] {
+  flex: 2;
+  color: #14200b;
+  background: var(--lime);
+}
+#tutorialBasics .labControls [data-buy]:disabled {
+  color: #92efd0;
+  background: #153c3b;
+  cursor: default;
+}
+.labControls [data-reset] {
+  border-color: #758bb2;
+}
+.labResult {
+  color: #e7f0ff;
+  font-size: 13px;
+}
+.labResult strong {
+  color: #87efca;
+  font-size: 15px;
+}
+.briefLab .labFine {
+  color: #bfcee7;
+  border-top: 1px solid #41536e;
+  margin-top: 9px;
+  padding-top: 9px;
+  font-size: 13px;
+}
+@media (max-width: 420px) {
+  .labTabs button {
+    font-size: 12px;
+    padding-inline: 0;
+  }
+  .briefExtra small {
+    display: block;
+    margin-left: 17px;
+  }
+}

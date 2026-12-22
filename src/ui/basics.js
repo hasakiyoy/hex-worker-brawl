@@ -1,5 +1,6 @@
 import { shifts } from '../data/day.js';
-import { forecast } from '../game/attack.js';
+import { practiceLab } from './practiceLab.js';
+import { DRAFT_SECONDS } from '../game/offers.js';
 import { faceArt, portrait } from './art.js';
 
 // The example uses the same card and hit forecast as the board, with two disposable seats.
@@ -38,8 +39,8 @@ const resources = [
     '金币',
     'Gold',
     '3',
-    '用来洗牌、加抽或刷新海克斯。普通对局每回合可花 3 金买一次咖啡，本回合咖啡因 +1。',
-    'Pay for redraws, extra cards or Augment rerolls. Outside practice, spend 3 Gold once per turn for 1 extra Caffeine this turn.',
+    '洗牌、加抽、刷新海克斯都能用。普通局还可花 3 金买咖啡，本回合咖啡因 +1。',
+    'Redraw, draw extra or reroll perks. Outside practice, 3 Gold buys 1 extra Caffeine for this turn.',
   ],
 ];
 const glossary = [
@@ -82,8 +83,20 @@ const glossary = [
   [
     '海克斯',
     'Augments',
-    '普通对局开局和第 4 轮，从三个强化里选一个。每格可以各免费刷新一次。教学局不用选。',
-    'In regular matches, pick one of three perks at the start and in round 4. Each slot gets a free reroll. Training skips this.',
+    `普通局开局和第 4 轮各有 ${DRAFT_SECONDS} 秒三选一。每格单独免费刷新 1 次，再花 1 金可重刷该格 1 次。确认后锁定，下次三选一重置次数。`,
+    `Pick one of three perks in ${DRAFT_SECONDS} seconds at the start and in round 4. Each slot gets one free reroll and one for 1 Gold. Confirm to lock. Rerolls reset at the next pick.`,
+  ],
+  [
+    '牌组倾向',
+    'Deck focus',
+    '救火流偏治疗，协作流偏护盾，准点下班流偏控制。自由抽牌起手至少有 1 张低费牌（0～1 费）。倾向影响随机摸牌，不能保证下一张。',
+    'Firefighting favors healing, Teamwork favors Shield and Clock Watcher favors control. Free Draw starts with at least one 0–1 cost card. Focus changes the odds, not the next card.',
+  ],
+  [
+    '普通单挑',
+    'Duels',
+    '1v1 不出群伤或群体治疗牌。把对手心态降到 0 就赢，不限 3 轮。默认每次出牌 15 秒，成功出牌才重新计时。',
+    'No area damage or team healing cards in 1v1. Reduce your rival to zero Sanity to win. No three-round limit. By default you get 15 seconds per play, refreshed only after playing a card.',
   ],
 ];
 
@@ -115,21 +128,22 @@ export function openBasics({ start, resume }) {
             .join('')}</dl>
         </section>
         <section>
-          <h3>${tr('读懂一张手牌', 'How to read a card')}</h3>
-          <div class="briefExample">
-            <div class="briefCard">
-              <div class="briefArt">${faceArt(task)}<b>${task.cost}</b></div>
-              <div>
-                <strong>${tr(task.upName, 'Break It Down ★')}</strong>
-                <p>${tr('左上角是费用，★ 表示已合成。', 'Top left is the Caffeine cost. ★ means merged.')}</p>
-                <p>${tr('花 1 点咖啡因，对目标攻击 5 点，自己攒 2 件待办。先扣护盾，剩下的扣心态。', 'Spend 1 Caffeine to attack for 5 and gain 2 Tasks. Shield blocks the attack first. Only the rest reduces Sanity.')}</p>
+          <div class="briefLab">
+            <div class="briefExample">
+              <div class="briefCard">
+                <div class="briefArt">${faceArt(task)}<b>${task.cost}</b></div>
+                <div>
+                  <strong>${tr(task.upName, 'Break It Down ★')}</strong>
+                  <p>${tr('左上角是费用，★ 表示已合成。', 'Top left is the Caffeine cost. ★ means merged.')}</p>
+                  <p>${tr('花 1 点咖啡因，对目标攻击 5 点，自己攒 2 件待办。先扣护盾，剩下的扣心态。', 'Spend 1 Caffeine to attack for 5 and gain 2 Tasks. Shield blocks the attack first. Only the rest reduces Sanity.')}</p>
+                </div>
               </div>
+              <div class="briefShield" role="group" aria-labelledby="shieldLabel">
+                <span id="shieldLabel">${tr('试着改变对手的护盾', 'Change their Shield')}</span>
+                ${[0, 2, 5].map((n) => `<button type="button" data-shield="${n}">${n}</button>`).join('')}
+              </div>
+              <output aria-live="polite"></output>
             </div>
-            <div class="briefShield" role="group" aria-labelledby="shieldLabel">
-              <span id="shieldLabel">${tr('试着改变对手的护盾', 'Change their Shield')}</span>
-              ${[0, 2, 5].map((n) => `<button type="button" data-shield="${n}">${n}</button>`).join('')}
-            </div>
-            <output aria-live="polite"></output>
           </div>
         </section>
       </div>
@@ -137,7 +151,7 @@ export function openBasics({ start, resume }) {
         ${tr('底部是手牌，亮起的可以打。你的回合可以连续出牌，点「交接工作」换人。双方各行动一次算一轮。', 'Your hand is at the bottom. Lit cards are playable. Keep playing on your turn or choose Hand Off to pass. One turn each makes a round.')}
       </div>
       <details class="briefExtra">
-        <summary>${tr('更多名词', 'More terms')}<small>${tr('待办、合成、天赋等 7 项', 'Tasks, merges, combos, talents and more')}</small></summary>
+        <summary>${tr('更多名词', 'More terms')}<small>${tr('天赋、海克斯、牌组倾向、普通单挑等', 'Perks, deck focus, duels and more')}</small></summary>
         <dl>${glossary.map(([zh, label, body, desc]) => `<div><dt>${tr(zh, label)}</dt><dd>${tr(body, desc)}</dd></div>`).join('')}</dl>
       </details>
     </div>
@@ -145,26 +159,7 @@ export function openBasics({ start, resume }) {
       <span>${start ? tr('不限时 · 出牌 / 合成 / 联动', 'Untimed · Play / Merge / Combo') : tr('保留当前进度', 'Your progress is kept')}</span>
       <button type="button" id="practiceStart">${start ? tr('开始实战练习', 'Start practice') : tr('返回练习', 'Back to practice')} <b aria-hidden="true">→</b></button>
     </div>`;
-  const shieldButtons = dialog.querySelectorAll('[data-shield]');
-  function preview(shield) {
-    const self = {
-      id: 'you',
-      team: 1,
-      hp: 42,
-      shield: 0,
-      cardsPlayedThisTurn: 0,
-      hand: [task],
-      augments: [],
-    };
-    const foe = { id: 'rival', team: 2, hp: 42, shield };
-    const { loss, blocked } = forecast({ players: [self, foe] }, self, task, foe).rows[0];
-    for (const b of shieldButtons) b.setAttribute('aria-pressed', String(+b.dataset.shield === shield));
-    dialog.querySelector('output').innerHTML = `
-      <div><b>${tr('护盾抵挡', 'Blocked')} ${blocked}</b><span>→</span><strong>${tr('心态', 'Sanity')} ${foe.hp} → ${foe.hp - loss}</strong></div>
-      <p>${tr(`这次攻击共 ${task.upDmg} 点，护盾挡住 ${blocked} 点，实际扣 ${loss} 点心态。`, `Of ${task.upDmg} points, Shield absorbs ${blocked}. Your rival loses ${loss} Sanity.`)}</p>`;
-  }
-  for (const button of shieldButtons) button.onclick = () => preview(+button.dataset.shield);
-  preview(2);
+  practiceLab(dialog, task, tr);
   const extra = dialog.querySelector('details');
   extra.ontoggle = () => {
     if (extra.open) extra.scrollIntoView({ block: 'start' });
