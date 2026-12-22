@@ -496,3 +496,27 @@ body:has(#arenaView.hidden) #btnMute {
   content: '✕';
   color: #ffa390;
 }
+
+/* Keep the reason readable inside the existing action slot, including touch. */
+#arenaView :is(#swap, #moActions [data-action="swap"]):disabled:has(.swapReason) {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  line-height: 1.1;
+  gap: 2px;
+  opacity: 1;
+  padding-block: 0;
+  color: #bec4da;
+  background: #272b45;
+}
+#arenaView .swapReason {
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffe299;
+  white-space: nowrap;
+}
+#arenaView #moActions [data-action="swap"]:has(.swapReason) {
+  min-width: max-content;
+  padding-inline: 4px;
+}

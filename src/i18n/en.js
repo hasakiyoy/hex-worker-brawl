@@ -1,5 +1,11 @@
 // Source messages are the Simplified Chinese fallback. Preserve the original keys in saved games.
 export const english = {
+  仅自己回合可用: 'Your turn only',
+  本回合已使用: 'Used this turn',
+  没有手牌: 'No cards',
+  未产生变化: 'No change',
+  对自己: 'Self',
+  天赋: 'Talent',
   '每格独立刷新，首次免费，第二次花 1 金': 'Each slot gets one free reroll, then one more for 1 gold.',
   '房间版本较旧，请直接选择海克斯': 'Older room version. Pick an Augment without rerolling.',
   金币不足: 'Not enough gold',

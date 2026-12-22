@@ -1,3 +1,4 @@
+import { cardScope } from '../game/cardScope.js';
 import { deskPad } from './deskPad.js';
 import { effectTags } from './effectTags.js';
 import { seatStats } from './seatStats.js';
@@ -44,38 +45,6 @@ const monitor = svg(
 );
 const chatIcon = svg('<path d="M3 4h18v13H10l-6 4v-4H3Z"/><path d="M8 10h.1m4 0h.1m4 0h.1"/>');
 
-// Only the UI describes the required clicks. Resolution remains in combat.js.
-function scope(c, friends) {
-  const has = (k) => (c.star === 2 ? (c['up' + k[0].toUpperCase() + k.slice(1)] ?? c[k]) : c[k]);
-  const allFoes = c.isAoe || has('aoePoison') || has('aoeManaLock');
-  const hit =
-    (!c.isAoe && ['dmg', 'pierce', 'comboDmg', 'fullHpDmg'].some(has)) ||
-    [
-      'shieldBash',
-      'poison',
-      'manaLock',
-      'steal',
-      'stealShield',
-      'swapShield',
-      'shatterShield',
-      'transferPoison',
-      'discardOpp',
-      'detonatePoison',
-    ].some(has) ||
-    c.options?.some((k) => k === 'zap' || k === 'curse');
-  return {
-    hit,
-    heal: has('heal') && friends.length > 1,
-    allFoes,
-    allies:
-      has('groupHeal') ||
-      c.id === 'day_sync' ||
-      (c.id === 'fun_1' && getMe()?.shared) ||
-      (c.id === 'day_peer' && getMe()?.shield >= 3),
-    random: c.options || has('chaos'),
-  };
-}
-
 function current() {
   const g = game.match,
     me = getMe(),
@@ -92,7 +61,7 @@ function current() {
     c = hand.find((c) => c.uid === selected);
   const friends = live.filter((p) => !enemy(me, p)),
     foes = live.filter((p) => enemy(me, p));
-  const plan = c && playable(c) ? scope(c, friends) : {};
+  const plan = c && playable(c) ? cardScope(c, me, friends) : {};
   const victim = plan.hit && foes.find((p) => p.id === attack);
   const recipient = plan.heal && friends.find((p) => p.id === aid);
   const need = plan.hit && !victim ? 'foe' : plan.heal && !recipient ? 'friend' : '';
@@ -239,7 +208,9 @@ function button(id) {
     '" ' +
     (node.disabled ? 'disabled' : '') +
     '>' +
-    esc(id === 'props' && !node.disabled ? '互动' : sourceText(node)) +
+    (id === 'swap' && node.querySelector('.swapReason')
+      ? node.innerHTML
+      : esc(id === 'props' && !node.disabled ? '互动' : sourceText(node))) +
     '</button>'
   );
 }

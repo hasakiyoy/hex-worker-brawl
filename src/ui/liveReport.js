@@ -12,6 +12,8 @@ const labels = {
   debt: ['压力', 'Stress'],
   defer: ['可延后', 'Delay'],
   quiet: ['免打扰', 'DND'],
+  mana: ['咖啡因', 'Caffeine'],
+  draw: ['抽', 'Draw'],
 };
 const scopes = {
   aoe: ['群攻', 'AoE'],
@@ -37,6 +39,8 @@ export function playOutcome(event, card) {
     const value = (n < 0 ? ' −' : ' +') + Math.abs(n);
     parts.push(bilingual((key === 'shield' ? '护盾' : zh) + value, en + value));
   }
+  if (delta.mana > 0) parts.push(bilingual('咖啡因 +' + delta.mana, 'Caffeine +' + delta.mana));
+  if (delta.draw > 0) parts.push(bilingual('抽 ' + delta.draw + ' 张', 'Draw ' + delta.draw));
   if (!parts.length) {
     const { hand, mana } = event.remaining ?? {};
     if (!Number.isFinite(hand) || !Number.isFinite(mana)) return '';
@@ -73,7 +77,7 @@ export function livePlay(event, players, details) {
   const single = targets.length === 1;
   const route = single
     ? targets[0] === actor
-      ? bilingual('自己', 'Self')
+      ? bilingual('对自己', 'Self')
       : name(targets[0])
     : bilingual(...(scopes[event.scope] || scopes.multi)) + ' ×' + targets.length;
   const lines = [];
@@ -92,7 +96,9 @@ export function livePlay(event, players, details) {
           : key === 'shield' || key === 'absorbed'
             ? 'guard'
             : 'status';
-      const value = (key === 'absorbed' ? ' ' : n > 0 ? '+' : '') + n;
+      const value = key === 'draw'
+        ? bilingual(' ' + n + ' 张', ' ' + n)
+        : (key === 'absorbed' ? ' ' : n > 0 ? '+' : '') + n;
       chips.push('<em class="' + tone + '">' + bilingual(...label) + value + '</em>');
     }
     if (!chips.length) continue;
