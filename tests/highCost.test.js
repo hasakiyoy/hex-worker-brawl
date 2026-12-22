@@ -9,12 +9,12 @@ import { executeCardPlay } from '../src/game/combat.js';
 import { executeEndTurn } from '../src/game/turns.js';
 
 function start(deck) {
-  game.size = 1;
+  game.size = 2;
   game.deck = deck;
   game.privateHands = true;
   net.myId = 'p';
   game.match = buildMatchState(
-    ['p', 'q'].map((id) => ({ id, name: id, deck, role: 'c_storm' })),
+    ['p', 'q', 'r', 's'].map((id) => ({ id, name: id, deck, role: 'c_storm' })),
     'c_storm',
   );
   return game.match.players;
@@ -54,8 +54,7 @@ for (const [deck, { cards }] of Object.entries(themes)) {
       executeForgeCard(p.id, card.uid, false, true);
       assert.equal(p.hand[0], card);
       assert.equal(p.mana, 9);
-      executeEndTurn(p.id);
-      executeEndTurn(q.id);
+      for (const seat of game.match.players) executeEndTurn(seat.id);
     }
     const max = p.hand[0];
     assert.equal(promotion(max), null);

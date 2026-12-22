@@ -7,11 +7,25 @@ import { broadcastLog } from './reports.js';
 import {
   applyInstantAugBonus,
   drawCardIntoHand,
-  drawBase,
+  drawFor,
   makeCard,
   rollSingleAugment,
 } from './cards.js';
 import { runBotStep } from './bots.js';
+
+export const caffeinePrice = 3;
+
+export function caffeineBlock(g, p) {
+  if (
+    !p || p.caffeineRound == null || g.training || g.winnerId || g.openingPending ||
+    g.afterTutorial === 'waiting' || p.hp <= 0 || p.isBot || p.left || p.auto ||
+    p.managed || p.offer || needsAugment(g, p)
+  ) return '当前无法购买';
+  if (p !== g.players[g.activeIdx]) return '仅自己回合可用';
+  if (p.caffeineRound === g.roundNum) return '本回合已购买';
+  if (p.gold < caffeinePrice) return '金币不足';
+  return '';
+}
 
 export function canTrade(g, p) {
   return !!(
@@ -40,10 +54,7 @@ function trade(g, p, m, onReject) {
   const index = p.hand.findIndex((c) => c.uid === m.uid);
   if (index < 0) return onReject?.('手牌已变化，请重新选择');
   if (p.gold < count) return onReject?.('金币不足');
-  const next = drawBase(
-    p.hand.map((c) => c.id),
-    p.maxMana,
-  );
+  const next = drawFor(p, p.hand.map((c) => c.id));
   if (!next) return onReject?.('没有足够的新选项');
   const previous = p.hand[index];
   p.hand[index] = makeCard(next);
@@ -98,6 +109,16 @@ function deskAction(m, now = Date.now(), onReject) {
       return emit('change');
     }
     if (m.action === 'startTurn') return;
+    if (m.action === 'buyCaffeine') {
+      if (g.clock && g.clock.until <= now) return;
+      const blocked = caffeineBlock(g, p);
+      if (blocked) return onReject?.(blocked);
+      p.gold -= caffeinePrice;
+      p.mana += 1;
+      p.caffeineRound = g.roundNum;
+      broadcastLog(p.name + ' · 买咖啡，金币 −' + caffeinePrice + '，本回合咖啡因 +1', 'gain');
+      return emit('change');
+    }
     if (m.action === 'draw') {
       if (g.training || p.offer || p.augments.length < (g.roundNum >= 4 ? 2 : 1)) return;
       if (p.drawRound === g.roundNum || p.gold < 3 || p.hand.length >= handLimit(p)) return;
@@ -112,7 +133,7 @@ function deskAction(m, now = Date.now(), onReject) {
     if (m.action === 'shuffle' && p.gold >= 2) {
       p.gold -= 2;
       p.hand = p.hand.map(() => {
-        const c = drawBase(ids, p.maxMana);
+        const c = drawFor(p, ids);
         ids.push(c.id);
         return makeCard(c);
       });
@@ -122,7 +143,7 @@ function deskAction(m, now = Date.now(), onReject) {
       if (i < 0) return;
       p.swapped = true;
       broadcastLog(p.name + ' 弃掉 ' + p.hand[i].name + '，随机补 1 张');
-      p.hand[i] = makeCard(drawBase(ids, p.maxMana));
+      p.hand[i] = makeCard(drawFor(p, ids));
     } else return;
     // Identify accepted exchanges only. The owner finds the changed slots from their own hand.
     p.exchange = { seq: (p.exchange?.seq ?? 0) + 1, kind: m.action };

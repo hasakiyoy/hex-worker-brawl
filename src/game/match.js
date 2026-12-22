@@ -37,6 +37,7 @@ function buildMatchState(participants, localRole, publicKey = '') {
       isBot: !!p.isBot,
       auto: false,
       gold: 3,
+      caffeineRound: 0,
       role: p.id === net.myId ? localRole : p.isBot ? randomPick(roles).id : roleOf(p).id,
       hp: 42,
       maxHp: 42,

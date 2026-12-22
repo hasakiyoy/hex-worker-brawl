@@ -263,6 +263,19 @@ body:has(#arenaView.hidden) #btnMute {
   padding: 2px 4px;
   border-radius: 5px;
 }
+#openOffice #moWallet button[data-action="buyCaffeine"] {
+  height: 30px;
+  padding: 0 8px;
+  color: #ffe6a1;
+  border: 1px solid #d89947;
+  background: #483323;
+  border-radius: 7px;
+}
+#openOffice #moWallet button[data-action="buyCaffeine"]:disabled {
+  color: #c5bfd1;
+  background: #2b263b;
+  border-color: #504962;
+}
 #moWallet span {
   background: #383456;
   color: #efeaff;

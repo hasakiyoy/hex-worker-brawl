@@ -38,8 +38,8 @@ const resources = [
     '金币',
     'Gold',
     '3',
-    '用来洗牌、加抽或刷新海克斯。出牌不花金币。',
-    'Pays for a redraw, an extra card or an Augment reroll. Playing a card costs Caffeine.',
+    '用来洗牌、加抽或刷新海克斯。普通对局每回合可花 3 金买一次咖啡，本回合咖啡因 +1。',
+    'Pay for redraws, extra cards or Augment rerolls. Outside practice, spend 3 Gold once per turn for 1 extra Caffeine this turn.',
   ],
 ];
 const glossary = [

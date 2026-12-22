@@ -12,21 +12,28 @@ export function renderShifts(select) {
     ...shifts,
     free: { title: '自由抽牌', time: '全天', icon: '🎲', tone: '#c9c6da' },
   };
+  const focus = {
+    fire: ['治疗', '每张治疗牌的抽取权重为普通牌的 1/3。'],
+    team: ['护盾', '护盾牌权重为普通牌的 1.5 倍，治疗牌为 1/4。'],
+    clock: ['控制', '控制牌权重为普通牌的 1.5 倍，治疗牌为 1/4。'],
+    free: ['均衡', '随机起手，至少有 1 张 0～1 费牌。治疗牌权重为普通牌的 1/3。'],
+  };
   const expanded = box.querySelector('details')?.open;
-  box.innerHTML = `<div class="pickTitle">今日安排<small>只影响起手和偶数轮摸牌</small></div>
+  box.innerHTML = `<div class="pickTitle">牌组倾向<small>同档随机抽牌的相对权重</small></div>
  <div class="dayOptions">${Object.entries(options)
    .map(
      ([k, s]) =>
-       `<button type="button" data-shift="${k}" style="--tone:${s.tone}" aria-pressed="${game.shift === k}"><small>${s.time}</small><span>${s.icon}</span>${s.title}</button>`,
+       `<button type="button" data-shift="${k}" style="--tone:${s.tone}" aria-pressed="${game.shift === k}"><small>${focus[k][0]}</small><span>${s.icon}</span>${s.title}</button>`,
    )
    .join('')}</div>
+ <p>${focus[game.shift]?.[1] ?? focus.free[1]}</p>
  ${
    current
      ? `<details style="--tone:${current.tone}" ${expanded ? 'open' : ''}><summary><span>${current.cue}</span> <b>牌效</b></summary>
- <p>${current.brief} 开局发下列 4 张，每个偶数轮的常规摸牌按顺序轮到其中一张。洗牌、弃补和其他摸牌仍走全天牌池。</p>
+ <p>${current.brief} 开局发下列 4 张，偶数轮依次补其中一张。其余随机摸牌、洗牌和弃补按倾向抽取，兼具治疗的牌按治疗权重计算。</p>
  ${current.cards.map((c) => `<div><strong>${cardThumb(c)} ${c.name} · ${c.cost} 费</strong> ${c.desc}</div>`).join('')}
  <p>顶班、免打扰、延后机会到自己下回合开始失效。顶班和延后只处理普通攻击伤害，每次最多生效一次。</p></details>`
-     : '<p>从全天牌池随机起手，至少有 1 张 0～1 费牌。</p>'
+     : ''
  }`;
   box.onclick = (e) => {
     const b = e.target.closest('[data-shift]');

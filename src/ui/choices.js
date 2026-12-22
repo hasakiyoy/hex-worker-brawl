@@ -3,7 +3,7 @@ import { cardThumb } from './art.js';
 import { game, net } from '../session.js';
 import { enemy, getMe, slot } from '../game/match.js';
 import { sendToHost } from '../network/transport.js';
-import { deskAction } from '../game/hand.js';
+import { caffeinePrice, deskAction } from '../game/hand.js';
 import { executeForgeCard } from '../game/actions.js';
 import { expireTurn } from '../game/authority.js';
 import { executeCardPlay } from '../game/combat.js';
@@ -101,6 +101,20 @@ function initChoices() {
     if (e.target.closest('[data-start-turn]') && game.match?.afterTutorial === 'waiting')
       requestDesk('startTurn');
   });
+  el('buyCaffeine').onclick = () => {
+    const { game: matchId, roundNum } = game.match;
+    const me = getMe();
+    choose('买咖啡 · ' + caffeinePrice + ' 金', '本回合咖啡因 +1，每回合限一次，上限不变。', [
+      {
+        label: '确认购买 · ' + me.gold + ' → ' + (me.gold - caffeinePrice) + ' 金',
+        go: () => {
+          if (game.match?.game !== matchId || game.match.roundNum !== roundNum ||
+              el('buyCaffeine').disabled) return;
+          requestDesk('buyCaffeine');
+        },
+      },
+    ]);
+  };
   el('buyDraw').onclick = () =>
     choose('加抽 · 3 金', '每回合限一次，同名普通牌自动合成。', [
       { label: '确认加抽', go: () => requestDesk('draw') },
