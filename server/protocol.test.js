@@ -113,6 +113,7 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   await b.until((s) => !s.draft);
   await a.until(s=>s.match.clock);
   const firstDeadline = a.s.match.clock.until;
+  assert.equal(firstDeadline - a.s.match.clockNow, 60000);
   for (const w of [b, v]) {
     w.tx('REQ_DESK', { action: 'egg', targetId: b.s.id, playerId: a.s.id, gen: 0 });
     w.tx('REQ_END', { playerId: a.s.id, gen: 0 });
@@ -137,7 +138,7 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   assert.equal(me(a).cardsPlayedThisTurn, 1);
   const played = a.messages.find((msg) => msg.match?.players[0].cardsPlayedThisTurn === 1).match;
   assert.ok(played.clock.until > firstDeadline);
-  assert.equal(played.clock.until, played.clockNow + 15000);
+  assert.equal(played.clock.until, played.clockNow + 60000);
   assert.equal(a.s.match.clock.until, played.clock.until);
   assert.equal(a.s.match.freeProps, true);
   assert.equal(a.s.match.gesture, undefined);
@@ -175,7 +176,7 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
     assert.deepEqual(w.s.match.gesture, { seq: 1, from: 0, to: 1, kind: 'coffee' });
   assert.equal(a.s.match.activeIdx, 0);
   assert.equal(a.s.match.roundNum, 1);
-  assert.equal(a.s.match.turnSeconds, 15);
+  assert.equal(a.s.match.turnSeconds, 60);
   const deadline = a.s.match.clock.until;
   const wallet = me(b).gold;
   b.tx('REQ_DESK', { action: 'flowers', targetId: a.s.id, playerId: a.s.id });

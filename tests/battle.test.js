@@ -164,7 +164,7 @@ test('单挑投降、乱斗仅本人离场、教学关闭投降', () => {
 test('选完海克斯、每张合法出牌和换人都获得完整 15 秒，重发和无效操作不续时', (t) => {
   const g = setup(1);
   const [p, next] = g.players;
-  g.turnSeconds = turnLimit('friends');
+  g.turnSeconds = turnLimit('friends', 15);
   const start = Date.now();
   t.after(() => clearTimeout(net.alarm));
   armClock(start);
@@ -202,9 +202,9 @@ test('选完海克斯、每张合法出牌和换人都获得完整 15 秒，重�
   assert.equal(g.clock.until, start + 56000);
 });
 test('计时只由模式和房主设置决定，重复同步不续时，过期只托管一次', () => {
-  assert.equal(turnLimit('friends'), 15);
+  assert.equal(turnLimit('friends'), 60);
   assert.equal(turnLimit('friends', 0), 0);
-  assert.equal(turnLimit('friends', 2), 15);
+  assert.equal(turnLimit('friends', 2), 60);
   assert.equal(turnLimit('matchmaking', 0), 15);
   assert.equal(turnLimit('ai', 60), 15);
   const g = setup(1);

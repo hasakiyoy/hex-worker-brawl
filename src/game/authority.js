@@ -7,7 +7,8 @@ import { checkBattleEnd, executeEndTurn } from './turns.js';
 
 // The room authority supplies the mode. A quick AI game is never matchmaking.
 export function turnLimit(mode, seconds) {
-  return mode === 'friends' && [0, 15, 30, 60, 90].includes(seconds) ? seconds : 15;
+  if (mode !== 'friends') return 15;
+  return [0, 15, 30, 60, 90].includes(seconds) ? seconds : 60;
 }
 
 export const requiredVotes = (count) => Math.floor(count / 2) + 1;
