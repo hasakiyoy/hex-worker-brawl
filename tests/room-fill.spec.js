@@ -4,6 +4,7 @@ test.beforeEach(async ({ context, page }) => {
   await context.route('https://unpkg.com/**', (r) => r.abort());
   await page.goto('./');
   await page.fill('#nickInput', '房主甲');
+  await expect(page.locator('#turnLimit')).toHaveValue('60');
 });
 
 test('5v5 单人建房补 9 位 AI，首位能行动，交接后顺序保持折叠', async ({ page }) => {
