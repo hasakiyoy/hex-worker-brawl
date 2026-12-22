@@ -45,7 +45,9 @@ export function showResults(alive) {
     if (game.match.roundNum === 3)
       el('endDesc').textContent += game.match.training.linked
         ? '。联动成功！同一回合先准点下班，再去健身，额外 +3 护盾。'
-        : '。试试同一回合先「准点下班」再「去健身」，可额外 +3 护盾。';
+        : game.match.training.skipped
+          ? '。本轮已跳过联动。'
+          : '。试试同一回合先「准点下班」再「去健身」，可额外 +3 护盾。';
   }
   el('btnRematch').classList.toggle('hidden', net.changedHost || !!game.match.matched);
   el('btnRematch').textContent = training

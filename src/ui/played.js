@@ -37,6 +37,11 @@ export function playedCard(g, mobile = false, detail = false) {
     (mobile ? ' moLast' : '') +
     (combo ? ' linkedGym' : '') +
     (sweep ? ' sweep' : '');
+  const targets = g.fx?.to ?? [];
+  const target = targets.length === 1
+    ? targets[0] === g.fx.from ? '自己' : g.players?.[targets[0]]?.name
+    : targets.length ? (g.fx.route?.split(' · ')[0] || '多目标') + ' ×' + targets.length : '';
+  const talent = g.fx?.talentDetail;
   const tag = detail ? 'article' : 'button';
   const fee = sweep ? 10 : (c.paid ?? c.cost);
   const palette = Number.isInteger(fee) ? ' data-fee="' + fee + '"' : '';
@@ -55,9 +60,7 @@ export function playedCard(g, mobile = false, detail = false) {
     esc(g.lastActor) +
     '</b> · ' +
     esc(sweep ? 'BOSS' : c.type || '出牌') +
-    (g.fx?.to?.length === 1 && g.players?.[g.fx.to[0]] && g.fx.from !== g.fx.to[0]
-      ? ' → ' + esc(g.players[g.fx.to[0]].name)
-      : '') +
+    (target && !sweep ? ' → ' + esc(target) : '') +
     '</div>' +
     '<div class="playRules">' +
     (detail || g.afterTutorial ? esc(desc || c.desc || '') : effectTags(desc || c.desc)) +
@@ -74,6 +77,7 @@ export function playedCard(g, mobile = false, detail = false) {
         '<div>→ ' +
         esc(g.fx?.route || '') +
         '</div>' +
+        (talent ? '<p>天赋 · ' + esc(talent.skill) + '<br>' + esc(talent.details) + '</p>' : '') +
         (!up && c.upDesc ? '<p>★ ' + esc((c.upName || c.name).replace(/★/g, '').trim()) + ' · ' + esc(c.upDesc) + '</p>' : '')
       : '') +
     '</div></' +

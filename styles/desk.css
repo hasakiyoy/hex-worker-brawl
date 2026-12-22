@@ -267,104 +267,12 @@
 #arenaView .tools #battleMore {
   order: 10;
 }
-#hexModal .hex-modal:has(#openingRole:not([hidden])) {
-  max-width: 940px;
-  position: relative;
-  overscroll-behavior: contain;
-}
-#openingRole[hidden] {
-  display: none;
-}
-#openingRole {
-  text-align: left;
-  margin-bottom: 14px;
-  border-bottom: 1px solid #ffffff27;
-  padding-bottom: 10px;
-}
-.jobHeading {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-.jobHeading strong {
-  color: #dcff6d;
-  font-size: 17px;
-}
-.jobHeading small {
-  color: #bdc4dd;
-  font-size: 12px;
-}
 #hexModal .turnClock:not([hidden]) {
   float: right;
   position: sticky;
   z-index: 4;
   top: 0;
 }
-#openingRole #crewPicker {
-  margin: 10px 0;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 4px;
-}
-#openingRole #crewPicker button {
-  min-width: 0;
-  min-height: 0;
-  height: auto;
-  padding: 4px 1px;
-}
-#openingRole #crewPicker .crewCut {
-  width: min(5vw, 52px);
-  height: auto;
-}
-#openingRole #crewPicker span {
-  font-size: 11px;
-  white-space: normal;
-}
-#openingRole .jobs {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  color: #dfdef2;
-}
-#openingRole .jobs label {
-  flex-shrink: 0;
-}
-#openingRole #talent {
-  color: #f8d989;
-  line-height: 1.45;
-}
-@media (max-width: 840px) {
-  #openingRole #crewPicker {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-  #openingRole #crewPicker .crewCut {
-    width: min(8vw, 42px);
-  }
-  #openingRole .jobs {
-    flex-wrap: wrap;
-  }
-  #openingRole .jobs label {
-    display: none;
-  }
-  #hexModal .hex-modal:has(#openingRole:not([hidden])) {
-    padding: 12px;
-  }
-}
-@media (max-width: 480px) {
-  #openingRole #crewPicker button {
-    font-size: 10px;
-  }
-  #openingRole #crewPicker span {
-    font-size: 10px;
-    line-height: 1.1;
-  }
-  html:lang(en) #openingRole #crewPicker {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
 /* Reserve the midpoint above the cards even while a bot is acting. */
 .playTimer {
   display: none;

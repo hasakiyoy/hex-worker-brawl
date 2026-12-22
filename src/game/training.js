@@ -5,7 +5,12 @@ import { drawCardIntoHand, makeCard } from './cards.js';
 import { broadcastLog } from './reports.js';
 import { emit } from './events.js';
 
-const attack = shifts.fire.cards.find((c) => c.id === 'day_task');
+// Practice labels describe the attack. Ordinary cards keep their original copy.
+const attack = {
+  ...shifts.fire.cards.find((c) => c.id === 'day_task'),
+  desc: '攻击 3 点，待办 +1',
+  upDesc: '攻击 5 点，待办 +2',
+};
 const [off, gym] = shifts.clock.cards;
 export function startTraining(g) {
   g.training = { rounds: 3, linked: false };
@@ -35,7 +40,7 @@ export function trainingDraw(g, p) {
     const res = drawCardIntoHand(p, attack);
     if (res?.merged) {
       g.training.merged = true;
-      broadcastLog('合成成功 · 两张拆分需求自动合成拆分需求★，心态扣减从 3 提高到 5。', 'aug');
+      broadcastLog('合成成功 · 两张拆分需求自动合成拆分需求★，攻击从 3 点升到 5 点。', 'aug');
     }
   } else if (g.roundNum === 3) {
     // Keep existing cards, even after a reroll or an early end.

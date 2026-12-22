@@ -735,3 +735,85 @@ main:has(#selectionView:not([hidden])) {
     display: none;
   }
 }
+
+/* Quick AI uses the same roster of jobs and spotlight, without room controls. */
+#selectionView:not(.solo) .soloOnly,
+#selectionView.solo .roomOnly,
+body:has(#selectionView.solo) .conn-badge,
+#editRole[hidden] {
+  display: none;
+}
+#selectionView.solo {
+  max-width: 1280px;
+}
+.solo #pickLayout {
+  grid-template-columns: minmax(0, 2fr) minmax(270px, 1fr);
+  grid-template-rows: clamp(360px, 60dvh, 640px) auto;
+  grid-template-areas: 'jobs bio' 'brief act';
+}
+.solo .pickMeter #draftTimer {
+  margin: 0;
+  position: static;
+}
+#leaveSolo {
+  justify-self: end;
+}
+#soloBrief {
+  grid-area: brief;
+  align-self: center;
+  color: #d9e4fd;
+  font-weight: 700;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+#soloSide {
+  display: inline-block;
+  margin-right: 8px;
+  border-radius: 6px;
+  background: #253f5d;
+  color: #9aeaff;
+  padding: 4px 10px;
+}
+#soloBoss:not([hidden]) {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  color: #ffda86;
+}
+#editRole {
+  margin: 0 auto 10px;
+  min-height: 36px;
+}
+#draftRoleName {
+  color: #dfff65;
+}
+@media (max-width: 880px) {
+  #selectionView.solo {
+    max-width: 640px;
+  }
+  .solo #pickLayout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'jobs' 'bio' 'brief' 'act';
+    grid-template-rows: clamp(218px, 100dvh - 425px, 425px) auto auto auto;
+  }
+  #soloBrief {
+    font-size: 13px;
+    padding: 8px;
+  }
+  #soloBoss:not([hidden]) {
+    margin-top: 5px;
+    font-size: 12px;
+  }
+  .solo .pickMeter #draftTimer {
+    padding: 4px;
+  }
+  .solo #draftTimer span {
+    display: none;
+  }
+  .solo #leaveSolo {
+    padding: 8px;
+    font-size: 12px;
+  }
+}

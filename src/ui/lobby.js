@@ -58,13 +58,11 @@ function showDeck() {
   el('deckRule').textContent = workday.tip;
 }
 
-const chosenRole = () => el('job').value;
-
-export function jobTip() {
-  const r = roleOf({ role: chosenRole() });
-  for (const button of el('crewPicker').children)
-    button.setAttribute('aria-pressed', String(button.dataset.jobId === r.id));
-  el('talent').textContent = '天赋 · ' + r.skill + ' · ' + r.desc;
+// Quick play remembers the last pick between games in this tab only.
+let selectedJob = roles[0].id;
+const chosenRole = () => selectedJob;
+export function rememberRole(role) {
+  selectedJob = roleOf({ role }).id;
 }
 
 function setMode(n) {
@@ -218,22 +216,6 @@ function initLobby() {
   document.addEventListener('language-updated', () => {
     if (suggested && !net.currentRoomCode && !game.match) nickBox.value = t(suggested);
   });
-  roles.forEach((r) => el('job').add(new Option(r.icon + ' ' + r.name, r.id)));
-  el('crewPicker').innerHTML = roles
-    .map(
-      (r) =>
-        `<button type="button" data-job-id="${r.id}">${portrait({ role: r.id })}<span>${r.name}</span></button>`,
-    )
-    .join('');
-  el('crewPicker').onclick = (e) => {
-    const role = e.target.closest('button')?.dataset.jobId;
-    if (!role || el('job').disabled || role === chosenRole()) return;
-    el('job').value = role;
-    el('job').dispatchEvent(new Event('change', { bubbles: true }));
-  };
-  jobTip();
-  // An opening pick is provisional until the authority accepts the first Augment.
-  el('job').onchange = jobTip;
   el('shuffleNick').onclick = () => {
     if (account) return;
     const alternatives = DEFAULT_NICKS.filter((n) => t(n) !== getMyNick());

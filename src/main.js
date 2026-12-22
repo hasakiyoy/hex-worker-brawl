@@ -117,6 +117,7 @@ document.getElementById('btnRematch').addEventListener('click', () => {
 
 el('continueWithDeck').onclick = continueWithDeck;
 el('btnBackLobby').onclick = leaveRoom;
+el('leaveSolo').onclick = leaveRoom;
 
 if (typeof location !== 'undefined') {
   const link = new URL(location.href),

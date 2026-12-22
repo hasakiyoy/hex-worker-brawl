@@ -14,7 +14,7 @@ import {
   randomPick,
 } from './cards.js';
 import { luckEffects } from '../data/effects.js';
-import { broadcastLog, logCard } from './reports.js';
+import { broadcastLog, logCard, logTalent } from './reports.js';
 import { recordTitle } from '../data/identities.js';
 import { roleOf } from '../data/roles.js';
 import { bonusReady, themes } from '../data/decks.js';
@@ -33,8 +33,10 @@ function recordSources(before, source) {
 }
 function resolveLuck(p, card, first, target, before, cardSource) {
   const notes = [],
+    randomTargets = new Set(),
     enemies = () => game.match.players.filter((t) => t.hp > 0 && enemy(p, t)),
     friends = () => game.match.players.filter((t) => t.hp > 0 && !enemy(p, t));
+  let resolvingCard = true;
   function apply(key, n) {
     if (key === 'wave' || key === 'lock') game.match.lastCard.isAoe = true;
     if (key === 'squad') game.match.lastCard.groupHeal = true;
@@ -62,13 +64,15 @@ function resolveLuck(p, card, first, target, before, cardSource) {
     else if (key === 'lock') foes.forEach((t) => lock(t, n));
     else if (key === 'curse') {
       aim.poisonStacks += n;
+      if (resolvingCard) randomTargets.add(aim);
       detail = aim.name;
     } else {
       const victim = key === 'zap' ? aim : rand;
       dealDamageWithTrap(p, victim, n, key !== 'blast');
+      if (resolvingCard) randomTargets.add(victim);
       detail = victim.name;
     }
-    notes.push(luckEffects[key][0] + n + (detail ? ' · ' + detail : ''));
+    if (resolvingCard) notes.push(luckEffects[key][0] + n + (detail ? ' · ' + detail : ''));
   }
   if (card.options) {
     const options = card.options.slice();
@@ -79,8 +83,16 @@ function resolveLuck(p, card, first, target, before, cardSource) {
   }
   game.match.players.forEach(limitDebuffs);
   recordSources(before, cardSource);
-  const priorRole = game.match.players.map((t) => ({ ...t }));
-  if (first && p.hp > 0) {
+  // Keep the card result independent of the job proc, including same-seat effects.
+  resolvingCard = false;
+  const priorRole = game.match.players.map((t) => ({
+    ...t,
+    handCount: t.hand.length,
+    merges: t.shiftNotes?.merges ?? 0,
+  }));
+  let capped;
+  const triggered = first && p.hp > 0;
+  if (triggered) {
     if (p.role === 'p_rain') {
       const [k, n] = randomPick([
         ['ward', 4],
@@ -98,13 +110,12 @@ function resolveLuck(p, card, first, target, before, cardSource) {
         t.poisonStacks++;
         limitDebuffs(t);
         const gained = Math.round((t.poisonStacks - prior) * 10) / 10;
-        notes.push(t.name + (gained ? ' 加班+' + gained : ' 加班已满'));
+        if (!gained) capped = t;
       }
       apply('ward', 2);
     }
     if (p.role === 'product') {
       p.gold++;
-      notes.push('获得金币 +1');
       apply('ward', 1);
     }
     if (p.role === 'backend') {
@@ -118,7 +129,6 @@ function resolveLuck(p, card, first, target, before, cardSource) {
     if (p.role === 'qa') {
       const cleared = Math.min(p.poisonStacks, 2);
       p.poisonStacks -= cleared;
-      if (cleared) notes.push('清除加班 ' + cleared);
       apply('ward', 2);
     }
     if (p.role === 'growth') {
@@ -127,7 +137,6 @@ function resolveLuck(p, card, first, target, before, cardSource) {
         .sort((a, b) => a.hp - b.hp)[0];
       if (ally) {
         ally.shield += 3;
-        notes.push(ally.name + ' 盾 +3');
       }
       apply('ward', ally ? 1 : 4);
     }
@@ -137,18 +146,14 @@ function resolveLuck(p, card, first, target, before, cardSource) {
       const t = randomPick(friends().filter((f) => f.hp < f.maxHp));
       if (t) {
         t.hp = Math.min(t.maxHp, t.hp + 6);
-        notes.push(t.name + ' 回复心态');
       } else apply('ward', 3);
     }
   }
   game.match.players.forEach(limitDebuffs);
   recordSources(priorRole, p.name + ' · ' + roleOf(p).skill);
-  if (notes.length)
-    broadcastLog(
-      p.name + ' · ' + (card.options ? '随机效果' : roleOf(p).skill),
-      'aug',
-      notes.join(' ｜ '),
-    );
+  if (notes.length) broadcastLog(p.name + ' · 随机效果', 'aug', notes.join(' ｜ '));
+  const talent = triggered ? logTalent(p, roleOf(p).skill, priorRole, capped) : null;
+  return { priorRole, randomTargets, talent };
 }
 
 function executeCardPlay(actorId, cardUid, targetId, healId) {
@@ -286,12 +291,14 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
   let totalDmgDone = result.totalDmgDone;
   logStr += result.summary;
   const chaosTimes = isStar ? card.upChaos || card.chaos || 0 : card.chaos || 0;
+  let chaosWave = false;
   for (let k = 0; k < chaosTimes; k++) {
     const roll = Math.floor(Math.random() * 4);
     if (roll === 0) {
       activePlayer.hp = Math.min(activePlayer.maxHp, activePlayer.hp + 8);
       logStr += ` [盲盒:回8心态!]`;
     } else if (roll === 1) {
+      chaosWave = true;
       for (const t of aliveEnemies) totalDmgDone += dealDamageWithTrap(activePlayer, t, 4);
       logStr += ` [盲盒:敌方全体4伤!]`;
     } else if (roll === 2) {
@@ -351,7 +358,7 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
   }
 
   game.match.players.forEach(limitDebuffs);
-  resolveLuck(
+  const report = resolveLuck(
     activePlayer,
     card,
     isFirst,
@@ -360,9 +367,24 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
     cardSource,
   );
   game.match.players.forEach((p) => enrage(p));
+  // A merge counts as a draw. An attempt at the hand limit does not.
+  const countDraws = () => activePlayer.hand.length + (activePlayer.shiftNotes?.merges ?? 0);
+  const priorDraws = countDraws();
   for (let i = 0; i < baseDraw; i++) drawCardIntoHand(activePlayer);
+  report.draws = countDraws() - priorDraws;
+  if (chaosWave) for (const foe of aliveEnemies) report.randomTargets.add(foe);
 
-  logCard(before, activePlayer, cName, effCost, logStr, game.match.lastCard, recipient, primaryTarget);
+  logCard(
+    before,
+    activePlayer,
+    cName,
+    effCost,
+    logStr,
+    game.match.lastCard,
+    recipient,
+    primaryTarget,
+    report,
+  );
   checkBattleEnd();
   if (!game.match.winnerId && activePlayer.hp <= 0) return executeEndTurn(actorId);
   emit('change');

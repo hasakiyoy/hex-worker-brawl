@@ -1,3 +1,4 @@
+import { needsAugment } from '../game/offers.js';
 import { canTrade } from '../game/hand.js';
 import { deskPad } from './deskPad.js';
 import { seatStats } from './seatStats.js';
@@ -13,6 +14,17 @@ import { game } from '../session.js';
 import { workday } from '../data/decks.js';
 
 let seenTurn = '';
+
+function swapReason(g, me, observing) {
+  if (observing || g.winnerId || !me) return '';
+  if (g.friendSwap) return me.gold < (me.swapCount ?? 0) ? '金币不足' : '';
+  if (me.auto || me.managed) return '托管中';
+  if (g.openingPending || g.afterTutorial === 'waiting' || (!g.training && needsAugment(g, me)))
+    return '';
+  if (!me.hand.length) return '没有手牌';
+  if (me.swapped) return '本回合已使用';
+  return g.players[g.activeIdx]?.id !== me.id ? '仅自己回合可用' : '';
+}
 
 function drawField(me, myTurn, observing, target) {
   el('autoPlay').hidden = observing || !!game.match.winnerId;
@@ -40,7 +52,13 @@ function drawField(me, myTurn, observing, target) {
   swap.disabled = g.friendSwap
     ? observing || !canTrade(g, me) || me.gold < cost
     : !myTurn || me.swapped || !me.hand.length;
-  swap.title = g.friendSwap && me?.gold < cost ? '金币不足' : '';
+  swap.title = swap.disabled ? swapReason(g, me, observing) : '';
+  if (swap.title && !g.friendSwap) {
+    const reason = document.createElement('small');
+    reason.className = 'swapReason';
+    reason.textContent = swap.title;
+    swap.append(reason);
+  }
   el('shuffle').disabled = !myTurn || me.gold < 2 || !me.hand.length;
   const field = el('field');
   const players = game.match.players,

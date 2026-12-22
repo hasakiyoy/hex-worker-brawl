@@ -9,7 +9,9 @@ import { expireTurn } from '../game/authority.js';
 import { refreshCost, resolveOffer } from '../game/offers.js';
 import { broadcastState, sendToHost } from '../network/transport.js';
 
-import { chosenRole, jobTip } from './lobby.js';
+import { endSoloSelection, showSoloSelection } from './preparation.js';
+import { roleOf } from '../data/roles.js';
+import { chosenRole, rememberRole } from './lobby.js';
 import { renderArena } from './arena.js';
 
 const sigils = {
@@ -129,7 +131,41 @@ function drawPool() {
     '</div>';
 }
 
-let lastOffer;
+let lastOffer, pickingGame, roleConfirmed;
+function pickOpeningRole(g, d, me) {
+  if (pickingGame !== g.game) {
+    pickingGame = g.game;
+    roleConfirmed = false;
+    rememberRole(d.role ?? me.role);
+  }
+  const modal = el('hexModal');
+  if (!roleConfirmed) {
+    modal.classList.add('hidden');
+    showSoloSelection(
+      me,
+      chosenRole(),
+      (role) => {
+        if (role === chosenRole()) return;
+        rememberRole(role);
+        // Persist the highlighted job immediately for the existing timeout fallback.
+        if (net.cloudSend) triggerRoundDraftIfNeeded();
+        sendOffer(d, me, { type: 'REQ_DRAFT_ROLE', role });
+      },
+      () => {
+        roleConfirmed = true;
+        triggerRoundDraftIfNeeded();
+      },
+    );
+    return true;
+  }
+  el('draftRoleName').textContent = roleOf({ role: chosenRole() }).name;
+  el('editRole').onclick = () => {
+    roleConfirmed = false;
+    triggerRoundDraftIfNeeded();
+  };
+  return false;
+}
+
 function triggerRoundDraftIfNeeded() {
   const g = game.match,
     me = getMe(),
@@ -137,26 +173,21 @@ function triggerRoundDraftIfNeeded() {
   const d = net.cloudSend ? net.cloudDraft : me?.offer;
   if (!g || g.training || g.winnerId || net.isSpectator || !me || me.hp <= 0 || me.auto || !d) {
     modal.classList.add('hidden');
+    endSoloSelection();
     lastOffer = null;
     return;
   }
+  const pickJob = d.level === 0 && !g.jobsLocked && net.mode === 'bot';
+  if (pickJob && pickOpeningRole(g, d, me)) return;
+  endSoloSelection();
+  el('editRole').hidden = !pickJob;
   const key = [g.game, d.level, d.revision, me.gold, d.choices.map((a) => a.id)].join('/');
   if (!modal.classList.contains('hidden') && lastOffer === key) return;
-  const rolePanel = el('openingRole');
-  rolePanel.hidden = !!g.jobsLocked || d.level !== 0;
-  if (!d.level && rolePanel.dataset.game !== g.game) {
-    rolePanel.dataset.game = g.game;
-    el('job').value = d.role ?? me.role;
-    jobTip();
-    modal.querySelector('.hex-modal').scrollTop = 0;
-  }
-  // In quick AI the role picker shares the opening modal. Preserve its choice on timeout.
-  rolePanel.onchange =
-    rolePanel.hidden || !d.until
-      ? null
-      : () => sendOffer(d, me, { type: 'REQ_DRAFT_ROLE', role: chosenRole() });
   lastOffer = key;
-  if (modal.classList.contains('hidden')) Sound.play('hex');
+  if (modal.classList.contains('hidden')) {
+    modal.querySelector('.hex-modal').scrollTop = 0;
+    Sound.play('hex');
+  }
   el('hexModalTitle').textContent =
     '✨ 海克斯强化 · ' + (d.level ? '第 4 轮进阶海克斯' : '开局海克斯三选一');
   const wallet = document.createElement('strong');
@@ -215,7 +246,7 @@ function renderHexGrid(d, me) {
       sendOffer(d, me, {
         type: 'REQ_AUG',
         aug: { id: aug.id },
-        ...(d.level === 0 && !game.match.jobsLocked ? { role: chosenRole() } : {}),
+        ...(d.level === 0 && !game.match.jobsLocked && net.mode === 'bot' ? { role: chosenRole() } : {}),
       });
     });
     card.querySelector('[data-reroll]').onclick = () =>

@@ -30,6 +30,7 @@ test('单格免费再付费，其余保持免费，换语言保留次数', async
   await page.click('[data-mode=bot]');
   await page.click('[data-size="1"]');
   await page.click('#btnStartBot');
+  await page.click('#ready');
   const buttons = page.locator('[data-reroll]');
   const names = page.locator('#hexGrid .hex-name');
   await expect(buttons).toHaveText(['免费刷新', '免费刷新', '免费刷新']);

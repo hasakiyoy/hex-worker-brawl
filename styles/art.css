@@ -5,84 +5,6 @@
   flex-shrink: 0;
   pointer-events: none;
 }
-#crewPicker {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
-  margin: 15px 0 8px;
-}
-#crewPicker button {
-  --spot: #dc8fff;
-  background:
-    radial-gradient(
-      ellipse at 50% 78%,
-      color-mix(in srgb, var(--spot) 28%, transparent),
-      transparent 73%
-    ),
-    linear-gradient(145deg, #373450, #1d1c30);
-  position: relative;
-  border-radius: 12px;
-  border: 1px solid #514b68;
-  color: #e9e8f6;
-  font:
-    700 12px/1.2 system-ui,
-    sans-serif;
-  padding: 6px 2px;
-  cursor: pointer;
-  min-width: 0;
-}
-#crewPicker button:nth-child(2) {
-  --spot: #70c9ff;
-}
-#crewPicker button:nth-child(3) {
-  --spot: #ffd285;
-}
-#crewPicker button:nth-child(4) {
-  --spot: #7beadc;
-}
-#crewPicker button:nth-child(5) {
-  --spot: #ff71c6;
-}
-#crewPicker button:nth-child(6) {
-  --spot: #81fca3;
-}
-#crewPicker .crewCut {
-  display: block;
-  width: min(100%, 80px);
-  margin: 0 auto 4px;
-  transition: transform 0.18s ease;
-  filter: drop-shadow(0 3px 2px #120e24aa);
-}
-#crewPicker span {
-  font-size: 12px;
-  font-weight: 750;
-  display: block;
-  overflow-wrap: anywhere;
-}
-#crewPicker button:is(:hover, :focus-visible) {
-  border-color: var(--spot);
-}
-#crewPicker button[aria-pressed='true'] {
-  color: #ddff63;
-  border-color: #dbff50;
-  box-shadow:
-    0 0 0 1px #deff55,
-    inset 0 -18px 20px #13212480;
-}
-#crewPicker button:is(:hover, [aria-pressed='true']) svg {
-  transform: translateY(-4px) rotate(-4deg) scale(1.08);
-}
-#crewPicker button[aria-pressed='true']:after {
-  content: '✓';
-  position: absolute;
-  inset: -5px -3px auto auto;
-  width: 17px;
-  line-height: 17px;
-  color: #142116;
-  background: #deff55;
-  border-radius: 50%;
-  font-weight: 900;
-}
 #roleRows .crewCut {
   width: 28px;
   vertical-align: middle;
@@ -94,30 +16,6 @@
 .moAvatar .crewCut {
   width: auto;
   max-width: 100%;
-}
-@media (max-width: 540px) {
-  #crewPicker {
-    gap: 4px;
-  }
-  #crewPicker span {
-    font-size: clamp(9px, 2.55vw, 12px);
-  }
-  #crewPicker button {
-    padding: 5px 1px;
-    border-radius: 8px;
-  }
-  html:lang(en) #crewPicker {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  html:lang(en) #crewPicker button {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-  html:lang(en) #crewPicker .crewCut {
-    width: 35%;
-    margin: 0;
-  }
 }
 .inkSticker {
   width: 1.4em;

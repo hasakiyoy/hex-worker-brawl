@@ -1,5 +1,11 @@
 // Source messages are the Simplified Chinese fallback. Preserve the original keys in saved games.
 export const english = {
+  仅自己回合可用: 'Your turn only',
+  本回合已使用: 'Used this turn',
+  没有手牌: 'No cards',
+  未产生变化: 'No change',
+  对自己: 'Self',
+  天赋: 'Talent',
   '每格独立刷新，首次免费，第二次花 1 金': 'Each slot gets one free reroll, then one more for 1 gold.',
   '房间版本较旧，请直接选择海克斯': 'Older room version. Pick an Augment without rerolling.',
   金币不足: 'Not enough gold',
@@ -211,7 +217,7 @@ export const english = {
   对局历史: 'History',
   角色: 'Role',
   选择本局角色: 'Pick your role',
-  选定海克斯后锁定角色: 'Pick an Augment to lock your role',
+  选角与海克斯共用倒计时: 'One timer for role and Augment picks.',
   创建房间: 'Host',
   '加入 / 观战': 'Join / Watch',
   'AI 对战': 'Play AI',
@@ -891,7 +897,14 @@ export const english = {
   '联动已就绪，点「出牌」额外 +3 护盾。': 'Combo ready. Tap Play for +3 bonus Shield.',
   '点右下方「出牌」打出这张牌。': 'Tap Play at bottom right.',
   可以继续出牌: 'Keep playing',
-  可以交接了: 'Ready to clock out',
+  可以交接工作了: 'Ready to hand off',
+  本轮联动还没完成: 'Combo unfinished',
+  '跳过后将直接交接工作，本轮没有联动奖励。': 'Skipping hands off your turn without the combo bonus.',
+  继续练习: 'Keep practicing',
+  跳过联动: 'Skip combo',
+  '。本轮已跳过联动。': '. Combo skipped.',
+  '攻击 3 点，待办 +1': '3 Attack, +1 Task',
+  '攻击 5 点，待办 +2': '5 Attack, +2 Tasks',
   '联动成功 · 额外 +3 护盾': 'Combo! Bonus +3 Shield',
   '接「去健身」可额外 +3 护盾': 'Hit the Gym next for +3 bonus Shield',
   '先「准点下班」，再「去健身」': 'Out at Five → Hit the Gym',
@@ -909,11 +922,11 @@ export const english = {
   '同回合先下班再健身，额外 +3 护盾。手牌已变，可继续出牌或点「交接工作」。':
     'Play Out at Five and Hit the Gym below, then tap Hand Off.',
   同名牌自动合成: 'Duplicates merge',
-  '两张「拆分需求」合成一张★，心态扣减从 3 升到 5。点这张牌试试。':
-    'Two copies of Break It Down make a ★ card. Damage goes from 3 to 5. Give it a try.',
+  '两张「拆分需求」合成一张★，攻击从 3 点升到 5 点。点这张牌试试。':
+    'Two copies of Break It Down make a ★ card. Attack goes from 3 to 5. Give it a try.',
   打出第一张牌: 'Play your first card',
   '点下方「拆分需求」，选对手，再点「出牌」。': 'Tap Break It Down, pick your rival, then tap Play.',
-  '已锁定对手。点击底部「拆分需求」，让对手扣 3 点心态。':
+  '已锁定对手。点击底部「拆分需求」，对目标攻击 3 点。':
     'Target locked. Tap Break It Down below to deal 3 damage.',
   自动合成: 'Auto-merge',
   自由出牌: 'Your call',
@@ -1197,8 +1210,8 @@ export const english = {
   '费）': 'cost)',
   // training
   陪练小周: 'Coach Zhou',
-  '合成成功 · 两张拆分需求自动合成拆分需求★，心态扣减从 3 提高到 5。':
-    'Merged! Two copies of Break It Down made Break It Down ★. Damage went from 3 to 5.',
+  '合成成功 · 两张拆分需求自动合成拆分需求★，攻击从 3 点升到 5 点。':
+    'Merged! Two copies of Break It Down made Break It Down ★. Attack went from 3 to 5.',
   '职场 × 生活 · 同回合先准点下班，再去健身，可以额外获得 3 盾。':
     'Work × Life · Play Out at Five then Hit the Gym in one turn for +3 bonus Shield.',
   '入职短局结束 · 剩余心态': 'Orientation complete · Sanity left',

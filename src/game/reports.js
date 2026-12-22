@@ -1,15 +1,45 @@
+import { cardScope } from './cardScope.js';
 import { scorePlay } from './highlights.js';
 import { game } from '../session.js';
 import { enemy, side } from '../game/match.js';
 import { emit } from './events.js';
 
-function logCard(before, actor, cardName, cost, summary, card, recipient, primary) {
+// Public readout only. The snapshots stay in the resolver, never on the wire.
+export function logTalent(actor, skill, before, capped) {
+  const lines = [];
+  game.match.players.forEach((p, i) => {
+    const old = before[i],
+      effects = [];
+    if (p === capped) effects.push('加班已满');
+    for (const [key, label] of [
+      ['poisonStacks', '加班'],
+      ['shield', '护盾'],
+      ['hp', '心态'],
+      ['mana', '咖啡因'],
+      ['gold', '金币'],
+      ['trapDmg', '反击陷阱'],
+    ]) {
+      const n = Math.round((p[key] - old[key]) * 10) / 10;
+      if (n) effects.push(label + (n > 0 ? ' +' : ' ') + n);
+    }
+    const drawn = p.hand.length - old.handCount + (p.shiftNotes?.merges ?? 0) - old.merges;
+    if (drawn) effects.push('抽 ' + drawn + ' 张');
+    if (effects.length) lines.push((p === actor ? '自己' : p.name) + ' · ' + effects.join('、'));
+  });
+  const details = lines.join(' ｜ ') || '未产生变化';
+  broadcastLog(actor.name + ' · 天赋 · ' + skill, 'aug', details);
+  return { skill, details };
+}
+
+function logCard(before, actor, cardName, cost, summary, card, recipient, primary, report = {}) {
+  const { players } = game.match;
+  const result = report.priorRole ?? players;
   const changes = [],
     impacts = [];
   let hit = false,
     gain = false,
     ko = false;
-  game.match.players.forEach((p, i) => {
+  result.forEach((p, i) => {
     const old = before[i],
       effects = [],
       delta = {};
@@ -35,7 +65,21 @@ function logCard(before, actor, cardName, cost, summary, card, recipient, primar
     if (p.quiet !== old.quiet) delta.quiet = p.quiet ? 1 : -1;
     if (p.quiet !== old.quiet) effects.push(p.quiet ? '开启免打扰' : '免打扰消耗');
     diff('nextManaLoss', '锁费');
-    if (old.handCount !== p.hand.length) effects.push('手牌 ' + old.handCount + '→' + p.hand.length);
+    const handCount = p.handCount ?? p.hand.length;
+    if (p.id === actor.id && report.priorRole) {
+      // Show the amount restored, not the net after paying for the card.
+      const refund = p.mana - old.mana + cost;
+      if (refund > 0) {
+        delta.mana = refund;
+        effects.push('咖啡因 +' + refund);
+      }
+      if (report.draws) {
+        delta.draw = report.draws;
+        effects.push('抽 ' + report.draws + ' 张');
+      }
+    }
+    if (old.handCount !== handCount && !delta.draw)
+      effects.push('手牌 ' + old.handCount + '→' + handCount);
     if (p.hp < old.hp || p.shield < old.shield) hit = true;
     if (p.hp > old.hp || p.shield > old.shield) gain = true;
     if (old.hp > 0 && p.hp <= 0) {
@@ -46,61 +90,46 @@ function logCard(before, actor, cardName, cost, summary, card, recipient, primar
     if (effects.length)
       changes.push((game.size ? side(p.team) + ' ' : '') + p.name + ' ' + effects.join(' '));
   });
-  const affected = game.match.players.filter(
-    (p, i) =>
-      [
-        'hp',
-        'shield',
-        'poisonStacks',
-        'nextManaLoss',
-        'trapDmg',
-        'debt',
-        'defer',
-        'quiet',
-        'cover',
-      ].some((k) => p[k] !== before[i][k]) && p !== actor,
-  );
-  if (
-    primary &&
-    !affected.includes(primary) &&
-    (primary.hand.length !== before[game.match.players.indexOf(primary)].handCount ||
-      card.poison ||
-      card.manaLock ||
-      card.discardOpp ||
-      card.steal ||
-      card.swapShield ||
-      card.shatterShield ||
-      card.shieldBash ||
-      card.transferPoison)
-  )
-    affected.push(primary);
-  if (card.isAoe)
-    before.forEach((p, i) => {
-      if (p.hp > 0 && enemy(actor, p) && !affected.includes(game.match.players[i]))
-        affected.push(game.match.players[i]);
-    });
-  if ((card.heal || card.upHeal) && !affected.includes(recipient)) affected.push(recipient);
-  if (!affected.length && !card.groupHeal) affected.push(actor);
-  if (card.groupHeal)
-    before.forEach((p, i) => {
-      if (p.hp > 0 && !enemy(actor, p) && !affected.includes(game.match.players[i]))
-        affected.push(game.match.players[i]);
-    });
+  // Route a play by its own recipients. Collateral effects (cover, traps,
+  // stolen shields from Augments, etc.) can still have separate impact lines.
+  const targets = new Set(report.randomTargets);
+  const friends = before.filter((p) => p.hp > 0 && !enemy(actor, p));
+  const { hit: aimed, allFoes, allies } = cardScope(card, before[players.indexOf(actor)], friends);
+  // Random options can require a focus without actually rolling the aimed effect.
+  if (primary && aimed && !card.options) targets.add(primary);
+  if ((card.heal || (card.star === 2 && card.upHeal)) && recipient) targets.add(recipient);
+  before.forEach((old, i) => {
+    if (old.hp <= 0) return;
+    if (enemy(actor, old) ? allFoes : allies) targets.add(players[i]);
+    // Older callers without a settlement snapshot only supply before/after values.
+    if (
+      !report.priorRole &&
+      players[i] !== actor &&
+      (result[i].hp !== old.hp || result[i].shield !== old.shield)
+    )
+      targets.add(players[i]);
+  });
+  if (!targets.size) targets.add(actor);
+  const affected = [...targets];
   const route =
-    (card.groupHeal && card.isAoe
+    (card.groupHeal && allFoes
       ? '群攻＋群疗 · '
       : card.groupHeal
         ? '群疗 · '
-        : card.isAoe
+        : allFoes
           ? '群攻 · '
           : affected.length > 1
             ? '多目标 · '
             : '') + affected.map((p) => (p === actor ? '自己' : p.name)).join('、');
   scorePlay(actor, game.match.players, before);
   game.match.fx = {
-    aim: game.match.players.indexOf(
-      card.groupHeal && !card.isAoe ? actor : card.heal && !card.dmg ? recipient : primary,
-    ),
+    ...(report.talent ? { talentDetail: report.talent } : {}),
+    aim:
+      affected.length === 1
+        ? players.indexOf(affected[0])
+        : game.match.players.indexOf(
+            card.groupHeal && !card.isAoe ? actor : card.heal && !card.dmg ? recipient : primary,
+          ),
     chain: actor.cardsPlayedThisTurn,
     talent: actor.cardsPlayedThisTurn === 1 && actor.hp > 0,
     seq: (game.match.fx?.seq || 0) + 1,
@@ -123,10 +152,10 @@ function logCard(before, actor, cardName, cost, summary, card, recipient, primar
     cost,
     targets: affected.map(person),
     scope: card.groupHeal
-      ? card.isAoe
+      ? allFoes
         ? 'both'
         : 'heal'
-      : card.isAoe
+      : allFoes
         ? 'aoe'
         : affected.length > 1
           ? 'multi'

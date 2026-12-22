@@ -15,6 +15,7 @@ for (const phone of [true, false]) {
       await page.click('[data-size="6"]');
       await page.click('#beBoss');
       await page.click('#btnStartBot');
+      await page.click('#ready');
       await page.click('[data-pick="0"]');
       // Seed only the boundary case, then let the real engine, controls and animations resolve.
       const ninth = await page.evaluate(async () => {

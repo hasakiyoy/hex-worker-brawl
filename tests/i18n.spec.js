@@ -144,6 +144,7 @@ test('All seven quick chats use full English lines, relocalize and leave typed t
   await page.click('[data-mode=bot]');
   await page.click('[data-size="5"]');
   await page.click('#btnStartBot');
+  await page.click('#ready');
   await page.click('[data-pick="0"]');
   await page.tap('#mobileChat');
   const plays = page.locator('#chatDock .emote-btn');
