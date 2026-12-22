@@ -133,6 +133,7 @@ export const statusOf = (p) =>
     p.debt && '压力 ' + p.debt,
   ].filter(Boolean);
 export function linked(p, c) {
+  if (c.executeShield) return p.shield >= c.executeShield;
   return !!{
     food_32: p.accepted,
     fun_1: p.shared,
@@ -149,6 +150,7 @@ export function linked(p, c) {
 export function dayText(p, c) {
   const star = c.star === 2;
   const base = star ? c.upDesc : c.desc;
+  if (c.executeShield && p.shield >= c.executeShield) return '耗尽护盾，无视防护，秒杀单个敌人';
   if (c.id === 'day_fire' && p.todo)
     return (
       '清空 ' +

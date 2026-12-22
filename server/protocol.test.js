@@ -262,10 +262,18 @@ test('房主与参战者权限、补位、隔离、托管计时及持久化', { 
   const first = intro.s.match;
   assert.equal(first.lastCard, null);
   assert.equal(first.clock.until - first.clockNow, 15000);
+  const walletBefore = me(intro).gold;
+  const manaBefore = me(intro).mana;
+  for (let n = 0; n < 2; n++)
+    intro.tx('REQ_DESK', { action: 'buyCaffeine', price: 0, amount: 99 });
   intro.tx('REQ_DESK', { action: 'startTurn' });
   intro.tx('speed', { value: 2 });
   await intro.until((s) => s.match.speed === 2);
   assert.equal(intro.s.match.clock.until, first.clock.until);
+  assert.equal(me(intro).gold, walletBefore - 3);
+  assert.equal(me(intro).mana, manaBefore + 1);
+  assert.equal(me(intro).maxMana, 1);
+  assert.equal(me(intro).caffeineRound, 1);
   intro.tx('REQ_PLAY', play);
   await intro.until((s) => s.match.lastCard);
   const introPlay = intro.s.match;

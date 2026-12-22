@@ -1,33 +1,55 @@
 import { handLimit } from './chief.js';
-import { cardArchive, workday, themes } from '../data/decks.js';
+import { game } from '../session.js';
+import { drawWeight, duelEligible, poolFor } from './pool.js';
+import { cardArchive, workday } from '../data/decks.js';
 import { HEX_AUGMENTS, odds } from '../data/augments.js';
 
 const randomPick = (a) => a[Math.floor(Math.random() * a.length)];
 
-// Keep recovery at half weight, and preserve the original odds of drawing a
-// 6–10 cost card at each mana cap despite trimming only the lower cost pool.
-const tickets = (c) => (c.heal || c.groupHeal ? 1 : 2);
+// Preserve the pre-trim odds for the 6–10 band. Only the second step
+// (picking a card within that band) uses the recipient's deck focus.
+const originalTickets = (c) => (c.heal || c.groupHeal ? 1 : 2);
 const earlyTickets = (cards) =>
-  cards.reduce((n, c) => n + (!c.rarity && c.cost <= 5 ? tickets(c) : 0), 0);
+  cards.reduce((n, c) => n + (!c.rarity && c.cost <= 5 ? originalTickets(c) : 0), 0);
 const originalEarly = earlyTickets(Object.values(cardArchive).flat());
 const activeEarly = earlyTickets(workday.cards);
-const weight = (c) => tickets(c) * (c.cost <= 5 ? originalEarly : activeEarly);
 
-function pickDraw(pool) {
+function pickDraw(pool, shift) {
   if (!pool.length) return;
-  const total = pool.reduce((n, c) => n + weight(c), 0);
-  let roll = Math.floor(Math.random() * total);
-  return pool.find((c) => (roll -= weight(c)) < 0);
+  let roll = Math.random();
+  if (pool.some((c) => c.cost > 5)) {
+    const early = pool.filter((c) => c.cost <= 5);
+    const late = pool.filter((c) => c.cost > 5);
+    const low = early.reduce((n, c) => n + originalTickets(c), 0) * originalEarly;
+    const high = late.reduce((n, c) => n + originalTickets(c), 0) * activeEarly;
+    const split = low / (low + high);
+    if (roll < split) {
+      pool = early;
+      roll /= split;
+    } else {
+      pool = late;
+      roll = (roll - split) / (1 - split);
+    }
+  }
+  const total = pool.reduce((n, c) => n + drawWeight(c, shift), 0);
+  let ticket = Math.floor(roll * total);
+  return pool.find((c) => (ticket -= drawWeight(c, shift)) < 0);
 }
 
-// Ordinary draws, swaps and shuffles unlock late cards as the mana cap grows.
-function drawBase(exclude = [], maxMana = 10, openingLimit = false) {
+function drawBase(exclude = [], maxMana = 10, openingLimit = false, shift = 'free') {
   const roll = Math.random(),
     tier = roll < 0.01 ? 'prism' : roll < 0.04 ? 'chaos' : undefined;
-  const pool = workday.cards.filter(
+  const pool = poolFor(game.size).filter(
     (c) => c.cost <= (openingLimit ? 1 : Math.max(5, maxMana)) && !exclude.includes(c.id),
   );
-  return pickDraw(pool.filter((c) => c.rarity === tier)) || pickDraw(pool.filter((c) => !c.rarity));
+  return (
+    pickDraw(pool.filter((c) => c.rarity === tier), shift) ||
+    pickDraw(pool.filter((c) => !c.rarity), shift)
+  );
+}
+
+export function drawFor(player, exclude = [], openingLimit = false) {
+  return drawBase(exclude, player.maxMana, openingLimit, player.shift);
 }
 
 function limitDebuffs(t) {
@@ -39,18 +61,20 @@ function makeCard(base, star = 1, discount = 0) {
   return { ...base, uid: Math.random().toString(36).slice(2, 9), star, discount };
 }
 
+const allowed = (c) => game.size !== 1 || duelEligible(c);
+
 // Reserve a cheap final draw only if the free opener would otherwise be unplayable.
 export function dealOpening(player, plan) {
-  if (plan) player.hand = plan.cards.map((c) => makeCard(c));
+  if (plan) player.hand = plan.cards.filter(allowed).map((c) => makeCard(c));
   const count = player.boss ? 8 : 4;
   for (let i = player.hand.length; i < count; i++) {
     const guarantee = !plan && i === count - 1 && !player.hand.some((c) => c.cost <= 1);
-    drawCardIntoHand(player, drawBase([], player.maxMana, guarantee));
+    drawCardIntoHand(player, drawFor(player, [], guarantee));
   }
 }
 function drawCardIntoHand(playerObj, fixedCard) {
   if (playerObj.hand.length >= handLimit(playerObj)) return;
-  const base = fixedCard ?? drawBase([], playerObj.maxMana);
+  const base = fixedCard && allowed(fixedCard) ? fixedCard : drawFor(playerObj);
   const existingIdx = playerObj.hand.findIndex((c) => c.id === base.id && c.star === 1);
   if (existingIdx !== -1) {
     playerObj.hand[existingIdx].star = 2;
@@ -96,12 +120,15 @@ function applyInstantAugBonus(p, aug) {
 // The card's original deck follows it even if another player stole it.
 export function promotion(card) {
   if (!card || card.cost < 5 || card.cost >= 10) return null;
-  const pool = themes[card.deck ?? 'office']?.cards;
+  const pool = poolFor(game.size, card.deck ?? 'office');
   if (!pool) return null;
   const index = pool.filter((c) => c.cost === card.cost).findIndex((c) => c.id === card.id);
   if (index < 0) return null;
-  const next = pool.filter((c) => c.cost === card.cost + 1);
-  return next[index % next.length] ?? null;
+  const nextCost = (c) => c.cost === card.cost + 1;
+  let next = pool.filter(nextCost);
+  // Some themes have only group finishers at 10 cost.
+  if (!next.length && game.size === 1) next = poolFor(1).filter(nextCost);
+  return next.length ? next[index % next.length] : null;
 }
 
 function forgePlan(p) {

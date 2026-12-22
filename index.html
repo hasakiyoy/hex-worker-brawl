@@ -8,36 +8,47 @@
     <script type="importmap">
       {
         "imports": {
+          "./src/ui/art.js": "./src/ui/art.js?v=0332",
+          "./src/data/day.js": "./src/data/day.js?v=0332",
+          "./src/game/attack.js": "./src/game/attack.js?v=0332",
+          "./src/game/bots.js": "./src/game/bots.js?v=0332",
+          "./src/game/turns.js": "./src/game/turns.js?v=0332",
+          "./src/game/reflect.js": "./src/game/reflect.js?v=0332",
+          "./src/game/hand.js": "./src/game/hand.js?v=0331",
+          "./src/game/match.js": "./src/game/match.js?v=0331",
+          "./src/game/pool.js": "./src/game/pool.js?v=0331",
+          "./src/ui/workday.js": "./src/ui/workday.js?v=0332",
+          "./src/game/cards.js": "./src/game/cards.js?v=0331",
           "./src/game/reports.js": "./src/game/reports.js?v=03291",
-          "./src/game/combat.js": "./src/game/combat.js?v=03291",
+          "./src/game/combat.js": "./src/game/combat.js?v=0332",
           "./src/game/training.js": "./src/game/training.js?v=03292",
-          "./src/ui/orientation.js": "./src/ui/orientation.js?v=03292",
+          "./src/ui/orientation.js": "./src/ui/orientation.js?v=0333",
           "./src/ui/results.js": "./src/ui/results.js?v=03292",
-          "./src/ui/board.js": "./src/ui/board.js?v=03291",
+          "./src/ui/board.js": "./src/ui/board.js?v=0331",
           "./src/ui/liveReport.js": "./src/ui/liveReport.js?v=03291",
           "./src/ui/played.js": "./src/ui/played.js?v=03291",
           "./src/ui/workspace.js": "./src/ui/workspace.js?v=0326",
-          "./src/ui/basics.js": "./src/ui/basics.js?v=03292",
+          "./src/ui/basics.js": "./src/ui/basics.js?v=0333",
           "./src/ui/flow.js": "./src/ui/flow.js?v=03292",
           "./src/ui/tour.js": "./src/ui/tour.js?v=03292",
           "./src/ui/chat.js": "./src/ui/chat.js?v=0325",
-          "./src/ui/choices.js": "./src/ui/choices.js?v=03292",
+          "./src/ui/choices.js": "./src/ui/choices.js?v=0331",
           "./src/ui/giftPicker.js": "./src/ui/giftPicker.js?v=0325",
-          "./src/ui/mobile.js": "./src/ui/mobile.js?v=03292",
+          "./src/ui/mobile.js": "./src/ui/mobile.js?v=0331",
           "./src/ui/identity.js": "./src/ui/identity.js?v=0329",
           "./src/ui/preparation.js": "./src/ui/preparation.js?v=0329",
-          "./src/ui/lobby.js": "./src/ui/lobby.js?v=0329",
+          "./src/ui/lobby.js": "./src/ui/lobby.js?v=0331",
           "./src/network/cloud.js": "./src/network/cloud.js?v=0329",
           "./src/network/messages.js": "./src/network/messages.js?v=0324",
           "./src/ui/battle.js": "./src/ui/battle.js?v=0329",
           "./src/network/transport.js": "./src/network/transport.js?v=0323",
           "./src/network/rooms.js": "./src/network/rooms.js?v=0324",
           "./src/game/authority.js": "./src/game/authority.js?v=0323",
-          "./src/ui/catalog.js": "./src/ui/catalog.js?v=0322",
+          "./src/ui/catalog.js": "./src/ui/catalog.js?v=0331",
           "./src/ui/augments.js": "./src/ui/augments.js?v=0329",
           "./src/game/offers.js": "./src/game/offers.js?v=0325",
           "./src/ui/scenes.js": "./src/ui/scenes.js?v=841d6a8",
-          "./src/i18n/en.js": "./src/i18n/en.js?v=03292"
+          "./src/i18n/en.js": "./src/i18n/en.js?v=0332"
         }
       }
     </script>
@@ -70,7 +81,7 @@
     <link rel="stylesheet" href="./styles/workday.css" />
     <link rel="stylesheet" href="./styles/showtime.css" />
     <link rel="stylesheet" href="./styles/gifts.css?v=0325" />
-    <link rel="stylesheet" href="./styles/battle-readout.css?v=03291" />
+    <link rel="stylesheet" href="./styles/battle-readout.css?v=0331" />
     <link rel="stylesheet" href="./styles/desk.css?v=0329" />
     <link rel="stylesheet" href="./styles/effect-tags.css?v=0322" />
     <link rel="stylesheet" href="./assets/driver/driver.css" />
@@ -78,7 +89,7 @@
     <link rel="stylesheet" href="./styles/comic.css?v=0323" />
     <link rel="stylesheet" href="./styles/shift.css?v=0328" />
     <link rel="stylesheet" href="./styles/social.css?v=0325" />
-    <link rel="stylesheet" href="./styles/basics.css?v=0326" />
+    <link rel="stylesheet" href="./styles/basics.css?v=0333" />
     <link rel="stylesheet" href="./styles/selection.css?v=0329" />
   </head>
   <body>
@@ -95,7 +106,7 @@
           <option value="0">10 人乱斗</option>
           <option value="6">BOSS 1v5</option>
         </select>
-        <p>沿用今日安排。匹配成功后选择角色，BOSS 随机分配。</p>
+        <p>沿用牌组倾向。匹配成功后选择角色，BOSS 随机分配。</p>
         <p>每次出牌限时 15 秒，成功出牌后重新计时。超时由 AI 接管，排队满 2 分钟自动取消。</p>
       </div>
       <div id="queueProgress" hidden>
@@ -530,6 +541,7 @@
               <div class="augments-strip" id="meAugmentsStrip"></div>
             </div>
             <div class="hand-buttons">
+              <button class="btn btn-ghost" id="buyCaffeine" hidden>买咖啡 · 3 金</button>
               <button class="btn btn-ghost" id="buyDraw">加抽 · 3 金</button>
               <button class="btn btn-ghost" id="props" aria-controls="giftPicker" aria-expanded="false">互动 · 免费</button>
               <button class="btn btn-ghost" id="shuffle">洗牌 · 2 金</button

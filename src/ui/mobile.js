@@ -251,7 +251,7 @@ function drawHand(s) {
   const row = el('moCards'),
     offset = row.scrollLeft;
   el('moWallet').innerHTML = pov
-    ? `<b>◈ ${pov.gold} 金</b><b class="sanity">♥ ${pov.hp}</b><b class="armor">◇ ${pov.shield}</b><b class="energy">☕ ${pov.mana}/${pov.maxMana}</b><span>${roleOf(pov).skill}</span>${pov.augments.map((a) => '<span>' + esc(a.name) + '</span>').join('')}`
+    ? `<b>◈ ${pov.gold} 金</b><b class="sanity">♥ ${pov.hp}</b><b class="armor">◇ ${pov.shield}</b><b class="energy">☕ ${pov.mana}/${pov.maxMana}</b>${watching ? '' : button('buyCaffeine')}<span>${roleOf(pov).skill}</span>${pov.augments.map((a) => '<span>' + esc(a.name) + '</span>').join('')}`
     : '';
   el('moActions').innerHTML = watching
     ? '点击工位切换视角'

@@ -1,3 +1,4 @@
+import { reflectCard } from './reflect.js';
 import { enrage, handLimit } from './chief.js';
 import { applyDay, lock } from './day.js';
 import { dealDamageWithTrap } from './actions.js';
@@ -239,8 +240,12 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
     z < cloneCnt && activePlayer.hand.length > 0 && activePlayer.hand.length < handLimit(activePlayer);
     z++
   ) {
-    const src = activePlayer.hand[Math.floor(Math.random() * activePlayer.hand.length)];
-    const copy = makeCard(src, isStar && card.upCloneStar ? 2 : src.star, src.discount || 0);
+    // A stolen original can change hands, but a clone gets ordinary shield bash.
+    const chosen = activePlayer.hand[Math.floor(Math.random() * activePlayer.hand.length)];
+    const src = chosen.id === reflectCard.id
+      ? themes.office.cards.find((c) => c.id === 'blame_bash')
+      : chosen;
+    const copy = makeCard(src, isStar && card.upCloneStar ? 2 : chosen.star, chosen.discount || 0);
     activePlayer.hand.push(copy);
     logStr += game.privateHands
       ? '，复制了 1 张手牌'
@@ -288,6 +293,7 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
   }
 
   const result = attack.resolve();
+  if (result.executed) game.match.lastCard.combo = '反甲秒杀';
   let totalDmgDone = result.totalDmgDone;
   logStr += result.summary;
   const chaosTimes = isStar ? card.upChaos || card.chaos || 0 : card.chaos || 0;
@@ -377,7 +383,7 @@ function executeCardPlay(actorId, cardUid, targetId, healId) {
   logCard(
     before,
     activePlayer,
-    cName,
+    result.executed ? cName + '【反甲秒杀】' : cName,
     effCost,
     logStr,
     game.match.lastCard,

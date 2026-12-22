@@ -1,3 +1,4 @@
+import { rollReflect } from './reflect.js';
 import { scorePlay } from './highlights.js';
 import { bossRules, damage, enrage, sweepBase } from './chief.js';
 import { finishTraining, trainingDraw } from './training.js';
@@ -176,7 +177,7 @@ function executeEndTurn(actorId) {
   const featured = plan && round % 2 === 0 ? plan.cards[(round / 2 - 1) % plan.cards.length] : undefined;
   const drawRes = game.match.training
     ? trainingDraw(game.match, nextPlayer)
-    : drawCardIntoHand(nextPlayer, featured);
+    : drawCardIntoHand(nextPlayer, featured ?? rollReflect(game.match, nextPlayer));
   if (nextPlayer.boss) {
     drawCardIntoHand(nextPlayer);
     drawCardIntoHand(nextPlayer);

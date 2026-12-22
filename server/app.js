@@ -417,7 +417,7 @@ function act(ws, a) {
   if (a.type === 'REQ_DESK' && (a.action === 'auto' || isGift(a.action)))
     return deskAction({ ...a, playerId: p.id });
   if (g.openingPending || d || p.auto || p !== g.players[g.activeIdx] || a.turn !== g.roundNum) return;
-  if (a.type === 'REQ_DESK') deskAction({ ...a, playerId: p.id });
+  if (a.type === 'REQ_DESK') deskAction({ ...a, playerId: p.id }, Date.now(), reject);
   if (a.type === 'REQ_PLAY' && g.players.some((x) => x.id === a.targetId && x.hp > 0 && enemy(p, x)))
     executeCardPlay(p.id, a.cardUid, a.targetId, a.healId);
   if (a.type === 'REQ_END') executeEndTurn(p.id);

@@ -1,5 +1,5 @@
 import { needsAugment } from '../game/offers.js';
-import { canTrade } from '../game/hand.js';
+import { caffeineBlock, caffeinePrice, canTrade } from '../game/hand.js';
 import { deskPad } from './deskPad.js';
 import { seatStats } from './seatStats.js';
 import { openingPrompt, playedCard } from './played.js';
@@ -40,6 +40,14 @@ function drawField(me, myTurn, observing, target) {
   const g = game.match;
   const prompt = openingPrompt(g, myTurn);
   if (g.afterTutorial === 'waiting') myTurn = false;
+  const coffee = el('buyCaffeine');
+  coffee.hidden = !!g.training || observing || me?.caffeineRound == null;
+  if (!coffee.hidden) {
+    const blocked = caffeineBlock(g, me);
+    coffee.disabled = !myTurn || !!blocked;
+    coffee.textContent = me.caffeineRound === g.roundNum ? '本回合已购买' : '买咖啡 · ' + caffeinePrice + ' 金';
+    coffee.title = blocked || '本回合咖啡因 +1，每回合限一次，上限不变。';
+  }
   el('buyDraw').hidden = !!g.training || observing;
   // Older hosts bill coffee and paper. Never offer a free action against a paid host.
   el('props').hidden = !g.freeProps || observing || !!me?.managed || !!g.winnerId;

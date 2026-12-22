@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { matchmaking, waitMs } from '../server/matching.js';
 import { seatLayout } from '../src/ui/seating.js';
 import { cardArchive, workday, themes } from '../src/data/decks.js';
+import { canRecover } from '../src/game/pool.js';
 import { shifts } from '../src/data/day.js';
 import { drawBase, dealOpening } from '../src/game/cards.js';
 
@@ -129,7 +130,7 @@ test('Seat layouts preserve identity, avoid overlap and keep the boss at the hea
 });
 test('Free hands always include a cheap opener, later draws stay unrestricted and fixed shifts keep all four cards', (t) => {
   const normal = workday.cards.filter((c) => !c.rarity && c.cost <= 5)
-    .flatMap((c) => c.heal || c.groupHeal ? [c] : [c, c]);
+    .flatMap((c) => canRecover(c) ? [c] : [c, c, c]);
   const index = normal.findIndex((c, i) => i / normal.length > 0.04 && c.cost >= 3);
   assert(index >= 0);
   const coin = (index + 0.5) / normal.length;
@@ -151,19 +152,21 @@ test('Free hands always include a cheap opener, later draws stay unrestricted an
   }
 });
 
-test('Healing cards have half the draw weight within the same tier and remain obtainable', (t) => {
-  const ordinary = workday.cards.filter(c=> !c.rarity && c.cost <= 5);
-  const aid = ordinary.find(c=>c.heal);
-  const hit = ordinary.find(c=>c.dmg && !c.heal && !c.groupHeal);
-  const exclude = ordinary.filter(c=>c!==aid && c!==hit).map(c=>c.id);
-  let roll = 0.5;
-  t.mock.method(Math,'random',()=>roll);
-  let healed=0;
-  for (const mid of [1/6,3/6,5/6]) {
-    roll=mid;
-    const picked = drawBase(exclude,5);
-    assert(picked===aid || picked===hit);
-    if(picked===aid) healed++;
+test('Every recovery card has one ticket against three for a non-healer in free draw', (t) => {
+  let roll, tier, draws = 0;
+  t.mock.method(Math, 'random', () => ++draws % 2 ? tier : roll);
+  const healing = workday.cards.filter(canRecover);
+  assert.equal(healing.length, 39);
+  for (const aid of healing) {
+    const other = workday.cards.find(c => c.rarity === aid.rarity && (c.cost > 5) === (aid.cost > 5) && !canRecover(c));
+    assert.ok(other);
+    const exclude = workday.cards.filter(c => c !== aid && c !== other).map(c => c.id);
+    tier = {prism: 0.005, chaos: 0.02}[aid.rarity] ?? 0.5;
+    const samples = Array.from({length: 12}, (_, i) => {
+      roll = (i + 0.5) / 12;
+      return drawBase(exclude, 10);
+    });
+    assert.equal(samples.filter(c => c === aid).length, 3, aid.id);
+    assert.equal(samples.filter(c => c === other).length, 9, aid.id);
   }
-  assert.equal(healed,1);
 });

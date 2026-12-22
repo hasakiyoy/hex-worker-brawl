@@ -2,6 +2,7 @@ import { effectTags } from './effectTags.js';
 import { cardThumb, faceArt, frame } from './art.js';
 import { enText } from '../i18n/messages.js';
 import { categories } from '../data/decks.js';
+import { canRecover, poolFor } from '../game/pool.js';
 import { game, ui } from '../session.js';
 import { el } from './dom.js';
 
@@ -13,6 +14,8 @@ const tabCovers = {
   food: 'food_1',
   commute: 'commute_12',
 };
+
+const catalogCards = (id) => poolFor(game.match ? game.size : null, id);
 
 function deckTabs(target, selected, locked = false) {
   const box = document.getElementById(target);
@@ -32,7 +35,7 @@ function deckTabs(target, selected, locked = false) {
         '</i><span>' +
         t.name +
         '<small>' +
-        t.cards.length +
+        catalogCards(id).length +
         ' 张</small></span></button>',
     )
     .join('');
@@ -48,11 +51,12 @@ function renderCodexGrid(keepPosition = false) {
     q = el('findCard').value.trim().toLowerCase();
   deckTabs('codexDeck', ui.catalog);
   el('codexRule').textContent = group.tip;
-  const list = group.cards.filter(
+  const cards = catalogCards(ui.catalog);
+  const list = cards.filter(
     (c) =>
       (ui.codexCategory === 'ALL' ||
         (ui.codexCategory === 'HEAL'
-          ? c.heal || c.upHeal || c.groupHeal
+          ? canRecover(c)
           : c.cat === ui.codexCategory)) &&
       [c.name, c.upName, c.type, c.desc, c.upDesc]
         .flatMap((x) => [x, enText(x)])
@@ -60,7 +64,7 @@ function renderCodexGrid(keepPosition = false) {
         .toLowerCase()
         .includes(q),
   );
-  el('catalogTitle').textContent = group.name + ' · ' + list.length + ' / ' + group.cards.length + ' 张';
+  el('catalogTitle').textContent = group.name + ' · ' + list.length + ' / ' + cards.length + ' 张';
   if (!list.length) fragment.append('没有匹配的卡牌');
   list.forEach((c) => {
     const div = document.createElement('div');

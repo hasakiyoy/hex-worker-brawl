@@ -1,3 +1,4 @@
+import { canExecute } from './reflect.js';
 import { waitForBot } from './speed.js';
 import { game, net } from '../session.js';
 import { forgePlan, getEffectiveCost } from './cards.js';
@@ -20,8 +21,16 @@ export function runBotStep(botId, first = true) {
       const bot = game.match.players[game.match.activeIdx];
       if (!bot || !(bot.isBot || bot.auto) || bot.id !== botId || bot.hp <= 0) return;
 
+      // Spend the shield before forging or playing anything that might use it.
+      const finisher = bot.hand.find(
+        (c) =>
+          c.executeShield &&
+          getEffectiveCost(bot, c) <= bot.mana &&
+          game.match.players.some((p) => enemy(bot, p) && canExecute(bot, c, p)),
+      );
       const fCost = forgePlan(bot)?.cost ?? Infinity;
       if (
+        !finisher &&
         !game.match.training &&
         bot.mana >= fCost &&
         bot.hand.some((c) => c.star === 1) &&
@@ -35,10 +44,10 @@ export function runBotStep(botId, first = true) {
       const playable = bot.hand.filter((c) => getEffectiveCost(bot, c) <= bot.mana);
       if (playable.length > 0) {
         playable.sort((a, b) => b.cost - a.cost);
-        const card = playable[0];
+        const card = finisher ?? playable[0];
         const aliveOpps = game.match.players.filter((p) => enemy(bot, p) && p.hp > 0);
         aliveOpps.sort((a, b) => a.hp - b.hp);
-        const target = aliveOpps[0];
+        const target = finisher ? aliveOpps.at(-1) : aliveOpps[0];
         const aid = game.match.players
           .filter((p) => p.hp > 0 && !enemy(bot, p))
           .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];

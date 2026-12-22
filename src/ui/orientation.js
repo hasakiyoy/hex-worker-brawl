@@ -225,8 +225,8 @@ export function coachingNote({ g, me, turn, c, need, playable }, mobile) {
   }
   if (r === 1)
     return copy(
-      '3 轮后心态高的赢。牌角数字是费用，用咖啡因支付，金币留着洗牌。',
-      'Most Sanity after 3 rounds wins. Pay the corner cost with Caffeine. Gold pays for redraws.',
+      '教学局比 3 轮后的心态。出牌花咖啡因。普通局差 1 点时，可以花 3 金买咖啡。',
+      'Most Sanity after 3 practice rounds wins. Cards cost Caffeine. In regular matches, 3 Gold buys 1 extra Caffeine.',
     );
   if (r === 2)
     return copy(
