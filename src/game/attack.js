@@ -1,3 +1,4 @@
+import { canExecute } from './reflect.js';
 import { dealDamageWithTrap } from './actions.js';
 import { enrage } from './chief.js';
 import { hasAug } from './cards.js';
@@ -85,6 +86,7 @@ export function prepareAttack(
     resolve() {
       logStr = '';
       let totalDmgDone = 0;
+      let executed = false;
       const hit = (t, amount, pierce) =>
         dealDamageWithTrap(activePlayer, t, amount, pierce, activePlayer.rage, context);
       const poisonAmt = isStar ? card.upPoison || card.poison || 0 : card.poison || 0;
@@ -117,11 +119,13 @@ export function prepareAttack(
 
       if (card.shieldBash && primaryTarget) {
         const curShield = activePlayer.shield;
-        const bashDmg = curShield * card.shieldBash;
+        executed = canExecute(activePlayer, card, primaryTarget);
+        const factor = isStar ? card.upShieldBash ?? card.shieldBash : card.shieldBash;
+        const bashDmg = executed ? primaryTarget.hp : curShield * factor;
         activePlayer.shield = isStar && card.upKeepHalfShield ? Math.floor(curShield * 0.5) : 0;
         if (bashDmg > 0) {
-          totalDmgDone += hit(primaryTarget, bashDmg, false);
-          logStr += `，盾猛暴击 ${primaryTarget.name} ${bashDmg} 点伤害`;
+          totalDmgDone += hit(primaryTarget, bashDmg, executed);
+          logStr += executed ? '，反甲秒杀' : `，盾猛暴击 ${primaryTarget.name} ${bashDmg} 点伤害`;
         } else {
           logStr += `，但身上没有护盾可砸`;
         }
@@ -169,7 +173,7 @@ export function prepareAttack(
         }
       }
 
-      return { summary: logStr, totalDmgDone };
+      return { summary: logStr, totalDmgDone, executed };
     },
   };
 }

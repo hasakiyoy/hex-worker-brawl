@@ -1,5 +1,13 @@
 // Source messages are the Simplified Chinese fallback. Preserve the original keys in saved games.
 export const english = {
+  稀有反甲: 'Rare counter',
+  反甲秒杀: 'Armor KO',
+  '反甲·原件退回': 'Return to Sender',
+  '反甲·原件退回★': 'Return to Sender★',
+  '耗尽护盾，无视防护，秒杀单个敌人': 'Spend all Shield. Bypass defenses. KO one rival',
+  '耗尽护盾，≥18 盾穿透秒杀，否则盾值攻击': 'Spend all Shield. 18+ bypasses defenses for a KO. Else attack ×1 Shield',
+  '耗尽护盾，≥18 盾穿透秒杀，否则双倍盾值攻击': 'Spend all Shield. 18+ bypasses defenses for a KO. Else attack ×2 Shield',
+  '非 BOSS 对局第 3 轮起，攒够 18 盾，回合随机摸牌时有极小概率抽到秒杀反甲。': 'Outside Boss mode, hold 18+ Shield from round 3 for a rare chance at Return to Sender on a random turn draw.',
   仅自己回合可用: 'Your turn only',
   本回合已使用: 'Used this turn',
   没有手牌: 'No cards',
